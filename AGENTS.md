@@ -1,0 +1,21 @@
+# Lingva working agreement
+
+Start at the workspace root, the directory containing both `Lingva.xcodeproj` and `LingvaKit/`. Read [project status](docs/project/status.md) first. It links the current requirements, architecture, backlog, and validation evidence.
+
+## Authority and scope
+
+- The Product Manager owns vision, requirements, priorities, consequential architecture, and milestone acceptance. Escalate conflicts, breaking public API changes, and irreversible operations.
+- The lead Codex agent acts as Project Manager and technical lead. It owns planning, delegation, integration, validation, and reporting. Resolve routine reversible decisions within approved scope.
+- Check the approval state in project status before assigning implementation. The Product Manager approved the native macOS replacement and retention of the existing package sources as reference. Confirm consequential package decisions before feature work.
+- Run Swift and Xcode builds from the workspace. Keep edits and build outputs inside it. Create Git commits only with manual approval. Git push and Git reset are prohibited. Read the recorded workspace topology before any Git recovery activity.
+
+## Engineering
+
+- Target stable Swift. Prefer native Apple frameworks and structured concurrency where appropriate. Preserve the Swift package and app boundary and justify significant architecture and dependency changes.
+- Keep generic linguistic models separate from language-specific data. Use established terminology and distinguish identity, phonemic labels, phonetic realization, and spelling.
+- Preserve existing behavior unless an approved requirement changes it. Use deterministic fixtures, invariants, and seeded property checks for applicable generation behavior. Require linguistic and software acceptance evidence.
+- Record decisions once in the architecture record, approved scope in requirements, proposed work in the roadmap, and completed work and verification in status.
+
+## Delegation
+
+Delegate substantive independent investigations or scoped work to native Codex subagents when there are separable tasks. Use the role instructions in [the project agent definitions](.codex/agents/). In clients that expose only built-in workers, pass the matching role instructions in the assignment. The lead supplies scope, ownership, approval state, and expected evidence, then reconciles findings and runs final validation. Keep reviews independent of implementation and use only the workers the task warrants.

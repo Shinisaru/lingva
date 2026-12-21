@@ -1,0 +1,28 @@
+# Product requirements
+
+## Approved scope from the project owner
+
+| ID | Requirement |
+| --- | --- |
+| R1 | Build LingvaKit as a general Swift framework capable of modeling any language according to modern linguistic science. Use that framework as the foundation for constructing and eventually generating fictional languages. |
+| R2 | Pair language generation configuration with the native Lingva macOS UI once the framework and generation functionality are ready. |
+| R3 | Keep the engine separate from app presentation. Target stable Swift and prefer native Apple frameworks and structured concurrency where appropriate. |
+| R4 | Validate the model and its operations against linguistic evidence and software invariants. Use independently specified examples, deterministic tests, and property-based checks where appropriate. Significant architectural changes and external dependencies need explicit justification. |
+
+The Product Manager set the delivery order in the [roadmap](roadmap.md). The current phase is the general modeling framework. Review its design before implementation. Define the abstractions against attested linguistic variation and record their coverage limits and assumptions as they are tested.
+
+## Historical product intent to ratify
+
+Historical Aldisch discussions describe a fictional language for game dialogue with an aesthetic between Old High German and modern Standard German, with an extensible starter lexicon and early grammar that allows explicit exceptions. They envision an English-to-Aldisch sentence generator using a lexicon and grammatical rules. A reusable engine with separate Aldisch data fits R1. Aldisch’s status as the first profile and the translation objective’s priority remain open.
+
+## Product questions
+
+| ID | Decision needed | When needed |
+| --- | --- | --- |
+| Q1 | Should Aldisch be the first reference language, and should English-to-Aldisch translation stay on the roadmap? What game dialogue scenarios define success? | Before committing to language-specific content or translation. |
+| Q2 | Which linguistic analyses, modalities, and phenomena should the first framework milestone demonstrably represent? What alternatives must coexist in the model? | During foundation design. The long-term goal remains modeling any language. |
+| Q3 | What is the first useful native Mac workflow? Who uses it, and which edit, save, reopen, import, or export operations are essential? | Before the first user-facing workflow. |
+| Q4 | What is the shipping macOS minimum and intended distribution path? Is iOS compatibility a supported obligation for the Swift package? | When app work resumes or a package platform change is proposed. |
+| Q5 | Which phoneme identity, transcription, feature ownership, orthography variants, and compatibility semantics should be public contracts? What subset of allophony is required? | Before consequential model changes. See [architecture decisions](architecture.md). |
+| Q6 | What language coverage, source material, and criteria for commonness define the first dictionary? | Before lexicon compilation. |
+| Q7 | What criteria govern actual generation, and which choices are configured through the UI? | After the modeling, grammar, lexicon, and transformation foundations. |
