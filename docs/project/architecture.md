@@ -35,6 +35,8 @@ The reverse index is the only implemented linguistic lookup algorithm. It traver
 | D2 | Open | Define inventory-scoped contrast identity separately from displayed IPA, phone realizations, and spelling. Decide where contrastive features live, whether a shared IPA catalog is needed, and how contextual realization refers to left/right context and boundaries if needed. The same feature can be contrastive in one language and contextual in another. IPA can include combining marks or tie bars. IPA display alone cannot encode lossless syllable structure. |
 | D3 | Accepted 2026-12-16 | The Product Manager approved removing the custom macro exports and SwiftSyntax dependency. Use an explicit initializer with the same orthography rule arguments and implement phoneme equality by comparing its sole stored property, the ID. This is the current software behavior while the linguistic identity model in D2 remains open. |
 | D4 | Accepted 2026-12-16 | The Product Manager approved retiring the iOS project and creating a native Mac app from scratch. The shipping macOS support floor remains open. |
+| D5 | Accepted 2026-12-21 and subsequently clarified by the Product Manager | Build a Swift-native language description model with scoped units, relationships, and rules. Examples and source references are optional supporting information. The Product Manager removed the standalone Analysis concept from the core. One rule can have several wordings, but substantively distinct rules keep separate identities even when they fit the same example. Use external formats and data at the boundaries. [Core model](core-linguistic-model.md) · [Foundation review and test matrix](framework-design.md) |
+| D6 | Accepted 2026-12-22 and subsequently clarified | One `Language` covers one variety and can record typed relations to other languages. Both `Language` and `LanguageFamily` have string IDs. A versioned JSON configuration contains one or more entries. Family names are configuration data, and families are derived from those names. [Root and file format](swift-model-proposal.md#implemented-root-and-file-format) |
 
 When a decision is accepted, record date, Product Manager approval where needed, alternatives considered, rationale, and consequences in its record. Record supersession by reference.
 
@@ -42,17 +44,10 @@ When a decision is accepted, record date, Product Manager approval where needed,
 
 The approved [delivery order](roadmap.md) starts with general linguistic representation. The earlier author-supplied phonotactic profile and early word generator proposal was rejected. Existing sound and writing types are inputs to the review. The inventory, identity, and transcription questions in D2 remain open within that broader review.
 
-The design review will consider foundational representation across linguistic domains, including modality and form, morphological and syntactic structure, and their relationships to meaning and the lexicon. These are review topics. The boundaries of the first implementation and the theoretical commitments of the later grammar model are open. Compare proposed abstractions against attested cases with documented analyses before selecting public Swift types.
+The [foundation review](framework-design.md) contains the earlier cross-domain proposal, desk-checked examples, acceptance fixtures, and adoption and Swift port assessment for D5. The current model and diagrams incorporate the later scope clarification.
 
-Keep linguistic descriptions and their data independent of the later operations that transform or generate languages. Where those operations need additional concepts, derive the requirements from examples of language inheritance and dialect variation during their design phase. Keep app configuration and presentation outside the framework.
+The [core linguistic model](core-linguistic-model.md) specifies the conceptual entities and relationships. Its independent Chintang check led to a typed prosodic hosting relationship distinct from structural membership and sequence order.
 
-The first design question is what a linguistic description needs to express. Review these proposed separations before defining Swift types.
+The [foundation diagrams](foundation-diagrams.md) show those concepts as UML-style associations and trace the Chintang example at the instance level.
 
-| Design axis | Question to test against examples |
-| --- | --- |
-| Language-wide claims and observed forms | Can we distinguish a form in an example from a proposed unit or pattern in the language and from the analyst’s account of that example? |
-| Form, structure, and interpretation | Can we represent relationships among these layers without identifying a linguistic unit with its written spelling, spoken realization, or meaning? |
-| Cross-language categories and local categories | Can the framework describe categories specific to one language while supporting explicitly defined comparisons across languages? |
-| Variants and competing analyses | Can it preserve variation, uncertainty, and more than one defensible analysis of the same data? Decide how much of this the initial implementation needs. |
-
-Use the first coverage fixtures to show that observations and analyses can be represented faithfully and queried as intended. A fixture should state its source, phenomenon, expected representation, and what assumption it would catch. Grammar execution, dictionary compilation, transformations, and generation have their own acceptance tests in later milestones.
+The [Swift model proposal](swift-model-proposal.md) records the first root and file-format slice. Its broader model sketch remains under review.

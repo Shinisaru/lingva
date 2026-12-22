@@ -7,7 +7,12 @@
 - Replaced the macro call sites with ordinary Swift declarations and moved the retired package and lockfile into the workspace recovery copy. The orthography rule initializer retains its argument labels. The package now explicitly compares phonemes by their existing ID field.
 - The active Swift package now lives at the workspace root under `LingvaKit/`, with its existing Swift package and module names.
 - `swift test --package-path LingvaKit` passed using workspace-local caches and scratch paths and `--disable-sandbox` inside the managed outer sandbox. Two XCTest cases passed, covering public orthography rule construction and position-aware multigraph lookup, and equality of distinct phoneme instances by ID.
-- The Product Manager clarified the framework-first direction and rejected the early word-generation proposal. The roadmap now puts linguistic representation before grammar, common-word data, inheritance and dialect transformations, generation, and the Mac configuration UI. The framework design is pending. [Roadmap](roadmap.md)
+- The roadmap puts linguistic representation before grammar, common-word data, inheritance and dialect transformations, generation, and the Mac configuration UI. The Product Manager narrowed the first Swift step to the identifiable, configuration-backed language and family roots, with optional relations between languages. [Roadmap](roadmap.md) · [Decision D6](architecture.md#decision-register)
+- **2026-12-22 · Root and file configuration implemented.** `swift test --package-path LingvaKit` passed on Swift 6.4.4 with workspace-local scratch and cache paths. All eight XCTest cases passed, including six new configuration tests for round trips, string IDs, omitted and empty optional fields, replacing a saved file, and rejecting a mismatched kind or unsupported version. [Root and file format](swift-model-proposal.md#implemented-root-and-file-format)
+- The Product Manager chose `Language` for the Swift root type. The rename preserves the version 1 JSON format. All eight package tests passed after the rename.
+- The Product Manager updated `LanguageFamily` to contain members and requested one-or-many language files. `LanguageConfiguration` loads and saves both forms and derives families from `familyName`. All 9 XCTest cases passed, including collection round trips, shared and one-member families, and defaults for omitted fields. [Current JSON format](swift-model-proposal.md#implemented-root-and-file-format)
+- Family names now live in configuration entries. All 9 XCTest cases passed after the move, including a round trip that preserves family membership and drops a redundant `familyID` key.
+- Each `Language` now owns a `Set<Phoneme>` keyed by phoneme ID. Configuration loading rejects repeated IDs within one language and defaults an omitted inventory to empty. LingvaKit sources passed Swift type checking. The updated round-trip and duplicate-loading tests await the Product Manager’s requested test run.
 
 ## Product and delivery assessment
 
@@ -15,7 +20,7 @@ LingvaKit is intended as a general-purpose Swift framework for linguistic modeli
 
 The working project is a prototype. LingvaKit contains partial sound models, an orthographic reverse lookup, and regression tests for the initializer and lookup and for phoneme equality. It has no word or sentence generator or approved language profile. The native SwiftUI shell builds and awaits package integration. The working models diverge from historical proposals around phoneme identity, transcription, and public orthography details. [Architecture, discrepancies, and decision register](architecture.md)
 
-The immediate design work is to map the framework’s linguistic coverage and compare proposed Swift abstractions against attested examples. Package tests will provide evidence for representational coverage. [Roadmap, acceptance criteria, and prioritized backlog](roadmap.md)
+Linguistics, Swift, and independent acceptance reviews produced the representational foundation and compared external models and runtimes. The lead and linguistics specialist then fixed the core conceptual contract before seeing the reviewer’s independently selected Chintang example. The example exposed a missing prosodic hosting relationship. With that refinement, six checks on an in-memory representation passed, and all six corresponding mutations were detected. No Swift types or package code changed. [Foundation review](framework-design.md) · [Core contract and independent test](core-linguistic-model.md)
 
 ## Agent organization
 
@@ -49,4 +54,6 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-Start the foundation design review with the linguistic coverage map and test examples. Review the model and consequential public API decisions before implementation. Record accepted decisions in the owning document and operational progress and validation here.
+Review the one-or-many language configuration and derived families as the first discrete package slice. Review each further model concept on its own. The earlier type sketches for units and rules remain exploratory. [Root API and JSON format](swift-model-proposal.md#implemented-root-and-file-format)
+
+Phonology design continues in its own thread. The [phonology handoff](phonology-handoff.md) records the current `Phone` implementation, inventory decisions, and the Product Manager’s test pause.

@@ -1,14 +1,20 @@
-public struct Phone: IPAUnit {
+public struct Phoneme: Codable, Hashable, Identifiable {
     public let id: String
-    public let symbol: String
 
-    public init(_ symbol: String) {
-        self.id = "[\(symbol)]"
-        self.symbol = symbol
+    public init(id: String) {
+        self.id = id
+    }
+
+    public static func == (lhs: Phoneme, rhs: Phoneme) -> Bool {
+        lhs.id == rhs.id
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
     }
 }
 
-public class Phoneme: Equatable {
+//extension Phoneme {
 //    public enum Glottalization: String, LngUnit {
 //        case ejective, none, stop
 //    }
@@ -21,16 +27,8 @@ public class Phoneme: Equatable {
 //        case breathy, creaky, modal, voiceless
 //    }
 
-    public init(id: String) {
-        self.id = id
-    }
-
-    public static func == (lhs: Phoneme, rhs: Phoneme) -> Bool {
-        lhs.id == rhs.id
-    }
 
 //    public let glottalization: Glottalization
-    public let id: String
 //    public let length: Length
 //    public let phonation: Phonation
 //    public let symbol: String // IPA symbol
@@ -51,8 +49,6 @@ public class Phoneme: Equatable {
 //        allaphones.append(phone)
 //        return self
 //    }
-}
-
 //public final class Consonant: Phoneme {
 //    public enum Manner: String, Codable, Hashable {
 //        case affricate, approximant, fricative, nasal, nasalized, plosive, trill

@@ -1,0 +1,212 @@
+# LingvaKit Swift model proposal
+
+The Product Manager approved proceeding one type at a time, starting with the root. The [implemented root and file format](#implemented-root-and-file-format) take precedence over the earlier sketch below. Units, relationships within a description, and rules will be reviewed separately. The [core linguistic model](core-linguistic-model.md) and [diagrams](foundation-diagrams.md) explain those concepts independently of Swift.
+
+## Implemented root and file format
+
+`Language` identifies one language variety by a string ID and has a display name. It records a list of directed relations such as `descendsFrom` and `dialectOf`. Relation targets are language IDs. For example, a `descendsFrom` relation to `older-variety` states that the enclosing variety descends from that target. The target may be loaded separately. Loading a configuration does not resolve its relation targets.
+
+`LanguageConfiguration.Entry` stores a `Language` alongside its configured `familyName`. `LanguageConfiguration.load(from:)` and `save(to:)` work with one or more entries. Use a UTF-8 JSON file with a version, a kind, and the model data. Use `"kind": "language"` with one object in `data`, or `"kind": "languages"` with a nonempty array. A save with one entry writes the object form. Each entry writes the language fields and `familyName` in the same JSON object.
+
+Use the configuration methods to round-trip family names. `Language.load(from:)` returns just the language from a single-entry file, and `Language.save(to:)` writes a single language with no assigned family. Unsupported versions, unknown kinds, and trying to load a multi-language file as a single `Language` produce explicit errors. Saves use formatted JSON and an atomic replacement. IDs are part of the model data and independent of file names.
+
+```json
+{
+  "schemaVersion": 1,
+  "kind": "language",
+  "data": {
+    "id": "river-variety",
+    "name": "River Variety",
+    "familyName": "River Family",
+    "relations": [
+      { "kind": "descendsFrom", "targetLanguageID": "older-variety" }
+    ]
+  }
+}
+```
+
+In version 1, each language requires `id` and `name`. Omitted `familyName` and `relations` default to an empty string and empty list. Family membership comes from `familyName`. An extra `familyID` key, if present, is ignored and omitted when saving.
+
+`configuration.families` groups entries with the same nonempty `familyName`. Each derived `LanguageFamily` uses that name as its ID and contains its member languages. A one-member family is valid. An empty name leaves a language unassigned. Names are compared as Swift strings, without trimming or case folding. Families are returned sorted by ID, and members retain their order from the configuration. The file stores the entries. Families are derived when requested.
+
+## Earlier sketch for later review
+
+These snippets were exploratory. In particular, the shared `LinguisticUnit` collection and the identifiers proposed below are open for review and are not part of the implemented root.
+
+### What might go in a language description
+
+```swift
+struct Language {
+    let id: DescriptionID
+    let scope: LanguageScope
+    let units: [LinguisticUnit]
+    let categories: [LinguisticCategory]
+    let relationships: [UnitRelationship]
+    let rules: [LinguisticRule]
+    let examples: [LanguageExample]
+}
+
+struct LinguisticUnit {
+    let id: UnitID
+    let label: String
+    let kind: Kind
+
+    enum Kind {
+        case phoneme
+        case morpheme
+        case lexeme
+        case writtenForm(text: String)
+    }
+}
+```
+
+A description is a collection of the units and rules for a language or variety. An author can create one with an empty examples list. A `LinguisticUnit` represents something reusable, such as a morpheme or a dictionary entry. Its label is for people and can change. Its ID is how other records refer to it. `Kind` lists the first kinds of records the package can represent. It can grow with the fixtures. Categories such as a description’s parts of speech and grammatical values are data owned by that description. They do not all become Swift enum cases.
+
+| Supporting type | What it holds |
+| --- | --- |
+| `LanguageScope` | A language name and optional variety or stage for this first draft. It describes coverage. It does not serve as the ID of the description. |
+| `DescriptionID` | The identity of a particular description. Two descriptions can have the same scope and distinct identities. |
+| `UnitID`, `CategoryID`, `RuleID`, `ExampleID` | Separate Swift value types. Each includes its owning description and a local key. Use these where a reference can leave its collection. |
+| `LinguisticCategory`, `CategoryValueRef` | A scoped category defines its own named values. A value reference identifies the category and its local value key. A noun classification and a plural number value can be stored and referenced this way. |
+| `OccurrenceID` | The owning `ExampleID` and a local key. Two examples can each have a local occurrence called `ya`, with different full IDs. |
+
+Use ordinary Swift value types. Construct a description from lists through a validating initializer that can throw. Check duplicate keys before indexing, resolve references, and check that endpoint kinds match their relationship. Keep the validated data read-only from the outside so a caller cannot introduce a dangling reference by editing one list. Avoid deriving whole-record equality from IDs. Compare IDs explicitly when asking whether two records refer to the same thing.
+
+## Relationships and examples
+
+```swift
+enum UnitRelationship: Equatable {
+    case formOf(form: UnitID, lexeme: UnitID)
+    case hasCategory(unit: UnitID, value: CategoryValueRef)
+}
+
+struct LanguageExample {
+    let id: ExampleID
+    let transcription: String?
+    let citation: String?
+    let occurrences: [ExampleOccurrence]
+    let relationships: [ExampleRelationship]
+}
+
+struct ExampleOccurrence {
+    let id: OccurrenceID
+    let label: String
+    let kind: Kind
+
+    enum Kind {
+        case morpheme
+        case prefix
+        case stem
+        case grammaticalWord
+        case phonologicalWord
+    }
+}
+
+enum ExampleRelationship: Equatable {
+    case occurrenceOf(OccurrenceID, unit: UnitID)
+    case orderedParts(of: OccurrenceID, parts: [OccurrenceID])
+    case prosodicHost(prefix: OccurrenceID, host: OccurrenceID)
+}
+```
+
+`formOf` joins reusable units. `prosodicHost` records which phonological word a particular prefix attaches to in one example. Two occurrences can refer to the same morpheme and have different hosts. Keep occurrence relationships with their example. An owned `OccurrenceID` lets the validator reject a host from a different example even when the local key also exists in the current one. For the proposed hosting relation, require a prefix and a phonological word in the same example. A same-grammatical-word condition belongs to the Chintang rule or fixture, since that restriction need not apply to every language.
+
+`orderedParts` records an explicit order for that group. It leaves space between parts and does not infer a complete tree. In the first Chintang test, the second stem identifies `ya` and `cept` as its parts. Keep the published segmented text as given. Precise text spans, timed media, and cross-representation alignment can be designed when needed. The optionals above leave examples usable without citations or a required text representation.
+
+## Rules are stored descriptions
+
+```swift
+struct LinguisticRule {
+    let id: RuleID
+    let statement: RuleStatement
+    let notes: [String]
+    let exampleIDs: [ExampleID]
+}
+
+enum RuleStatement {
+    case writtenSuffix(WrittenSuffixRule)
+    case prosodicHosting(dependent: ExampleOccurrence.Kind, host: ExampleOccurrence.Kind)
+}
+
+struct WrittenSuffixRule {
+    let appliesTo: CategoryValueRef
+    let expresses: CategoryValueRef
+    let cases: [SuffixCase]
+}
+
+struct SuffixCase: Equatable {
+    let condition: Condition
+    let suffix: String
+
+    enum Condition: Equatable {
+        case anyStem
+        case stemEndsWith(String)
+        case stemDoesNotEndWith(String)
+    }
+}
+```
+
+`writtenSuffix` is a small example of a domain-specific statement. For the toy plural, it refers to the noun category value, expresses the plural number value, and stores conditions on **written** stems. Rule A has one case, any stem takes `-s`. Rule B has two cases, a stem ending in `l` takes `-s`, and all other stems take `-en`. The two cases have disjoint conditions. This sketch assigns no precedence to the order in which cases are stored.
+
+In the Chintang fixture, `prosodicHosting(dependent: .prefix, host: .phonologicalWord)` records the general statement about which kind of host a prefix selects. The particular `u-` attachments are `ExampleRelationship` values. Future rule variants can carry other domain-specific conditions and constraints. The proposal does not commit the grammar model to a universal condition language or a universal input-to-output pipeline.
+
+Both toy rules may link to the same example and keep separate `RuleID`s. Notes can paraphrase one rule without adding a rule ID. This is a catalog of statements. Recording two rules does not choose between them, apply both, or claim that equal-looking rules are universally equivalent.
+
+## Tests to write first
+
+| Test | Expected evidence |
+| --- | --- |
+| **Authored language without examples** | A description with units and a rule validates with no examples or citations. |
+| **Identity and reference checks** | Relabeling a unit preserves its ID. Units with the same label can have different IDs. Reject duplicate IDs, foreign owners, unresolved references, wrong endpoint kinds, and a rule that cites a missing example. |
+| **Two rules and one example** | Keep two rule IDs that reference the same `tal → tals` example. Read back their different conditions and suffixes. Two phrasings attached as notes still belong to one rule. |
+| **Independent Chintang fixture** | Both published examples have one grammatical word and four phonological words. Preserve their order and separate occurrences of the same morpheme. Verify the distinct hosts and the two separated stem parts in 50b. |
+| **Invalid reference versus wrong linguistic answer** | An example 50a host supplied to example 50b fails construction even if the local keys match. A wrong host within 50b that has the right kind can pass construction. The source fixture fails because it asks for the published host. |
+
+### Example XCTest sketches
+
+These are proposed tests, with fixture builders that we would write before the model implementation. The fixture supplies inputs and handles to records. The test states the expected facts independently. The handwritten toy and transcribed Chintang fixtures need no external runtime.
+
+```swift
+func testOneExampleCanIllustrateTwoDifferentRules() throws {
+    let fixture = try ToyPluralFixture.make()
+    let rules = fixture.description.rules.filter {
+        $0.exampleIDs.contains(fixture.talPlural)
+    }
+
+    XCTAssertEqual(Set(rules.map(\.id)), [fixture.ruleA, fixture.ruleB])
+    XCTAssertEqual(try fixture.suffixCases(for: fixture.ruleA), [
+        SuffixCase(condition: .anyStem, suffix: "s")
+    ])
+    XCTAssertEqual(try fixture.suffixCases(for: fixture.ruleB), [
+        SuffixCase(condition: .stemEndsWith("l"), suffix: "s"),
+        SuffixCase(condition: .stemDoesNotEndWith("l"), suffix: "en")
+    ])
+}
+
+func testPublishedChintangHosts() throws {
+    let fixture = try ChintangFixture.make()
+
+    // The host contains ya in 50a and cept-e in 50b.
+    XCTAssertEqual(fixture.hosts(of: fixture.u50a), [fixture.yaWord50a])
+    XCTAssertEqual(fixture.hosts(of: fixture.u50b), [fixture.cepteWord50b])
+}
+
+func testCannotAttachToHostFromAnotherExample() throws {
+    let fixture = try ChintangFixture.make()
+
+    XCTAssertThrowsError(
+        try fixture.replacingHost(of: fixture.u50b, with: fixture.yaWord50a)
+    ) { error in
+        XCTAssertEqual(
+            error as? DescriptionValidationError,
+            .crossExampleReference(from: fixture.u50b, to: fixture.yaWord50a)
+        )
+    }
+}
+```
+
+The fixture builders name the occurrences by their documented forms and roles. The `hosts` helper reads the stored relationships. The expected IDs come from the source rather than those relationships. `replacingHost` changes one endpoint and rebuilds through the validating initializer with all other IDs intact. The error case shown is a proposed diagnostic for that test. When the grammar milestone adds evaluation, the independent expected outputs can assert that both rules give `tals`, and that A gives `bans` while B gives `banen`. The foundation tests only assert the stored rules and relationships. [Toy examples](foundation-diagrams.md#when-two-rules-fit-the-same-example) · [Chintang source expectations](core-linguistic-model.md#independent-check-on-chintang)
+
+## Compatibility and scope
+
+Add these types alongside the current package API if approved. Keep the existing `Phoneme`, `Phone`, and `Orthography.Rule` and `Index` tests. The draft `.phoneme` kind makes room for a described unit without changing legacy equality or deciding the open phoneme contract. Defer a serialization format, new dependencies, a general rule evaluator, rule conflict resolution, and app integration. Start with the two fixtures above before expanding the public API.
