@@ -8,6 +8,7 @@
 | R2 | Pair language generation configuration with the native Lingva macOS UI once the framework and generation functionality are ready. |
 | R3 | Keep the engine separate from app presentation. Target stable Swift and prefer native Apple frameworks and structured concurrency where appropriate. |
 | R4 | Validate the model and its operations against linguistic evidence and software invariants. Use independently specified examples, deterministic tests, and property-based checks where appropriate. Significant architectural changes and external dependencies need explicit justification. |
+| R5 | A configuration file can contain one language or several. Each language record covers one variety and can record relations to other languages. Derive families and their members from the family names in the language records. |
 
 The Product Manager set the delivery order in the [roadmap](roadmap.md). The current phase is the general modeling framework. Review its design before implementation. Define the abstractions against attested linguistic variation and record their coverage limits and assumptions as they are tested.
 
