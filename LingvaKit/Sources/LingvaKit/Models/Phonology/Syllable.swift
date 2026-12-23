@@ -42,10 +42,8 @@ public struct Syllable: Codable, Equatable {
 
     /// Checks that each occurrence refers to a member of this language's inventory.
     public func validate(in language: Language) throws {
-        for constituent in [onset, nucleus, coda] {
-            for id in constituent where language.phonemes[id] == nil {
-                throw ValidationError.unknownPhoneme(id: id, languageID: language.id)
-            }
+        if let id = [onset, nucleus, coda].joined().first(where: { language.phonology.phonemes[$0] == nil }) {
+            throw ValidationError.unknownPhoneme(id: id, languageID: language.id)
         }
     }
 }

@@ -19,9 +19,15 @@ Start at the workspace root, the directory containing both `Lingva.xcodeproj` an
 ## Swift declaration order
 
 - Within a type, place nested type declarations first, followed by stored properties, initializers, then methods and computed properties.
+- Give every public struct an explicit public initializer for callers outside its module, including structs nested in public types or declared in public extensions.
 - Order members within each group by access (public, internal, private), then by scope (static before instance), then by mutability where applicable (`let` before `var`). Sort alphabetically by name within each resulting group. Apply the same ordering to methods and computed properties below the initializers.
 - Keep each nested type's body to its declaration, stored properties, enum cases, and any needed initializers. Implement its methods and computed properties in an extension.
 - Start the file with the main type declaration, followed by its extensions. Below those, place supporting non-nested type declarations, then the remaining extensions. Within each group, place public declarations before internal declarations and private declarations last.
+- Group private helpers and private nested types in a private extension when a public extension would otherwise contain several of them.
+- Avoid `if case`. Use `switch` for enum pattern matching and associated values, or equality when comparing complete enum values.
+- Avoid single-case enums. Use a struct for a single value with associated data.
+- Write throwing validation checks as `if invalidCondition { throw ... }` when the error condition can be stated directly.
+- Prefer collection operations such as `map`, `first(where:)`, and `reduce(into:)` when they express the operation clearly. Use explicit loops when sequential traversal or early exit makes the code clearer.
 
 ## Delegation
 

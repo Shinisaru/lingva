@@ -73,8 +73,10 @@ final class SyllableTests: XCTestCase {
             )),
             phonation: .modal, nasality: .nasal, quantity: .unmarked
         )
-        let language = Language(id: "one", name: "One", phonemes: [nasal])
-        let foreign = Language(id: "two", name: "Two", phonemes: [PhonemeFixture.consonant(id: "c2")])
+        let language = try Language(id: "one", name: "One", phonology: Phonology(phonemes: [id: nasal]))
+        let foreign = try Language(
+            id: "two", name: "Two", phonology: Phonology(phonemes: ["c2": PhonemeFixture.consonant(id: "c2")])
+        )
         let syllabicConsonant = try Syllable(nucleus: [id], stress: .unannotated)
         try syllabicConsonant.validate(in: language)
         XCTAssertThrowsError(try syllabicConsonant.validate(in: foreign)) { error in
