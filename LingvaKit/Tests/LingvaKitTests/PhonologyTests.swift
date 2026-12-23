@@ -4,14 +4,19 @@ import XCTest
 
 final class PhonologyTests: XCTestCase {
     private static let inventory: [Phoneme.ID: Phoneme] = {
-        let p = Consonant(manner: .stop, primaryPlace: .bilabial, airstream: .pulmonicEgressive, aspiration: .unaspirated)
+        let bilabialStop = Consonant(manner: .stop, primaryPlace: .bilabial, airstream: .pulmonicEgressive, aspiration: .unaspirated)
         let s = Consonant(manner: .fricative, primaryPlace: .alveolar, airstream: .pulmonicEgressive, aspiration: .unaspirated)
-        let n = Consonant(manner: .stop, primaryPlace: .alveolar, airstream: .pulmonicEgressive, aspiration: .unaspirated)
+        let alveolarStop = Consonant(manner: .stop, primaryPlace: .alveolar, airstream: .pulmonicEgressive, aspiration: .unaspirated)
         let laxI = Vowel(initialQuality: .init(height: .nearClose, backness: .nearFront, rounding: .unrounded, tongueRoot: .unmarked))
+        let openMidE = Vowel(initialQuality: .init(height: .openMid, backness: .front, rounding: .unrounded, tongueRoot: .unmarked))
         return [
-            "p": Phoneme(id: "p", kind: .consonant(p), phonation: .voiceless, nasality: .oral, quantity: .unmarked),
+            "b": Phoneme(id: "b", kind: .consonant(bilabialStop), phonation: .modal, nasality: .oral, quantity: .unmarked),
+            "t": Phoneme(id: "t", kind: .consonant(alveolarStop), phonation: .voiceless, nasality: .oral, quantity: .unmarked),
+            "ɛ": Phoneme(id: "ɛ", kind: .vowel(openMidE), phonation: .modal, nasality: .oral, quantity: .unmarked),
+            "nasalVowel": PhonemeFixture.vowel(id: "nasalVowel"),
+            "p": Phoneme(id: "p", kind: .consonant(bilabialStop), phonation: .voiceless, nasality: .oral, quantity: .unmarked),
             "s": Phoneme(id: "s", kind: .consonant(s), phonation: .voiceless, nasality: .oral, quantity: .unmarked),
-            "n": Phoneme(id: "n", kind: .consonant(n), phonation: .modal, nasality: .nasal, quantity: .unmarked),
+            "n": Phoneme(id: "n", kind: .consonant(alveolarStop), phonation: .modal, nasality: .nasal, quantity: .unmarked),
             "ɪ": Phoneme(id: "ɪ", kind: .vowel(laxI), phonation: .modal, nasality: .oral, quantity: .unmarked)
         ]
     }()
@@ -31,23 +36,83 @@ final class PhonologyTests: XCTestCase {
         XCTAssertEqual(try phonology.realize(syllable).onset, [.realized(Phone("p"))])
     }
 
-    func testConditionsDecodeStrictlyAndRejectDuplicates() throws {
-        let valid = #"{"conditions":[{"kind":"immediatelyAfterInSameOnset","phonemeID":"s"}],"output":{"id":"p"},"targetPhonemeID":"p"}"#
-        let decoder = JSONDecoder()
-        let rule = try decoder.decode(AllophonicRule.self, from: Data(valid.utf8))
-        XCTAssertEqual(rule.conditions, [.immediatelyAfterInSameOnset(phonemeID: "s")])
+    func testBentAndBetMatchFeaturesOfTheImmediateNextSegment() throws {
+        let following = AllophonicRule.Neighbour(direction: .next, domain: .sameSyllable)
+        let rule = AllophonicRule(
+            conditions: [
+                .neighbour(following, matches: .consonantManner(.stop)),
+                .neighbour(following, matches: .nasality(.nasal))
+            ],
+            output: Phone("ɛ̃"),
+            targetPhonemeID: "ɛ"
+        )
+        let phonology = try Phonology(allophonicRules: [rule], phonemes: Self.inventory)
+        let bent = try Syllable(coda: ["n", "t"], nucleus: ["ɛ"], onset: ["b"], stress: .primary)
+        let bet = try Syllable(coda: ["t"], nucleus: ["ɛ"], onset: ["b"], stress: .primary)
+        XCTAssertEqual(try phonology.realize(bent).nucleus, [.realized(Phone("ɛ̃"))])
+        XCTAssertEqual(try phonology.realize(bet).nucleus, [.unmapped])
 
-        let condition = #"{"kind":"firstInOnset"}"#
+        let interveningStop = try Syllable(coda: ["t", "n"], nucleus: ["ɛ"], stress: .primary)
+        let nasalVowel = try Syllable(nucleus: ["ɛ", "nasalVowel"], stress: .primary)
+        let finalVowel = try Syllable(nucleus: ["ɛ"], stress: .primary)
+        XCTAssertEqual(try phonology.realize(interveningStop).nucleus, [.unmapped])
+        XCTAssertEqual(try phonology.realize(nasalVowel).nucleus, [.unmapped, .unmapped])
+        XCTAssertEqual(try phonology.realize(finalVowel).nucleus, [.unmapped])
+    }
+
+    func testConditionsDecodeStrictlyAndRejectDuplicates() throws {
+        let first = #"{"kind":"firstInOnset"}"#
+        let legacy = #"{"kind":"immediatelyAfterInSameOnset","phonemeID":"s"}"#
+        let selector = #"{"direction":"previous","domain":"sameOnset"}"#
+        let id = #"{"kind":"id","value":"s"}"#
+        func neighbour(_ location: String, _ match: String) -> String {
+            #"{"kind":"neighbour","neighbour":\#(location),"matches":\#(match)}"#
+        }
+
+        let canonical = neighbour(selector, id)
         let invalidConditions = [
-            condition + "," + condition,
+            first + "," + first,
+            canonical + "," + canonical,
+            legacy + "," + canonical,
             #"{"kind":"immediatelyAfterInSameOnset"}"#,
             #"{"kind":"inStressedSyllable","phonemeID":"s"}"#,
+            #"{"kind":"firstInOnset","matches":\#(id)}"#,
+            #"{"kind":"neighbour","neighbour":\#(selector)}"#,
+            #"{"kind":"neighbour","matches":\#(id)}"#,
+            #"{"kind":"neighbour","neighbour":\#(selector),"matches":\#(id),"phonemeID":"s"}"#,
+            neighbour(#"{"direction":"next"}"#, id),
+            neighbour(#"{"direction":"previous","domain":"word"}"#, id),
+            neighbour(#"{"direction":"somewhere","domain":"sameOnset"}"#, id),
+            neighbour(#"{"direction":"previous","domain":"sameOnset","distance":2}"#, id),
+            neighbour(selector, #"{"kind":"id","value":"s","typo":1}"#),
+            neighbour(selector, #"{"kind":"nasality","value":"stop"}"#),
+            neighbour(selector, #"{"kind":"consonantManner","value":"nasal"}"#),
+            neighbour(selector, #"{"kind":"unknown","value":"s"}"#),
+            neighbour(selector, #"{"kind":"id"}"#),
             #"{"kind":"typo"}"#
         ]
-        for invalid in invalidConditions {
-            let record = valid.replacingOccurrences(of: #"{"kind":"immediatelyAfterInSameOnset","phonemeID":"s"}"#, with: invalid)
-            XCTAssertThrowsError(try decoder.decode(AllophonicRule.self, from: Data(record.utf8)))
+        try invalidConditions.forEach { conditions in
+            let record = #"{"conditions":[\#(conditions)],"output":{"id":"p"},"targetPhonemeID":"p"}"#
+            XCTAssertThrowsError(try JSONDecoder().decode(AllophonicRule.self, from: Data(record.utf8)), conditions)
         }
+    }
+
+    func testDirectionAndDomainOnRepeatedPhonemeOccurrences() throws {
+        let following = AllophonicRule.Neighbour(direction: .next, domain: .sameOnset)
+        let preceding = AllophonicRule.Neighbour(direction: .previous, domain: .sameSyllable)
+        let aspirated = AllophonicRule(
+            conditions: [.neighbour(following, matches: .id("p"))], output: Phone("pʰ"), targetPhonemeID: "p"
+        )
+        let plain = AllophonicRule(
+            conditions: [.neighbour(preceding, matches: .id("p"))], output: Phone("p"), targetPhonemeID: "p"
+        )
+        let phonology = try Phonology(allophonicRules: [aspirated, plain], phonemes: Self.inventory)
+        let repeated = try Syllable(coda: ["p"], nucleus: ["p"], onset: ["p", "p"], stress: .unannotated)
+        let result = try phonology.realize(repeated)
+
+        XCTAssertEqual(result.onset, [.realized(Phone("pʰ")), .realized(Phone("p"))])
+        XCTAssertEqual(result.nucleus, [.realized(Phone("p"))])
+        XCTAssertEqual(result.coda, [.realized(Phone("p"))])
     }
 
     func testInventoryWithoutRulesPreservesUnmappedOccurrences() throws {
@@ -65,7 +130,8 @@ final class PhonologyTests: XCTestCase {
             conditions: [.firstInOnset, .inStressedSyllable], output: Phone("pʰ"), targetPhonemeID: "p"
         )
         let plain = AllophonicRule(
-            conditions: [.immediatelyAfterInSameOnset(phonemeID: "s")], output: Phone("p"), targetPhonemeID: "p"
+            conditions: [.neighbour(.init(direction: .previous, domain: .sameOnset), matches: .id("s"))],
+            output: Phone("p"), targetPhonemeID: "p"
         )
         let phonology = try Phonology(allophonicRules: [aspirated, plain], phonemes: Self.inventory)
         let pin = try Syllable(coda: ["n"], nucleus: ["ɪ"], onset: ["p"], stress: .primary)
@@ -104,8 +170,11 @@ final class PhonologyTests: XCTestCase {
         XCTAssertThrowsError(try JSONDecoder().decode(Phonology.self, from: Data(record.utf8)))
 
         let badTarget = AllophonicRule(conditions: [.firstInOnset], output: Phone("p"), targetPhonemeID: "absent")
-        let badNeighbor = AllophonicRule(conditions: [.immediatelyAfterInSameOnset(phonemeID: "absent")], output: Phone("p"), targetPhonemeID: "p")
-        for rule in [badTarget, badNeighbor] {
+        let badNeighbour = AllophonicRule(
+            conditions: [.neighbour(.init(direction: .next, domain: .sameSyllable), matches: .id("absent"))],
+            output: Phone("p"), targetPhonemeID: "p"
+        )
+        for rule in [badTarget, badNeighbour] {
             XCTAssertThrowsError(try Phonology(allophonicRules: [rule], phonemes: Self.inventory))
         }
         let phonology = try Phonology(phonemes: Self.inventory)

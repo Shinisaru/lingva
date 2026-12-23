@@ -57,6 +57,18 @@ For an inventory with ID `42` representing /p/, this entry in `allophonicRules` 
 }
 ```
 
+For *spin*, a rule can check whether the immediately preceding phoneme in the onset has inventory ID `s`. Version 2 also accepts the earlier spelling `{"kind":"immediatelyAfterInSameOnset","phonemeID":"s"}`. Saving writes the following condition.
+
+```json
+{
+  "kind": "neighbour",
+  "neighbour": { "direction": "previous", "domain": "sameOnset" },
+  "matches": { "kind": "id", "value": "s" }
+}
+```
+
+`direction` accepts `previous` or `next`. Both occurrences must lie in the selected domain. With `sameSyllable`, adjacency follows onset, nucleus, then coda. The supported tests are `id`, `consonantManner`, and `nasality`. Two conditions with the same selector test the same occurrence. For example, a following nasal stop must satisfy both `consonantManner` with value `stop` and `nasality` with value `nasal`.
+
 In version 1, each language requires `id` and `name`. Omitted `familyName` and `relations` default to an empty string and empty list. Family membership comes from `familyName`. An extra `familyID` key, if present, is ignored and omitted when saving.
 
 `configuration.families` groups entries with the same nonempty `familyName`. Each derived `LanguageFamily` uses that name as its ID and contains its member languages. A one-member family is valid. An empty name leaves a language unassigned. Names are compared as Swift strings, without trimming or case folding. Families are returned sorted by ID, and members retain their order from the configuration. The file stores the entries. Families are derived when requested.

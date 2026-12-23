@@ -2,8 +2,45 @@
 public struct AllophonicRule: Codable, Equatable {
     public enum Condition: Codable, Hashable {
         case firstInOnset
-        case immediatelyAfterInSameOnset(phonemeID: Phoneme.ID)
         case inStressedSyllable
+        case neighbour(Neighbour, matches: PhonemeTest)
+    }
+
+    /// The adjacent occurrence in the given direction. Both occurrences must lie in the domain.
+    public struct Neighbour: Codable, Hashable {
+        public enum Direction: String, Codable, Hashable {
+            case next, previous
+        }
+
+        public enum Domain: String, Codable, Hashable {
+            case sameOnset, sameSyllable
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case direction, domain
+        }
+
+        public let direction: Direction
+        public let domain: Domain
+
+        public init(direction: Direction, domain: Domain) {
+            self.direction = direction
+            self.domain = domain
+        }
+
+        public init(from decoder: Decoder) throws {
+            let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+            self.init(
+                direction: try fields.decode(Direction.self, forKey: .direction),
+                domain: try fields.decode(Domain.self, forKey: .domain)
+            )
+        }
+    }
+
+    public enum PhonemeTest: Codable, Hashable {
+        case consonantManner(Consonant.MannerOfArticulation)
+        case id(Phoneme.ID)
+        case nasality(Phoneme.Nasality)
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -27,7 +64,7 @@ public struct AllophonicRule: Codable, Equatable {
         while !entries.isAtEnd {
             let entry = try entries.superDecoder()
             let condition = try Condition(from: entry)
-            guard conditions.insert(condition).inserted else {
+            if !conditions.insert(condition).inserted {
                 throw DecodingError.dataCorrupted(.init(
                     codingPath: entry.codingPath, debugDescription: "duplicate allophonic condition"
                 ))
@@ -52,53 +89,120 @@ public extension AllophonicRule.Condition {
     init(from decoder: Decoder) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
         let kind = try fields.decode(Kind.self, forKey: .kind)
-        if kind != .immediatelyAfterInSameOnset && fields.contains(.phonemeID) {
-            throw DecodingError.dataCorruptedError(
-                forKey: .phonemeID, in: fields, debugDescription: "unexpected phonemeID for \(kind.rawValue)"
+        func requireOnly(_ payload: Set<CodingKeys>) throws {
+            if let unexpected = fields.allKeys.first(where: { $0 != .kind && !payload.contains($0) }) {
+                throw DecodingError.dataCorruptedError(
+                    forKey: unexpected, in: fields,
+                    debugDescription: "unexpected \(unexpected.stringValue) for \(kind.rawValue)"
+                )
+            }
+        }
+
+        switch kind {
+        case .firstInOnset, .inStressedSyllable:
+            try requireOnly([])
+            self = kind == .firstInOnset ? .firstInOnset : .inStressedSyllable
+        case .immediatelyAfterInSameOnset:
+            try requireOnly([.phonemeID])
+            self = .immediatelyAfterInSameOnset(phonemeID: try fields.decode(Phoneme.ID.self, forKey: .phonemeID))
+        case .neighbour:
+            try requireOnly([.neighbour, .matches])
+            self = .neighbour(
+                try fields.decode(AllophonicRule.Neighbour.self, forKey: .neighbour),
+                matches: try fields.decode(AllophonicRule.PhonemeTest.self, forKey: .matches)
             )
         }
-        switch kind {
-        case .firstInOnset: self = .firstInOnset
-        case .immediatelyAfterInSameOnset:
-            self = .immediatelyAfterInSameOnset(phonemeID: try fields.decode(Phoneme.ID.self, forKey: .phonemeID))
-        case .inStressedSyllable: self = .inStressedSyllable
-        }
+    }
+
+    /// Constructs the equivalent neighbour condition for the original onset rule.
+    static func immediatelyAfterInSameOnset(phonemeID: Phoneme.ID) -> Self {
+        .neighbour(.init(direction: .previous, domain: .sameOnset), matches: .id(phonemeID))
     }
 
     func encode(to encoder: Encoder) throws {
         var fields = encoder.container(keyedBy: CodingKeys.self)
         try fields.encode(kind, forKey: .kind)
-        try fields.encodeIfPresent(referencedPhonemeID, forKey: .phonemeID)
+        switch self {
+        case .firstInOnset, .inStressedSyllable: break
+        case let .neighbour(neighbour, matches: test):
+            try fields.encode(neighbour, forKey: .neighbour)
+            try fields.encode(test, forKey: .matches)
+        }
+    }
+}
+
+public extension AllophonicRule.PhonemeTest {
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+        switch try fields.decode(Kind.self, forKey: .kind) {
+        case .consonantManner:
+            self = .consonantManner(try fields.decode(Consonant.MannerOfArticulation.self, forKey: .value))
+        case .id:
+            self = .id(try fields.decode(Phoneme.ID.self, forKey: .value))
+        case .nasality:
+            self = .nasality(try fields.decode(Phoneme.Nasality.self, forKey: .value))
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        let (kind, value) = encodedFields
+        try fields.encode(kind, forKey: .kind)
+        try fields.encode(value, forKey: .value)
     }
 }
 
 extension AllophonicRule.Condition {
     var referencedPhonemeID: Phoneme.ID? {
         switch self {
-        case .firstInOnset, .inStressedSyllable: nil
-        case .immediatelyAfterInSameOnset(let id): id
+        case let .neighbour(_, matches: .id(id)): id
+        case .firstInOnset, .inStressedSyllable, .neighbour: nil
         }
     }
 }
 
 private extension AllophonicRule.Condition {
     enum CodingKeys: String, CodingKey {
-        case kind, phonemeID
+        case kind, matches, neighbour, phonemeID
     }
 
     enum Kind: String, Codable {
-        case firstInOnset, immediatelyAfterInSameOnset, inStressedSyllable
+        case firstInOnset, immediatelyAfterInSameOnset, inStressedSyllable, neighbour
     }
 
     var kind: Kind {
         switch self {
         case .firstInOnset: .firstInOnset
-        case .immediatelyAfterInSameOnset: .immediatelyAfterInSameOnset
         case .inStressedSyllable: .inStressedSyllable
+        case .neighbour: .neighbour
         }
     }
 
-    var sortKey: (String, String) {
-        (kind.rawValue, referencedPhonemeID ?? "")
+    var sortKey: (String, String, String, String, String) {
+        switch self {
+        case .firstInOnset, .inStressedSyllable:
+            return (kind.rawValue, "", "", "", "")
+        case let .neighbour(neighbour, matches: test):
+            let (testKind, value) = test.encodedFields
+            return (kind.rawValue, neighbour.direction.rawValue, neighbour.domain.rawValue, testKind.rawValue, value)
+        }
+    }
+}
+
+private extension AllophonicRule.PhonemeTest {
+    enum CodingKeys: String, CodingKey {
+        case kind, value
+    }
+
+    enum Kind: String, Codable {
+        case consonantManner, id, nasality
+    }
+
+    var encodedFields: (Kind, String) {
+        switch self {
+        case let .consonantManner(manner): (.consonantManner, manner.rawValue)
+        case let .id(id): (.id, id)
+        case let .nasality(nasality): (.nasality, nasality.rawValue)
+        }
     }
 }
