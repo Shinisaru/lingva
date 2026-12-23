@@ -4,13 +4,13 @@ public struct Language: Codable, Equatable, Identifiable {
     public let id: String
     public let name: String
     public let relations: [LanguageRelation]
-    public let phonemes: Set<Phoneme>
+    public let phonemes: [Phoneme.ID: Phoneme]
 
     public init(id: String, name: String, relations: [LanguageRelation] = [], phonemes: Set<Phoneme> = []) {
         self.id = id
         self.name = name
         self.relations = relations
-        self.phonemes = phonemes
+        self.phonemes = Dictionary(uniqueKeysWithValues: phonemes.map { ($0.id, $0) })
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -24,12 +24,12 @@ public struct Language: Codable, Equatable, Identifiable {
         name = try fields.decode(String.self, forKey: .name)
         relations = try fields.decodeIfPresent([LanguageRelation].self, forKey: .relations) ?? []
 
-        var inventory = Set<Phoneme>()
+        var inventory: [Phoneme.ID: Phoneme] = [:]
         if fields.contains(.phonemes) {
             var entries = try fields.nestedUnkeyedContainer(forKey: .phonemes)
             while !entries.isAtEnd {
                 let phoneme = try entries.decode(Phoneme.self)
-                guard inventory.insert(phoneme).inserted else {
+                guard inventory.updateValue(phoneme, forKey: phoneme.id) == nil else {
                     throw LanguageConfigurationError.duplicatePhoneme(id: phoneme.id)
                 }
             }
@@ -42,7 +42,7 @@ public struct Language: Codable, Equatable, Identifiable {
         try fields.encode(id, forKey: .id)
         try fields.encode(name, forKey: .name)
         try fields.encode(relations, forKey: .relations)
-        try fields.encode(phonemes.sorted { $0.id < $1.id }, forKey: .phonemes)
+        try fields.encode(phonemes.values.sorted { $0.id < $1.id }, forKey: .phonemes)
     }
 }
 

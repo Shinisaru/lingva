@@ -12,6 +12,8 @@ The Product Manager approved the segmental inventory model in D2. Keep tests def
 - [Phoneme](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Phoneme.swift) stores a local ID, one required consonant or vowel description, phonation, nasality and segmental quantity. A phoneme ID carries no spelling or pronunciation requirement.
 - [Language](../../LingvaKit/Sources/LingvaKit/Models/Language/Language.swift) owns the inventory. [LanguageConfiguration](../../LingvaKit/Sources/LingvaKit/Models/Language/LanguageConfiguration.swift) uses the same model for single-language and multi-language files.
 
+- [Syllable](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Syllable.swift) represents one annotated occurrence. Use `validate(in:)` to check its phoneme IDs against a particular language.
+
 ## Coverage and open work
 
-Consonants support simultaneous primary places and secondary articulations. Vowels support an ordered trajectory of qualities. A segment-level quantity of `unmarked` leaves length unspecified. The relative timing of multiple articulations in complex consonants, contextual realization as phones, syllable structure, stress and tone associations remain open for linguistic review.
+Consonants support simultaneous primary places and secondary articulations. Vowels support an ordered trajectory of qualities. A segment-level quantity of `unmarked` leaves length unspecified. The relative timing of multiple articulations in complex consonants, contextual realization as phones, automatic syllabification, stress assignment and tone associations remain open for linguistic review.

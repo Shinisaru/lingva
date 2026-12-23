@@ -10,6 +10,7 @@
 | R4 | Validate the model and its operations against linguistic evidence and software invariants. Use independently specified examples, deterministic tests, and property-based checks where appropriate. Significant architectural changes and external dependencies need explicit justification. |
 | R5 | A configuration file can contain one language or several. Each language record covers one variety and can record relations to other languages. Derive families and their members from the family names in the language records. |
 | R6 | Model each segmental phoneme as either a consonant or a vowel. Store phonation, nasality and segmental quantity directly on the phoneme. Reject malformed phoneme descriptions when loading configuration files. |
+| R7 | Represent an annotated syllable with ordered phoneme IDs, a nonempty nucleus and explicit stress. Allow empty margins, repeated occurrences and consonantal nuclei. Validate references against the language inventory. |
 
 The Product Manager set the delivery order in the [roadmap](roadmap.md). The current phase is the general modeling framework. Review its design before implementation. Define the abstractions against attested linguistic variation and record their coverage limits and assumptions as they are tested.
 
