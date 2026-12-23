@@ -24,8 +24,9 @@ final class LanguageConfigurationTests: XCTestCase {
             XCTAssertEqual(reloaded.entries, [entry])
             XCTAssertEqual(loaded, language)
             XCTAssertEqual(stringID(of: loaded), "variety:01")
-            let stop = try XCTUnwrap(loaded.phonemes.first { $0.id == "42" })
-            let vowel = try XCTUnwrap(loaded.phonemes.first { $0.id == "7" })
+            let stop = try XCTUnwrap(loaded.phonemes["42"])
+            let vowel = try XCTUnwrap(loaded.phonemes["7"])
+            XCTAssertNil(loaded.phonemes["missing"])
             guard case let .consonant(consonant) = stop.kind,
                   case let .vowel(trajectory) = vowel.kind else {
                 return XCTFail("Expected a consonant and a vowel")
@@ -42,6 +43,8 @@ final class LanguageConfigurationTests: XCTestCase {
             let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
             let file = try XCTUnwrap(object as? [String: Any])
             let payload = try XCTUnwrap(file["data"] as? [String: Any])
+            let savedInventory = try XCTUnwrap(payload["phonemes"] as? [[String: Any]])
+            XCTAssertEqual(savedInventory.compactMap { $0["id"] as? String }, ["42", "7"])
             XCTAssertEqual(file["kind"] as? String, "language")
             XCTAssertEqual(payload["familyName"] as? String, "Élanic")
         }

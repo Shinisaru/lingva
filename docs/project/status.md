@@ -12,11 +12,12 @@
 - The Product Manager chose `Language` for the Swift root type. The rename preserves the version 1 JSON format. All eight package tests passed after the rename.
 - The Product Manager updated `LanguageFamily` to contain members and requested one-or-many language files. `LanguageConfiguration` loads and saves both forms and derives families from `familyName`. All 9 XCTest cases passed, including collection round trips, shared and one-member families, and defaults for omitted fields. [Current JSON format](swift-model-proposal.md#implemented-root-and-file-format)
 - Family names now live in configuration entries. All 9 XCTest cases passed after the move, including a round trip that preserves family membership and drops a redundant `familyID` key.
-- Each `Language` now owns a `Set<Phoneme>` keyed by phoneme ID. Configuration loading rejects repeated IDs within one language and defaults an omitted inventory to empty. LingvaKit sources passed Swift type checking. The updated round-trip and duplicate-loading tests await the Product Manager’s requested test run.
+- Each `Language` originally stored its inventory in a `Set<Phoneme>`. Configuration loading rejects repeated IDs within one language and defaults an omitted inventory to empty. LingvaKit sources passed Swift type checking. The updated round-trip and duplicate-loading tests passed in the full package run below.
+- Implemented annotated syllables and ID-keyed phoneme lookup. Existing configuration files retain the sorted inventory array. On 2026-12-24, all 21 LingvaKit XCTest cases passed, including the six syllable tests.
 
 ## Product and delivery assessment
 
-The segmental phoneme model in [D2](architecture.md#decision-register) is implemented. Both kinds have immutable payloads, and decoding validates the required fields, feature values, kind and inventory uniqueness. LingvaKit compiled as a Swift module and all XCTest sources type-checked against it. Test execution remains deferred at the Product Manager’s request.
+The segmental phoneme model in [D2](architecture.md#decision-register) is implemented. Both kinds have immutable payloads, and decoding validates the required fields, feature values, kind and inventory uniqueness. On 2026-12-23, the full LingvaKit package suite passed with 15 XCTest cases and zero failures, including strict phoneme decoding and preservation of vowel target order.
 
 LingvaKit is intended as a general-purpose Swift framework for linguistic modeling. Fictional language generation and the native configuration UI build on it in later milestones. Historical Aldisch and translation proposals remain open. [Approved requirements and open questions](requirements.md)
 
@@ -58,4 +59,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 Review the one-or-many language configuration and derived families as the first discrete package slice. Review each further model concept on its own. The earlier type sketches for units and rules remain exploratory. [Root API and JSON format](swift-model-proposal.md#implemented-root-and-file-format)
 
-Phonology design continues in its own thread. The [phonology handoff](phonology-handoff.md) records the current `Phone` implementation, inventory decisions, and the Product Manager’s test pause.
+Phonology design continues in its own thread. The [phonology handoff](phonology-handoff.md) records the current `Phone` implementation, inventory decisions, and model coverage.

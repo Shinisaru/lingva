@@ -16,6 +16,13 @@ Start at the workspace root, the directory containing both `Lingva.xcodeproj` an
 - Preserve existing behavior unless an approved requirement changes it. Use deterministic fixtures, invariants, and seeded property checks for applicable generation behavior. Require linguistic and software acceptance evidence.
 - Record decisions once in the architecture record, approved scope in requirements, proposed work in the roadmap, and completed work and verification in status.
 
+## Swift declaration order
+
+- Within a type, place nested type declarations first, followed by stored properties, initializers, then methods and computed properties.
+- Order members within each group by access (public, internal, private), then by scope (static before instance), then by mutability where applicable (`let` before `var`). Sort alphabetically by name within each resulting group. Apply the same ordering to methods and computed properties below the initializers.
+- Keep each nested type's body to its declaration, stored properties, enum cases, and any needed initializers. Implement its methods and computed properties in an extension.
+- Start the file with the main type declaration, followed by its extensions. Below those, place supporting non-nested type declarations, then the remaining extensions. Within each group, place public declarations before internal declarations and private declarations last.
+
 ## Delegation
 
 Before proposing or revising a linguistic model, give the project's linguistics specialist the design goal and relevant language examples. The specialist independently identifies the distinctions the model needs, omissions in the proposed scope, counterexamples, and unresolved analyses. The lead reconciles those findings with the design before presenting it to the Product Manager and explains any consequential tradeoffs that need a product decision.
