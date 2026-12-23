@@ -1,48 +1,34 @@
 import Foundation
 
 public struct Language: Codable, Equatable, Identifiable {
-    public let id: String
-    public let name: String
-    public let relations: [LanguageRelation]
-    public let phonemes: [Phoneme.ID: Phoneme]
-
-    public init(id: String, name: String, relations: [LanguageRelation] = [], phonemes: Set<Phoneme> = []) {
-        self.id = id
-        self.name = name
-        self.relations = relations
-        self.phonemes = Dictionary(uniqueKeysWithValues: phonemes.map { ($0.id, $0) })
+    private enum CodingKeys: String, CodingKey {
+        case id, name, phonology, relations
     }
 
-    private enum CodingKeys: String, CodingKey {
-        case id, name, relations, phonemes
+    public let id: String
+    public let name: String
+    public let phonology: Phonology
+    public let relations: [LanguageRelation]
+
+    public init(id: String, name: String, phonology: Phonology, relations: [LanguageRelation] = []) {
+        self.id = id
+        self.name = name
+        self.phonology = phonology
+        self.relations = relations
     }
 
     public init(from decoder: Decoder) throws {
-        let fields = try decoder.container(keyedBy: CodingKeys.self)
-
-        id = try fields.decode(String.self, forKey: .id)
-        name = try fields.decode(String.self, forKey: .name)
-        relations = try fields.decodeIfPresent([LanguageRelation].self, forKey: .relations) ?? []
-
-        var inventory: [Phoneme.ID: Phoneme] = [:]
-        if fields.contains(.phonemes) {
-            var entries = try fields.nestedUnkeyedContainer(forKey: .phonemes)
-            while !entries.isAtEnd {
-                let phoneme = try entries.decode(Phoneme.self)
-                guard inventory.updateValue(phoneme, forKey: phoneme.id) == nil else {
-                    throw LanguageConfigurationError.duplicatePhoneme(id: phoneme.id)
-                }
-            }
-        }
-        phonemes = inventory
+        try self.init(from: decoder, allowingFamilyName: false)
     }
 
-    public func encode(to encoder: Encoder) throws {
-        var fields = encoder.container(keyedBy: CodingKeys.self)
-        try fields.encode(id, forKey: .id)
-        try fields.encode(name, forKey: .name)
-        try fields.encode(relations, forKey: .relations)
-        try fields.encode(phonemes.values.sorted { $0.id < $1.id }, forKey: .phonemes)
+    init(from decoder: Decoder, allowingFamilyName: Bool) throws {
+        let fields = try decoder.strictContainer(
+            keyedBy: CodingKeys.self, allowingAdditionalKeys: allowingFamilyName ? ["familyName"] : []
+        )
+        id = try fields.decode(String.self, forKey: .id)
+        name = try fields.decode(String.self, forKey: .name)
+        phonology = try fields.decode(Phonology.self, forKey: .phonology)
+        relations = try fields.decodeIfPresent([LanguageRelation].self, forKey: .relations) ?? []
     }
 }
 

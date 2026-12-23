@@ -10,10 +10,11 @@ The Product Manager approved the segmental inventory model in D2. Keep tests def
 
 - [Phone](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Phone.swift) wraps a string ID. `Phone("pʰ")` stores the unbracketed transcription.
 - [Phoneme](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Phoneme.swift) stores a local ID, one required consonant or vowel description, phonation, nasality and segmental quantity. A phoneme ID carries no spelling or pronunciation requirement.
-- [Language](../../LingvaKit/Sources/LingvaKit/Models/Language/Language.swift) owns the inventory. [LanguageConfiguration](../../LingvaKit/Sources/LingvaKit/Models/Language/LanguageConfiguration.swift) uses the same model for single-language and multi-language files.
-
+- [Language](../../LingvaKit/Sources/LingvaKit/Models/Language/Language.swift) owns a [Phonology](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Phonology.swift) containing its inventory and allophonic rules. [LanguageConfiguration](../../LingvaKit/Sources/LingvaKit/Models/Language/LanguageConfiguration.swift) uses the same model for single-language and multi-language files.
 - [Syllable](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Syllable.swift) represents one annotated occurrence. Use `validate(in:)` to check its phoneme IDs against a particular language.
+
+A rule maps one local phoneme to one phone when all its conditions hold. Initial conditions cover the first position in an onset, an immediately preceding phoneme in the same onset, and stress. Whole-syllable realization keeps the onset, nucleus and coda positions aligned with their input IDs. Missing stress leaves a stress condition undecided unless another condition already rules out the match.
 
 ## Coverage and open work
 
-Consonants support simultaneous primary places and secondary articulations. Vowels support an ordered trajectory of qualities. A segment-level quantity of `unmarked` leaves length unspecified. The relative timing of multiple articulations in complex consonants, contextual realization as phones, automatic syllabification, stress assignment and tone associations remain open for linguistic review.
+Consonants support simultaneous primary places and secondary articulations. Vowels support an ordered trajectory of qualities. A segment-level quantity of `unmarked` leaves length unspecified. The relative timing of multiple articulations in complex consonants, automatic syllabification, stress assignment and tone associations remain open for linguistic review.

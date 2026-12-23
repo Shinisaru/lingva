@@ -12,16 +12,48 @@ Use the configuration methods to round-trip family names. `Language.load(from:)`
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "kind": "language",
   "data": {
     "id": "river-variety",
     "name": "River Variety",
     "familyName": "River Family",
+    "phonology": {
+      "allophonicRules": [],
+      "phonemes": {
+        "42": {
+          "id": "42",
+          "kind": {
+            "consonant": {
+              "manner": "stop",
+              "primaryPlaces": ["bilabial"],
+              "secondaryArticulations": [],
+              "airstream": "pulmonicEgressive",
+              "aspiration": "unaspirated"
+            }
+          },
+          "phonation": "voiceless",
+          "nasality": "oral",
+          "quantity": "unmarked"
+        }
+      }
+    },
     "relations": [
       { "kind": "descendsFrom", "targetLanguageID": "older-variety" }
     ]
   }
+}
+```
+
+Version 2 requires a `phonology` object on each language. Its `phonemes` dictionary uses local IDs as keys, and each record carries the matching `id`. Its `allophonicRules` array refers to IDs from that dictionary. Every language requires at least one phoneme. A rule list may be empty. Loading version 1 converts a nonempty top-level phoneme array into this dictionary and starts with an empty rule list. An absent or empty version 1 inventory fails validation. Saving always writes version 2.
+
+For an inventory with ID `42` representing /p/, this entry in `allophonicRules` produces [pʰ] at the start of a stressed onset. Every listed condition must hold.
+
+```json
+{
+  "conditions": [{ "kind": "firstInOnset" }, { "kind": "inStressedSyllable" }],
+  "output": { "id": "pʰ" },
+  "targetPhonemeID": "42"
 }
 ```
 

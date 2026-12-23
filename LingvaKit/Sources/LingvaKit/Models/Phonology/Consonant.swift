@@ -49,7 +49,7 @@ public struct Consonant: Codable, Equatable {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
         manner = try fields.decode(MannerOfArticulation.self, forKey: .manner)
         primaryPlaces = try Self.decodeSet(PlaceOfArticulation.self, forKey: .primaryPlaces, in: fields)
-        guard !primaryPlaces.isEmpty else {
+        if primaryPlaces.isEmpty {
             throw DecodingError.dataCorruptedError(
                 forKey: .primaryPlaces, in: fields, debugDescription: "a consonant must have at least one primary place"
             )

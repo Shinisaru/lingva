@@ -2,51 +2,26 @@ import Foundation
 
 public struct LanguageConfiguration {
     public struct Entry: Codable, Equatable {
-        public let language: Language
         public let familyName: String
+        public let language: Language
+        private static let familyNameKey = FieldName(stringValue: "familyName")
 
         public init(language: Language, familyName: String = "") {
-            self.language = language
             self.familyName = familyName
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case familyName
+            self.language = language
         }
 
         public init(from decoder: Decoder) throws {
-            language = try Language(from: decoder)
-            let fields = try decoder.container(keyedBy: CodingKeys.self)
-            familyName = try fields.decodeIfPresent(String.self, forKey: .familyName) ?? ""
+            language = try Language(from: decoder, allowingFamilyName: true)
+            let fields = try decoder.container(keyedBy: FieldName.self)
+            familyName = try fields.decodeIfPresent(String.self, forKey: Self.familyNameKey) ?? ""
         }
-
-        public func encode(to encoder: Encoder) throws {
-            try language.encode(to: encoder)
-            var fields = encoder.container(keyedBy: CodingKeys.self)
-            try fields.encode(familyName, forKey: .familyName)
-        }
-    }
-
-    private enum Kind: String {
-        case language
-        case languages
-    }
-
-    private struct Header: Decodable {
-        let schemaVersion: Int
-        let kind: String
-    }
-
-    private struct File<Payload: Codable>: Codable {
-        let schemaVersion: Int
-        let kind: String
-        let data: Payload
     }
 
     public let entries: [Entry]
 
     public init(entries: [Entry]) throws {
-        guard !entries.isEmpty else {
+        if entries.isEmpty {
             throw LanguageConfigurationError.emptyConfiguration
         }
         self.entries = entries
@@ -56,8 +31,15 @@ public struct LanguageConfiguration {
         try self.init(entries: languages.map { Entry(language: $0) })
     }
 
-    public var languages: [Language] {
-        entries.map(\.language)
+    public static func load(from url: URL) throws -> LanguageConfiguration {
+        let bytes = try Data(contentsOf: url)
+        let decoder = JSONDecoder()
+        let header = try decoder.decode(ConfigurationHeader.self, from: bytes)
+        if header.schemaVersion == ConfigurationFile.currentVersion {
+            try ConfigurationKeyValidator.validate(in: bytes)
+        }
+        let file = try decoder.decode(ConfigurationFile.self, from: bytes)
+        return try LanguageConfiguration(entries: file.entries)
     }
 
     public var families: [LanguageFamily] {
@@ -68,45 +50,120 @@ public struct LanguageConfiguration {
         }.sorted { $0.id < $1.id }
     }
 
-    private static let schemaVersion = 1
-
-    public static func load(from url: URL) throws -> LanguageConfiguration {
-        let bytes = try Data(contentsOf: url)
-        let decoder = JSONDecoder()
-        let header = try decoder.decode(Header.self, from: bytes)
-
-        guard header.schemaVersion == schemaVersion else {
-            throw LanguageConfigurationError.unsupportedVersion(header.schemaVersion)
-        }
-        guard let kind = Kind(rawValue: header.kind) else {
-            throw LanguageConfigurationError.unexpectedKind(
-                expected: "language or languages",
-                actual: header.kind
-            )
-        }
-
-        switch kind {
-        case .language:
-            let file = try decoder.decode(File<Entry>.self, from: bytes)
-            return try LanguageConfiguration(entries: [file.data])
-        case .languages:
-            let file = try decoder.decode(File<[Entry]>.self, from: bytes)
-            return try LanguageConfiguration(entries: file.data)
-        }
+    public var languages: [Language] {
+        entries.map(\.language)
     }
 
     public func save(to url: URL) throws {
-        if entries.count == 1, let entry = entries.first {
-            try Self.save(entry, kind: .language, to: url)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try encoder.encode(ConfigurationFile(entries: entries)).write(to: url, options: .atomic)
+    }
+}
+
+public extension LanguageConfiguration.Entry {
+    func encode(to encoder: Encoder) throws {
+        try language.encode(to: encoder)
+        var fields = encoder.container(keyedBy: FieldName.self)
+        try fields.encode(familyName, forKey: Self.familyNameKey)
+    }
+}
+
+private struct ConfigurationFile: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case data, kind, schemaVersion
+    }
+
+    private enum Kind: String, Codable {
+        case language, languages
+    }
+
+    static let currentVersion = 2
+    let entries: [LanguageConfiguration.Entry]
+
+    init(entries: [LanguageConfiguration.Entry]) {
+        self.entries = entries
+    }
+
+    init(from decoder: Decoder) throws {
+        let header = try decoder.container(keyedBy: CodingKeys.self)
+        let version = try header.decode(Int.self, forKey: .schemaVersion)
+        guard version == 1 || version == Self.currentVersion else {
+            throw LanguageConfigurationError.unsupportedVersion(version)
+        }
+        let rawKind = try header.decode(String.self, forKey: .kind)
+        guard let kind = Kind(rawValue: rawKind) else {
+            throw LanguageConfigurationError.unexpectedKind(expected: "language or languages", actual: rawKind)
+        }
+
+        if version == 1 {
+            entries = try Self.decodeEntries(LegacyEntry.self, kind: kind, from: header).map(\.entry)
         } else {
-            try Self.save(entries, kind: .languages, to: url)
+            let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+            entries = try Self.decodeEntries(LanguageConfiguration.Entry.self, kind: kind, from: fields)
         }
     }
 
-    private static func save<Payload: Codable>(_ payload: Payload, kind: Kind, to url: URL) throws {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        let file = File(schemaVersion: schemaVersion, kind: kind.rawValue, data: payload)
-        try encoder.encode(file).write(to: url, options: .atomic)
+    func encode(to encoder: Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        try fields.encode(Self.currentVersion, forKey: .schemaVersion)
+        if entries.count == 1, let entry = entries.first {
+            try fields.encode(Kind.language, forKey: .kind)
+            try fields.encode(entry, forKey: .data)
+        } else {
+            try fields.encode(Kind.languages, forKey: .kind)
+            try fields.encode(entries, forKey: .data)
+        }
+    }
+
+    private static func decodeEntries<Entry: Decodable>(
+        _ type: Entry.Type, kind: Kind, from fields: KeyedDecodingContainer<CodingKeys>
+    ) throws -> [Entry] {
+        switch kind {
+        case .language: [try fields.decode(type, forKey: .data)]
+        case .languages: try fields.decode([Entry].self, forKey: .data)
+        }
+    }
+}
+
+private struct ConfigurationHeader: Decodable {
+    let schemaVersion: Int
+}
+
+/// Version 1 placed an optional array of full phoneme descriptions on the language itself.
+private struct LegacyEntry: Decodable {
+    private enum CodingKeys: String, CodingKey {
+        case familyName, id, name, phonemes, phonology, relations
+    }
+
+    let entry: LanguageConfiguration.Entry
+
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        if fields.contains(.phonology) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .phonology, in: fields, debugDescription: "phonology requires configuration schema version 2"
+            )
+        }
+
+        var inventory: [Phoneme.ID: Phoneme] = [:]
+        if fields.contains(.phonemes) {
+            var values = try fields.nestedUnkeyedContainer(forKey: .phonemes)
+            while !values.isAtEnd {
+                let phoneme = try values.decode(Phoneme.self)
+                guard inventory.updateValue(phoneme, forKey: phoneme.id) == nil else {
+                    throw LanguageConfigurationError.duplicatePhoneme(id: phoneme.id)
+                }
+            }
+        }
+        let language = try Language(
+            id: fields.decode(String.self, forKey: .id),
+            name: fields.decode(String.self, forKey: .name),
+            phonology: Phonology(phonemes: inventory),
+            relations: fields.decodeIfPresent([LanguageRelation].self, forKey: .relations) ?? []
+        )
+        entry = try LanguageConfiguration.Entry(
+            language: language, familyName: fields.decodeIfPresent(String.self, forKey: .familyName) ?? ""
+        )
     }
 }
