@@ -16,6 +16,8 @@
 
 ## Product and delivery assessment
 
+The segmental phoneme model in [D2](architecture.md#decision-register) is implemented. Both kinds have immutable payloads, and decoding validates the required fields, feature values, kind and inventory uniqueness. LingvaKit compiled as a Swift module and all XCTest sources type-checked against it. Test execution remains deferred at the Product Manager’s request.
+
 LingvaKit is intended as a general-purpose Swift framework for linguistic modeling. Fictional language generation and the native configuration UI build on it in later milestones. Historical Aldisch and translation proposals remain open. [Approved requirements and open questions](requirements.md)
 
 The working project is a prototype. LingvaKit contains partial sound models, an orthographic reverse lookup, and regression tests for the initializer and lookup and for phoneme equality. It has no word or sentence generator or approved language profile. The native SwiftUI shell builds and awaits package integration. The working models diverge from historical proposals around phoneme identity, transcription, and public orthography details. [Architecture, discrepancies, and decision register](architecture.md)
