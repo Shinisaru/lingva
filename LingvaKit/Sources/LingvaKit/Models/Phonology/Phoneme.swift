@@ -1,8 +1,52 @@
-public struct Phoneme: Codable, Hashable, Identifiable {
-    public let id: String
+import Foundation
 
-    public init(id: String) {
+public struct Phoneme: Codable, Hashable, Identifiable {
+    public enum Kind: Codable, Equatable {
+        case consonant(Consonant)
+        case vowel(Vowel)
+    }
+
+    public enum Nasality: String, Codable {
+        case oral, nasal
+    }
+
+    public enum Phonation: String, Codable {
+        case voiceless, modal, breathy, creaky
+    }
+
+    public enum SegmentalQuantity: String, Codable {
+        /// The inventory makes no length assertion about this segment.
+        case unmarked
+        case short, long, overlong
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, kind, phonation, nasality, quantity
+    }
+
+    public let id: String
+    public let kind: Kind
+    public let phonation: Phonation
+    public let nasality: Nasality
+    public let quantity: SegmentalQuantity
+
+    public init(id: String, kind: Kind, phonation: Phonation, nasality: Nasality, quantity: SegmentalQuantity) {
         self.id = id
+        self.kind = kind
+        self.phonation = phonation
+        self.nasality = nasality
+        self.quantity = quantity
+    }
+
+    public init(from decoder: Decoder) throws {
+        let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+        self.init(
+            id: try fields.decode(String.self, forKey: .id),
+            kind: try fields.decode(Kind.self, forKey: .kind),
+            phonation: try fields.decode(Phonation.self, forKey: .phonation),
+            nasality: try fields.decode(Nasality.self, forKey: .nasality),
+            quantity: try fields.decode(SegmentalQuantity.self, forKey: .quantity)
+        )
     }
 
     public static func == (lhs: Phoneme, rhs: Phoneme) -> Bool {
@@ -14,76 +58,34 @@ public struct Phoneme: Codable, Hashable, Identifiable {
     }
 }
 
-//extension Phoneme {
-//    public enum Glottalization: String, LngUnit {
-//        case ejective, none, stop
-//    }
-//
-//    public enum Length: String, LngUnit {
-//        case long, overlong, short
-//    }
-//
-//    public enum Phonation: String, LngUnit {
-//        case breathy, creaky, modal, voiceless
-//    }
+public extension Phoneme.Kind {
+    private enum CodingKeys: String, CodingKey {
+        case consonant, vowel
+    }
 
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+        guard fields.allKeys.count == 1, let key = fields.allKeys.first else {
+            throw DecodingError.dataCorrupted(.init(
+                codingPath: decoder.codingPath,
+                debugDescription: "phoneme kind must contain exactly one of consonant or vowel"
+            ))
+        }
+        switch key {
+        case .consonant:
+            self = .consonant(try fields.decode(Consonant.self, forKey: key))
+        case .vowel:
+            self = .vowel(try fields.decode(Vowel.self, forKey: key))
+        }
+    }
 
-//    public let glottalization: Glottalization
-//    public let length: Length
-//    public let phonation: Phonation
-//    public let symbol: String // IPA symbol
-//
-//    public internal(set) var allaphones: [Phone] = []
-//
-//    // internal by design
-//    init(glottalization: Glottalization, length: Length, phonation: Phonation, symbol: String) {
-//        self.glottalization = glottalization
-//        self.id = "/\(symbol)/"
-//        self.length = length
-//        self.phonation = phonation
-//        self.symbol = symbol
-//    }
-//
-//    @discardableResult
-//    public func allaphone(_ phone: Phone) -> Self {
-//        allaphones.append(phone)
-//        return self
-//    }
-//public final class Consonant: Phoneme {
-//    public enum Manner: String, Codable, Hashable {
-//        case affricate, approximant, fricative, nasal, nasalized, plosive, trill
-//    }
-//
-//    public enum Placing: String, Codable, Hashable {
-//        case alveolar, bilabial, dental, glottal, labiodental, palatal, postalveolar, uvular, velar
-//    }
-//
-//    public let manner: Manner
-//    public let placing: Placing
-//
-//    public init(
-//        _ symbol: String,
-//        manner: Manner,
-//        placing: Placing,
-//        glottalization: Glottalization = .none,
-//        length: Length = .short,
-//        phonation: Phonation = .modal
-//    ) {
-//        self.manner = manner
-//        self.placing = placing
-//        self.symbol = symbol
-//        self.voiced = voiced
-//    }
-//}
-//
-//public struct Vowel: Phoneme {
-//    public enum Backness: String, Codable, Hashable {
-//        case back, central, front
-//    }
-//
-//    public enum Height: String, Codable, Hashable {
-//        case high, low, mid
-//    }
-//
-//
-//}
+    func encode(to encoder: Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        switch self {
+        case .consonant(let consonant):
+            try fields.encode(consonant, forKey: .consonant)
+        case .vowel(let vowel):
+            try fields.encode(vowel, forKey: .vowel)
+        }
+    }
+}

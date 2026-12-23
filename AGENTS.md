@@ -18,4 +18,6 @@ Start at the workspace root, the directory containing both `Lingva.xcodeproj` an
 
 ## Delegation
 
+Before proposing or revising a linguistic model, give the project's linguistics specialist the design goal and relevant language examples. The specialist independently identifies the distinctions the model needs, omissions in the proposed scope, counterexamples, and unresolved analyses. The lead reconciles those findings with the design before presenting it to the Product Manager and explains any consequential tradeoffs that need a product decision.
+
 Delegate substantive independent investigations or scoped work to native Codex subagents when there are separable tasks. Use the role instructions in [the project agent definitions](.codex/agents/). In clients that expose only built-in workers, pass the matching role instructions in the assignment. The lead supplies scope, ownership, approval state, and expected evidence, then reconciles findings and runs final validation. Keep reviews independent of implementation and use only the workers the task warrants.

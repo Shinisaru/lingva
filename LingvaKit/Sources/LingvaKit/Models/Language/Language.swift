@@ -1,12 +1,5 @@
 import Foundation
 
-private struct DuplicatePhonemeError: LocalizedError, CustomStringConvertible {
-    let id: String
-
-    var description: String { "duplicate phoneme with id `\(id)`" }
-    var errorDescription: String? { description }
-}
-
 public struct Language: Codable, Equatable, Identifiable {
     public let id: String
     public let name: String
@@ -37,7 +30,7 @@ public struct Language: Codable, Equatable, Identifiable {
             while !entries.isAtEnd {
                 let phoneme = try entries.decode(Phoneme.self)
                 guard inventory.insert(phoneme).inserted else {
-                    throw DuplicatePhonemeError(id: phoneme.id)
+                    throw LanguageConfigurationError.duplicatePhoneme(id: phoneme.id)
                 }
             }
         }

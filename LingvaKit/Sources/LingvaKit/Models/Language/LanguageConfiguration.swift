@@ -1,14 +1,6 @@
 import Foundation
 
-public enum LanguageConfigurationError: Error, Equatable {
-    case unsupportedVersion(Int)
-    case unexpectedKind(expected: String, actual: String)
-    case emptyConfiguration
-    case expectedSingleLanguage(actual: Int)
-}
-
 public struct LanguageConfiguration {
-    /// A language and the family name associated with it in this configuration.
     public struct Entry: Codable, Equatable {
         public let language: Language
         public let familyName: String
@@ -33,6 +25,22 @@ public struct LanguageConfiguration {
             var fields = encoder.container(keyedBy: CodingKeys.self)
             try fields.encode(familyName, forKey: .familyName)
         }
+    }
+
+    private enum Kind: String {
+        case language
+        case languages
+    }
+
+    private struct Header: Decodable {
+        let schemaVersion: Int
+        let kind: String
+    }
+
+    private struct File<Payload: Codable>: Codable {
+        let schemaVersion: Int
+        let kind: String
+        let data: Payload
     }
 
     public let entries: [Entry]
@@ -60,23 +68,7 @@ public struct LanguageConfiguration {
         }.sorted { $0.id < $1.id }
     }
 
-    private enum Kind: String {
-        case language
-        case languages
-    }
-
     private static let schemaVersion = 1
-
-    private struct Header: Decodable {
-        let schemaVersion: Int
-        let kind: String
-    }
-
-    private struct File<Payload: Codable>: Codable {
-        let schemaVersion: Int
-        let kind: String
-        let data: Payload
-    }
 
     public static func load(from url: URL) throws -> LanguageConfiguration {
         let bytes = try Data(contentsOf: url)

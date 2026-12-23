@@ -11,7 +11,7 @@ final class LanguageConfigurationTests: XCTestCase {
                 LanguageRelation(kind: .descendsFrom, targetLanguageID: "ancestor:01"),
                 LanguageRelation(kind: .dialectOf, targetLanguageID: "variety:02")
             ],
-            phonemes: [Phoneme(id: "42"), Phoneme(id: "p")]
+            phonemes: [PhonemeFixture.consonant(id: "42"), PhonemeFixture.vowel(id: "7")]
         )
         let entry = LanguageConfiguration.Entry(language: language, familyName: "Élanic")
         let configuration = try LanguageConfiguration(entries: [entry])
@@ -24,6 +24,20 @@ final class LanguageConfigurationTests: XCTestCase {
             XCTAssertEqual(reloaded.entries, [entry])
             XCTAssertEqual(loaded, language)
             XCTAssertEqual(stringID(of: loaded), "variety:01")
+            let stop = try XCTUnwrap(loaded.phonemes.first { $0.id == "42" })
+            let vowel = try XCTUnwrap(loaded.phonemes.first { $0.id == "7" })
+            guard case let .consonant(consonant) = stop.kind,
+                  case let .vowel(trajectory) = vowel.kind else {
+                return XCTFail("Expected a consonant and a vowel")
+            }
+            XCTAssertEqual(consonant.primaryPlaces, [.bilabial, .velar])
+            XCTAssertEqual(consonant.manner, .stop)
+            XCTAssertEqual(stop.phonation, .voiceless)
+            XCTAssertEqual(trajectory.initialQuality.rounding, .unrounded)
+            XCTAssertEqual(trajectory.subsequentQualities.map(\.rounding), [.rounded])
+            XCTAssertEqual(vowel.phonation, .creaky)
+            XCTAssertEqual(vowel.nasality, .nasal)
+            XCTAssertEqual(vowel.quantity, .long)
 
             let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
             let file = try XCTUnwrap(object as? [String: Any])
@@ -105,16 +119,19 @@ final class LanguageConfigurationTests: XCTestCase {
     }
 
     func testLoadingRejectsDuplicatePhonemeIDs() throws {
+        let phonemes = [PhonemeFixture.consonant(id: "42"), PhonemeFixture.vowel(id: "42")]
+        let encoded = try JSONEncoder().encode(phonemes)
         try withConfigurationURL { url in
             try Data("""
                 {
                   "schemaVersion": 1,
                   "kind": "language",
-                  "data": { "id": "a", "name": "A", "phonemes": [{"id":"42"}, {"id":"42"}] }
+                  "data": { "id": "a", "name": "A", "phonemes": \(String(decoding: encoded, as: UTF8.self)) }
                 }
                 """.utf8).write(to: url)
 
             XCTAssertThrowsError(try Language.load(from: url)) { error in
+                XCTAssertEqual(error as? LanguageConfigurationError, .duplicatePhoneme(id: "42"))
                 XCTAssertEqual(error.localizedDescription, "duplicate phoneme with id `42`")
             }
         }

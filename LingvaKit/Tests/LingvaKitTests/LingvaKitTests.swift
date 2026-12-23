@@ -3,8 +3,11 @@ import LingvaKit
 
 final class LingvaKitTests: XCTestCase {
     func testPhonemeEqualityUsesID() {
-        XCTAssertEqual(Phoneme(id: "first"), Phoneme(id: "first"))
-        XCTAssertNotEqual(Phoneme(id: "first"), Phoneme(id: "second"))
+        let consonant = PhonemeFixture.consonant(id: "first")
+        let vowel = PhonemeFixture.vowel(id: "first")
+        XCTAssertEqual(consonant, vowel)
+        XCTAssertEqual(Set([consonant, vowel]).count, 1)
+        XCTAssertNotEqual(consonant, PhonemeFixture.consonant(id: "second"))
     }
 
     func testOrthographyRuleInitializerSupportsReverseLookup() {
