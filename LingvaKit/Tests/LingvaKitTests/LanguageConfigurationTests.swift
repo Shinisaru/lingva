@@ -79,6 +79,55 @@ final class LanguageConfigurationTests: XCTestCase {
         }
     }
 
+    func testNeighbourConditionsLoadAndSaveInCanonicalForm() throws {
+        let phonemes = try JSONEncoder().encode(["stop": PhonemeFixture.consonant(id: "stop")])
+        let inventory = String(decoding: phonemes, as: UTF8.self)
+        let selector = #"{"direction":"previous","domain":"sameOnset"}"#
+        let record = #"""
+            {"schemaVersion":2,"kind":"language","data":{"id":"a","name":"A","phonology":{
+                "phonemes":\#(inventory),
+                "allophonicRules":[{"targetPhonemeID":"stop","output":{"id":"p"},"conditions":[
+                    {"kind":"immediatelyAfterInSameOnset","phonemeID":"stop"},
+                    {"kind":"neighbour","neighbour":\#(selector),"matches":{"kind":"nasality","value":"oral"}},
+                    {"kind":"neighbour","neighbour":\#(selector),"matches":{"kind":"consonantManner","value":"stop"}}
+                ]}]
+            }}}
+            """#
+        let previous = AllophonicRule.Neighbour(direction: .previous, domain: .sameOnset)
+        let expected = AllophonicRule(
+            conditions: [
+                .neighbour(previous, matches: .consonantManner(.stop)),
+                .neighbour(previous, matches: .id("stop")),
+                .neighbour(previous, matches: .nasality(.oral))
+            ],
+            output: Phone("p"),
+            targetPhonemeID: "stop"
+        )
+
+        try withConfigurationURL { url in
+            try Data(record.utf8).write(to: url)
+            let loaded = try Language.load(from: url)
+            XCTAssertEqual(loaded.phonology.allophonicRules, [expected])
+
+            try loaded.save(to: url)
+            let canonical = try Data(contentsOf: url)
+            XCTAssertFalse(String(decoding: canonical, as: UTF8.self).contains("immediatelyAfterInSameOnset"))
+            let reloaded = try Language.load(from: url)
+            XCTAssertEqual(reloaded.phonology.allophonicRules, [expected])
+            try reloaded.save(to: url)
+            XCTAssertEqual(try Data(contentsOf: url), canonical)
+
+            let missingID = #"{"kind":"neighbour","neighbour":\#(selector),"matches":{"kind":"id","value":"absent"}}"#
+            let invalid = record.replacingOccurrences(
+                of: #"{"kind":"immediatelyAfterInSameOnset","phonemeID":"stop"}"#, with: missingID
+            )
+            try Data(invalid.utf8).write(to: url)
+            XCTAssertThrowsError(try Language.load(from: url)) { error in
+                XCTAssertEqual(error as? LanguageConfigurationError, .unknownRulePhoneme(id: "absent"))
+            }
+        }
+    }
+
     func testRejectsEmptyConfiguration() throws {
         XCTAssertThrowsError(try LanguageConfiguration(languages: [])) { error in
             XCTAssertEqual(error as? LanguageConfigurationError, .emptyConfiguration)

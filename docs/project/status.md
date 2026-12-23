@@ -17,6 +17,8 @@
 
 ## Product and delivery assessment
 
+On 2026-12-24, all 35 LingvaKit XCTest cases passed after adding neighbour conditions. Coverage includes *pin/spin*, *bent/bet*, onset and syllable boundaries, strict condition decoding, and loading and re-saving the earlier onset condition.
+
 `Language.phonology` owns the phoneme dictionary and allophonic rules. Every language now requires explicit phonology with at least one phoneme. Version 2 saves this nested structure. The version 1 reader preserves local inventory entries and family membership. On 2026-12-24, all 32 LingvaKit XCTest cases passed with zero failures, including whole-syllable realization, strict inventory validation, and version 1 migration.
 
 The segmental phoneme model in [D2](architecture.md#decision-register) is implemented. Both kinds have immutable payloads, and decoding validates the required fields, feature values, kind and inventory uniqueness. On 2026-12-23, the full LingvaKit package suite passed with 15 XCTest cases and zero failures, including strict phoneme decoding and preservation of vowel target order.

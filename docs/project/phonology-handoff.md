@@ -13,7 +13,7 @@ The Product Manager approved the segmental inventory model in D2. Keep tests def
 - [Language](../../LingvaKit/Sources/LingvaKit/Models/Language/Language.swift) owns a [Phonology](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Phonology.swift) containing its inventory and allophonic rules. [LanguageConfiguration](../../LingvaKit/Sources/LingvaKit/Models/Language/LanguageConfiguration.swift) uses the same model for single-language and multi-language files.
 - [Syllable](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Syllable.swift) represents one annotated occurrence. Use `validate(in:)` to check its phoneme IDs against a particular language.
 
-A rule maps one local phoneme to one phone when all its conditions hold. Initial conditions cover the first position in an onset, an immediately preceding phoneme in the same onset, and stress. Whole-syllable realization keeps the onset, nucleus and coda positions aligned with their input IDs. Missing stress leaves a stress condition undecided unless another condition already rules out the match.
+A rule maps one local phoneme to one phone when all its conditions hold. Conditions cover onset-initial position, stress, and tests on the immediately preceding or following phoneme in the same onset or syllable. The [configuration examples](swift-model-proposal.md#implemented-root-and-file-format) show the neighbour selector and its supported tests. Whole-syllable realization keeps the onset, nucleus and coda positions aligned with their input IDs. Missing stress leaves a stress condition undecided unless another condition already rules out the match.
 
 ## Coverage and open work
 
