@@ -1,7 +1,7 @@
 import Foundation
 
 /// JSONDecoder exposes only one value per key. Inspect the original, syntax-checked JSON
-/// so repeated keys cannot silently discard entries from a hand-authored inventory.
+/// so repeated keys cannot silently discard configuration values.
 enum ConfigurationKeyValidator {
     private struct Container {
         let scope: Scope
@@ -14,13 +14,8 @@ enum ConfigurationKeyValidator {
         case document, entries, entry, inventory, other, phonology
     }
 
-    static func validate(in bytes: Data) throws {
-        // UTF-16/32 JSON necessarily contains zero bytes in its structural characters.
-        // An actual zero byte is never legal in UTF-8 JSON, even in a string.
-        if bytes.contains(0) {
-            throw invalid("this configuration requires UTF-8 JSON")
-        }
-
+    static func validate(in data: Data, version: Int) throws {
+        let bytes = try utf8Bytes(in: data, version: version)
         var containers: [Container] = []
         var stringStart: Data.Index?
         var escaped = false
@@ -57,13 +52,11 @@ enum ConfigurationKeyValidator {
                 guard let lastString, let container = containers.indices.last else { return }
                 let key = try decodeKey(in: bytes[lastString])
                 if !containers[container].keys.insert(key).inserted {
-                    if containers[container].scope == .inventory {
-                        throw LanguageConfigurationError.duplicatePhoneme(id: key)
-                    }
+                    let reason = containers[container].scope == .inventory
+                        ? LanguageConfigurationError.duplicatePhoneme(id: key).message : "duplicate configuration field `\(key)`"
                     let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
                     throw LanguageConfigurationError.invalidField(
-                        languageID: languageID(in: bytes, at: path), path: path,
-                        reason: "duplicate configuration field `\(key)`"
+                        languageID: languageID(in: bytes, at: path), path: path, reason: reason
                     )
                 }
                 containers[container].member = key
@@ -111,5 +104,21 @@ enum ConfigurationKeyValidator {
         guard let entries = root["data"] as? [[String: Any]], let token = path.dropFirst().first,
               let index = Int(token), entries.indices.contains(index) else { return nil }
         return entries[index]["id"] as? String
+    }
+
+    /// Version 1 was decoded directly by JSONDecoder, which also accepts UTF-16 and UTF-32.
+    /// Transcode the original text so duplicate keys and their escape sequences survive inspection.
+    private static func utf8Bytes(in data: Data, version: Int) throws -> Data {
+        guard data.contains(0) else { return data }
+        guard version == 1, data.count >= 4 else { throw invalid("this configuration requires UTF-8 JSON") }
+        let encoding: String.Encoding
+        switch (data[0], data[1], data[2], data[3]) {
+        case (0, 0, _, _): encoding = .utf32BigEndian
+        case (_, _, 0, 0): encoding = .utf32LittleEndian
+        case (0, _, _, _), (0xFE, 0xFF, _, _): encoding = .utf16BigEndian
+        default: encoding = .utf16LittleEndian
+        }
+        guard let text = String(data: data, encoding: encoding) else { throw invalid("invalid configuration encoding") }
+        return Data(text.utf8)
     }
 }

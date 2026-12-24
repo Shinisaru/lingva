@@ -28,6 +28,15 @@ public struct LanguageConfiguration {
         if entries.isEmpty {
             throw LanguageConfigurationError.emptyConfiguration
         }
+        var ids: Set<Language.ID> = []
+        try entries.enumerated().forEach { index, entry in
+            let id = entry.language.id
+            if !ids.insert(id).inserted {
+                throw LanguageConfigurationError.invalidField(
+                    languageID: id, path: ["data", String(index), "id"], reason: "duplicate language with id `\(id)`"
+                )
+            }
+        }
         self.entries = entries
     }
 
@@ -41,8 +50,8 @@ public struct LanguageConfiguration {
         do {
             let header = try decoder.decode(ConfigurationHeader.self, from: bytes)
             decoder.userInfo[.languageConfigurationVersion] = header.schemaVersion
-            if (2...ConfigurationFile.currentVersion).contains(header.schemaVersion) {
-                try ConfigurationKeyValidator.validate(in: bytes)
+            if (1...ConfigurationFile.currentVersion).contains(header.schemaVersion) {
+                try ConfigurationKeyValidator.validate(in: bytes, version: header.schemaVersion)
             }
             let file = try decoder.decode(ConfigurationFile.self, from: bytes)
             return try LanguageConfiguration(entries: file.entries)
@@ -184,9 +193,13 @@ private struct VersionOneEntry: Decodable {
                 forKey: .phonemes, in: fields, debugDescription: LanguageConfigurationError.emptyPhonemeInventory.message
             )
         }
-        let inventory = try phonemes.reduce(into: [Phoneme.ID: Phoneme]()) { inventory, phoneme in
+        let inventory = try phonemes.enumerated().reduce(into: [Phoneme.ID: Phoneme]()) { inventory, item in
+            let (index, phoneme) = item
             if inventory.updateValue(phoneme, forKey: phoneme.id) != nil {
-                throw LanguageConfigurationError.duplicatePhoneme(id: phoneme.id)
+                throw DecodingError.dataCorrupted(.init(
+                    codingPath: fields.codingPath + [CodingKeys.phonemes, FieldName(intValue: index), CodingKeys.id],
+                    debugDescription: LanguageConfigurationError.duplicatePhoneme(id: phoneme.id).message
+                ))
             }
         }
         let language = try Language(
