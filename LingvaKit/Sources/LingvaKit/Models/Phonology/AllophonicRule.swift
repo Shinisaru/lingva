@@ -39,6 +39,8 @@ public struct AllophonicRule: Codable, Hashable {
 
     public enum PhonemeTest: Codable, Hashable {
         case consonantManner(Consonant.MannerOfArticulation)
+        /// Matches any one of a consonant's primary places of articulation.
+        case consonantPrimaryPlace(Consonant.PlaceOfArticulation)
         case id(Phoneme.ID)
         case nasality(Phoneme.Nasality)
     }
@@ -137,6 +139,8 @@ public extension AllophonicRule.PhonemeTest {
         switch try fields.decode(Kind.self, forKey: .kind) {
         case .consonantManner:
             self = .consonantManner(try fields.decode(Consonant.MannerOfArticulation.self, forKey: .value))
+        case .consonantPrimaryPlace:
+            self = .consonantPrimaryPlace(try fields.decode(Consonant.PlaceOfArticulation.self, forKey: .value))
         case .id:
             self = .id(try fields.decode(Phoneme.ID.self, forKey: .value))
         case .nasality:
@@ -195,12 +199,13 @@ private extension AllophonicRule.PhonemeTest {
     }
 
     enum Kind: String, Codable {
-        case consonantManner, id, nasality
+        case consonantManner, consonantPrimaryPlace, id, nasality
     }
 
     var encodedFields: (Kind, String) {
         switch self {
         case let .consonantManner(manner): (.consonantManner, manner.rawValue)
+        case let .consonantPrimaryPlace(place): (.consonantPrimaryPlace, place.rawValue)
         case let .id(id): (.id, id)
         case let .nasality(nasality): (.nasality, nasality.rawValue)
         }

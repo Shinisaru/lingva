@@ -172,14 +172,12 @@ private extension RealizationContext {
 
 private extension AllophonicRule.PhonemeTest {
     func matches(_ phoneme: Phoneme) -> Bool {
-        switch self {
-        case let .consonantManner(manner):
-            switch phoneme.kind {
-            case let .consonant(consonant): consonant.manner == manner
-            case .vowel: false
-            }
-        case let .id(id): phoneme.id == id
-        case let .nasality(nasality): phoneme.nasality == nasality
+        switch (self, phoneme.kind) {
+        case let (.consonantManner(manner), .consonant(consonant)): consonant.manner == manner
+        case let (.consonantPrimaryPlace(place), .consonant(consonant)): consonant.primaryPlaces.contains(place)
+        case (.consonantManner, .vowel), (.consonantPrimaryPlace, .vowel): false
+        case let (.id(id), _): phoneme.id == id
+        case let (.nasality(nasality), _): phoneme.nasality == nasality
         }
     }
 }

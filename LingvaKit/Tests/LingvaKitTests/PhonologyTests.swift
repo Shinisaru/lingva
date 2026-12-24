@@ -15,6 +15,7 @@ final class PhonologyTests: XCTestCase {
         return [
             "a": Phoneme(id: "a", kind: .vowel(openA), phonation: .modal, nasality: .oral, quantity: .unmarked),
             "b": Phoneme(id: "b", kind: .consonant(bilabialStop), phonation: .modal, nasality: .oral, quantity: .unmarked),
+            "g": Phoneme(id: "g", kind: .consonant(velarStop), phonation: .modal, nasality: .oral, quantity: .unmarked),
             "k": Phoneme(id: "k", kind: .consonant(velarStop), phonation: .voiceless, nasality: .oral, quantity: .unmarked),
             "m": Phoneme(id: "m", kind: .consonant(bilabialStop), phonation: .modal, nasality: .nasal, quantity: .unmarked),
             "o": Phoneme(id: "o", kind: .vowel(closeMidO), phonation: .modal, nasality: .oral, quantity: .unmarked),
@@ -45,12 +46,16 @@ final class PhonologyTests: XCTestCase {
         XCTAssertEqual(try phonology.realize(syllable).onset, [.realized(Phone("p"))])
     }
 
-    func testBancoAndManoRealizeWordScopedNeighbours() throws {
+    func testBancoMangaAndManoMatchNeighboursByPrimaryPlace() throws {
         let following = AllophonicRule.Neighbour(direction: .next, domain: .samePhonologicalWord)
-        let rule = AllophonicRule(conditions: [.neighbour(following, matches: .id("k"))], output: Phone("ŋ"))
+        let rule = AllophonicRule(conditions: [.neighbour(following, matches: .consonantPrimaryPlace(.velar))], output: Phone("ŋ"))
         let phonology = try Phonology(allophonicRules: ["n": .init(elsewhere: Phone("n"), rules: [rule])], phonemes: Self.inventory)
         let ban = try Syllable(coda: ["n"], nucleus: ["a"], onset: ["b"], stress: .primary)
         let banco: PhonologicalWord = [ban, try Syllable(nucleus: ["o"], onset: ["k"], stress: .unstressed)]
+        let manga: PhonologicalWord = try [
+            Syllable(coda: ["n"], nucleus: ["a"], onset: ["m"], stress: .primary),
+            Syllable(nucleus: ["a"], onset: ["g"], stress: .unstressed)
+        ]
         let no = try Syllable(nucleus: ["o"], onset: ["n"], stress: .unstressed)
         let mano: PhonologicalWord = [try Syllable(nucleus: ["a"], onset: ["m"], stress: .primary), no]
 
@@ -58,6 +63,7 @@ final class PhonologyTests: XCTestCase {
             .init(coda: [.realized(Phone("ŋ"))], nucleus: [.unmapped], onset: [.unmapped]),
             .init(coda: [], nucleus: [.unmapped], onset: [.unmapped])
         ])
+        XCTAssertEqual(try phonology.realize(phonologicalWord: manga).map(\.coda), [[.realized(Phone("ŋ"))], []])
         XCTAssertEqual(try phonology.realize(phonologicalWord: mano).map(\.onset), [[.unmapped], [.realized(Phone("n"))]])
         XCTAssertEqual(try phonology.realize(no).onset, [.realized(Phone("n"))])
         XCTAssertEqual(try phonology.realize(ban).coda, [.undetermined])
@@ -115,6 +121,7 @@ final class PhonologyTests: XCTestCase {
             neighbour(selector, #"{"kind":"id","value":"s","typo":1}"#),
             neighbour(selector, #"{"kind":"nasality","value":"stop"}"#),
             neighbour(selector, #"{"kind":"consonantManner","value":"nasal"}"#),
+            neighbour(selector, #"{"kind":"consonantPrimaryPlace","value":"velarization"}"#),
             neighbour(selector, #"{"kind":"unknown","value":"s"}"#),
             neighbour(selector, #"{"kind":"id"}"#),
             #"{"kind":"typo"}"#
@@ -236,6 +243,27 @@ final class PhonologyTests: XCTestCase {
         XCTAssertEqual(try phonology.realize(primary).onset, [.undetermined])
         XCTAssertEqual(try phonology.realize(final).onset, [.unmapped])
         XCTAssertEqual(try phonology.realize(phonologicalWord: [primary]).map(\.onset), [[.unmapped]])
+    }
+
+    func testPrimaryPlaceMatchesMultiplePrimaryConstrictionsAndExcludesSecondaryArticulation() throws {
+        let next = AllophonicRule.Neighbour(direction: .next, domain: .sameSyllable)
+        let rule = AllophonicRule(conditions: [
+            .neighbour(next, matches: .consonantPrimaryPlace(.bilabial)),
+            .neighbour(next, matches: .consonantPrimaryPlace(.velar))
+        ], output: Phone("ŋ"))
+        let velarized = Consonant(
+            manner: .stop, primaryPlace: .bilabial, secondaryArticulations: [.velarization],
+            airstream: .pulmonicEgressive, aspiration: .unaspirated
+        )
+        var phonemes = Self.inventory
+        phonemes["k͡p"] = PhonemeFixture.consonant(id: "k͡p")
+        phonemes["pˠ"] = Phoneme(id: "pˠ", kind: .consonant(velarized), phonation: .voiceless, nasality: .oral, quantity: .unmarked)
+        let phonology = try Phonology(allophonicRules: ["n": .init(elsewhere: Phone("n"), rules: [rule])], phonemes: phonemes)
+        let doublePrimary = try Syllable(coda: ["n", "k͡p"], nucleus: ["a"], stress: .unannotated)
+        let secondaryVelar = try Syllable(coda: ["n", "pˠ"], nucleus: ["a"], stress: .unannotated)
+
+        XCTAssertEqual(try phonology.realize(doublePrimary).coda, [.realized(Phone("ŋ")), .unmapped])
+        XCTAssertEqual(try phonology.realize(secondaryVelar).coda, [.realized(Phone("n")), .unmapped])
     }
 
     func testRejectsEmptyAllophonicRuleSet() throws {
