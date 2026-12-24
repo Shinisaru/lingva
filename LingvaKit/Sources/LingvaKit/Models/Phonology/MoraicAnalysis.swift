@@ -1,0 +1,78 @@
+/// The number of moras each nucleus occurrence contributes and the coda IDs that contribute one each.
+public struct MoraicAnalysis: Codable, Equatable {
+    private enum CodingKeys: String, CodingKey {
+        case moraicCodas, nucleusMoras
+    }
+
+    public let moraicCodas: Set<Phoneme.ID>
+    public let nucleusMoras: [Phoneme.ID: MoraCount]
+
+    public init(nucleusMoras: [Phoneme.ID: MoraCount], moraicCodas: Set<Phoneme.ID>) {
+        self.moraicCodas = moraicCodas
+        self.nucleusMoras = nucleusMoras
+    }
+
+    public init(from decoder: Decoder) throws {
+        try self.init(from: decoder, inventory: nil)
+    }
+
+    init(from decoder: Decoder, inventory: [Phoneme.ID: Phoneme]?) throws {
+        let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+        nucleusMoras = try fields.decode([Phoneme.ID: MoraCount].self, forKey: .nucleusMoras)
+        if let inventory, let id = nucleusMoras.keys.filter({ inventory[$0] == nil }).min() {
+            throw DecodingError.dataCorrupted(.init(
+                codingPath: fields.codingPath + [CodingKeys.nucleusMoras, FieldName(stringValue: id)],
+                debugDescription: ProsodyError.unknownMoraicPhoneme(id: id).localizedDescription
+            ))
+        }
+        moraicCodas = try fields.decodeUniqueSet(of: Phoneme.ID.self, forKey: .moraicCodas) { item in
+            let id = try Phoneme.ID(from: item)
+            if let inventory, inventory[id] == nil {
+                throw DecodingError.dataCorrupted(.init(
+                    codingPath: item.codingPath, debugDescription: ProsodyError.unknownMoraicPhoneme(id: id).localizedDescription
+                ))
+            }
+            return id
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        try fields.encode(moraicCodas.sorted(), forKey: .moraicCodas)
+        try fields.encode(nucleusMoras, forKey: .nucleusMoras)
+    }
+
+    func validate(in inventory: [Phoneme.ID: Phoneme]) throws {
+        if let id = moraicCodas.union(nucleusMoras.keys).sorted().first(where: { inventory[$0] == nil }) {
+            throw ProsodyError.unknownMoraicPhoneme(id: id)
+        }
+    }
+}
+
+/// A derived mora points to the segment occurrence that supports it.
+public struct Mora: Equatable {
+    public let address: MoraAddress
+    public let constituent: Syllable.Constituent
+    public let position: Int
+
+    public init(address: MoraAddress, constituent: Syllable.Constituent, position: Int) {
+        self.address = address
+        self.constituent = constituent
+        self.position = position
+    }
+}
+
+/// Both indices are zero-based. The mora index starts again at the beginning of each syllable.
+public struct MoraAddress: Hashable {
+    public let moraIndex: Int
+    public let syllableIndex: Int
+
+    public init(syllableIndex: Int, moraIndex: Int) {
+        self.moraIndex = moraIndex
+        self.syllableIndex = syllableIndex
+    }
+}
+
+public enum MoraCount: Int, Codable {
+    case one = 1, two, three
+}

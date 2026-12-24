@@ -52,13 +52,16 @@ public struct Language: Codable, Equatable, Identifiable {
         phonology = localPhonology
         let version = decoder.userInfo[.languageConfigurationVersion] as? Int
         let usesForms: Bool
+        let usesMoraTones: Bool
         if let version {
             usesForms = version >= 6
+            usesMoraTones = version >= 8
         } else {
             // Bare Codable values have no file header. Either v6 field identifies the pair.
             let inventory = try fields.nestedContainer(keyedBy: FieldName.self, forKey: .phonology)
             let toneKey = FieldName(stringValue: "toneIDs")
             usesForms = inventory.contains(toneKey)
+            usesMoraTones = inventory.contains(FieldName(stringValue: "moraicAnalysis"))
             if fields.contains(.phonologicalForms) && !usesForms {
                 throw DecodingError.keyNotFound(toneKey, .init(
                     codingPath: inventory.codingPath, debugDescription: "phonologies with authored forms must declare toneIDs"
@@ -68,7 +71,9 @@ public struct Language: Codable, Equatable, Identifiable {
         if usesForms {
             let forms = try fields.nestedContainer(keyedBy: FieldName.self, forKey: .phonologicalForms)
             phonologicalForms = try forms.allKeys.reduce(into: [:]) { result, key in
-                let form = try PhonologicalForm(from: forms.superDecoder(forKey: key), phonology: localPhonology)
+                let form = try PhonologicalForm(
+                    from: forms.superDecoder(forKey: key), phonology: localPhonology, requiresMoraTones: usesMoraTones
+                )
                 if key.stringValue != form.id {
                     throw DecodingError.dataCorrupted(.init(
                         codingPath: forms.codingPath + [key, FieldName(stringValue: "id")],
@@ -103,7 +108,10 @@ public extension Language {
         var fields = encoder.container(keyedBy: CodingKeys.self)
         try fields.encode(id, forKey: .id)
         try fields.encode(name, forKey: .name)
-        if version >= 6 { try fields.encode(phonologicalForms, forKey: .phonologicalForms) }
+        if version >= 6 {
+            let forms = phonologicalForms.mapValues { VersionedForm(form: $0, version: version) }
+            try fields.encode(forms, forKey: .phonologicalForms)
+        }
         try phonology.encode(to: fields.superEncoder(forKey: .phonology), version: version)
         try fields.encode(relations, forKey: .relations)
     }
@@ -116,5 +124,14 @@ public extension Language {
 extension Language {
     var minimumSchemaVersion: Int {
         max(phonologicalForms.isEmpty ? 3 : 6, phonology.minimumSchemaVersion)
+    }
+}
+
+private struct VersionedForm: Encodable {
+    let form: PhonologicalForm
+    let version: Int
+
+    func encode(to encoder: Encoder) throws {
+        try form.encode(to: encoder, version: version)
     }
 }

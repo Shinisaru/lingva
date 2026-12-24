@@ -1,6 +1,14 @@
 import Foundation
 
 public enum LanguageConfigurationError: LocalizedError, Equatable {
+    public enum MoraToneIssue: Equatable {
+        case analysis(ProsodyError)
+        case moraIndexOutOfRange
+        case overlapsSyllableTone
+        case syllableIndexOutOfRange
+        case unknownTone(id: String)
+    }
+
     case classOutputMismatch(classID: String, missing: [String], extra: [String])
     case duplicatePhoneme(id: String)
     case elsewhereWithoutRules(id: String)
@@ -15,6 +23,8 @@ public enum LanguageConfigurationError: LocalizedError, Equatable {
     /// Path components identify a field in the source JSON, including array indices.
     case invalidField(languageID: String?, path: [String], reason: String)
     case invalidFormPlacement(formID: String, violation: PhonotacticError)
+    case invalidMoraTone(formID: String, address: MoraAddress, reason: MoraToneIssue)
+    case missingWeightCriterion
     case phonemeClassIDMismatch(key: String, id: String)
     case phonemeIDMismatch(key: String, id: String)
     case unexpectedKind(expected: String, actual: String)
@@ -46,6 +56,9 @@ public enum LanguageConfigurationError: LocalizedError, Equatable {
         case let .invalidField(languageID, path, reason):
             Self.fieldDescription(languageID: languageID, path: path, reason: reason)
         case let .invalidFormPlacement(formID, violation): "form `\(formID)`: \(violation.localizedDescription)"
+        case let .invalidMoraTone(formID, address, reason):
+            "form `\(formID)`, syllable \(address.syllableIndex), mora \(address.moraIndex): \(reason.message)"
+        case .missingWeightCriterion: "weight-sensitive primary stress requires a weight criterion"
         case let .phonemeClassIDMismatch(key, id): "phoneme class at key `\(key)` has id `\(id)`"
         case let .phonemeIDMismatch(key, id): "phoneme at key `\(key)` has id `\(id)`"
         case let .unexpectedKind(expected, actual): "expected configuration kind \(expected), found `\(actual)`"
@@ -78,6 +91,18 @@ private extension LanguageConfigurationError {
             "/" + $0.replacingOccurrences(of: "~", with: "~0").replacingOccurrences(of: "/", with: "~1")
         }.joined()
         return pointer.isEmpty ? "\(owner): \(reason)" : "\(owner) at \(pointer): \(reason)"
+    }
+}
+
+fileprivate extension LanguageConfigurationError.MoraToneIssue {
+    var message: String {
+        switch self {
+        case let .analysis(error): error.localizedDescription
+        case .moraIndexOutOfRange: "mora index out of range"
+        case .overlapsSyllableTone: "this syllable already has a syllable tone annotation"
+        case .syllableIndexOutOfRange: "syllable index out of range"
+        case let .unknownTone(id): "unknown tone `\(id)`"
+        }
     }
 }
 

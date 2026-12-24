@@ -1,27 +1,36 @@
 import Foundation
 
-/// A syllabified form with lexical tone associated to particular syllable occurrences.
+/// A syllabified form with lexical tone on syllable or mora occurrences.
+///
+/// Standalone construction and decoding check the syllable index and reject negative mora indices.
+/// Embedding the form in a `Language` validates the upper mora bound and tone IDs against that variety's phonology.
 public struct PhonologicalForm: Codable, Equatable, Identifiable {
     public enum Tone: Equatable {
         case specified(String)
         case toneless
     }
 
-    private enum CodingKeys: String, CodingKey {
-        case id, syllables, syllableTones
-    }
-
     public let id: String
+    public let moraTones: [MoraAddress: Tone]
     public let syllables: PhonologicalWord
     /// An absent entry at a valid index means that the author has not annotated that occurrence.
     public let syllableTones: [Int: Tone]
 
     public init(id: String, syllables: PhonologicalWord, syllableTones: [Int: Tone] = [:]) throws {
+        try self.init(id: id, syllables: syllables, syllableTones: syllableTones, moraTones: [:])
+    }
+
+    public init(
+        id: String, syllables: PhonologicalWord, syllableTones: [Int: Tone] = [:], moraTones: [MoraAddress: Tone]
+    ) throws {
         if syllables.isEmpty { throw EmptyPhonologicalWordError() }
         if let index = syllableTones.keys.first(where: { !syllables.indices.contains($0) }) {
             throw LanguageConfigurationError.formSyllableIndexOutOfRange(formID: id, index: index)
         }
+        var validator = MoraToneValidator(phonology: nil, syllables: syllables, syllableTones: syllableTones)
+        try validator.validate(moraTones, formID: id)
         self.id = id
+        self.moraTones = moraTones
         self.syllables = syllables
         self.syllableTones = syllableTones
     }
@@ -30,8 +39,15 @@ public struct PhonologicalForm: Codable, Equatable, Identifiable {
         try self.init(from: decoder, phonology: nil)
     }
 
-    init(from decoder: Decoder, phonology: Phonology?) throws {
+    init(from decoder: Decoder, phonology: Phonology?, requiresMoraTones: Bool? = nil) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+        let version = decoder.userInfo[.languageConfigurationVersion] as? Int
+        let usesMoraTones = version.map { $0 >= 8 } ?? requiresMoraTones ?? fields.contains(.moraTones)
+        if !usesMoraTones && fields.contains(.moraTones) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .moraTones, in: fields, debugDescription: "moraTones requires configuration schema version 8 or later"
+            )
+        }
         let formID = try fields.decode(String.self, forKey: .id)
         let word: PhonologicalWord = try fields.decodeElements(forKey: .syllables) { item in
             do {
@@ -62,6 +78,9 @@ public struct PhonologicalForm: Codable, Equatable, Identifiable {
         var annotated: Set<Int> = []
         let entries = try fields.decodeElements(forKey: .syllableTones) { item in
             let annotation = try item.strictContainer(keyedBy: AnnotationKeys.self)
+            if annotation.contains(.moraIndex) {
+                throw DecodingError.dataCorruptedError(forKey: .moraIndex, in: annotation, debugDescription: "unexpected moraIndex for syllable tone")
+            }
             let index = try annotation.decode(Int.self, forKey: .syllableIndex)
             if !word.indices.contains(index) {
                 throw DecodingError.dataCorruptedError(
@@ -74,46 +93,29 @@ public struct PhonologicalForm: Codable, Equatable, Identifiable {
                     forKey: .syllableIndex, in: annotation, debugDescription: "duplicate tone annotation for syllable at index \(index)"
                 )
             }
-            let tone: Tone
-            switch try annotation.decode(AnnotationKind.self, forKey: .kind) {
-            case .specified:
-                let toneID = try annotation.decode(String.self, forKey: .toneID)
-                if let phonology, !phonology.toneIDs.contains(toneID) {
-                    throw DecodingError.dataCorruptedError(
-                        forKey: .toneID, in: annotation,
-                        debugDescription: LanguageConfigurationError.unknownToneAtSyllable(formID: formID, syllableIndex: index, id: toneID).message
-                    )
-                }
-                tone = .specified(toneID)
-            case .toneless:
-                if annotation.contains(.toneID) {
-                    throw DecodingError.dataCorruptedError(forKey: .toneID, in: annotation, debugDescription: "unexpected toneID for toneless annotation")
-                }
-                tone = .toneless
+            let tone = try Self.decodeTone(from: annotation)
+            switch tone {
+            case let .specified(toneID) where phonology?.toneIDs.contains(toneID) == false:
+                throw DecodingError.dataCorruptedError(
+                    forKey: .toneID, in: annotation,
+                    debugDescription: LanguageConfigurationError.unknownToneAtSyllable(formID: formID, syllableIndex: index, id: toneID).message
+                )
+            case .specified, .toneless: break
             }
             return (index, tone)
         }
+        let syllableTones = Dictionary(uniqueKeysWithValues: entries)
+        let moraTones = usesMoraTones
+            ? try Self.decodeMoraTones(from: fields, formID: formID, syllables: word, syllableTones: syllableTones, phonology: phonology)
+            : [:]
         self.id = formID
+        self.moraTones = moraTones
         self.syllables = word
-        self.syllableTones = Dictionary(uniqueKeysWithValues: entries)
+        self.syllableTones = syllableTones
     }
 
     public func encode(to encoder: Encoder) throws {
-        var fields = encoder.container(keyedBy: CodingKeys.self)
-        try fields.encode(id, forKey: .id)
-        try fields.encode(syllables, forKey: .syllables)
-        var annotations = fields.nestedUnkeyedContainer(forKey: .syllableTones)
-        try syllableTones.sorted { $0.key < $1.key }.forEach { index, tone in
-            var annotation = annotations.nestedContainer(keyedBy: AnnotationKeys.self)
-            try annotation.encode(index, forKey: .syllableIndex)
-            switch tone {
-            case let .specified(id):
-                try annotation.encode(AnnotationKind.specified, forKey: .kind)
-                try annotation.encode(id, forKey: .toneID)
-            case .toneless:
-                try annotation.encode(AnnotationKind.toneless, forKey: .kind)
-            }
-        }
+        try encode(to: encoder, version: encoder.userInfo[.languageConfigurationVersion] as? Int ?? (moraTones.isEmpty ? 6 : 8))
     }
 
     /// Returns nil for an unannotated syllable, and throws for an invalid index.
@@ -122,6 +124,27 @@ public struct PhonologicalForm: Codable, Equatable, Identifiable {
             throw LanguageConfigurationError.formSyllableIndexOutOfRange(formID: id, index: syllableIndex)
         }
         return syllableTones[syllableIndex]
+    }
+
+    func encode(to encoder: Encoder, version: Int) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        try fields.encode(id, forKey: .id)
+        try fields.encode(syllables, forKey: .syllables)
+        var annotations = fields.nestedUnkeyedContainer(forKey: .syllableTones)
+        try syllableTones.sorted { $0.key < $1.key }.forEach { index, tone in
+            var annotation = annotations.nestedContainer(keyedBy: AnnotationKeys.self)
+            try annotation.encode(index, forKey: .syllableIndex)
+            try Self.encode(tone, into: &annotation)
+        }
+        if version >= 8 {
+            var moras = fields.nestedUnkeyedContainer(forKey: .moraTones)
+            try moraTones.sortedByAddress.forEach { address, tone in
+                var annotation = moras.nestedContainer(keyedBy: AnnotationKeys.self)
+                try annotation.encode(address.moraIndex, forKey: .moraIndex)
+                try annotation.encode(address.syllableIndex, forKey: .syllableIndex)
+                try Self.encode(tone, into: &annotation)
+            }
+        }
     }
 
     func validate(in phonology: Phonology) throws {
@@ -137,15 +160,127 @@ public struct PhonologicalForm: Codable, Equatable, Identifiable {
             case .specified, .toneless: break
             }
         }
+        var validator = MoraToneValidator(phonology: phonology, syllables: syllables, syllableTones: syllableTones)
+        try validator.validate(moraTones, formID: id)
     }
 }
 
 private extension PhonologicalForm {
     enum AnnotationKeys: String, CodingKey {
-        case kind, syllableIndex, toneID
+        case kind, moraIndex, syllableIndex, toneID
     }
 
     enum AnnotationKind: String, Codable {
         case specified, toneless
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, moraTones, syllables, syllableTones
+    }
+
+    static func decodeMoraTones(
+        from fields: KeyedDecodingContainer<CodingKeys>, formID: String, syllables: PhonologicalWord,
+        syllableTones: [Int: Tone], phonology: Phonology?
+    ) throws -> [MoraAddress: Tone] {
+        var validator = MoraToneValidator(phonology: phonology, syllables: syllables, syllableTones: syllableTones)
+        var bearers: Set<MoraAddress> = []
+        let entries = try fields.decodeElements(forKey: .moraTones) { item in
+            let annotation = try item.strictContainer(keyedBy: AnnotationKeys.self)
+            let address = try MoraAddress(
+                syllableIndex: annotation.decode(Int.self, forKey: .syllableIndex),
+                moraIndex: annotation.decode(Int.self, forKey: .moraIndex)
+            )
+            if !bearers.insert(address).inserted {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .moraIndex, in: annotation, debugDescription: "duplicate tone annotation at syllable \(address.syllableIndex), mora \(address.moraIndex)"
+                )
+            }
+            let tone = try Self.decodeTone(from: annotation)
+            if let issue = try validator.issue(at: address, tone: tone) {
+                let path: [CodingKey]
+                switch issue {
+                case let .analysis(.missingMoraCount(_, syllableIndex, position)):
+                    path = fields.codingPath + [
+                        CodingKeys.syllables, FieldName(intValue: syllableIndex), FieldName(stringValue: "nucleus"), FieldName(intValue: position)
+                    ]
+                case .analysis, .moraIndexOutOfRange: path = item.codingPath + [AnnotationKeys.moraIndex]
+                case .overlapsSyllableTone, .syllableIndexOutOfRange: path = item.codingPath + [AnnotationKeys.syllableIndex]
+                case .unknownTone: path = item.codingPath + [AnnotationKeys.toneID]
+                }
+                throw DecodingError.dataCorrupted(.init(
+                    codingPath: path, debugDescription: LanguageConfigurationError.invalidMoraTone(formID: formID, address: address, reason: issue).message
+                ))
+            }
+            return (address, tone)
+        }
+        return Dictionary(uniqueKeysWithValues: entries)
+    }
+
+    static func decodeTone(from annotation: KeyedDecodingContainer<AnnotationKeys>) throws -> Tone {
+        switch try annotation.decode(AnnotationKind.self, forKey: .kind) {
+        case .specified:
+            return .specified(try annotation.decode(String.self, forKey: .toneID))
+        case .toneless:
+            if annotation.contains(.toneID) {
+                throw DecodingError.dataCorruptedError(forKey: .toneID, in: annotation, debugDescription: "unexpected toneID for toneless annotation")
+            }
+            return .toneless
+        }
+    }
+
+    static func encode(_ tone: Tone, into annotation: inout KeyedEncodingContainer<AnnotationKeys>) throws {
+        switch tone {
+        case let .specified(id):
+            try annotation.encode(AnnotationKind.specified, forKey: .kind)
+            try annotation.encode(id, forKey: .toneID)
+        case .toneless:
+            try annotation.encode(AnnotationKind.toneless, forKey: .kind)
+        }
+    }
+}
+
+private struct MoraToneValidator {
+    let phonology: Phonology?
+    let syllables: PhonologicalWord
+    let syllableTones: [Int: PhonologicalForm.Tone]
+    var moraCounts: [Int: Int] = [:]
+
+    mutating func issue(at address: MoraAddress, tone: PhonologicalForm.Tone) throws -> LanguageConfigurationError.MoraToneIssue? {
+        let index = address.syllableIndex
+        if !syllables.indices.contains(index) { return .syllableIndexOutOfRange }
+        if address.moraIndex < 0 { return .moraIndexOutOfRange }
+        if syllableTones[index] != nil { return .overlapsSyllableTone }
+        guard let phonology else { return nil }
+
+        let count: Int
+        if let cached = moraCounts[index] {
+            count = cached
+        } else {
+            do {
+                count = try phonology.moras(in: syllables[index], at: index).count
+            } catch let error as ProsodyError {
+                return .analysis(error)
+            }
+            moraCounts[index] = count
+        }
+        if address.moraIndex >= count { return .moraIndexOutOfRange }
+        switch tone {
+        case let .specified(id) where !phonology.toneIDs.contains(id): return .unknownTone(id: id)
+        case .specified, .toneless: return nil
+        }
+    }
+
+    mutating func validate(_ tones: [MoraAddress: PhonologicalForm.Tone], formID: String) throws {
+        try tones.sortedByAddress.forEach { address, tone in
+            if let reason = try issue(at: address, tone: tone) {
+                throw LanguageConfigurationError.invalidMoraTone(formID: formID, address: address, reason: reason)
+            }
+        }
+    }
+}
+
+private extension Dictionary where Key == MoraAddress, Value == PhonologicalForm.Tone {
+    var sortedByAddress: [Element] {
+        sorted { ($0.key.syllableIndex, $0.key.moraIndex) < ($1.key.syllableIndex, $1.key.moraIndex) }
     }
 }

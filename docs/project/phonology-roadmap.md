@@ -1,6 +1,6 @@
 # Spoken phonology implementation roadmap
 
-**Lexical tone and phonotactic validation of authored syllables are implemented. The next batch covers syllable weight and stress.** Tone lets LingvaKit preserve words whose segmental makeup is identical. Phonotactics lets a variety specify which sequences are legal, and can begin independently. Both batches work with authored examples before automatic analysis or word generation is available.
+**Batch 3 is implemented and verified.** It adds weight and stress assignment on supplied parses, exact stress conditions, and lexical tones on mora occurrences. Batch 4 covers syllabification. [Batch 3 API and fixtures](swift-model-proposal.md#weight-stress-and-mora-tone-in-version-8)
 
 The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tests. Given syllables with inventory IDs, the engine can already select phones using unordered individual and class rules, including local neighbours, stress, word edges and elsewhere phones. The checklist tracks the spoken phonology work for M1. Numbers indicate delivery preference. Prerequisites are stated where one batch consumes another's output. [Current model and fixtures](phonology-handoff.md) · [Project roadmap](roadmap.md)
 
@@ -20,8 +20,8 @@ The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tes
 
 ### 3. Model syllable weight and stress on supplied parses
 
-- [ ] Expose primary, secondary and explicitly unstressed contexts to rule authors. Preserve the existing broad stressed condition and its behavior with unannotated input.
-- [ ] Describe weight criteria per variety. Represent mora occurrences where the selected analysis uses them, and extend tone association from batch 1 for a mora-bearing fixture. Add a stress assignment operation with an explicit policy for lexically supplied stress.
+- [x] Expose primary, secondary and explicitly unstressed contexts to rule authors. Preserve the existing broad stressed condition and its behavior with unannotated input.
+- [x] Describe weight criteria per variety. Represent mora occurrences where the selected analysis uses them, and extend tone association from batch 1 for a mora-bearing fixture. Add a stress assignment operation with an explicit policy for lexically supplied stress.
 - **Acceptance.** A synthetic primary-only rule distinguishes primary and secondary stress and reports uncertainty for missing stress. Derive the documented stress for the Hopi examples with a light first syllable, an initially closed syllable, and an initially long vowel. Test the same closed-syllable shape under a long-vowel-only weight criterion. [Goedemans and van der Hulst, *Weight Factors in Weight-Sensitive Stress Systems*](https://wals.info/chapter/16)
 
 ### 4. Syllabify a sequence of inventory IDs
