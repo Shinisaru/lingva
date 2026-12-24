@@ -65,7 +65,7 @@ For an inventory with ID `42` representing /p/, the following `allophonicRules` 
 }
 ```
 
-Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving selects one schema for the entire file. A declared tone or embedded form selects version 6. Otherwise a named class or a feature test introduced in version 5 selects version 5. Otherwise an inventory with unspecified aspiration selects version 4, and the remaining configurations save as version 3.
+Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving selects the highest schema required by any language in the file. Syllable patterns require version 7, lexical tones or embedded forms require version 6, named phoneme classes or new feature tests require version 5, and unspecified aspiration requires version 4. Other configurations save as version 3.
 
 The condition `{"kind":"inConstituent","constituent":"coda"}` matches a target occurrence anywhere in its syllable’s coda. The other accepted values are `nucleus` and `onset`.
 
@@ -149,7 +149,7 @@ For the Yoruba fixture, reuse a single syllable value with onset `["b"]` and nuc
 
 Store authored forms in `Language.phonologicalForms`, a dictionary keyed by local form ID. The enclosing language scopes both the form ID and its references. Its `Phonology` defines the tones and phonemes available to those forms. An agent can address a form by language ID and form ID across questionnaire sessions. If an answer introduces both a tone and a form that uses it, validate the resulting configuration and save both in the same atomic replacement. Report reference errors with the language, form and field path so the agent can identify which answer needs correction. [Configuration authoring requirement](requirements.md)
 
-Language schema v6 requires `phonology.toneIDs` and `phonologicalForms` on each language at their respective levels. Use an empty array or dictionary when there are no entries. Versions 1–5 load with empty collections. Use the existing language configuration load and save entry points for both single-language files and collections. A file containing a form or a declared tone requires v6. Files using only earlier features can continue to save in their existing compatible format.
+Language schema v6 requires `phonology.toneIDs` and `phonologicalForms` on each language at their respective levels. Use an empty array or dictionary when there are no entries. Versions 1–5 load with empty collections. Use the existing language configuration load and save entry points for both single-language files and collections. A file containing a form or a declared tone requires at least v6. Files using only earlier features can continue to save in their existing compatible format.
 
 The following fragment shows the `phonologicalForms` field of a language record whose phonology declares `b`, `i` and the tone `M`.
 
@@ -172,6 +172,40 @@ The following fragment shows the `phonologicalForms` field of a language record 
 Changing the annotation to `{"syllableIndex":0,"kind":"toneless"}` explicitly marks this occurrence as toneless. An empty `syllableTones` array leaves the occurrence unannotated. Reject a mismatched form key and ID, a repeated bearer index, an out-of-range index, or a reference outside the enclosing variety. For example, an undeclared tone in the single-language example has the path `/data/phonologicalForms/bi-2/syllableTones/0/toneID`.
 
 The initial bearer is a syllable occurrence. The form owns the association so a later extension can address distinct moras within one syllable. Hyman and Katamba's Luganda analysis motivates that extension and distinguishes underlying tonelessness from surface pitch. Mora association is scheduled with the weight model in batch 3. [Hyman and Katamba, §2](https://linguistics.berkeley.edu/~hyman/papers/2010-hyman-katamba-luganda.pdf#page=2)
+
+## Phonotactic validation in version 7
+
+Each entry in `syllablePatterns` declares the complete set of allowed sequences for one constituent. A supplied constituent passes when one of the patterns matches its entire sequence of inventory members in order. An omitted constituent has no variety-specific placement restriction. Inventory membership and the nonempty-nucleus requirement apply in both cases.
+
+The Swift type is `[Syllable.Constituent: Set<[Phoneme.Match]>]`. Slots and allophonic neighbour conditions share `Phoneme.Match`, which accepts an exact ID, named class, or feature test. `AllophonicRule.NeighbourMatch` is an alias. For example, a small teaching profile can describe its onsets as follows.
+
+```swift
+let patterns: [Syllable.Constituent: Set<[Phoneme.Match]>] = [
+    .onset: [[], [.memberOf("C")], [.memberOf("C"), .id("w")]]
+]
+```
+
+In this profile, onsetless syllables, single consonants and two-segment onsets ending in /w/ satisfy the onset constraint. Darai /bwak/ supplies the attested positive example. Changing only /w/ to a known /p/ in synthetic /bpak/ violates the pattern at onset index 1. The source documents /w/ as necessary in the second position. Licensing every first consonant before /w/ and licensing an empty onset are assumptions of the teaching profile. [Maddieson, *Syllable Structure*, §2](https://wals.info/chapter/12)
+
+Dhakal describes both /w/ and /j/ in the second position of word-initial clusters. Both accounts exclude /bp/ in the example. Give the fixture its source and limit its claim to the tested contrast. [Dhakal, *The Darai Language*, §3.1.1](https://elibrary.tucl.edu.np/JQ99OgQIizUxyjI9nB0on9OyLkqsGIf4/api/core/bitstreams/377ce7b5-e2b3-4a13-97b7-13b3de36e595/content#page=79)
+
+**Validation entry points.** Call `try phonology.validate(phonologicalWord: syllables)` to check a supplied parse. `Syllable.validate(in:)`, the throwing `Language` initializer and configuration loading for embedded forms apply the same check. Inventory references throughout the word are checked first. A phonotactic violation identifies the syllable, constituent and first position at which all alternatives fail. If the sequence ends before a required slot, report the constituent field and the missing position in the reason. A failure at an existing segment points to that element, for example `/data/phonologicalForms/example/syllables/0/onset/1`. Existing realization APIs continue to operate on supplied parses.
+
+**Persistence.** A v7 phonology requires a `syllablePatterns` object keyed by constituent. Its values are arrays of alternative slot sequences, using the existing tagged matcher payloads. An empty object leaves all three constituents unconstrained. A margin with `[[]]` must be empty. Reject an empty alternative set, duplicate patterns, dangling phoneme or class references, and a zero-slot nucleus pattern. Earlier schemas provide an empty dictionary. Save as v7 when any variety declares patterns, using the v7 shape for every variety in that file.
+
+The example above is stored as the following field inside the variety’s phonology.
+
+```json
+{
+  "syllablePatterns": {
+    "onset": [
+      [],
+      [{"kind":"memberOf","value":"C"}],
+      [{"kind":"memberOf","value":"C"},{"kind":"id","value":"w"}]
+    ]
+  }
+}
+```
 
 ## Earlier sketch for later review
 

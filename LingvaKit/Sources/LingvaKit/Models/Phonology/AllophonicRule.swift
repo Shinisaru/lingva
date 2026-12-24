@@ -40,11 +40,7 @@ public struct AllophonicRule: Codable, Hashable {
         }
     }
 
-    public enum NeighbourMatch: Codable, Hashable {
-        case feature(Phoneme.Test)
-        case id(Phoneme.ID)
-        case memberOf(PhonemeClass.ID)
-    }
+    public typealias NeighbourMatch = Phoneme.Match
 
     @available(*, deprecated, renamed: "NeighbourMatch")
     public typealias PhonemeTest = NeighbourMatch
@@ -179,56 +175,6 @@ extension AllophonicRule.Condition {
     }
 }
 
-public extension AllophonicRule.NeighbourMatch {
-    init(from decoder: Decoder) throws {
-        let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
-        let kind = try fields.decode(Kind.self, forKey: .kind)
-        if (kind == .memberOf || kind == .feature), let version = decoder.userInfo[.languageConfigurationVersion] as? Int, version < 5 {
-            throw DecodingError.dataCorruptedError(
-                forKey: .kind, in: fields, debugDescription: "this neighbour match requires configuration schema version 5 or later"
-            )
-        }
-        switch kind {
-        case .consonantManner, .consonantPrimaryPlace, .nasality: self = .feature(try Phoneme.Test(from: decoder))
-        case .feature: self = .feature(try fields.decode(Phoneme.Test.self, forKey: .value))
-        case .id: self = .id(try fields.decode(Phoneme.ID.self, forKey: .value))
-        case .memberOf: self = .memberOf(try fields.decode(PhonemeClass.ID.self, forKey: .value))
-        }
-    }
-
-    @available(*, deprecated, message: "Use .feature(.consonantManner(value))")
-    static func consonantManner(_ value: Consonant.MannerOfArticulation) -> Self {
-        .feature(.consonantManner(value))
-    }
-
-    @available(*, deprecated, message: "Use .feature(.consonantPrimaryPlace(value))")
-    static func consonantPrimaryPlace(_ value: Consonant.PlaceOfArticulation) -> Self {
-        .feature(.consonantPrimaryPlace(value))
-    }
-
-    @available(*, deprecated, message: "Use .feature(.nasality(value))")
-    static func nasality(_ value: Phoneme.Nasality) -> Self {
-        .feature(.nasality(value))
-    }
-
-    func encode(to encoder: Encoder) throws {
-        var fields = encoder.container(keyedBy: CodingKeys.self)
-        switch self {
-        case let .feature(test) where !requiresClassSchema:
-            try test.encode(to: encoder)
-        case let .feature(test):
-            try fields.encode(Kind.feature, forKey: .kind)
-            try fields.encode(test, forKey: .value)
-        case let .id(id):
-            try fields.encode(Kind.id, forKey: .kind)
-            try fields.encode(id, forKey: .value)
-        case let .memberOf(id):
-            try fields.encode(Kind.memberOf, forKey: .kind)
-            try fields.encode(id, forKey: .value)
-        }
-    }
-}
-
 extension AllophonicRule.Condition {
     var referencedClassID: PhonemeClass.ID? {
         switch self {
@@ -276,41 +222,6 @@ private extension AllophonicRule.Condition {
             let (testKind, value, position) = test.sortKey
             return (kind.rawValue, neighbour.direction.rawValue, neighbour.domain.rawValue, testKind, value, position)
         }
-    }
-}
-
-extension AllophonicRule.NeighbourMatch {
-    func matches(_ phoneme: Phoneme, classes: [PhonemeClass.ID: PhonemeClass]) -> Bool {
-        switch self {
-        case let .feature(test): test.matches(phoneme)
-        case let .id(id): phoneme.id == id
-        case let .memberOf(id): classes[id]?.contains(phoneme) == true
-        }
-    }
-
-    fileprivate var requiresClassSchema: Bool {
-        switch self {
-        case .feature(.consonantManner), .feature(.consonantPrimaryPlace), .feature(.nasality), .id: false
-        case .feature, .memberOf: true
-        }
-    }
-
-    fileprivate var sortKey: (String, String, String) {
-        switch self {
-        case let .feature(test): test.sortKey
-        case let .id(id): (Kind.id.rawValue, id, "")
-        case let .memberOf(id): (Kind.memberOf.rawValue, id, "")
-        }
-    }
-}
-
-private extension AllophonicRule.NeighbourMatch {
-    enum CodingKeys: String, CodingKey {
-        case kind, value
-    }
-
-    enum Kind: String, Codable {
-        case consonantManner, consonantPrimaryPlace, feature, id, memberOf, nasality
     }
 }
 

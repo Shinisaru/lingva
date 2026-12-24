@@ -1,6 +1,6 @@
 # Spoken phonology implementation roadmap
 
-**Lexical tone is implemented. Phonotactic validation of authored syllables is next.** Tone lets LingvaKit preserve words whose segmental makeup is identical. Phonotactics lets a variety specify which sequences are legal, and can begin independently. Both batches work with authored examples before automatic analysis or word generation is available.
+**Lexical tone and phonotactic validation of authored syllables are implemented. The next batch covers syllable weight and stress.** Tone lets LingvaKit preserve words whose segmental makeup is identical. Phonotactics lets a variety specify which sequences are legal, and can begin independently. Both batches work with authored examples before automatic analysis or word generation is available.
 
 The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tests. Given syllables with inventory IDs, the engine can already select phones using unordered individual and class rules, including local neighbours, stress, word edges and elsewhere phones. The checklist tracks the spoken phonology work for M1. Numbers indicate delivery preference. Prerequisites are stated where one batch consumes another's output. [Current model and fixtures](phonology-handoff.md) · [Project roadmap](roadmap.md)
 
@@ -14,8 +14,8 @@ The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tes
 
 ### 2. Validate language-specific phonotactics
 
-- [ ] Let a variety describe legal onset, nucleus and coda sequences with phoneme IDs and reusable classes. Support restrictions on combinations as well as constituent length. Keep syllabic consonants available to varieties that license them.
-- [ ] Validate an already parsed word and report the syllable, constituent and offending position. Distinguish an unknown inventory ID from a known phoneme used in an illegal sequence.
+- [x] Let a variety describe legal onset, nucleus and coda sequences with phoneme IDs and reusable classes. Support restrictions on combinations as well as constituent length. Keep syllabic consonants available to varieties that license them.
+- [x] Validate an already parsed word and report the syllable, constituent and offending position. Distinguish an unknown inventory ID from a known phoneme used in an illegal sequence.
 - **Acceptance.** The Darai example /bwak/ passes. A synthetic mutation replacing /w/ with an inventory stop fails at the second onset position under the documented Darai restriction. A variety without that restriction can accept the same sequence. [Maddieson, *Syllable Structure*, §2](https://wals.info/chapter/12)
 
 ### 3. Model syllable weight and stress on supplied parses

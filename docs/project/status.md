@@ -4,6 +4,8 @@
 
 **MCP readiness.** LingvaKit supplies programmatic model construction, versioned configuration loading, atomic saves, stable IDs and field paths for validation failures. The project still needs questionnaire definitions, an MCP adapter and an end-to-end agent session that creates, corrects and reopens a language. Package test results below cover the framework. [Authoring integration backlog](roadmap.md#agent-authoring-through-mcp)
 
+**Phonotactics verified.** On 2026-12-24 all 95 LingvaKit XCTest cases passed, including six new phonotactics cases. The WALS-based Darai fixture accepts /bwak/ and rejects synthetic /bpak/ at onset position 1. Tests cover a second profile that licenses /bp/, inventory-reference precedence, consonantal nuclei, exact field paths for invalid forms and declarations, and deterministic version 7 round trips. [File format](swift-model-proposal.md#phonotactic-validation-in-version-7) · [Acceptance tests](../../LingvaKit/Tests/LingvaKitTests/SyllablePatternTests.swift)
+
 **Lexical tone verified.** On 2026-12-24 the full LingvaKit suite passed all 89 XCTest cases, including seven lexical-tone tests. The Yoruba fixture round-trips /bí/, /bī/ and /bì/ with the same /b/ and /i/ inventory IDs. Configuration tests verify version 6 embedded forms, validation paths, isolated inventories within a collection, and migration from versions 1–5. [File format](swift-model-proposal.md#lexical-tone-in-version-6) · [Acceptance tests](../../LingvaKit/Tests/LingvaKitTests/LexicalToneTests.swift)
 
 ## Historical onboarding milestones

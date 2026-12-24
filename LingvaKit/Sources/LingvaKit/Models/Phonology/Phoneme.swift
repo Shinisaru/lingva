@@ -6,6 +6,13 @@ public struct Phoneme: Codable, Hashable, Identifiable {
         case vowel(Vowel)
     }
 
+    /// Selects an inventory member by identity, description, or class membership.
+    public enum Match: Codable, Hashable {
+        case feature(Test)
+        case id(Phoneme.ID)
+        case memberOf(PhonemeClass.ID)
+    }
+
     public enum Nasality: String, Codable {
         case oral, nasal
     }

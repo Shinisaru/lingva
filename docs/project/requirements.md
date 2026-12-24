@@ -16,6 +16,7 @@
 | R10 | Define reusable phoneme classes from shared inventory feature tests. Allow allophonic rules to select a class as a neighbour or a target. A class-target rule can supply one phone for the whole class or a phone for each member. |
 | R11 | Users create and revise language configurations by answering a predefined questionnaire. An agent applies their answers through the Model Context Protocol (MCP). A user should be able to finish the workflow without reading or editing JSON. Direct file edits are exceptional. |
 | R12 | Preserve lexical tone on individual syllable occurrences of embedded phonological forms. Validate form and inventory references within the owning variety, and distinguish a specified tone, an explicitly toneless syllable, and an unannotated occurrence. |
+| R13 | Validate supplied syllables against the complete ordered patterns declared for each constituent in a variety. Check all phoneme references, allow undeclared constituents any structurally valid sequence, and report placement errors at the affected occurrence. |
 
 The Product Manager set the delivery order in the [roadmap](roadmap.md). The current phase is the general modeling framework. Review its design before implementation. Define the abstractions against attested linguistic variation and record their coverage limits and assumptions as they are tested.
 

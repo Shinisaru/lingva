@@ -6,17 +6,22 @@ public enum LanguageConfigurationError: LocalizedError, Equatable {
     case elsewhereWithoutRules(id: String)
     case emptyAllophonicRuleSet
     case emptyConfiguration
+    case emptyNucleusPattern
     case emptyPhonemeInventory
+    case emptySyllablePatternList(constituent: Syllable.Constituent)
     case expectedSingleLanguage(actual: Int)
     case formIDMismatch(key: String, id: String)
     case formSyllableIndexOutOfRange(formID: String, index: Int)
     /// Path components identify a field in the source JSON, including array indices.
     case invalidField(languageID: String?, path: [String], reason: String)
+    case invalidFormPlacement(formID: String, violation: PhonotacticError)
     case phonemeClassIDMismatch(key: String, id: String)
     case phonemeIDMismatch(key: String, id: String)
     case unexpectedKind(expected: String, actual: String)
     case unknownFormPhoneme(formID: String, id: String)
     case unknownFormTone(formID: String, id: String)
+    case unknownPatternClass(id: String)
+    case unknownPatternPhoneme(id: String)
     case unknownPhonemeClass(id: String)
     case unknownRulePhoneme(id: String)
     case unsupportedVersion(Int)
@@ -31,17 +36,22 @@ public enum LanguageConfigurationError: LocalizedError, Equatable {
         case let .elsewhereWithoutRules(id): "elsewhere phone for `\(id)` requires at least one applicable rule"
         case .emptyAllophonicRuleSet: "an allophonic rule set must contain at least one rule"
         case .emptyConfiguration: "a language configuration must contain at least one language"
+        case .emptyNucleusPattern: "a nucleus pattern must contain at least one slot"
         case .emptyPhonemeInventory: "a phonology must contain at least one phoneme"
+        case let .emptySyllablePatternList(constituent): "a declared \(constituent.rawValue) must have at least one allowed pattern"
         case let .expectedSingleLanguage(actual): "expected exactly one language, found \(actual)"
         case let .formIDMismatch(key, id): "phonological form at key `\(key)` has id `\(id)`"
         case let .formSyllableIndexOutOfRange(formID, index): "syllable index \(index) is outside form `\(formID)`"
         case let .invalidField(languageID, path, reason):
             Self.fieldDescription(languageID: languageID, path: path, reason: reason)
+        case let .invalidFormPlacement(formID, violation): "form `\(formID)`: \(violation.localizedDescription)"
         case let .phonemeClassIDMismatch(key, id): "phoneme class at key `\(key)` has id `\(id)`"
         case let .phonemeIDMismatch(key, id): "phoneme at key `\(key)` has id `\(id)`"
         case let .unexpectedKind(expected, actual): "expected configuration kind \(expected), found `\(actual)`"
         case let .unknownFormPhoneme(formID, id): "form `\(formID)` refers to unknown phoneme `\(id)`"
         case let .unknownFormTone(formID, id): "form `\(formID)` refers to unknown tone `\(id)`"
+        case let .unknownPatternClass(id): "syllable pattern refers to unknown phoneme class `\(id)`"
+        case let .unknownPatternPhoneme(id): "syllable pattern refers to unknown phoneme `\(id)`"
         case let .unknownPhonemeClass(id): "allophonic rule refers to unknown phoneme class with id `\(id)`"
         case let .unknownRulePhoneme(id): "allophonic rule refers to unknown phoneme with id `\(id)`"
         case let .unsupportedVersion(version): "unsupported language configuration schema version \(version)"
