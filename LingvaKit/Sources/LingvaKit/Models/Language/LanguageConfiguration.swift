@@ -40,6 +40,7 @@ public struct LanguageConfiguration {
         let decoder = JSONDecoder()
         do {
             let header = try decoder.decode(ConfigurationHeader.self, from: bytes)
+            decoder.userInfo[.languageConfigurationVersion] = header.schemaVersion
             if (2...ConfigurationFile.currentVersion).contains(header.schemaVersion) {
                 try ConfigurationKeyValidator.validate(in: bytes)
             }
@@ -86,7 +87,7 @@ private struct ConfigurationFile: Codable {
         case language, languages
     }
 
-    static let currentVersion = 3
+    static let currentVersion = 4
     let entries: [LanguageConfiguration.Entry]
 
     init(entries: [LanguageConfiguration.Entry]) {
@@ -117,7 +118,7 @@ private struct ConfigurationFile: Codable {
 
     func encode(to encoder: Encoder) throws {
         var fields = encoder.container(keyedBy: CodingKeys.self)
-        try fields.encode(Self.currentVersion, forKey: .schemaVersion)
+        try fields.encode(schemaVersion, forKey: .schemaVersion)
         if entries.count == 1, let entry = entries.first {
             try fields.encode(Kind.language, forKey: .kind)
             try fields.encode(entry, forKey: .data)
@@ -142,6 +143,19 @@ private struct ConfigurationFile: Codable {
         case .language: return [try decode(fields.superDecoder(forKey: .data))]
         case .languages: return try fields.decodeElements(forKey: .data, using: decode)
         }
+    }
+
+    /// Keep a file readable by version 3 clients when all its inventory values fit that schema.
+    private var schemaVersion: Int {
+        let usesUnspecifiedAspiration = entries.contains { entry in
+            entry.language.phonology.phonemes.values.contains { phoneme in
+                switch phoneme.kind {
+                case let .consonant(consonant): consonant.aspiration == .unspecified
+                case .vowel: false
+                }
+            }
+        }
+        return usesUnspecifiedAspiration ? 4 : 3
     }
 }
 
@@ -228,6 +242,10 @@ private struct VersionTwoEntry: Decodable {
             return try Phonology(allophonicRules: sets, phonemes: inventory)
         }
     }
+}
+
+extension CodingUserInfoKey {
+    static let languageConfigurationVersion = CodingUserInfoKey(rawValue: "LingvaKit.languageConfigurationVersion")!
 }
 
 extension KeyedDecodingContainer {

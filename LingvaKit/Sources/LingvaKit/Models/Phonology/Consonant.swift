@@ -4,6 +4,8 @@ public struct Consonant: Codable, Equatable {
     }
 
     public enum Aspiration: String, Codable {
+        /// The inventory analysis leaves aspiration unspecified for this phoneme.
+        case unspecified
         case unaspirated, preaspirated, postaspirated, preAndPostaspirated
     }
 
@@ -57,6 +59,11 @@ public struct Consonant: Codable, Equatable {
         secondaryArticulations = try fields.decodeUniqueSet(of: SecondaryArticulation.self, forKey: .secondaryArticulations)
         airstream = try fields.decode(AirstreamMechanism.self, forKey: .airstream)
         aspiration = try fields.decode(Aspiration.self, forKey: .aspiration)
+        if aspiration == .unspecified, let version = decoder.userInfo[.languageConfigurationVersion] as? Int, version < 4 {
+            throw DecodingError.dataCorruptedError(
+                forKey: .aspiration, in: fields, debugDescription: "unspecified aspiration requires configuration schema version 4 or later"
+            )
+        }
     }
 
     public func encode(to encoder: Encoder) throws {

@@ -5,6 +5,7 @@ import XCTest
 final class PhonologyTests: XCTestCase {
     private static let inventory: [Phoneme.ID: Phoneme] = {
         let bilabialStop = Consonant(manner: .stop, primaryPlace: .bilabial, airstream: .pulmonicEgressive, aspiration: .unaspirated)
+        let englishP = Consonant(manner: .stop, primaryPlace: .bilabial, airstream: .pulmonicEgressive, aspiration: .unspecified)
         let s = Consonant(manner: .fricative, primaryPlace: .alveolar, airstream: .pulmonicEgressive, aspiration: .unaspirated)
         let alveolarStop = Consonant(manner: .stop, primaryPlace: .alveolar, airstream: .pulmonicEgressive, aspiration: .unaspirated)
         let velarStop = Consonant(manner: .stop, primaryPlace: .velar, airstream: .pulmonicEgressive, aspiration: .unaspirated)
@@ -24,7 +25,7 @@ final class PhonologyTests: XCTestCase {
             "t": Phoneme(id: "t", kind: .consonant(alveolarStop), phonation: .voiceless, nasality: .oral, quantity: .unmarked),
             "ɛ": Phoneme(id: "ɛ", kind: .vowel(openMidE), phonation: .modal, nasality: .oral, quantity: .unmarked),
             "nasalVowel": PhonemeFixture.vowel(id: "nasalVowel"),
-            "p": Phoneme(id: "p", kind: .consonant(bilabialStop), phonation: .voiceless, nasality: .oral, quantity: .unmarked),
+            "p": Phoneme(id: "p", kind: .consonant(englishP), phonation: .voiceless, nasality: .oral, quantity: .unmarked),
             "s": Phoneme(id: "s", kind: .consonant(s), phonation: .voiceless, nasality: .oral, quantity: .unmarked),
             "n": Phoneme(id: "n", kind: .consonant(alveolarStop), phonation: .modal, nasality: .nasal, quantity: .unmarked),
             "ɪ": Phoneme(id: "ɪ", kind: .vowel(laxI), phonation: .modal, nasality: .oral, quantity: .unmarked)
@@ -278,6 +279,32 @@ final class PhonologyTests: XCTestCase {
         XCTAssertEqual(try phonology.realize(nes).onset, [.realized(Phone("n"))])
     }
 
+    /// Hindi examples from the IPA Illustrations: https://www.phonetik.uni-muenchen.de/studium/skripten/languagedemos/Demos/hindi.html
+    func testHindiAspirationContrastSurvivesInTheSameSyllableContext() throws {
+        func stop(_ id: String, aspiration: Consonant.Aspiration) -> Phoneme {
+            let consonant = Consonant(manner: .stop, primaryPlace: .bilabial, airstream: .pulmonicEgressive, aspiration: aspiration)
+            return Phoneme(id: id, kind: .consonant(consonant), phonation: .voiceless, nasality: .oral, quantity: .unmarked)
+        }
+        let openBack = Vowel(initialQuality: .init(height: .open, backness: .back, rounding: .unrounded, tongueRoot: .unmarked))
+        let lateral = Consonant(manner: .lateralApproximant, primaryPlace: .alveolar, airstream: .pulmonicEgressive, aspiration: .unaspirated)
+        let phonemes: [Phoneme] = [
+            stop("plain", aspiration: .unaspirated), stop("aspirated", aspiration: .postaspirated),
+            .init(id: "vowel", kind: .vowel(openBack), phonation: .modal, nasality: .oral, quantity: .unmarked),
+            .init(id: "lateral", kind: .consonant(lateral), phonation: .modal, nasality: .oral, quantity: .unmarked)
+        ]
+        let outputs = ["plain": "p", "aspirated": "pʰ", "vowel": "ɑ", "lateral": "l"]
+        let phonology = try Phonology(
+            allophonicRules: outputs.mapValues { try AllophonicRuleSet(rules: [.init(conditions: [], output: Phone($0))]) },
+            phonemes: Dictionary(uniqueKeysWithValues: phonemes.map { ($0.id, $0) })
+        )
+        try [("plain", "p"), ("aspirated", "pʰ")].forEach { id, expected in
+            let syllable = try Syllable(coda: ["lateral"], nucleus: ["vowel"], onset: [id], stress: .unannotated)
+            XCTAssertEqual(try phonology.realize(phonologicalWord: [syllable]), [
+                .init(coda: [.realized(Phone("l"))], nucleus: [.realized(Phone("ɑ"))], onset: [.realized(Phone(expected))])
+            ])
+        }
+    }
+
     func testPinAndSpinRealizeEachOccurrenceInItsOriginalRole() throws {
         let aspirated = AllophonicRule(
             conditions: [.firstInOnset, .inStressedSyllable], output: Phone("pʰ")
@@ -292,6 +319,11 @@ final class PhonologyTests: XCTestCase {
         let initial = try phonology.realize(pin)
         let medial = try phonology.realize(spin)
 
+        let stop = try XCTUnwrap(phonology.phonemes["p"])
+        switch stop.kind {
+        case let .consonant(description): XCTAssertEqual(description.aspiration, .unspecified)
+        case .vowel: XCTFail("Expected the shared /p/ to be a consonant")
+        }
         XCTAssertEqual(initial.onset, [.realized(Phone("pʰ"))])
         XCTAssertEqual(medial.onset, [.unmapped, .realized(Phone("p"))])
         XCTAssertEqual(initial.nucleus, [.unmapped])

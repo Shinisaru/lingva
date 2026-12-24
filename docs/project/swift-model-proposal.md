@@ -12,7 +12,7 @@ Use the configuration methods to round-trip family names. `Language.load(from:)`
 
 ```json
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "kind": "language",
   "data": {
     "id": "river-variety",
@@ -29,7 +29,7 @@ Use the configuration methods to round-trip family names. `Language.load(from:)`
               "primaryPlaces": ["bilabial"],
               "secondaryArticulations": [],
               "airstream": "pulmonicEgressive",
-              "aspiration": "unaspirated"
+              "aspiration": "unspecified"
             }
           },
           "phonation": "voiceless",
@@ -45,11 +45,11 @@ Use the configuration methods to round-trip family names. `Language.load(from:)`
 }
 ```
 
-Version 3 requires a `phonology` object on each language. Its `phonemes` dictionary uses local IDs as keys, and each record carries the matching `id`. Every language requires at least one phoneme. The `allophonicRules` dictionary maps any subset of these IDs to rule sets. Each set requires a nonempty `rules` array and may include an `elsewhere` phone. Omit the target entry when the phoneme has no rules.
+Versions 3 and 4 require a `phonology` object on each language. Its `phonemes` dictionary uses local IDs as keys, and each record carries the matching `id`. Every language requires at least one phoneme. The `allophonicRules` dictionary maps any subset of these IDs to rule sets. Each set requires a nonempty `rules` array and may include an `elsewhere` phone. Omit the target entry when the phoneme has no rules.
 
 For a rule output or elsewhere phone, `id` holds the transcription itself, such as `pʰ` or `k͡p`. Empty text, whitespace, square brackets and slashes are invalid. Errors in rule payloads identify the variety and the JSON path to the offending field.
 
-Editors can inspect `language.phonology.authoringDiagnostics` after loading. It identifies incompatible constituent, edge and neighbour requirements and an elsewhere phone made unreachable by an unconditional rule. These findings preserve the authored rules so the editor can display and correct them.
+Editors can inspect `language.phonology.authoringDiagnostics` after loading. It identifies incompatible constituent, edge and neighbour requirements. It also flags an elsewhere phone if ordinary rules, taken together, match every context allowed by the inventory and syllable model. For example, rules for onset, nucleus and coda exhaust the positions of a target. If the nucleus rule also requires stress, an unstressed nucleus can still reach elsewhere. Phone outputs have no bearing on coverage.
 
 For an inventory with ID `42` representing /p/, the following `allophonicRules` dictionary gives [pʰ] at the start of a stressed onset and [p] elsewhere. Missing stress at the start of an onset leaves the result undetermined.
 
@@ -65,7 +65,7 @@ For an inventory with ID `42` representing /p/, the following `allophonicRules` 
 }
 ```
 
-Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving writes version 3.
+Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving writes version 4 if any language uses `"unspecified"` aspiration. Other configurations save as version 3.
 
 The condition `{"kind":"inConstituent","constituent":"coda"}` matches a target occurrence anywhere in its syllable’s coda. The other accepted values are `nucleus` and `onset`.
 
@@ -86,6 +86,27 @@ For *spin*, a rule can check whether the immediately preceding phoneme in the on
 In version 1, each language requires `id` and `name`. Omitted `familyName` and `relations` default to an empty string and empty list. Family membership comes from `familyName`. An extra `familyID` key, if present, is ignored and omitted when saving.
 
 `configuration.families` groups entries with the same nonempty `familyName`. Each derived `LanguageFamily` uses that name as its ID and contains its member languages. A one-member family is valid. An empty name leaves a language unassigned. Names are compared as Swift strings, without trimming or case folding. Families are returned sorted by ID, and members retain their order from the configuration. The file stores the entries. Families are derived when requested.
+
+## Inventory treatment of aspiration
+
+Every consonant requires an `aspiration` field. In schema version 4, authors can explicitly write `"unspecified"` when the inventory analysis leaves aspiration open.
+
+```swift
+// Inside Consonant
+public enum Aspiration: String, Codable {
+    case unspecified
+    case unaspirated, preaspirated, postaspirated, preAndPostaspirated
+}
+```
+
+An explicit value describes the phoneme in the variety's inventory analysis. `.unspecified` means the author deliberately assigns it no aspiration value at that level. Allophonic rules still select the phone for each occurrence. A rule set can supply a predictable pronunciation whether or not an inventory value is specified. The assertion alone establishes neither surface pronunciation nor a contrast between two phonemes.
+
+| Acceptance example | Inventory analysis | Expected realization |
+| --- | --- | --- |
+| English *pin* and *spin* | One stop ID, with aspiration unspecified in this analysis | The stressed onset-initial rule selects [pʰ] in *pin*. The rule following /s/ selects [p] in *spin*. |
+| Hindi [pɑl] ‘nurture’ and [pʰɑl] ‘knife blade’ | Two stop IDs, one unaspirated and one postaspirated | The two IDs retain distinct outputs in the same initial position before [ɑl]. |
+
+Both fixtures use explicit inventory values and authored realization rules. Missing, null and unknown aspiration values fail to load. [English aspiration examples](https://cvru.ac.in/PDFDoc/IODE/study-materials/MA-ENG/Sem-1/1MAENG5%20LINGUISTICS%20%26%20PHONETICS.pdf#page=146) · [Hindi examples from the IPA Illustrations](https://www.phonetik.uni-muenchen.de/studium/skripten/languagedemos/Demos/hindi.html)
 
 ## Earlier sketch for later review
 
