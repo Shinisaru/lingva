@@ -73,7 +73,7 @@ For *spin*, a rule can check whether the immediately preceding phoneme in the on
 }
 ```
 
-`direction` accepts `previous` or `next`. Both occurrences must lie in the selected domain. With `sameSyllable`, adjacency follows onset, nucleus, then coda. With `samePhonologicalWord`, it continues across adjacent syllables in the supplied word. The supported tests are `id`, `consonantManner`, and `nasality`. Two conditions with the same selector test the same occurrence. For example, a following nasal stop must satisfy both `consonantManner` with value `stop` and `nasality` with value `nasal`.
+`direction` accepts `previous` or `next`. Both occurrences must lie in the selected domain. With `sameSyllable`, adjacency follows onset, nucleus, then coda. With `samePhonologicalWord`, it continues across adjacent syllables in the supplied word. The supported tests are `id`, `consonantManner`, `consonantPrimaryPlace`, and `nasality`. For example, `{"kind":"consonantPrimaryPlace","value":"velar"}` matches a consonant whose `primaryPlaces` includes `velar`. Two conditions with the same selector test the same occurrence. For example, a following nasal stop must satisfy both `consonantManner` with value `stop` and `nasality` with value `nasal`.
 
 In version 1, each language requires `id` and `name`. Omitted `familyName` and `relations` default to an empty string and empty list. Family membership comes from `familyName`. An extra `familyID` key, if present, is ignored and omitted when saving.
 

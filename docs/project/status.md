@@ -17,6 +17,8 @@
 
 ## Product and delivery assessment
 
+On 2026-12-24, all 46 LingvaKit XCTest cases passed with primary-place matching. One word-scoped rule gives [ŋ] in *banco* and *manga* and the elsewhere [n] in *mano*. Additional checks cover simultaneous primary places, secondary velarization, and configuration decoding.
+
 On 2026-12-24, all 45 LingvaKit XCTest cases passed with phonological-word realization. The *banco* and *mano* fixtures exercise word-scoped neighbour matching. Additional checks cover known word boundaries, missing context around an isolated syllable, local stress and constituent boundaries, and a configuration round trip.
 
 On 2026-12-24, all 41 LingvaKit XCTest cases passed with nonempty per-phoneme rule sets and optional elsewhere phones. Coverage includes [ɛ̃] in *bent* and [ɛ] in *bet*, missing stress, ambiguous outputs, strict version 3 loading and deterministic saves, and migration from versions 1 and 2.
