@@ -56,6 +56,11 @@ public struct Phoneme: Codable, Hashable, Identifiable {
     public func hash(into hasher: inout Hasher) {
         hasher.combine(id)
     }
+
+    func hasSameDescription(as other: Phoneme) -> Bool {
+        id == other.id && kind == other.kind && nasality == other.nasality
+            && phonation == other.phonation && quantity == other.quantity
+    }
 }
 
 public extension Phoneme.Kind {

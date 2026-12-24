@@ -6,22 +6,64 @@ public enum LanguageConfigurationError: LocalizedError, Equatable {
     case emptyConfiguration
     case emptyPhonemeInventory
     case expectedSingleLanguage(actual: Int)
+    /// Path components identify a field in the source JSON, including array indices.
+    case invalidField(languageID: String?, path: [String], reason: String)
     case phonemeIDMismatch(key: String, id: String)
     case unexpectedKind(expected: String, actual: String)
     case unknownRulePhoneme(id: String)
     case unsupportedVersion(Int)
 
-    public var errorDescription: String? {
+    public var errorDescription: String? { message }
+
+    var message: String {
         switch self {
         case let .duplicatePhoneme(id): "duplicate phoneme with id `\(id)`"
         case .emptyAllophonicRuleSet: "an allophonic rule set must contain at least one rule"
         case .emptyConfiguration: "a language configuration must contain at least one language"
         case .emptyPhonemeInventory: "a phonology must contain at least one phoneme"
         case let .expectedSingleLanguage(actual): "expected exactly one language, found \(actual)"
+        case let .invalidField(languageID, path, reason):
+            Self.fieldDescription(languageID: languageID, path: path, reason: reason)
         case let .phonemeIDMismatch(key, id): "phoneme at key `\(key)` has id `\(id)`"
         case let .unexpectedKind(expected, actual): "expected configuration kind \(expected), found `\(actual)`"
         case let .unknownRulePhoneme(id): "allophonic rule refers to unknown phoneme with id `\(id)`"
         case let .unsupportedVersion(version): "unsupported language configuration schema version \(version)"
+        }
+    }
+}
+
+extension LanguageConfigurationError {
+    init(_ error: DecodingError, languageID: String?) {
+        let context = error.fieldContext
+        self = .invalidField(
+            languageID: languageID, path: context.codingPath.map { $0.intValue.map(String.init) ?? $0.stringValue },
+            reason: context.debugDescription
+        )
+    }
+}
+
+private extension LanguageConfigurationError {
+    static func fieldDescription(languageID: String?, path: [String], reason: String) -> String {
+        let owner = languageID.map { "language `\($0)`" } ?? "configuration"
+        let pointer = path.map {
+            "/" + $0.replacingOccurrences(of: "~", with: "~0").replacingOccurrences(of: "/", with: "~1")
+        }.joined()
+        return pointer.isEmpty ? "\(owner): \(reason)" : "\(owner) at \(pointer): \(reason)"
+    }
+}
+
+extension DecodingError {
+    func forTarget(_ target: Phoneme.ID) -> DecodingError {
+        let detail = fieldContext
+        return .dataCorrupted(.init(codingPath: detail.codingPath, debugDescription: "target `\(target)`: \(detail.debugDescription)"))
+    }
+
+    fileprivate var fieldContext: Context {
+        switch self {
+        case let .keyNotFound(key, detail):
+            .init(codingPath: detail.codingPath + [key], debugDescription: detail.debugDescription)
+        case let .dataCorrupted(detail), let .typeMismatch(_, detail), let .valueNotFound(_, detail): detail
+        @unknown default: .init(codingPath: [], debugDescription: String(describing: self))
         }
     }
 }

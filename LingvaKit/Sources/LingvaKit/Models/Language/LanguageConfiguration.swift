@@ -38,12 +38,16 @@ public struct LanguageConfiguration {
     public static func load(from url: URL) throws -> LanguageConfiguration {
         let bytes = try Data(contentsOf: url)
         let decoder = JSONDecoder()
-        let header = try decoder.decode(ConfigurationHeader.self, from: bytes)
-        if (2...ConfigurationFile.currentVersion).contains(header.schemaVersion) {
-            try ConfigurationKeyValidator.validate(in: bytes)
+        do {
+            let header = try decoder.decode(ConfigurationHeader.self, from: bytes)
+            if (2...ConfigurationFile.currentVersion).contains(header.schemaVersion) {
+                try ConfigurationKeyValidator.validate(in: bytes)
+            }
+            let file = try decoder.decode(ConfigurationFile.self, from: bytes)
+            return try LanguageConfiguration(entries: file.entries)
+        } catch let error as DecodingError {
+            throw LanguageConfigurationError(error, languageID: nil)
         }
-        let file = try decoder.decode(ConfigurationFile.self, from: bytes)
-        return try LanguageConfiguration(entries: file.entries)
     }
 
     public var families: [LanguageFamily] {
@@ -126,9 +130,17 @@ private struct ConfigurationFile: Codable {
     private static func decodeEntries<Entry: Decodable>(
         _ type: Entry.Type, kind: Kind, from fields: KeyedDecodingContainer<CodingKeys>
     ) throws -> [Entry] {
+        func decode(_ decoder: Decoder) throws -> Entry {
+            do {
+                return try Entry(from: decoder)
+            } catch let error as DecodingError {
+                let id = try? decoder.container(keyedBy: FieldName.self).decode(String.self, forKey: .init(stringValue: "id"))
+                throw LanguageConfigurationError(error, languageID: id)
+            }
+        }
         switch kind {
-        case .language: [try fields.decode(type, forKey: .data)]
-        case .languages: try fields.decode([Entry].self, forKey: .data)
+        case .language: return [try decode(fields.superDecoder(forKey: .data))]
+        case .languages: return try fields.decodeElements(forKey: .data, using: decode)
         }
     }
 }
@@ -154,6 +166,11 @@ private struct VersionOneEntry: Decodable {
         }
 
         let phonemes = fields.contains(.phonemes) ? try fields.decode([Phoneme].self, forKey: .phonemes) : []
+        if phonemes.isEmpty {
+            throw DecodingError.dataCorruptedError(
+                forKey: .phonemes, in: fields, debugDescription: LanguageConfigurationError.emptyPhonemeInventory.message
+            )
+        }
         let inventory = try phonemes.reduce(into: [Phoneme.ID: Phoneme]()) { inventory, phoneme in
             if inventory.updateValue(phoneme, forKey: phoneme.id) != nil {
                 throw LanguageConfigurationError.duplicatePhoneme(id: phoneme.id)
@@ -177,15 +194,24 @@ private struct VersionTwoEntry: Decodable {
         case allophonicRules, phonemes
     }
 
-    private struct TargetedRule: Decodable {
+    private struct TargetedRule {
         let rule: AllophonicRule
         let targetPhonemeID: Phoneme.ID
 
-        init(from decoder: Decoder) throws {
+        init(from decoder: Decoder, inventory: [Phoneme.ID: Phoneme]) throws {
             let key = FieldName(stringValue: "targetPhonemeID")
             let fields = try decoder.container(keyedBy: FieldName.self)
             targetPhonemeID = try fields.decode(Phoneme.ID.self, forKey: key)
-            rule = try AllophonicRule(from: decoder, allowingAdditionalKeys: [key.stringValue])
+            if inventory[targetPhonemeID] == nil {
+                throw DecodingError.dataCorruptedError(
+                    forKey: key, in: fields, debugDescription: "unknown target phoneme with id `\(targetPhonemeID)`"
+                )
+            }
+            do {
+                rule = try AllophonicRule(from: decoder, allowingAdditionalKeys: [key.stringValue], inventory: inventory)
+            } catch let error as DecodingError {
+                throw error.forTarget(targetPhonemeID)
+            }
         }
     }
 
@@ -194,14 +220,30 @@ private struct VersionTwoEntry: Decodable {
     init(from decoder: Decoder) throws {
         entry = try LanguageConfiguration.Entry(from: decoder) { phonologyDecoder in
             let fields = try phonologyDecoder.strictContainer(keyedBy: PhonologyKeys.self)
-            let rules = try fields.decode([TargetedRule].self, forKey: .allophonicRules)
+            let inventory = try fields.decodePhonemeInventory(forKey: .phonemes)
+            let rules = try fields.decodeElements(forKey: .allophonicRules) { try TargetedRule(from: $0, inventory: inventory) }
             let sets = try Dictionary(grouping: rules, by: \.targetPhonemeID).mapValues { entries in
                 try AllophonicRuleSet(rules: Set(entries.map(\.rule)))
             }
-            return try Phonology(
-                allophonicRules: sets,
-                phonemes: fields.decode([Phoneme.ID: Phoneme].self, forKey: .phonemes)
+            return try Phonology(allophonicRules: sets, phonemes: inventory)
+        }
+    }
+}
+
+extension KeyedDecodingContainer {
+    func decodePhonemeInventory(forKey key: Key) throws -> [Phoneme.ID: Phoneme] {
+        let inventory = try decode([Phoneme.ID: Phoneme].self, forKey: key)
+        if inventory.isEmpty {
+            throw DecodingError.dataCorruptedError(
+                forKey: key, in: self, debugDescription: LanguageConfigurationError.emptyPhonemeInventory.message
             )
         }
+        if let (entry, phoneme) = inventory.first(where: { $0.key != $0.value.id }) {
+            throw DecodingError.dataCorrupted(.init(
+                codingPath: codingPath + [key, FieldName(stringValue: entry), FieldName(stringValue: "id")],
+                debugDescription: LanguageConfigurationError.phonemeIDMismatch(key: entry, id: phoneme.id).message
+            ))
+        }
+        return inventory
     }
 }

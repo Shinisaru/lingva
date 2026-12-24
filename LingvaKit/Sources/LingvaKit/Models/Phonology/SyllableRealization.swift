@@ -21,7 +21,7 @@ public struct SyllableRealization: Equatable {
 }
 
 public enum PhoneRealization: Equatable {
-    /// Two or more distinct phones are licensed by rules whose conditions are all known to hold.
+    /// Two or more distinct phones are licensed in every completion of the supplied context.
     case ambiguous([Phone])
     case realized(Phone)
     case undetermined

@@ -16,12 +16,22 @@ public struct AllophonicRuleSet: Codable, Equatable {
     }
 
     public init(from decoder: Decoder) throws {
+        try self.init(from: decoder, inventory: nil)
+    }
+
+    init(from decoder: Decoder, inventory: [Phoneme.ID: Phoneme]?) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+        let rules = try fields.decodeUniqueSet(
+            of: AllophonicRule.self, forKey: .rules, duplicateDescription: "duplicate allophonic rule"
+        ) { try AllophonicRule(from: $0, allowingAdditionalKeys: [], inventory: inventory) }
+        if rules.isEmpty {
+            throw DecodingError.dataCorruptedError(
+                forKey: .rules, in: fields, debugDescription: LanguageConfigurationError.emptyAllophonicRuleSet.message
+            )
+        }
         try self.init(
             elsewhere: fields.contains(.elsewhere) ? fields.decode(Phone.self, forKey: .elsewhere) : nil,
-            rules: fields.decodeUniqueSet(
-                of: AllophonicRule.self, forKey: .rules, duplicateDescription: "duplicate allophonic rule"
-            )
+            rules: rules
         )
     }
 

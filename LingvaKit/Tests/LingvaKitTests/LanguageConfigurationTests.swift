@@ -123,7 +123,10 @@ final class LanguageConfigurationTests: XCTestCase {
             )
             try Data(invalid.utf8).write(to: url)
             XCTAssertThrowsError(try Language.load(from: url)) { error in
-                XCTAssertEqual(error as? LanguageConfigurationError, .unknownRulePhoneme(id: "absent"))
+                XCTAssertEqual(error as? LanguageConfigurationError, .invalidField(
+                    languageID: "a", path: ["data", "phonology", "allophonicRules", "0", "conditions", "0", "matches", "value"],
+                    reason: "target `stop`: unknown neighbour phoneme with id `absent`"
+                ))
             }
         }
     }
@@ -150,7 +153,10 @@ final class LanguageConfigurationTests: XCTestCase {
                 let record = #"{"schemaVersion":1,"kind":"language","data":{"id":"a","name":"A"\#(fields)}}"#
                 try Data(record.utf8).write(to: url)
                 XCTAssertThrowsError(try Language.load(from: url)) { error in
-                    XCTAssertEqual(error as? LanguageConfigurationError, .emptyPhonemeInventory)
+                    XCTAssertEqual(error as? LanguageConfigurationError, .invalidField(
+                        languageID: "a", path: ["data", "phonemes"],
+                        reason: "a phonology must contain at least one phoneme"
+                    ))
                 }
             }
         }
@@ -291,6 +297,50 @@ final class LanguageConfigurationTests: XCTestCase {
         }
     }
 
+    func testVersionThreeIdentifiesVarietyTargetAndFieldForDanglingNeighbour() throws {
+        let inventory = try JSONEncoder().encode(["n": PhonemeFixture.consonant(id: "n")])
+        let unknown = #"{"kind":"neighbour","neighbour":{"direction":"next","domain":"sameSyllable"},"matches":{"kind":"id","value":"missing"}}"#
+        let language = #"""
+            {"id":"source","name":"Variety","phonology":{"phonemes":\#(String(decoding: inventory, as: UTF8.self)),
+             "allophonicRules":{"n":{"rules":[{"conditions":[],"output":{"id":"n"}},
+                {"conditions":[{"kind":"inStressedSyllable"},\#(unknown)],"output":{"id":"ŋ"}}]}}}}
+            """#
+        let file = #"{"schemaVersion":3,"kind":"languages","data":[\#(language)]}"#
+        try withConfigurationURL { url in
+            try Data(file.utf8).write(to: url)
+            XCTAssertThrowsError(try LanguageConfiguration.load(from: url)) {
+                XCTAssertEqual($0 as? LanguageConfigurationError, .invalidField(
+                    languageID: "source",
+                    path: ["data", "0", "phonology", "allophonicRules", "n", "rules", "1", "conditions", "1", "matches", "value"],
+                    reason: "unknown neighbour phoneme with id `missing`"
+                ))
+            }
+        }
+    }
+
+    func testVersionThreeLocatesDuplicateConditionFieldsInALanguageCollection() throws {
+        let inventory = try JSONEncoder().encode(["stop": PhonemeFixture.consonant(id: "stop")])
+        let entry = #"""
+            {"phonology":{"phonemes":\#(String(decoding: inventory, as: UTF8.self)),"allophonicRules":{"stop":{"rules":[
+                {"conditions":[],"output":{"id":"a"}},
+                {"conditions":[{"kind":"firstInOnset"},{"kind":"atWordEdge","edge":"end"}],"output":{"id":"p"}}
+            ]}}},"id":"first","name":"Variety"}
+            """#
+        let invalid = entry.replacingOccurrences(of: #""id":"first""#, with: #""id":"second""#)
+            .replacingOccurrences(of: #""edge":"end""#, with: #""edge":"end","edge":"start""#)
+        let file = #"{"schemaVersion":3,"kind":"languages","data":[\#(entry),\#(invalid)]}"#
+        try withConfigurationURL { url in
+            try Data(file.utf8).write(to: url)
+            XCTAssertThrowsError(try LanguageConfiguration.load(from: url)) {
+                XCTAssertEqual($0 as? LanguageConfigurationError, .invalidField(
+                    languageID: "second",
+                    path: ["data", "1", "phonology", "allophonicRules", "stop", "rules", "1", "conditions", "1", "edge"],
+                    reason: "duplicate configuration field `edge`"
+                ))
+            }
+        }
+    }
+
     func testVersionThreeRejectsDuplicateRulesAtTheRepeatedEntry() throws {
         let phonemes = try JSONEncoder().encode(["p": PhonemeFixture.consonant(id: "p")])
         let first = #"{"kind":"firstInOnset"}"#
@@ -307,11 +357,35 @@ final class LanguageConfigurationTests: XCTestCase {
         try withConfigurationURL { url in
             try Data(record.utf8).write(to: url)
             XCTAssertThrowsError(try Language.load(from: url)) { error in
-                guard case let DecodingError.dataCorrupted(context) = error else {
-                    return XCTFail("Expected a duplicate rule error, got \(error)")
+                XCTAssertEqual(error as? LanguageConfigurationError, .invalidField(
+                    languageID: "a", path: ["data", "phonology", "allophonicRules", "p", "rules", "1"],
+                    reason: "duplicate allophonic rule"
+                ))
+            }
+        }
+    }
+
+    func testVersionThreeReportsTheLocationOfAnInvalidPhone() throws {
+        let inventory = try JSONEncoder().encode(["stop": PhonemeFixture.consonant(id: "stop")])
+        let base = ["data", "phonology", "allophonicRules", "stop"]
+        let group = #"{"elsewhere":{"id":"b"},"rules":[{"conditions":[],"output":{"id":"p"}}]}"#
+        let inputs = [
+            (group.replacingOccurrences(of: #""b""#, with: #""[b]""#), base + ["elsewhere", "id"]),
+            (group.replacingOccurrences(of: #""p""#, with: #""[p]""#), base + ["rules", "0", "output", "id"])
+        ]
+        try withConfigurationURL { url in
+            try inputs.forEach { rules, path in
+                let file = #"""
+                    {"schemaVersion":3,"kind":"language","data":{"id":"test","name":"Variety","phonology":{
+                        "phonemes":\#(String(decoding: inventory, as: UTF8.self)), "allophonicRules":{"stop":\#(rules)}
+                    }}}
+                    """#
+                try Data(file.utf8).write(to: url)
+                XCTAssertThrowsError(try Language.load(from: url)) {
+                    XCTAssertEqual($0 as? LanguageConfigurationError, .invalidField(
+                        languageID: "test", path: path, reason: Phone.ValidationError.transcriptionDelimiter.localizedDescription
+                    ))
                 }
-                XCTAssertEqual(context.codingPath.dropLast().last?.stringValue, "rules")
-                XCTAssertEqual(context.codingPath.last?.intValue, 1)
             }
         }
     }
@@ -415,7 +489,10 @@ final class LanguageConfigurationTests: XCTestCase {
             let missing = unconditional.replacingOccurrences(of: #""targetPhonemeID":"p""#, with: #""targetPhonemeID":"absent""#)
             try record([missing]).write(to: url)
             XCTAssertThrowsError(try Language.load(from: url)) { error in
-                XCTAssertEqual(error as? LanguageConfigurationError, .unknownRulePhoneme(id: "absent"))
+                XCTAssertEqual(error as? LanguageConfigurationError, .invalidField(
+                    languageID: "a", path: ["data", "phonology", "allophonicRules", "0", "targetPhonemeID"],
+                    reason: "unknown target phoneme with id `absent`"
+                ))
             }
             let extraField = unconditional.replacingOccurrences(of: #""conditions""#, with: #""typo":1,"conditions""#)
             try record([extraField]).write(to: url)
@@ -434,7 +511,10 @@ final class LanguageConfigurationTests: XCTestCase {
         try withConfigurationURL { url in
             try Data(record.utf8).write(to: url)
             XCTAssertThrowsError(try LanguageConfiguration.load(from: url)) { error in
-                XCTAssertEqual(error as? LanguageConfigurationError, .emptyPhonemeInventory)
+                XCTAssertEqual(error as? LanguageConfigurationError, .invalidField(
+                    languageID: "b", path: ["data", "1", "phonology", "phonemes"],
+                    reason: "a phonology must contain at least one phoneme"
+                ))
             }
         }
     }
