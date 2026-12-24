@@ -63,7 +63,7 @@ final class AllophonicDiagnosticTests: XCTestCase {
             let neighbour = AllophonicRule.Neighbour(direction: direction, domain: .samePhonologicalWord)
             return [
                 .atWordEdge(direction == .previous ? .start : .end),
-                .neighbour(neighbour, matches: .nasality(.nasal)), .neighbour(neighbour, matches: .nasality(.oral))
+                .neighbour(neighbour, matches: .feature(.nasality(.nasal))), .neighbour(neighbour, matches: .feature(.nasality(.oral)))
             ]
         }
         let rules = alternatives(.previous).flatMap { previous in alternatives(.next).map { Set([previous, $0]) } }
@@ -78,8 +78,8 @@ final class AllophonicDiagnosticTests: XCTestCase {
             .init(direction: .previous, domain: .samePhonologicalWord), matches: .id("b")
         )
         let bothPlaces = AllophonicRule(conditions: [
-            .neighbour(.init(direction: .next, domain: .sameOnset), matches: .consonantPrimaryPlace(.bilabial)),
-            .neighbour(.init(direction: .next, domain: .sameOnset), matches: .consonantPrimaryPlace(.velar))
+            .neighbour(.init(direction: .next, domain: .sameOnset), matches: .feature(.consonantPrimaryPlace(.bilabial))),
+            .neighbour(.init(direction: .next, domain: .sameOnset), matches: .feature(.consonantPrimaryPlace(.velar)))
         ], output: Phone("b"))
         let initialInSyllable = AllophonicRule(conditions: [.firstInOnset, previous], output: Phone("b"))
         let phonology = try Phonology(allophonicRules: ["b": .init(rules: [initialInSyllable, bothPlaces])], phonemes: inventory)

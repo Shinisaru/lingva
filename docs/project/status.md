@@ -17,6 +17,8 @@
 
 ## Product and delivery assessment
 
+On 2026-12-24, all 82 LingvaKit XCTest cases passed. One class-target rule produces the aspirated stops in stressed *pin*, *top* and *kin*, with individual elsewhere phones in *spin*, *stop* and *skin*. Tests cover overlapping class and individual rules, unknown stress, vowel trajectory endpoints, source locations for invalid class references and member tables, and a mixed-language version 5 round trip. Linguistic review identified an empty target class as an unreachable rule group. Editors now receive a diagnostic naming that class. [Version 5 configuration](swift-model-proposal.md#reusable-phoneme-classes-in-version-5)
+
 On 2026-12-24, all 70 LingvaKit XCTest cases passed. The English /p/ inventory entry uses unspecified aspiration and its rules produce [pʰ] in *pin* and [p] in *spin*. Configuration tests verify the required field, preservation of explicit unaspirated values, and version 4 round trips for unspecified aspiration in both single-language and collection files.
 
 On 2026-12-24, all 68 LingvaKit XCTest cases passed. Authoring diagnostics now detect an unreachable elsewhere phone when several rules jointly cover the target’s possible contexts. Regression tests exercise incomplete partitions, unstressed nuclei, cross-syllable neighbours and one-segment words. The Hindi aspiration fixture complements English *pin/spin*. The [inventory treatment of aspiration](swift-model-proposal.md#inventory-treatment-of-aspiration) was proposed for review.

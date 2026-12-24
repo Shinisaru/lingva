@@ -66,7 +66,9 @@ public struct LanguageConfiguration {
     public func save(to url: URL) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try encoder.encode(ConfigurationFile(entries: entries)).write(to: url, options: .atomic)
+        let file = ConfigurationFile(entries: entries)
+        encoder.userInfo[.languageConfigurationVersion] = file.schemaVersion
+        try encoder.encode(file).write(to: url, options: .atomic)
     }
 }
 
@@ -87,7 +89,7 @@ private struct ConfigurationFile: Codable {
         case language, languages
     }
 
-    static let currentVersion = 4
+    static let currentVersion = 5
     let entries: [LanguageConfiguration.Entry]
 
     init(entries: [LanguageConfiguration.Entry]) {
@@ -118,7 +120,7 @@ private struct ConfigurationFile: Codable {
 
     func encode(to encoder: Encoder) throws {
         var fields = encoder.container(keyedBy: CodingKeys.self)
-        try fields.encode(schemaVersion, forKey: .schemaVersion)
+        try fields.encode(encoder.userInfo[.languageConfigurationVersion] as? Int ?? schemaVersion, forKey: .schemaVersion)
         if entries.count == 1, let entry = entries.first {
             try fields.encode(Kind.language, forKey: .kind)
             try fields.encode(entry, forKey: .data)
@@ -145,8 +147,9 @@ private struct ConfigurationFile: Codable {
         }
     }
 
-    /// Keep a file readable by version 3 clients when all its inventory values fit that schema.
-    private var schemaVersion: Int {
+    /// Select the earliest writable schema that represents every entry.
+    var schemaVersion: Int {
+        if entries.contains(where: { $0.language.phonology.requiresClassSchema }) { return 5 }
         let usesUnspecifiedAspiration = entries.contains { entry in
             entry.language.phonology.phonemes.values.contains { phoneme in
                 switch phoneme.kind {

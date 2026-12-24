@@ -65,7 +65,7 @@ For an inventory with ID `42` representing /p/, the following `allophonicRules` 
 }
 ```
 
-Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving writes version 4 if any language uses `"unspecified"` aspiration. Other configurations save as version 3.
+Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving selects one schema for the entire file. A named class or a feature test introduced in version 5 selects version 5. Otherwise an inventory with unspecified aspiration selects version 4, and the remaining configurations save as version 3.
 
 The condition `{"kind":"inConstituent","constituent":"coda"}` matches a target occurrence anywhere in its syllable’s coda. The other accepted values are `nucleus` and `onset`.
 
@@ -81,11 +81,42 @@ For *spin*, a rule can check whether the immediately preceding phoneme in the on
 }
 ```
 
-`direction` accepts `previous` or `next`. Both occurrences must lie in the selected domain. With `sameSyllable`, adjacency follows onset, nucleus, then coda. With `samePhonologicalWord`, it continues across adjacent syllables in the supplied word. The supported tests are `id`, `consonantManner`, `consonantPrimaryPlace`, and `nasality`. For example, `{"kind":"consonantPrimaryPlace","value":"velar"}` matches a consonant whose `primaryPlaces` includes `velar`. Two conditions with the same selector test the same occurrence. For example, a following nasal stop must satisfy both `consonantManner` with value `stop` and `nasality` with value `nasal`.
+`direction` accepts `previous` or `next`. Both occurrences must lie in the selected domain. With `sameSyllable`, adjacency follows onset, nucleus, then coda. With `samePhonologicalWord`, it continues across adjacent syllables in the supplied word. Versions 3 and 4 support `id`, `consonantManner`, `consonantPrimaryPlace`, and `nasality`. For example, `{"kind":"consonantPrimaryPlace","value":"velar"}` matches a consonant whose `primaryPlaces` includes `velar`. Two conditions with the same selector test the same occurrence. For example, a following nasal stop must satisfy both `consonantManner` with value `stop` and `nasality` with value `nasal`.
 
 In version 1, each language requires `id` and `name`. Omitted `familyName` and `relations` default to an empty string and empty list. Family membership comes from `familyName`. An extra `familyID` key, if present, is ignored and omitted when saving.
 
 `configuration.families` groups entries with the same nonempty `familyName`. Each derived `LanguageFamily` uses that name as its ID and contains its member languages. A one-member family is valid. An empty name leaves a language unassigned. Names are compared as Swift strings, without trimming or case folding. Families are returned sorted by ID, and members retain their order from the configuration. The file stores the entries. Families are derived when requested.
+
+## Reusable phoneme classes in version 5
+
+Each phonology carries five required dictionaries. `phonemes` is the local inventory. `phonemeClasses` maps each local class ID to its definition. `phonemeRules` and `classRules` map their respective target IDs to nonempty arrays of unordered rules. `elsewherePhones` supplies fallbacks by phoneme ID. Use empty objects for collections with no entries.
+
+A class contains every inventory phoneme that satisfies all its predicates. Authoring diagnostics identify class-rule targets with no members in the current inventory. An empty predicate set includes the whole inventory. A vowel test specifies the initial or final quality of its trajectory. Both positions select the same quality in a monophthong. Predicate comparisons use the inventory analysis, including explicit values such as unspecified aspiration.
+
+For an inventory containing voiceless stops with IDs `p`, `t` and `k`, these four dictionaries accompany `phonemes` inside the phonology object.
+
+```json
+{
+  "phonemeClasses": {
+    "voicelessStops": {
+      "id": "voicelessStops",
+      "predicates": [{"kind":"consonantManner","value":"stop"},{"kind":"nasality","value":"oral"},{"kind":"phonation","value":"voiceless"}]
+    }
+  },
+  "classRules": {
+    "voicelessStops": [{
+      "conditions": [{"kind":"firstInOnset"},{"kind":"inStressedSyllable"}],
+      "output": {"byMember":{"p":{"id":"pʰ"},"t":{"id":"tʰ"},"k":{"id":"kʰ"}}}
+    }]
+  },
+  "phonemeRules": {},
+  "elsewherePhones": {"p":{"id":"p"},"t":{"id":"t"},"k":{"id":"k"}}
+}
+```
+
+This rule gives [pʰ] in stressed *pin* and the fallback gives [p] in *spin*. A `byMember` table must cover exactly the current class members. Loading reports missing and extra IDs when an inventory or class definition changes. Use `{"fixed":{"id":"ŋ"}}` to give every member the same output. Matching individual and class rules contribute all of their outputs. Distinct outputs can therefore produce an ambiguity. The target's elsewhere phone applies when all its rules fail.
+
+A neighbour condition can select a class with `"matches":{"kind":"memberOf","value":"voicelessStops"}` or test an inventory property directly with `"matches":{"kind":"feature","value":{"kind":"vowelHeight","value":"close","at":"initial"}}`. Individual rules and class rules use the same conditions and the same feature comparisons.
 
 ## Inventory treatment of aspiration
 

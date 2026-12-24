@@ -1,15 +1,19 @@
 import Foundation
 
 public enum LanguageConfigurationError: LocalizedError, Equatable {
+    case classOutputMismatch(classID: String, missing: [String], extra: [String])
     case duplicatePhoneme(id: String)
+    case elsewhereWithoutRules(id: String)
     case emptyAllophonicRuleSet
     case emptyConfiguration
     case emptyPhonemeInventory
     case expectedSingleLanguage(actual: Int)
     /// Path components identify a field in the source JSON, including array indices.
     case invalidField(languageID: String?, path: [String], reason: String)
+    case phonemeClassIDMismatch(key: String, id: String)
     case phonemeIDMismatch(key: String, id: String)
     case unexpectedKind(expected: String, actual: String)
+    case unknownPhonemeClass(id: String)
     case unknownRulePhoneme(id: String)
     case unsupportedVersion(Int)
 
@@ -17,15 +21,20 @@ public enum LanguageConfigurationError: LocalizedError, Equatable {
 
     var message: String {
         switch self {
+        case let .classOutputMismatch(classID, missing, extra):
+            "output table for class `\(classID)` has missing members \(missing) and extra members \(extra)"
         case let .duplicatePhoneme(id): "duplicate phoneme with id `\(id)`"
+        case let .elsewhereWithoutRules(id): "elsewhere phone for `\(id)` requires at least one applicable rule"
         case .emptyAllophonicRuleSet: "an allophonic rule set must contain at least one rule"
         case .emptyConfiguration: "a language configuration must contain at least one language"
         case .emptyPhonemeInventory: "a phonology must contain at least one phoneme"
         case let .expectedSingleLanguage(actual): "expected exactly one language, found \(actual)"
         case let .invalidField(languageID, path, reason):
             Self.fieldDescription(languageID: languageID, path: path, reason: reason)
+        case let .phonemeClassIDMismatch(key, id): "phoneme class at key `\(key)` has id `\(id)`"
         case let .phonemeIDMismatch(key, id): "phoneme at key `\(key)` has id `\(id)`"
         case let .unexpectedKind(expected, actual): "expected configuration kind \(expected), found `\(actual)`"
+        case let .unknownPhonemeClass(id): "allophonic rule refers to unknown phoneme class with id `\(id)`"
         case let .unknownRulePhoneme(id): "allophonic rule refers to unknown phoneme with id `\(id)`"
         case let .unsupportedVersion(version): "unsupported language configuration schema version \(version)"
         }

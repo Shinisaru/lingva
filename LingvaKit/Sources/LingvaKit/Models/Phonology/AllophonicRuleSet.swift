@@ -19,11 +19,11 @@ public struct AllophonicRuleSet: Codable, Equatable {
         try self.init(from: decoder, inventory: nil)
     }
 
-    init(from decoder: Decoder, inventory: [Phoneme.ID: Phoneme]?) throws {
+    init(from decoder: Decoder, inventory: [Phoneme.ID: Phoneme]?, classes: [PhonemeClass.ID: PhonemeClass]? = nil) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
         let rules = try fields.decodeUniqueSet(
             of: AllophonicRule.self, forKey: .rules, duplicateDescription: "duplicate allophonic rule"
-        ) { try AllophonicRule(from: $0, allowingAdditionalKeys: [], inventory: inventory) }
+        ) { try AllophonicRule(from: $0, allowingAdditionalKeys: [], inventory: inventory, classes: classes) }
         if rules.isEmpty {
             throw DecodingError.dataCorruptedError(
                 forKey: .rules, in: fields, debugDescription: LanguageConfigurationError.emptyAllophonicRuleSet.message

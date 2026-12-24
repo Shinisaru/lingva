@@ -20,6 +20,28 @@ public struct Phoneme: Codable, Hashable, Identifiable {
         case short, long, overlong
     }
 
+    /// A comparison with one property of the phoneme's inventory description.
+    public enum Test: Codable, Hashable {
+        public enum QualityPosition: String, Codable, Hashable {
+            case final, initial
+        }
+
+        case consonantAirstream(Consonant.AirstreamMechanism)
+        case consonantAspiration(Consonant.Aspiration)
+        case consonantManner(Consonant.MannerOfArticulation)
+        case consonantPrimaryPlace(Consonant.PlaceOfArticulation)
+        case consonantSecondaryArticulation(Consonant.SecondaryArticulation)
+        case isConsonant
+        case isVowel
+        case nasality(Nasality)
+        case phonation(Phonation)
+        case quantity(SegmentalQuantity)
+        case vowelBackness(Vowel.Backness, at: QualityPosition)
+        case vowelHeight(Vowel.Height, at: QualityPosition)
+        case vowelRounding(Vowel.LipRounding, at: QualityPosition)
+        case vowelTongueRoot(Vowel.TongueRootPosition, at: QualityPosition)
+    }
+
     private enum CodingKeys: String, CodingKey {
         case id, kind, phonation, nasality, quantity
     }
