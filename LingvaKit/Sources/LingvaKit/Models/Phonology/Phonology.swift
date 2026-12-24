@@ -9,7 +9,7 @@ public struct Phonology: Codable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case classRules, elsewherePhones, moraicAnalysis, phonemeClasses, phonemeRules, phonemes
-        case primaryStressRule, syllablePatterns, toneIDs, weightCriterion
+        case primaryStressRule, syllabificationPreference, syllablePatterns, toneIDs, weightCriterion
     }
 
     private enum LegacyKeys: String, CodingKey {
@@ -25,6 +25,7 @@ public struct Phonology: Codable, Equatable {
     public let phonemeRules: [Phoneme.ID: Set<AllophonicRule>]
     public let phonemes: [Phoneme.ID: Phoneme]
     public let primaryStressRule: PrimaryStressRule?
+    public let syllabificationPreference: SyllabificationPreference
     /// Each declared constituent must match one complete alternative in its set.
     public let syllablePatterns: [Syllable.Constituent: Set<[Phoneme.Match]>]
     public let toneIDs: Set<String>
@@ -85,6 +86,21 @@ public struct Phonology: Codable, Equatable {
         phonemes: [Phoneme.ID: Phoneme], syllablePatterns: [Syllable.Constituent: Set<[Phoneme.Match]>] = [:],
         toneIDs: Set<String> = [], moraicAnalysis: MoraicAnalysis? = nil, primaryStressRule: PrimaryStressRule? = nil,
         weightCriterion: SyllableWeightCriterion? = nil
+    ) throws {
+        try self.init(
+            classRules: classRules, elsewherePhones: elsewherePhones, phonemeClasses: phonemeClasses,
+            phonemeRules: phonemeRules, phonemes: phonemes, syllablePatterns: syllablePatterns,
+            toneIDs: toneIDs, moraicAnalysis: moraicAnalysis, primaryStressRule: primaryStressRule,
+            weightCriterion: weightCriterion, syllabificationPreference: .unranked
+        )
+    }
+
+    public init(
+        classRules: [PhonemeClass.ID: Set<ClassAllophonicRule>] = [:], elsewherePhones: [Phoneme.ID: Phone] = [:],
+        phonemeClasses: [PhonemeClass.ID: PhonemeClass] = [:], phonemeRules: [Phoneme.ID: Set<AllophonicRule>] = [:],
+        phonemes: [Phoneme.ID: Phoneme], syllablePatterns: [Syllable.Constituent: Set<[Phoneme.Match]>] = [:],
+        toneIDs: Set<String> = [], moraicAnalysis: MoraicAnalysis? = nil, primaryStressRule: PrimaryStressRule? = nil,
+        weightCriterion: SyllableWeightCriterion? = nil, syllabificationPreference: SyllabificationPreference
     ) throws {
         if phonemes.isEmpty { throw LanguageConfigurationError.emptyPhonemeInventory }
         if let (key, phoneme) = phonemes.first(where: { $0.key != $0.value.id }) {
@@ -150,6 +166,7 @@ public struct Phonology: Codable, Equatable {
         self.phonemeRules = phonemeRules
         self.phonemes = phonemes
         self.primaryStressRule = primaryStressRule
+        self.syllabificationPreference = syllabificationPreference
         self.syllablePatterns = syllablePatterns
         self.toneIDs = toneIDs
         self.weightCriterion = weightCriterion
@@ -175,8 +192,15 @@ public struct Phonology: Codable, Equatable {
         }
 
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+        let usesPreference = version.map { $0 >= 9 } ?? fields.contains(.syllabificationPreference)
+        if !usesPreference && fields.contains(.syllabificationPreference) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .syllabificationPreference, in: fields, debugDescription: "syllabificationPreference requires configuration schema version 9"
+            )
+        }
+        let preference = usesPreference ? try fields.decode(SyllabificationPreference.self, forKey: .syllabificationPreference) : .unranked
         let prosodyKeys: [CodingKeys] = [.moraicAnalysis, .primaryStressRule, .weightCriterion]
-        let usesProsody = version.map { $0 >= 8 } ?? prosodyKeys.contains(where: fields.contains)
+        let usesProsody = version.map { $0 >= 8 } ?? (usesPreference || prosodyKeys.contains(where: fields.contains))
         if !usesProsody, let key = prosodyKeys.first(where: fields.contains) {
             throw DecodingError.dataCorruptedError(forKey: key, in: fields, debugDescription: "\(key.stringValue) requires configuration schema version 8")
         }
@@ -237,7 +261,8 @@ public struct Phonology: Codable, Equatable {
         do {
             try self.init(classRules: classRules, elsewherePhones: elsewhere, phonemeClasses: classes,
                           phonemeRules: phonemeRules, phonemes: inventory, syllablePatterns: patterns, toneIDs: tones,
-                          moraicAnalysis: moraicAnalysis, primaryStressRule: primaryStressRule, weightCriterion: weightCriterion)
+                          moraicAnalysis: moraicAnalysis, primaryStressRule: primaryStressRule, weightCriterion: weightCriterion,
+                          syllabificationPreference: preference)
         } catch let error as LanguageConfigurationError {
             let path: [CodingKey]
             switch error {
@@ -257,6 +282,7 @@ public extension Phonology {
         lhs.phonemeRules == rhs.phonemeRules && lhs.classRules == rhs.classRules && lhs.elsewherePhones == rhs.elsewherePhones
             && lhs.weightCriterion == rhs.weightCriterion && lhs.primaryStressRule == rhs.primaryStressRule && lhs.moraicAnalysis == rhs.moraicAnalysis
             && lhs.syllablePatterns == rhs.syllablePatterns && lhs.toneIDs == rhs.toneIDs
+            && lhs.syllabificationPreference == rhs.syllabificationPreference
             && lhs.phonemeClasses == rhs.phonemeClasses && lhs.phonemes.count == rhs.phonemes.count
             && lhs.phonemes.allSatisfy { id, phoneme in
                 guard let other = rhs.phonemes[id] else { return false }
@@ -333,6 +359,7 @@ extension Phonology {
             try fields.encode(phonemeRules.mapValues { $0.sorted { $0.precedesForEncoding($1) } }, forKey: .phonemeRules)
             try fields.encode(phonemes, forKey: .phonemes)
             if version >= 7 { try fields.encode(syllablePatterns.patternsForEncoding, forKey: .syllablePatterns) }
+            if version >= 9 { try fields.encode(syllabificationPreference, forKey: .syllabificationPreference) }
             if version >= 6 { try fields.encode(toneIDs.sorted(), forKey: .toneIDs) }
             if version >= 8 {
                 try fields.encode(moraicAnalysis, forKey: .moraicAnalysis)
@@ -343,6 +370,7 @@ extension Phonology {
     }
 
     var minimumSchemaVersion: Int {
+        if syllabificationPreference != .unranked { return 9 }
         if moraicAnalysis != nil || primaryStressRule != nil || weightCriterion != nil { return 8 }
         if phonemeRules.values.joined().contains(where: { $0.conditions.contains(where: \.testsExactStress) })
             || classRules.values.joined().contains(where: { $0.conditions.contains(where: \.testsExactStress) }) { return 8 }

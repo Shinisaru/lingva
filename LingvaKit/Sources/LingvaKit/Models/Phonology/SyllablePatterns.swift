@@ -50,6 +50,13 @@ extension KeyedDecodingContainer {
     }
 }
 
+extension Array where Element == Phoneme.Match {
+    func matchedPrefixLength(in segments: ArraySlice<Phoneme>, classes: [PhonemeClass.ID: PhonemeClass]) -> Int {
+        let length = Swift.min(count, segments.count)
+        return (0..<length).first { !self[$0].matches(segments[segments.startIndex + $0], classes: classes) } ?? length
+    }
+}
+
 private extension Array where Element == Phoneme.Match {
     func declarationError(
         for constituent: Syllable.Constituent, phonemes: [Phoneme.ID: Phoneme], classes: [PhonemeClass.ID: PhonemeClass]

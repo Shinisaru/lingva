@@ -65,7 +65,7 @@ For an inventory with ID `42` representing /p/, the following `allophonicRules` 
 }
 ```
 
-Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving selects the highest schema required by any language in the file. Prosodic profiles, exact stress conditions and mora tone associations use version 8. Syllable patterns require version 7, syllable-level lexical tones or embedded forms require version 6, named phoneme classes or new feature tests require version 5, and unspecified aspiration requires version 4. Other configurations save as version 3.
+Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving selects the highest schema required by any language in the file. A maximal-onset syllabification preference uses version 9. Prosodic profiles, exact stress conditions and mora tone associations use version 8. Syllable patterns require version 7, syllable-level lexical tones or embedded forms require version 6, named phoneme classes or new feature tests require version 5, and unspecified aspiration requires version 4. Other configurations save as version 3.
 
 Language IDs must be unique within a configuration. When a later entry repeats an earlier ID, the error points to the later entry’s `id`. Distinct varieties may share local phoneme and form IDs. The file loader checks for repeated JSON keys before migration in every supported version. A duplicate phoneme error identifies the owning variety and the inventory key, or the later record’s `id` in a v1 array.
 
@@ -248,6 +248,24 @@ In this excerpt from underlying Luganda *náa*, the two moras share one long vow
 Standalone construction and decoding of a `PhonologicalForm` check syllable indices and reject negative mora indices. To validate a mora’s upper bound and the declared tone IDs, embed the form through the throwing `Language` initializer. Loading an embedded form performs these checks against its enclosing phonology.
 
 **Persistence.** A v8 file requires the keys `weightCriterion`, `primaryStressRule` and `moraicAnalysis` in every phonology. JSON `null` denotes an undeclared setting. Each embedded form has both `syllableTones` and `moraTones`. Mora entries use the existing tone payload and add `moraIndex` to `syllableIndex`. The encoder sorts them by syllable and then mora. Earlier files retain their existing interpretation. Saving selects v8 if any variety uses a new feature. Swift clients recompiling exhaustive switches over rule conditions or configuration errors need to handle the additional enum cases. [Compatibility decision D2](architecture.md#decision-register)
+
+## Syllabification and preference in version 9
+
+`try phonology.syllabifications(of: ids)` returns a repeatable sequence of `PhonologicalWord` values. Zero elements means that every ID is known but the sequence has no licensed parse. One element gives a unique analysis. Several elements preserve the ambiguity. An empty input throws `EmptyPhonologicalWordError`. An unknown ID throws `UnknownPhonemeInSequenceError` with that ID and its first zero-based input index.
+
+Each analysis divides the original occurrences into contiguous onsets, nonempty nuclei and codas. The complete alternatives from `syllablePatterns` determine which divisions are legal. An omitted constituent permits any inventory sequence there, subject to a nonempty nucleus. A variety can license consonantal nuclei. Two alternative patterns matching the same spans yield one structural analysis. All generated syllables start with unannotated stress. After selecting a parse, callers can pass it to the existing stress assignment and realization operations.
+
+```swift
+let ids = ["p", "eɪ", "s", "t", "ɹ", "i"]
+let legal = try phonology.syllabifications(of: ids)
+let preferred = try phonology.preferredSyllabifications(of: ids)
+```
+
+The English teaching fixture treats /eɪ/ as one diphthong phoneme. It licenses both *past.ry* and *pas.try*. Under the default `.unranked` preference, both operations yield both analyses. Setting `.maximalOnset` retains *pas.try* in the preferred results. This is a choice available to the fixture author. Maddieson reports disagreement among speakers about this division. [Maddieson, *Syllable Structure*, §1](https://wals.info/chapter/12#1)
+
+The maximal-onset operation compares divisions with the same nucleus spans in the original sequence. In each gap it favors the longest onset that leaves a licensed preceding coda. Different choices of nucleus remain available, including different occurrences of the same inventory ID. Both operations enumerate results on demand in a repeatable order. Open patterns can license exponentially many analyses. Use `prefix(_:)` to inspect a bounded sample.
+
+**Configuration.** The new field in a v9 phonology is `"syllabificationPreference": "maximalOnset"` or `"unranked"`. Every variety in a v9 collection must supply it. Versions 1–8 load with `.unranked`. Saving uses v9 when at least one variety selects `.maximalOnset`; the exhaustive operation is available to every profile, including earlier files. Generated parses stay transient until the caller selects one for an authored form.
 
 ## Earlier sketch for later review
 

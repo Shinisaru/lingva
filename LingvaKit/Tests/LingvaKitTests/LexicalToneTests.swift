@@ -42,6 +42,23 @@ final class LexicalToneTests: XCTestCase {
         }
     }
 
+    func testDeclaredContourCategoryRoundTripsOnOneSyllableOccurrence() throws {
+        let bi = try Syllable(nucleus: ["i"], onset: ["b"], stress: .unannotated)
+        let form = try PhonologicalForm(id: "example", syllables: [bi, bi], syllableTones: [1: .specified("rising")])
+        let language = try Language(
+            id: "test", name: "Contour example", phonologicalForms: [form.id: form],
+            phonology: Phonology(phonemes: inventory, toneIDs: ["rising"])
+        )
+        try withURL { url in
+            try language.save(to: url)
+            let loaded = try Language.load(from: url)
+            XCTAssertEqual(loaded, language)
+            let restored = try XCTUnwrap(loaded.phonologicalForms[form.id])
+            XCTAssertNil(try restored.tone(at: 0))
+            XCTAssertEqual(try restored.tone(at: 1), .specified("rising"))
+        }
+    }
+
     func testDirectLanguageCodingKeepsBothVersionSixFieldsForAFormOnlyLanguage() throws {
         let phonology = try Phonology(phonemes: inventory)
         let syllable = try Syllable(nucleus: ["i"], stress: .unannotated)

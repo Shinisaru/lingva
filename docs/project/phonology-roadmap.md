@@ -1,6 +1,6 @@
 # Spoken phonology implementation roadmap
 
-**Batch 3 is implemented and verified.** It adds weight and stress assignment on supplied parses, exact stress conditions, and lexical tones on mora occurrences. Batch 4 covers syllabification. [Batch 3 API and fixtures](swift-model-proposal.md#weight-stress-and-mora-tone-in-version-8)
+**Batch 4 is implemented and verified.** Syllabification now enumerates legal analyses from inventory IDs and can apply a variety’s medial onset preference. Batch 5 covers timing within complex segments. [Batch 4 API and fixtures](swift-model-proposal.md#syllabification-and-preference-in-version-9)
 
 The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tests. Given syllables with inventory IDs, the engine can already select phones using unordered individual and class rules, including local neighbours, stress, word edges and elsewhere phones. The checklist tracks the spoken phonology work for M1. Numbers indicate delivery preference. Prerequisites are stated where one batch consumes another's output. [Current model and fixtures](phonology-handoff.md) · [Project roadmap](roadmap.md)
 
@@ -26,7 +26,7 @@ The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tes
 
 ### 4. Syllabify a sequence of inventory IDs
 
-- [ ] Use batch 2 to find legal parses. Define results for zero, one and several analyses, and expose any variety-specific preference separately. Preserve segment order and repeated occurrences.
+- [x] Use batch 2 to find legal parses. Define results for zero, one and several analyses, and expose any variety-specific preference separately. Preserve segment order and repeated occurrences.
 - **Acceptance.** Under an English profile licensing both analyses of *pastry*, return both syllable divisions. Reject a synthetic sequence with no legal nucleus under its profile. Flattening each returned parse must recover the exact input IDs, and each parse must pass the batch 2 validator. Stress assignment can run afterward. [Maddieson, *Syllable Structure*, §1](https://wals.info/chapter/12)
 
 ### 5. Represent timing within complex segments
@@ -63,6 +63,10 @@ The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tes
 - [ ] Represent an ordered phrase with explicit phonological-word boundaries. Implement a profile-defined cross-word process using the context and alignment work above. Specify how an isolated word behaves when the necessary external context is missing.
 - [ ] Associate intonational events with occurrences and phrase boundaries. Extend lexical tone processing to a sourced case of spreading or tone sandhi, retaining the underlying associations alongside derived forms.
 - **Acceptance.** A synthetic cross-word assimilation operates inside its phrase and stops at a specified boundary. The same word presented alone reports uncertainty where the following context matters. Two intonational readings of the same words preserve their lexical tone associations.
+
+### Further phonotactic constraints
+
+- [ ] Design constraints that depend on adjacent constituents, syllable contact, or word-edge position. For a synthetic acceptance case, license /s/ as a coda and /t/ as an onset separately, then forbid the contact /s.t/ in one variety. Review how such a declaration participates in validation, enumeration and preference. The batch 2–4 model currently licenses complete constituent alternatives independently.
 
 ### Delivery and review
 
