@@ -63,6 +63,8 @@ For an inventory with ID `42` representing /p/, the following `allophonicRules` 
 
 Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving writes version 3.
 
+The condition `{"kind":"inConstituent","constituent":"coda"}` matches a target occurrence anywhere in its syllable’s coda. The other accepted values are `nucleus` and `onset`.
+
 For *spin*, a rule can check whether the immediately preceding phoneme in the onset has inventory ID `s`. The loader accepts the earlier spelling `{"kind":"immediatelyAfterInSameOnset","phonemeID":"s"}`. Saving writes the following condition.
 
 ```json

@@ -209,7 +209,7 @@ final class LanguageConfigurationTests: XCTestCase {
     func testSingleLanguageRoundTripPreservesConfigurationMetadataAndRelations() throws {
         let next = AllophonicRule.Neighbour(direction: .next, domain: .samePhonologicalWord)
         let rule = AllophonicRule(
-            conditions: [.firstInOnset, .neighbour(next, matches: .consonantPrimaryPlace(.velar))], output: Phone("k͡p")
+            conditions: [.inConstituent(.coda), .neighbour(next, matches: .consonantPrimaryPlace(.velar))], output: Phone("k͡p")
         )
         let language = try Language(
             id: "variety:01",

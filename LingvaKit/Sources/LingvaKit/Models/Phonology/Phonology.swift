@@ -64,20 +64,21 @@ private extension Phonology {
         let nucleusEnd = onsetEnd + syllable.nucleus.count
         let syllableEnd = nucleusEnd + syllable.coda.count
 
-        func realizeConstituent(_ indices: Range<Int>) -> [PhoneRealization] {
+        func realizeConstituent(_ constituent: Syllable.Constituent, in indices: Range<Int>) -> [PhoneRealization] {
             indices.map { index in
                 guard let ruleSet = allophonicRules[segments[index].id] else { return .unmapped }
                 return RealizationContext(
-                    index: index, inventory: phonemes, onset: start..<onsetEnd, segments: segments, stress: syllable.stress,
+                    constituent: constituent, index: index, inventory: phonemes, onset: start..<onsetEnd,
+                    segments: segments, stress: syllable.stress,
                     syllable: start..<syllableEnd, wordEdgesKnown: wordEdgesKnown
                 ).realize(ruleSet)
             }
         }
 
         return SyllableRealization(
-            coda: realizeConstituent(nucleusEnd..<syllableEnd),
-            nucleus: realizeConstituent(onsetEnd..<nucleusEnd),
-            onset: realizeConstituent(start..<onsetEnd)
+            coda: realizeConstituent(.coda, in: nucleusEnd..<syllableEnd),
+            nucleus: realizeConstituent(.nucleus, in: onsetEnd..<nucleusEnd),
+            onset: realizeConstituent(.onset, in: start..<onsetEnd)
         )
     }
 
@@ -97,6 +98,7 @@ private struct RealizationContext {
         case certain, impossible, possible
     }
 
+    let constituent: Syllable.Constituent
     let index: Int
     let inventory: [Phoneme.ID: Phoneme]
     let onset: Range<Int>
@@ -112,6 +114,7 @@ private extension RealizationContext {
         let localMatches = rule.conditions.compactMap { condition -> Match? in
             switch condition {
             case .firstInOnset: return index == onset.first ? .certain : .impossible
+            case let .inConstituent(required): return constituent == required ? .certain : .impossible
             case .inStressedSyllable: return stressMatch
             case let .neighbour(selector, test):
                 neighbourTests[selector, default: []].append(test)

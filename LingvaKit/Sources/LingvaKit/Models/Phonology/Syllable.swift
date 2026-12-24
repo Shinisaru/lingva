@@ -2,6 +2,10 @@ import Foundation
 
 /// An ordered syllable whose phoneme IDs are local to the language describing it.
 public struct Syllable: Codable, Equatable {
+    public enum Constituent: String, Codable, Hashable {
+        case coda, nucleus, onset
+    }
+
     public enum Stress: String, Codable {
         case primary, secondary, unstressed, unannotated
     }
