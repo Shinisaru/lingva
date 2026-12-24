@@ -1,17 +1,17 @@
 # Lingva working agreement
 
-Start at the workspace root, the directory containing both `Lingva.xcodeproj` and `LingvaKit/`. Read [project status](docs/project/status.md) first. It links the current requirements, architecture, backlog, and validation evidence.
+Start at the workspace root, the directory containing `LingvaKit/` and `docs/project/`. Read [project status](docs/project/status.md) first. It links the current requirements, architecture, backlog, and validation evidence.
 
 ## Authority and scope
 
 - The Product Manager owns vision, requirements, priorities, consequential architecture, and milestone acceptance. Escalate conflicts, breaking public API changes, and irreversible operations.
 - The lead Codex agent acts as Project Manager and technical lead. It owns planning, delegation, integration, validation, and reporting. Resolve routine reversible decisions within approved scope.
-- Check the approval state in project status before assigning implementation. The Product Manager approved the native macOS replacement and retention of the existing package sources as reference. Confirm consequential package decisions before feature work.
-- Run Swift and Xcode builds from the workspace. Keep edits and build outputs inside it. Create Git commits only with manual approval. Git push and Git reset are prohibited. Read the recorded workspace topology before any Git recovery activity.
+- Check the approval state in project status before assigning implementation. The Product Manager cancelled the native macOS app and selected agent-led authoring through a predefined questionnaire over MCP. Confirm consequential package decisions before feature work.
+- Run Swift builds from the workspace. Keep edits and build outputs inside it. Create Git commits only with manual approval. Git push and Git reset are prohibited. Read the recorded workspace topology before any Git recovery activity.
 
 ## Engineering
 
-- Target stable Swift. Prefer native Apple frameworks and structured concurrency where appropriate. Preserve the Swift package and app boundary and justify significant architecture and dependency changes.
+- Target stable Swift. Prefer native Apple frameworks and structured concurrency where appropriate. Keep LingvaKit independent of the authoring client and MCP transport. Justify significant architecture and dependency changes.
 - Keep generic linguistic models separate from language-specific data. Use established terminology and distinguish identity, phonemic labels, phonetic realization, and spelling.
 - Preserve existing behavior unless an approved requirement changes it. Use deterministic fixtures, invariants, and seeded property checks for applicable generation behavior. Require linguistic and software acceptance evidence.
 - Record decisions once in the architecture record, approved scope in requirements, proposed work in the roadmap, and completed work and verification in status.

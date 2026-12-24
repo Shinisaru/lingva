@@ -65,7 +65,7 @@ For an inventory with ID `42` representing /p/, the following `allophonicRules` 
 }
 ```
 
-Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving selects one schema for the entire file. A named class or a feature test introduced in version 5 selects version 5. Otherwise an inventory with unspecified aspiration selects version 4, and the remaining configurations save as version 3.
+Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving selects one schema for the entire file. A declared tone or embedded form selects version 6. Otherwise a named class or a feature test introduced in version 5 selects version 5. Otherwise an inventory with unspecified aspiration selects version 4, and the remaining configurations save as version 3.
 
 The condition `{"kind":"inConstituent","constituent":"coda"}` matches a target occurrence anywhere in its syllable’s coda. The other accepted values are `nucleus` and `onset`.
 
@@ -138,6 +138,40 @@ An explicit value describes the phoneme in the variety's inventory analysis. `.u
 | Hindi [pɑl] ‘nurture’ and [pʰɑl] ‘knife blade’ | Two stop IDs, one unaspirated and one postaspirated | The two IDs retain distinct outputs in the same initial position before [ɑl]. |
 
 Both fixtures use explicit inventory values and authored realization rules. Missing, null and unknown aspiration values fail to load. [English aspiration examples](https://cvru.ac.in/PDFDoc/IODE/study-materials/MA-ENG/Sem-1/1MAENG5%20LINGUISTICS%20%26%20PHONETICS.pdf#page=146) · [Hindi examples from the IPA Illustrations](https://www.phonetik.uni-muenchen.de/studium/skripten/languagedemos/Demos/hindi.html)
+
+## Lexical tone in version 6
+
+The variety declares its tone categories in `Phonology.toneIDs: Set<String>`. A category ID is local to the variety. The first fixture uses `H`, `M` and `L`. Another variety can declare `rising` as a contour category. A category ID alone makes no claim about phonetic timing.
+
+An immutable `PhonologicalForm` carries a local form ID, a nonempty `PhonologicalWord`, and sparse syllable tone annotations. Each annotation selects a zero-based syllable index in that word and contains either a declared tone ID or an explicit toneless marking. The absence of an annotation at a valid index means unannotated. An invalid index is an error. Use `try form.tone(at: index)` to read `.specified(id)`, `.toneless`, or `nil` for a valid unannotated syllable.
+
+For the Yoruba fixture, reuse a single syllable value with onset `["b"]` and nucleus `["i"]`. Save three forms associating syllable 0 with `H`, `M` and `L` respectively. A second check puts two copies of that syllable in one form and changes the tone at only one index. Keep explicit tonelessness, an unannotated occurrence, and the fixture's specified mid tone distinguishable through loading. These fixtures adopt a three-category description of the lexical contrasts. [Maddieson, *Tone*, §1](https://wals.info/chapter/13)
+
+Store authored forms in `Language.phonologicalForms`, a dictionary keyed by local form ID. The enclosing language scopes both the form ID and its references. Its `Phonology` defines the tones and phonemes available to those forms. An agent can address a form by language ID and form ID across questionnaire sessions. If an answer introduces both a tone and a form that uses it, validate the resulting configuration and save both in the same atomic replacement. Report reference errors with the language, form and field path so the agent can identify which answer needs correction. [Configuration authoring requirement](requirements.md)
+
+Language schema v6 requires `phonology.toneIDs` and `phonologicalForms` on each language at their respective levels. Use an empty array or dictionary when there are no entries. Versions 1–5 load with empty collections. Use the existing language configuration load and save entry points for both single-language files and collections. A file containing a form or a declared tone requires v6. Files using only earlier features can continue to save in their existing compatible format.
+
+The following fragment shows the `phonologicalForms` field of a language record whose phonology declares `b`, `i` and the tone `M`.
+
+```json
+{
+  "phonologicalForms": {
+    "bi-2": {
+      "id": "bi-2",
+      "syllables": [
+        { "onset": ["b"], "nucleus": ["i"], "coda": [], "stress": "unannotated" }
+      ],
+      "syllableTones": [
+        { "syllableIndex": 0, "kind": "specified", "toneID": "M" }
+      ]
+    }
+  }
+}
+```
+
+Changing the annotation to `{"syllableIndex":0,"kind":"toneless"}` explicitly marks this occurrence as toneless. An empty `syllableTones` array leaves the occurrence unannotated. Reject a mismatched form key and ID, a repeated bearer index, an out-of-range index, or a reference outside the enclosing variety. For example, an undeclared tone in the single-language example has the path `/data/phonologicalForms/bi-2/syllableTones/0/toneID`.
+
+The initial bearer is a syllable occurrence. The form owns the association so a later extension can address distinct moras within one syllable. Hyman and Katamba's Luganda analysis motivates that extension and distinguishes underlying tonelessness from surface pitch. Mora association is scheduled with the weight model in batch 3. [Hyman and Katamba, §2](https://linguistics.berkeley.edu/~hyman/papers/2010-hyman-katamba-luganda.pdf#page=2)
 
 ## Earlier sketch for later review
 
