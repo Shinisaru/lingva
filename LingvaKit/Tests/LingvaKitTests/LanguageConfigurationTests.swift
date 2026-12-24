@@ -147,9 +147,9 @@ final class LanguageConfigurationTests: XCTestCase {
         let previous = AllophonicRule.Neighbour(direction: .previous, domain: .sameOnset)
         let expected = AllophonicRule(
             conditions: [
-                .neighbour(previous, matches: .consonantManner(.stop)),
+                .neighbour(previous, matches: .feature(.consonantManner(.stop))),
                 .neighbour(previous, matches: .id("stop")),
-                .neighbour(previous, matches: .nasality(.oral))
+                .neighbour(previous, matches: .feature(.nasality(.oral)))
             ],
             output: Phone("p")
         )
@@ -266,7 +266,7 @@ final class LanguageConfigurationTests: XCTestCase {
     func testSingleLanguageRoundTripPreservesConfigurationMetadataAndRelations() throws {
         let next = AllophonicRule.Neighbour(direction: .next, domain: .samePhonologicalWord)
         let rule = AllophonicRule(
-            conditions: [.inConstituent(.coda), .neighbour(next, matches: .consonantPrimaryPlace(.velar))], output: Phone("k͡p")
+            conditions: [.inConstituent(.coda), .neighbour(next, matches: .feature(.consonantPrimaryPlace(.velar)))], output: Phone("k͡p")
         )
         let singleSegment = AllophonicRule(conditions: [.atWordEdge(.start), .atWordEdge(.end)], output: Phone("pʰ"))
         let language = try Language(

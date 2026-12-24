@@ -35,7 +35,7 @@ final class PhonologyTests: XCTestCase {
     private static let nasalPlaceRule = AllophonicRule(
         conditions: [
             .inConstituent(.coda),
-            .neighbour(.init(direction: .next, domain: .samePhonologicalWord), matches: .consonantPrimaryPlace(.velar))
+            .neighbour(.init(direction: .next, domain: .samePhonologicalWord), matches: .feature(.consonantPrimaryPlace(.velar)))
         ],
         output: Phone("ŋ")
     )
@@ -84,8 +84,8 @@ final class PhonologyTests: XCTestCase {
         let following = AllophonicRule.Neighbour(direction: .next, domain: .sameSyllable)
         let rule = AllophonicRule(
             conditions: [
-                .neighbour(following, matches: .consonantManner(.stop)),
-                .neighbour(following, matches: .nasality(.nasal))
+                .neighbour(following, matches: .feature(.consonantManner(.stop))),
+                .neighbour(following, matches: .feature(.nasality(.nasal)))
             ],
             output: Phone("ɛ̃")
         )
@@ -255,7 +255,7 @@ final class PhonologyTests: XCTestCase {
         let next = AllophonicRule.Neighbour(direction: .next, domain: .samePhonologicalWord)
         let rule = AllophonicRule(conditions: [
             .neighbour(next, matches: .id("k")),
-            .neighbour(next, matches: .nasality(.nasal))
+            .neighbour(next, matches: .feature(.nasality(.nasal)))
         ], output: Phone("ŋ"))
         let phonology = try Phonology(allophonicRules: ["n": .init(elsewhere: Phone("n"), rules: [rule])], phonemes: Self.inventory)
         let ban = try Syllable(coda: ["n"], nucleus: ["a"], onset: ["b"], stress: .primary)
@@ -363,8 +363,8 @@ final class PhonologyTests: XCTestCase {
     func testPrimaryPlaceMatchesMultiplePrimaryConstrictionsAndExcludesSecondaryArticulation() throws {
         let next = AllophonicRule.Neighbour(direction: .next, domain: .sameSyllable)
         let rule = AllophonicRule(conditions: [
-            .neighbour(next, matches: .consonantPrimaryPlace(.bilabial)),
-            .neighbour(next, matches: .consonantPrimaryPlace(.velar))
+            .neighbour(next, matches: .feature(.consonantPrimaryPlace(.bilabial))),
+            .neighbour(next, matches: .feature(.consonantPrimaryPlace(.velar)))
         ], output: Phone("ŋ"))
         let velarized = Consonant(
             manner: .stop, primaryPlace: .bilabial, secondaryArticulations: [.velarization],

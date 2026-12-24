@@ -6,7 +6,7 @@ public struct AllophonicRule: Codable, Hashable {
         case firstInOnset
         case inConstituent(Syllable.Constituent)
         case inStressedSyllable
-        case neighbour(Neighbour, matches: PhonemeTest)
+        case neighbour(Neighbour, matches: NeighbourMatch)
     }
 
     /// The adjacent occurrence in the given direction. Both occurrences must lie in the domain.
@@ -40,13 +40,14 @@ public struct AllophonicRule: Codable, Hashable {
         }
     }
 
-    public enum PhonemeTest: Codable, Hashable {
-        case consonantManner(Consonant.MannerOfArticulation)
-        /// Matches any one of a consonant's primary places of articulation.
-        case consonantPrimaryPlace(Consonant.PlaceOfArticulation)
+    public enum NeighbourMatch: Codable, Hashable {
+        case feature(Phoneme.Test)
         case id(Phoneme.ID)
-        case nasality(Phoneme.Nasality)
+        case memberOf(PhonemeClass.ID)
     }
+
+    @available(*, deprecated, renamed: "NeighbourMatch")
+    public typealias PhonemeTest = NeighbourMatch
 
     public enum WordEdge: String, Codable, Hashable {
         case end, start
@@ -70,36 +71,41 @@ public struct AllophonicRule: Codable, Hashable {
 
     init(
         from decoder: Decoder, allowingAdditionalKeys: Set<String>,
-        inventory: [Phoneme.ID: Phoneme]? = nil
+        inventory: [Phoneme.ID: Phoneme]? = nil, classes: [PhonemeClass.ID: PhonemeClass]? = nil
     ) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self, allowingAdditionalKeys: allowingAdditionalKeys)
         self.init(
             conditions: try fields.decodeUniqueSet(
                 of: Condition.self, forKey: .conditions, duplicateDescription: "duplicate allophonic condition"
-            ) { try Condition(from: $0, inventory: inventory) },
+            ) { try Condition(from: $0, inventory: inventory, classes: classes) },
             output: try fields.decode(Phone.self, forKey: .output)
         )
     }
 
     public func encode(to encoder: Encoder) throws {
         var fields = encoder.container(keyedBy: CodingKeys.self)
-        try fields.encode(sortedConditions, forKey: .conditions)
+        try fields.encode(conditions.sortedForEncoding, forKey: .conditions)
         try fields.encode(output, forKey: .output)
     }
 
     func precedesForEncoding(_ other: Self) -> Bool {
         if output.id != other.output.id { return output.id < other.output.id }
-        return sortedConditions.lexicographicallyPrecedes(other.sortedConditions) { $0.sortKey < $1.sortKey }
+        return conditions.precedesForEncoding(other.conditions)
     }
 
-    private var sortedConditions: [Condition] {
-        conditions.sorted { $0.sortKey < $1.sortKey }
+    var requiresClassSchema: Bool {
+        conditions.contains { condition in
+            switch condition {
+            case let .neighbour(_, matches: match): match.requiresClassSchema
+            default: false
+            }
+        }
     }
 }
 
 public extension AllophonicRule.Condition {
     init(from decoder: Decoder) throws {
-        try self.init(from: decoder, inventory: nil)
+        try self.init(from: decoder, inventory: nil, classes: nil)
     }
 
     /// Constructs the equivalent neighbour condition for the original onset rule.
@@ -124,7 +130,7 @@ public extension AllophonicRule.Condition {
 }
 
 extension AllophonicRule.Condition {
-    fileprivate init(from decoder: Decoder, inventory: [Phoneme.ID: Phoneme]?) throws {
+    init(from decoder: Decoder, inventory: [Phoneme.ID: Phoneme]?, classes: [PhonemeClass.ID: PhonemeClass]?) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
         let kind = try fields.decode(Kind.self, forKey: .kind)
         func requireOnly(_ payload: Set<CodingKeys>) throws {
@@ -153,7 +159,7 @@ extension AllophonicRule.Condition {
             try requireOnly([.neighbour, .matches])
             self = .neighbour(
                 try fields.decode(AllophonicRule.Neighbour.self, forKey: .neighbour),
-                matches: try fields.decode(AllophonicRule.PhonemeTest.self, forKey: .matches)
+                matches: try fields.decode(AllophonicRule.NeighbourMatch.self, forKey: .matches)
             )
         }
         if let inventory, let id = referencedPhonemeID, inventory[id] == nil {
@@ -164,33 +170,73 @@ extension AllophonicRule.Condition {
                 debugDescription: "unknown neighbour phoneme with id `\(id)`"
             ))
         }
+        if let classes, let id = referencedClassID, classes[id] == nil {
+            throw DecodingError.dataCorrupted(.init(
+                codingPath: decoder.codingPath + [CodingKeys.matches, FieldName(stringValue: "value")],
+                debugDescription: "unknown neighbour phoneme class with id `\(id)`"
+            ))
+        }
     }
 }
 
-public extension AllophonicRule.PhonemeTest {
+public extension AllophonicRule.NeighbourMatch {
     init(from decoder: Decoder) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
-        switch try fields.decode(Kind.self, forKey: .kind) {
-        case .consonantManner:
-            self = .consonantManner(try fields.decode(Consonant.MannerOfArticulation.self, forKey: .value))
-        case .consonantPrimaryPlace:
-            self = .consonantPrimaryPlace(try fields.decode(Consonant.PlaceOfArticulation.self, forKey: .value))
-        case .id:
-            self = .id(try fields.decode(Phoneme.ID.self, forKey: .value))
-        case .nasality:
-            self = .nasality(try fields.decode(Phoneme.Nasality.self, forKey: .value))
+        let kind = try fields.decode(Kind.self, forKey: .kind)
+        if (kind == .memberOf || kind == .feature), let version = decoder.userInfo[.languageConfigurationVersion] as? Int, version < 5 {
+            throw DecodingError.dataCorruptedError(
+                forKey: .kind, in: fields, debugDescription: "this neighbour match requires configuration schema version 5 or later"
+            )
         }
+        switch kind {
+        case .consonantManner, .consonantPrimaryPlace, .nasality: self = .feature(try Phoneme.Test(from: decoder))
+        case .feature: self = .feature(try fields.decode(Phoneme.Test.self, forKey: .value))
+        case .id: self = .id(try fields.decode(Phoneme.ID.self, forKey: .value))
+        case .memberOf: self = .memberOf(try fields.decode(PhonemeClass.ID.self, forKey: .value))
+        }
+    }
+
+    @available(*, deprecated, message: "Use .feature(.consonantManner(value))")
+    static func consonantManner(_ value: Consonant.MannerOfArticulation) -> Self {
+        .feature(.consonantManner(value))
+    }
+
+    @available(*, deprecated, message: "Use .feature(.consonantPrimaryPlace(value))")
+    static func consonantPrimaryPlace(_ value: Consonant.PlaceOfArticulation) -> Self {
+        .feature(.consonantPrimaryPlace(value))
+    }
+
+    @available(*, deprecated, message: "Use .feature(.nasality(value))")
+    static func nasality(_ value: Phoneme.Nasality) -> Self {
+        .feature(.nasality(value))
     }
 
     func encode(to encoder: Encoder) throws {
         var fields = encoder.container(keyedBy: CodingKeys.self)
-        let (kind, value) = encodedFields
-        try fields.encode(kind, forKey: .kind)
-        try fields.encode(value, forKey: .value)
+        switch self {
+        case let .feature(test) where !requiresClassSchema:
+            try test.encode(to: encoder)
+        case let .feature(test):
+            try fields.encode(Kind.feature, forKey: .kind)
+            try fields.encode(test, forKey: .value)
+        case let .id(id):
+            try fields.encode(Kind.id, forKey: .kind)
+            try fields.encode(id, forKey: .value)
+        case let .memberOf(id):
+            try fields.encode(Kind.memberOf, forKey: .kind)
+            try fields.encode(id, forKey: .value)
+        }
     }
 }
 
 extension AllophonicRule.Condition {
+    var referencedClassID: PhonemeClass.ID? {
+        switch self {
+        case let .neighbour(_, matches: .memberOf(id)): id
+        default: nil
+        }
+    }
+
     var referencedPhonemeID: Phoneme.ID? {
         switch self {
         case let .neighbour(_, matches: .id(id)): id
@@ -218,36 +264,62 @@ private extension AllophonicRule.Condition {
         }
     }
 
-    var sortKey: (String, String, String, String, String) {
+    var sortKey: (String, String, String, String, String, String) {
         switch self {
         case let .atWordEdge(edge):
-            return (kind.rawValue, edge.rawValue, "", "", "")
+            return (kind.rawValue, edge.rawValue, "", "", "", "")
         case .firstInOnset, .inStressedSyllable:
-            return (kind.rawValue, "", "", "", "")
+            return (kind.rawValue, "", "", "", "", "")
         case let .inConstituent(constituent):
-            return (kind.rawValue, constituent.rawValue, "", "", "")
+            return (kind.rawValue, constituent.rawValue, "", "", "", "")
         case let .neighbour(neighbour, matches: test):
-            let (testKind, value) = test.encodedFields
-            return (kind.rawValue, neighbour.direction.rawValue, neighbour.domain.rawValue, testKind.rawValue, value)
+            let (testKind, value, position) = test.sortKey
+            return (kind.rawValue, neighbour.direction.rawValue, neighbour.domain.rawValue, testKind, value, position)
         }
     }
 }
 
-private extension AllophonicRule.PhonemeTest {
+extension AllophonicRule.NeighbourMatch {
+    func matches(_ phoneme: Phoneme, classes: [PhonemeClass.ID: PhonemeClass]) -> Bool {
+        switch self {
+        case let .feature(test): test.matches(phoneme)
+        case let .id(id): phoneme.id == id
+        case let .memberOf(id): classes[id]?.contains(phoneme) == true
+        }
+    }
+
+    fileprivate var requiresClassSchema: Bool {
+        switch self {
+        case .feature(.consonantManner), .feature(.consonantPrimaryPlace), .feature(.nasality), .id: false
+        case .feature, .memberOf: true
+        }
+    }
+
+    fileprivate var sortKey: (String, String, String) {
+        switch self {
+        case let .feature(test): test.sortKey
+        case let .id(id): (Kind.id.rawValue, id, "")
+        case let .memberOf(id): (Kind.memberOf.rawValue, id, "")
+        }
+    }
+}
+
+private extension AllophonicRule.NeighbourMatch {
     enum CodingKeys: String, CodingKey {
         case kind, value
     }
 
     enum Kind: String, Codable {
-        case consonantManner, consonantPrimaryPlace, id, nasality
+        case consonantManner, consonantPrimaryPlace, feature, id, memberOf, nasality
+    }
+}
+
+extension Set where Element == AllophonicRule.Condition {
+    func precedesForEncoding(_ other: Self) -> Bool {
+        sortedForEncoding.lexicographicallyPrecedes(other.sortedForEncoding) { $0.sortKey < $1.sortKey }
     }
 
-    var encodedFields: (Kind, String) {
-        switch self {
-        case let .consonantManner(manner): (.consonantManner, manner.rawValue)
-        case let .consonantPrimaryPlace(place): (.consonantPrimaryPlace, place.rawValue)
-        case let .id(id): (.id, id)
-        case let .nasality(nasality): (.nasality, nasality.rawValue)
-        }
+    var sortedForEncoding: [Element] {
+        sorted { $0.sortKey < $1.sortKey }
     }
 }

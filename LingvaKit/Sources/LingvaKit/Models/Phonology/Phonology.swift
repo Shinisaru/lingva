@@ -1,57 +1,172 @@
 /// The inventory and allophonic rules of one language variety.
 public struct Phonology: Codable, Equatable {
     public enum Diagnostic: Equatable {
+        case emptyTargetClass(id: PhonemeClass.ID)
         case unreachableElsewhere(target: Phoneme.ID)
         case unreachableRule(target: Phoneme.ID, rule: AllophonicRule, reason: String)
     }
 
     private enum CodingKeys: String, CodingKey {
+        case classRules, elsewherePhones, phonemeClasses, phonemeRules, phonemes
+    }
+
+    private enum LegacyKeys: String, CodingKey {
         case allophonicRules, phonemes
     }
 
+    /// Effective rules after expanding class targets against this inventory.
     public let allophonicRules: [Phoneme.ID: AllophonicRuleSet]
+    public let classRules: [PhonemeClass.ID: Set<ClassAllophonicRule>]
+    public let elsewherePhones: [Phoneme.ID: Phone]
+    public let phonemeClasses: [PhonemeClass.ID: PhonemeClass]
+    public let phonemeRules: [Phoneme.ID: Set<AllophonicRule>]
     public let phonemes: [Phoneme.ID: Phoneme]
 
-    public init(allophonicRules: [Phoneme.ID: AllophonicRuleSet] = [:], phonemes: [Phoneme.ID: Phoneme]) throws {
-        if phonemes.isEmpty {
-            throw LanguageConfigurationError.emptyPhonemeInventory
-        }
+    public init(allophonicRules: [Phoneme.ID: AllophonicRuleSet], phonemes: [Phoneme.ID: Phoneme]) throws {
+        try self.init(allophonicRules: allophonicRules, phonemeClasses: [:], phonemes: phonemes)
+    }
+
+    public init(
+        allophonicRules: [Phoneme.ID: AllophonicRuleSet],
+        phonemeClasses: [PhonemeClass.ID: PhonemeClass], phonemes: [Phoneme.ID: Phoneme]
+    ) throws {
+        try self.init(
+            elsewherePhones: allophonicRules.compactMapValues(\.elsewhere), phonemeClasses: phonemeClasses,
+            phonemeRules: allophonicRules.mapValues(\.rules), phonemes: phonemes
+        )
+    }
+
+    public init(
+        classRules: [PhonemeClass.ID: Set<ClassAllophonicRule>] = [:], elsewherePhones: [Phoneme.ID: Phone] = [:],
+        phonemeClasses: [PhonemeClass.ID: PhonemeClass] = [:], phonemeRules: [Phoneme.ID: Set<AllophonicRule>] = [:],
+        phonemes: [Phoneme.ID: Phoneme]
+    ) throws {
+        if phonemes.isEmpty { throw LanguageConfigurationError.emptyPhonemeInventory }
         if let (key, phoneme) = phonemes.first(where: { $0.key != $0.value.id }) {
             throw LanguageConfigurationError.phonemeIDMismatch(key: key, id: phoneme.id)
         }
-        try allophonicRules.forEach { target, ruleSet in
-            if phonemes[target] == nil {
-                throw LanguageConfigurationError.unknownRulePhoneme(id: target)
-            }
-            let references = ruleSet.rules.lazy.flatMap(\.conditions).compactMap(\.referencedPhonemeID)
-            if let id = references.first(where: { phonemes[$0] == nil }) {
+        if let (key, value) = phonemeClasses.first(where: { $0.key != $0.value.id }) {
+            throw LanguageConfigurationError.phonemeClassIDMismatch(key: key, id: value.id)
+        }
+
+        func validate(_ conditions: Set<AllophonicRule.Condition>) throws {
+            if let id = conditions.compactMap(\.referencedPhonemeID).first(where: { phonemes[$0] == nil }) {
                 throw LanguageConfigurationError.unknownRulePhoneme(id: id)
             }
+            if let id = conditions.compactMap(\.referencedClassID).first(where: { phonemeClasses[$0] == nil }) {
+                throw LanguageConfigurationError.unknownPhonemeClass(id: id)
+            }
         }
-        self.allophonicRules = allophonicRules
+
+        try phonemeRules.forEach { id, rules in
+            if phonemes[id] == nil { throw LanguageConfigurationError.unknownRulePhoneme(id: id) }
+            if rules.isEmpty { throw LanguageConfigurationError.emptyAllophonicRuleSet }
+            try rules.forEach { try validate($0.conditions) }
+        }
+        var expanded = phonemeRules
+        try classRules.forEach { id, rules in
+            guard let definition = phonemeClasses[id] else { throw LanguageConfigurationError.unknownPhonemeClass(id: id) }
+            if rules.isEmpty { throw LanguageConfigurationError.emptyAllophonicRuleSet }
+            let members = Set(phonemes.values.filter(definition.contains).map(\.id))
+            try rules.forEach { rule in
+                try validate(rule.conditions)
+                let outputs: [Phoneme.ID: Phone]
+                switch rule.output {
+                case let .fixed(phone):
+                    outputs = Dictionary(uniqueKeysWithValues: members.map { ($0, phone) })
+                case let .byMember(table):
+                    if let error = Self.outputTableError(table, members: members, classID: id) { throw error }
+                    outputs = table
+                }
+                outputs.forEach { member, phone in
+                    expanded[member, default: []].insert(AllophonicRule(conditions: rule.conditions, output: phone))
+                }
+            }
+        }
+        try elsewherePhones.keys.forEach { id in
+            if phonemes[id] == nil { throw LanguageConfigurationError.unknownRulePhoneme(id: id) }
+            if expanded[id] == nil { throw LanguageConfigurationError.elsewhereWithoutRules(id: id) }
+        }
+        allophonicRules = try expanded.reduce(into: [:]) { result, group in
+            result[group.key] = try AllophonicRuleSet(elsewhere: elsewherePhones[group.key], rules: group.value)
+        }
+        self.classRules = classRules
+        self.elsewherePhones = elsewherePhones
+        self.phonemeClasses = phonemeClasses
+        self.phonemeRules = phonemeRules
         self.phonemes = phonemes
     }
 
     public init(from decoder: Decoder) throws {
+        let version = decoder.userInfo[.languageConfigurationVersion] as? Int
+        let legacy = try decoder.container(keyedBy: LegacyKeys.self)
+        if version.map({ $0 < 5 }) ?? legacy.contains(.allophonicRules) {
+            let fields = try decoder.strictContainer(keyedBy: LegacyKeys.self)
+            let inventory = try fields.decodePhonemeInventory(forKey: .phonemes)
+            let groups = try fields.nestedContainer(keyedBy: FieldName.self, forKey: .allophonicRules)
+            let rules = try groups.allKeys.reduce(into: [Phoneme.ID: AllophonicRuleSet]()) { result, key in
+                if inventory[key.stringValue] == nil {
+                    throw DecodingError.dataCorruptedError(
+                        forKey: key, in: groups, debugDescription: "unknown target phoneme with id `\(key.stringValue)`"
+                    )
+                }
+                result[key.stringValue] = try AllophonicRuleSet(from: groups.superDecoder(forKey: key), inventory: inventory)
+            }
+            try self.init(allophonicRules: rules, phonemes: inventory)
+            return
+        }
+
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
         let inventory = try fields.decodePhonemeInventory(forKey: .phonemes)
-        let groups = try fields.nestedContainer(keyedBy: FieldName.self, forKey: .allophonicRules)
-        allophonicRules = try groups.allKeys.reduce(into: [:]) { result, key in
-            if inventory[key.stringValue] == nil {
-                throw DecodingError.dataCorruptedError(
-                    forKey: key, in: groups, debugDescription: "unknown target phoneme with id `\(key.stringValue)`"
-                )
-            }
-            result[key.stringValue] = try AllophonicRuleSet(from: groups.superDecoder(forKey: key), inventory: inventory)
+        let classes = try fields.decode([PhonemeClass.ID: PhonemeClass].self, forKey: .phonemeClasses)
+        if let (key, value) = classes.first(where: { $0.key != $0.value.id }) {
+            throw DecodingError.dataCorrupted(.init(
+                codingPath: decoder.codingPath + [CodingKeys.phonemeClasses, FieldName(stringValue: key), FieldName(stringValue: "id")],
+                debugDescription: LanguageConfigurationError.phonemeClassIDMismatch(key: key, id: value.id).message
+            ))
         }
-        phonemes = inventory
+
+        let phonemeRules = try Self.decodeRuleGroups(AllophonicRule.self, key: .phonemeRules, fields: fields) { id, item in
+            if inventory[id] == nil { throw LanguageConfigurationError.unknownRulePhoneme(id: id) }
+            return try AllophonicRule(from: item, allowingAdditionalKeys: [], inventory: inventory, classes: classes)
+        }
+        let classRules = try Self.decodeRuleGroups(ClassAllophonicRule.self, key: .classRules, fields: fields) { id, item in
+            guard let definition = classes[id] else { throw LanguageConfigurationError.unknownPhonemeClass(id: id) }
+            let rule = try ClassAllophonicRule(from: item, inventory: inventory, classes: classes)
+            switch rule.output {
+            case .fixed: break
+            case let .byMember(table):
+                let members = Set(inventory.values.filter(definition.contains).map(\.id))
+                if let error = Self.outputTableError(table, members: members, classID: id) {
+                    throw DecodingError.dataCorrupted(.init(
+                        codingPath: item.codingPath + [FieldName(stringValue: "output"), FieldName(stringValue: "byMember")],
+                        debugDescription: error.message
+                    ))
+                }
+            }
+            return rule
+        }
+        let elsewhere = try fields.decode([Phoneme.ID: Phone].self, forKey: .elsewherePhones)
+        do {
+            try self.init(classRules: classRules, elsewherePhones: elsewhere, phonemeClasses: classes,
+                          phonemeRules: phonemeRules, phonemes: inventory)
+        } catch let error as LanguageConfigurationError {
+            let path: [CodingKey]
+            switch error {
+            case let .elsewhereWithoutRules(id), let .unknownRulePhoneme(id):
+                path = [CodingKeys.elsewherePhones, FieldName(stringValue: id)]
+            default: path = []
+            }
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath + path, debugDescription: error.message))
+        }
     }
 }
 
 public extension Phonology {
     /// Compares the authored rules and the full description of each inventory member.
     static func == (lhs: Phonology, rhs: Phonology) -> Bool {
-        lhs.allophonicRules == rhs.allophonicRules && lhs.phonemes.count == rhs.phonemes.count
+        lhs.phonemeRules == rhs.phonemeRules && lhs.classRules == rhs.classRules && lhs.elsewherePhones == rhs.elsewherePhones
+            && lhs.phonemeClasses == rhs.phonemeClasses && lhs.phonemes.count == rhs.phonemes.count
             && lhs.phonemes.allSatisfy { id, phoneme in
                 guard let other = rhs.phonemes[id] else { return false }
                 return phoneme.hasSameDescription(as: other)
@@ -60,7 +175,10 @@ public extension Phonology {
 
     /// Reports provable contradictions and elsewhere phones whose ordinary rules cover every context.
     var authoringDiagnostics: [Diagnostic] {
-        allophonicRules.sorted { $0.key < $1.key }.flatMap { target, ruleSet in
+        let emptyTargets = phonemeClasses.values.filter { definition in
+            classRules[definition.id] != nil && !phonemes.values.contains(where: definition.contains)
+        }.map(\.id).sorted().map(Diagnostic.emptyTargetClass)
+        return emptyTargets + allophonicRules.sorted { $0.key < $1.key }.flatMap { target, ruleSet in
             let rules = ruleSet.rules.sorted { $0.precedesForEncoding($1) }
             var diagnostics = rules.compactMap { rule in
                 unreachableReason(for: rule).map { Diagnostic.unreachableRule(target: target, rule: rule, reason: $0) }
@@ -69,6 +187,22 @@ public extension Phonology {
                 diagnostics.append(.unreachableElsewhere(target: target))
             }
             return diagnostics
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        let version = encoder.userInfo[.languageConfigurationVersion] as? Int
+        if version.map({ $0 < 5 }) ?? !requiresClassSchema {
+            var fields = encoder.container(keyedBy: LegacyKeys.self)
+            try fields.encode(allophonicRules, forKey: .allophonicRules)
+            try fields.encode(phonemes, forKey: .phonemes)
+        } else {
+            var fields = encoder.container(keyedBy: CodingKeys.self)
+            try fields.encode(classRules.mapValues { $0.sorted { $0.precedesForEncoding($1) } }, forKey: .classRules)
+            try fields.encode(elsewherePhones, forKey: .elsewherePhones)
+            try fields.encode(phonemeClasses, forKey: .phonemeClasses)
+            try fields.encode(phonemeRules.mapValues { $0.sorted { $0.precedesForEncoding($1) } }, forKey: .phonemeRules)
+            try fields.encode(phonemes, forKey: .phonemes)
         }
     }
 
@@ -91,12 +225,45 @@ public extension Phonology {
     }
 }
 
+extension Phonology {
+    var requiresClassSchema: Bool {
+        !phonemeClasses.isEmpty || phonemeRules.values.contains { $0.contains(where: \.requiresClassSchema) }
+    }
+}
+
 private extension Phonology {
+    private static func decodeRuleGroups<Rule: Hashable & Decodable>(
+        _ type: Rule.Type, key: CodingKeys, fields: KeyedDecodingContainer<CodingKeys>,
+        decode: @escaping (String, Decoder) throws -> Rule
+    ) throws -> [String: Set<Rule>] {
+        let groups = try fields.nestedContainer(keyedBy: FieldName.self, forKey: key)
+        return try groups.allKeys.reduce(into: [:]) { result, target in
+            do {
+                let rules = try groups.decodeUniqueSet(of: type, forKey: target, duplicateDescription: "duplicate allophonic rule") {
+                    try decode(target.stringValue, $0)
+                }
+                if rules.isEmpty { throw LanguageConfigurationError.emptyAllophonicRuleSet }
+                result[target.stringValue] = rules
+            } catch let error as LanguageConfigurationError {
+                throw DecodingError.dataCorruptedError(forKey: target, in: groups, debugDescription: error.message)
+            }
+        }
+    }
+
+    static func outputTableError(
+        _ table: [Phoneme.ID: Phone], members: Set<Phoneme.ID>, classID: PhonemeClass.ID
+    ) -> LanguageConfigurationError? {
+        let missing = members.subtracting(table.keys).sorted()
+        let extra = Set(table.keys).subtracting(members).sorted()
+        if missing.isEmpty && extra.isEmpty { return nil }
+        return .classOutputMismatch(classID: classID, missing: missing, extra: extra)
+    }
+
     func coversEveryContext(_ rules: [AllophonicRule]) -> Bool {
         if rules.contains(where: { $0.conditions.isEmpty }) { return true }
         let conditions = Set(rules.flatMap(\.conditions))
-        let previous = phonemes.representatives(for: conditions.neighbourTests(.previous))
-        let next = phonemes.representatives(for: conditions.neighbourTests(.next))
+        let previous = phonemes.representatives(for: conditions.neighbourTests(.previous), classes: phonemeClasses)
+        let next = phonemes.representatives(for: conditions.neighbourTests(.next), classes: phonemeClasses)
 
         return SegmentPosition.all.allSatisfy { position in
             // A neighbour outside the syllable may be absent at the boundary of the word.
@@ -105,7 +272,7 @@ private extension Phonology {
             return left.allSatisfy { before in
                 right.allSatisfy { after in
                     // Stress can only enable additional rules under the current positive stress condition.
-                    rules.contains { position.matches($0, previous: before, next: after, stressed: false) }
+                    rules.contains { position.matches($0, previous: before, next: after, stressed: false, classes: phonemeClasses) }
                 }
             }
         }
@@ -122,7 +289,7 @@ private extension Phonology {
             indices.map { index in
                 guard let ruleSet = allophonicRules[segments[index].id] else { return .unmapped }
                 return RealizationContext(
-                    constituent: constituent, index: index, inventory: phonemes, onset: start..<onsetEnd,
+                    classes: phonemeClasses, constituent: constituent, index: index, inventory: phonemes, onset: start..<onsetEnd,
                     segments: segments, stress: syllable.stress,
                     syllable: start..<syllableEnd, wordEdgesKnown: wordEdgesKnown
                 ).realize(ruleSet)
@@ -148,7 +315,7 @@ private extension Phonology {
 
     func unreachableReason(for rule: AllophonicRule) -> String? {
         var constituents: Set<Syllable.Constituent> = []
-        var tests: [AllophonicRule.Neighbour.Direction: [AllophonicRule.PhonemeTest]] = [:]
+        var tests: [AllophonicRule.Neighbour.Direction: [AllophonicRule.NeighbourMatch]] = [:]
         let firstInOnset = rule.conditions.contains(.firstInOnset)
         if firstInOnset { constituents.insert(.onset) }
         let hasPrecedingSyllableNeighbour = rule.conditions.contains { condition in
@@ -184,13 +351,14 @@ private extension Phonology {
         // Selectors with the same direction always refer to the same adjacent occurrence when they match.
         return [AllophonicRule.Neighbour.Direction.previous, .next].compactMap { direction -> String? in
             guard let required = tests[direction] else { return nil }
-            let hasCandidate = phonemes.values.contains { candidate in required.allSatisfy { $0.matches(candidate) } }
+            let hasCandidate = phonemes.values.contains { candidate in required.allSatisfy { $0.matches(candidate, classes: phonemeClasses) } }
             return hasCandidate ? nil : "no inventory phoneme satisfies all tests on the \(direction.rawValue) neighbour"
         }.first
     }
 }
 
 private struct RealizationContext {
+    let classes: [PhonemeClass.ID: PhonemeClass]
     let constituent: Syllable.Constituent
     let index: Int
     let inventory: [Phoneme.ID: Phoneme]
@@ -208,25 +376,13 @@ private struct SegmentPosition {
     let previousDomain: AllophonicRule.Neighbour.Domain
 }
 
-extension AllophonicRule.PhonemeTest {
-    func matches(_ phoneme: Phoneme) -> Bool {
-        switch (self, phoneme.kind) {
-        case let (.consonantManner(manner), .consonant(consonant)): consonant.manner == manner
-        case let (.consonantPrimaryPlace(place), .consonant(consonant)): consonant.primaryPlaces.contains(place)
-        case (.consonantManner, .vowel), (.consonantPrimaryPlace, .vowel): false
-        case let (.id(id), _): phoneme.id == id
-        case let (.nasality(nasality), _): phoneme.nasality == nasality
-        }
-    }
-}
-
 private extension Dictionary where Key == Phoneme.ID, Value == Phoneme {
     /// Rules cannot distinguish inventory members with the same set of matching tests.
-    func representatives(for tests: Set<AllophonicRule.PhonemeTest>) -> [Phoneme] {
+    func representatives(for tests: Set<AllophonicRule.NeighbourMatch>, classes: [PhonemeClass.ID: PhonemeClass]) -> [Phoneme] {
         if tests.isEmpty { return Array(values.prefix(1)) }
-        var signatures: Set<Set<AllophonicRule.PhonemeTest>> = []
+        var signatures: Set<Set<AllophonicRule.NeighbourMatch>> = []
         return values.filter { phoneme in
-            signatures.insert(tests.filter { $0.matches(phoneme) }).inserted
+            signatures.insert(tests.filter { $0.matches(phoneme, classes: classes) }).inserted
         }
     }
 }
@@ -250,14 +406,14 @@ private extension RealizationContext {
         let tests = conditions.neighbourTests(direction, restrictedTo: .samePhonologicalWord)
         let edge: AllophonicRule.WordEdge = direction == .previous ? .start : .end
         if tests.isEmpty && !conditions.contains(.atWordEdge(edge)) { return [nil] }
-        return [nil] + inventory.representatives(for: tests)
+        return [nil] + inventory.representatives(for: tests, classes: classes)
     }
 
     func phones(
         in ruleSet: AllophonicRuleSet, at position: SegmentPosition, previous: Phoneme?, next: Phoneme?, stressed: Bool
     ) -> Set<Phone> {
         let phones = Set(ruleSet.rules.compactMap { rule in
-            let applies = position.matches(rule, previous: previous, next: next, stressed: stressed)
+            let applies = position.matches(rule, previous: previous, next: next, stressed: stressed, classes: classes)
             return applies ? rule.output : nil
         })
         if phones.isEmpty, let elsewhere = ruleSet.elsewhere { return [elsewhere] }
@@ -318,7 +474,9 @@ private extension SegmentPosition {
             + positions(.coda, previous: [.sameSyllable], next: syllableOrWord)
     }
 
-    func matches(_ rule: AllophonicRule, previous: Phoneme?, next: Phoneme?, stressed: Bool) -> Bool {
+    func matches(
+        _ rule: AllophonicRule, previous: Phoneme?, next: Phoneme?, stressed: Bool, classes: [PhonemeClass.ID: PhonemeClass]
+    ) -> Bool {
         rule.conditions.allSatisfy { condition in
             switch condition {
             case .atWordEdge(.end): return next == nil
@@ -333,7 +491,7 @@ private extension SegmentPosition {
                 case .sameSyllable where domain == .samePhonologicalWord: return false
                 case .sameOnset, .sameSyllable, .samePhonologicalWord:
                     let neighbour = selector.direction == .previous ? previous : next
-                    return neighbour.map(test.matches) ?? false
+                    return neighbour.map { test.matches($0, classes: classes) } ?? false
                 }
             }
         }
@@ -343,8 +501,8 @@ private extension SegmentPosition {
 private extension Set where Element == AllophonicRule.Condition {
     func neighbourTests(
         _ direction: AllophonicRule.Neighbour.Direction, restrictedTo domain: AllophonicRule.Neighbour.Domain? = nil
-    ) -> Set<AllophonicRule.PhonemeTest> {
-        Set<AllophonicRule.PhonemeTest>(compactMap { condition in
+    ) -> Set<AllophonicRule.NeighbourMatch> {
+        Set<AllophonicRule.NeighbourMatch>(compactMap { condition in
             switch condition {
             case let .neighbour(selector, test) where selector.direction == direction && (domain == nil || selector.domain == domain):
                 test
