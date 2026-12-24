@@ -47,6 +47,10 @@ Use the configuration methods to round-trip family names. `Language.load(from:)`
 
 Version 3 requires a `phonology` object on each language. Its `phonemes` dictionary uses local IDs as keys, and each record carries the matching `id`. Every language requires at least one phoneme. The `allophonicRules` dictionary maps any subset of these IDs to rule sets. Each set requires a nonempty `rules` array and may include an `elsewhere` phone. Omit the target entry when the phoneme has no rules.
 
+For a rule output or elsewhere phone, `id` holds the transcription itself, such as `pʰ` or `k͡p`. Empty text, whitespace, square brackets and slashes are invalid. Errors in rule payloads identify the variety and the JSON path to the offending field.
+
+Editors can inspect `language.phonology.authoringDiagnostics` after loading. It identifies incompatible constituent, edge and neighbour requirements and an elsewhere phone made unreachable by an unconditional rule. These findings preserve the authored rules so the editor can display and correct them.
+
 For an inventory with ID `42` representing /p/, the following `allophonicRules` dictionary gives [pʰ] at the start of a stressed onset and [p] elsewhere. Missing stress at the start of an onset leaves the result undetermined.
 
 ```json

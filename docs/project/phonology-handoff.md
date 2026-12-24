@@ -8,7 +8,7 @@ The Product Manager approved the segmental inventory model in D2. Keep tests def
 
 ## Current code
 
-- [Phone](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Phone.swift) wraps a string ID. `Phone("pʰ")` stores the unbracketed transcription.
+- [Phone](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Phone.swift) stores an unbracketed transcription such as `pʰ`. Use `try Phone(validating: text)` for editor input. It applies the same checks as configuration loading. The existing `Phone("pʰ")` initializer requires known-valid text.
 - [Phoneme](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Phoneme.swift) stores a local ID, one required consonant or vowel description, phonation, nasality and segmental quantity. A phoneme ID carries no spelling or pronunciation requirement.
 - [Language](../../LingvaKit/Sources/LingvaKit/Models/Language/Language.swift) owns a [Phonology](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Phonology.swift) containing its inventory and allophonic rules. [LanguageConfiguration](../../LingvaKit/Sources/LingvaKit/Models/Language/LanguageConfiguration.swift) uses the same model for single-language and multi-language files.
 - [Syllable](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Syllable.swift) represents one annotated occurrence. Use `validate(in:)` to check its phoneme IDs against a particular language.

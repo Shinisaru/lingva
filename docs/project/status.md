@@ -17,6 +17,8 @@
 
 ## Product and delivery assessment
 
+On 2026-12-24, all 63 LingvaKit XCTest cases passed after the correctness and authoring changes. Isolated realization agreed with concrete word completions across 252 small rule configurations. A synthetic three-word variety retained every phone through save/reload, and editing a conditioning phoneme's place changed both language equality and the nasal output. Further tests cover malformed transcriptions, configuration field locations and unreachable-rule diagnostics.
+
 On 2026-12-24, all 52 LingvaKit XCTest cases passed with phonological word-edge conditions. The word-final nasal rule gives [ŋ] in *pan* and [n] in *panes*. Isolated /pan/ leaves the nasal undetermined. Tests also cover both edges of a one-segment word, interactions with neighbour rules, and strict configuration round trips.
 
 On 2026-12-24, all 48 LingvaKit XCTest cases passed with target constituent matching. The nasal rule gives [ŋ] for coda /n/ in /an.ka/ and [n] for onset /n/ in the synthetic /a.nka/. Tests also cover repeated target IDs across all three constituents and strict configuration round trips.

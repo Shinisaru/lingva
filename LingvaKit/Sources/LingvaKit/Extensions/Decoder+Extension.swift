@@ -1,3 +1,5 @@
+import Foundation
+
 extension Decoder {
     /// A typed keyed container normally hides unrecognized fields from allKeys.
     func strictContainer<Key: CodingKey>(
@@ -31,10 +33,17 @@ struct FieldName: CodingKey {
 }
 
 extension KeyedDecodingContainer {
+    func decodeElements<Element>(
+        forKey key: Key, using decode: @escaping (Decoder) throws -> Element
+    ) throws -> [Element] {
+        try self.decode([ConfiguredElement<Element>].self, forKey: key, configuration: decode).map(\.value)
+    }
+
     func decodeUniqueSet<Element: Decodable & Hashable>(
-        of type: Element.Type, forKey key: Key, duplicateDescription: String? = nil
+        of type: Element.Type, forKey key: Key, duplicateDescription: String? = nil,
+        using decode: @escaping (Decoder) throws -> Element = Element.init(from:)
     ) throws -> Set<Element> {
-        let entries = try decode([Element].self, forKey: key)
+        let entries = try decodeElements(forKey: key, using: decode)
         return try entries.enumerated().reduce(into: Set<Element>()) { values, entry in
             let (index, value) = entry
             if !values.insert(value).inserted {
@@ -44,5 +53,14 @@ extension KeyedDecodingContainer {
                 ))
             }
         }
+    }
+}
+
+/// Lets an array element validate language-specific references using its original coding path.
+private struct ConfiguredElement<Value>: DecodableWithConfiguration {
+    let value: Value
+
+    init(from decoder: Decoder, configuration: (Decoder) throws -> Value) throws {
+        value = try configuration(decoder)
     }
 }

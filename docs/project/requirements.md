@@ -12,6 +12,7 @@
 | R6 | Model each segmental phoneme as either a consonant or a vowel. Store phonation, nasality and segmental quantity directly on the phoneme. Reject malformed phoneme descriptions when loading configuration files. |
 | R7 | Represent an annotated syllable with ordered phoneme IDs, a nonempty nucleus and explicit stress. Allow empty margins, repeated occurrences and consonantal nuclei. Validate references against the language inventory. |
 | R8 | Require at least one phoneme per language. Group the inventory and allophonic rules under `phonology` in Swift and in configuration files. Evaluate rules against isolated syllables or a complete phonological word and preserve each outcome in its original syllable and constituent. |
+| R9 | Validate authored phone transcriptions and locate malformed phonology fields in the variety configuration. Expose diagnostics for provably unreachable rules and elsewhere phones. Inventory feature edits must be visible when comparing language descriptions. |
 
 The Product Manager set the delivery order in the [roadmap](roadmap.md). The current phase is the general modeling framework. Review its design before implementation. Define the abstractions against attested linguistic variation and record their coverage limits and assumptions as they are tested.
 

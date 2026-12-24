@@ -363,7 +363,11 @@ final class PhonologyTests: XCTestCase {
         }
         let empty = Data(#"{"allophonicRules":{},"phonemes":{}}"#.utf8)
         XCTAssertThrowsError(try JSONDecoder().decode(Phonology.self, from: empty)) { error in
-            XCTAssertEqual(error as? LanguageConfigurationError, .emptyPhonemeInventory)
+            switch error {
+            case let DecodingError.dataCorrupted(detail):
+                XCTAssertEqual(detail.codingPath.map(\.stringValue), ["phonemes"])
+            default: XCTFail("Expected the invalid inventory field, got \(error)")
+            }
         }
     }
 
