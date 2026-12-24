@@ -1,21 +1,31 @@
-public struct Vowel: Codable, Equatable {
-    public enum Backness: String, Codable {
+public struct Vowel: Codable, Equatable, Sendable {
+    public enum Backness: String, Codable, Sendable {
         case front, nearFront, central, nearBack, back
     }
 
-    public enum Height: String, Codable {
+    public enum Height: String, Codable, Sendable {
         case close, nearClose, closeMid, mid, openMid, nearOpen, open
     }
 
-    public enum LipRounding: String, Codable {
+    public enum LipRounding: String, Codable, Sendable {
         case unrounded, rounded
     }
 
-    public enum TongueRootPosition: String, Codable {
+    public enum Test: Codable, Hashable, Sendable {
+        public enum QualityPosition: String, Codable, Hashable, Sendable {
+            case final, initial
+        }
+        case backness(Backness, at: QualityPosition)
+        case height(Height, at: QualityPosition)
+        case rounding(LipRounding, at: QualityPosition)
+        case tongueRoot(TongueRootPosition, at: QualityPosition)
+    }
+
+    public enum TongueRootPosition: String, Codable, Sendable {
         case unmarked, advanced, retracted
     }
 
-    public struct Quality: Codable, Equatable {
+    public struct Quality: Codable, Equatable, Sendable {
         public let backness: Backness
         public let height: Height
         public let rounding: LipRounding

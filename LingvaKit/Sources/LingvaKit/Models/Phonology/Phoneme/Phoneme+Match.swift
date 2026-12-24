@@ -15,14 +15,14 @@ public extension Phoneme.Match {
         }
     }
 
-    @available(*, deprecated, message: "Use .feature(.consonantManner(value))")
+    @available(*, deprecated, message: "Use .feature(.consonant(.manner(value)))")
     static func consonantManner(_ value: Consonant.MannerOfArticulation) -> Self {
-        .feature(.consonantManner(value))
+        .feature(.consonant(.manner(value)))
     }
 
-    @available(*, deprecated, message: "Use .feature(.consonantPrimaryPlace(value))")
+    @available(*, deprecated, message: "Use .feature(.consonant(.primaryPlace(value)))")
     static func consonantPrimaryPlace(_ value: Consonant.PlaceOfArticulation) -> Self {
-        .feature(.consonantPrimaryPlace(value))
+        .feature(.consonant(.primaryPlace(value)))
     }
 
     @available(*, deprecated, message: "Use .feature(.nasality(value))")
@@ -59,7 +59,7 @@ extension Phoneme.Match {
 
     var requiresClassSchema: Bool {
         switch self {
-        case .feature(.consonantManner), .feature(.consonantPrimaryPlace), .feature(.nasality), .id: false
+        case .feature(.consonant(.manner)), .feature(.consonant(.primaryPlace)), .feature(.nasality), .id: false
         case .feature, .memberOf: true
         }
     }

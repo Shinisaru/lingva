@@ -125,7 +125,7 @@ final class AllophonicDiagnosticTests: XCTestCase {
             phonemes: ["a": PhonemeFixture.vowel(id: "a"), "k": PhonemeFixture.consonant(id: "k")],
             syllablePatterns: [
                 .onset: [[]], .nucleus: [[.id("a")]],
-                .coda: [[], [.feature(.consonantPrimaryPlace(.uvular)), .id("k")]]
+                .coda: [[], [.feature(.consonant(.primaryPlace(.uvular))), .id("k")]]
             ]
         )
         XCTAssertEqual(phonology.authoringDiagnostics, [.unlicensedTarget(target: "k")])
@@ -137,8 +137,8 @@ final class AllophonicDiagnosticTests: XCTestCase {
             .init(direction: .previous, domain: .samePhonologicalWord), matches: .id("b")
         )
         let bothPlaces = AllophonicRule(conditions: [
-            .neighbour(.init(direction: .next, domain: .sameOnset), matches: .feature(.consonantPrimaryPlace(.bilabial))),
-            .neighbour(.init(direction: .next, domain: .sameOnset), matches: .feature(.consonantPrimaryPlace(.velar)))
+            .neighbour(.init(direction: .next, domain: .sameOnset), matches: .feature(.consonant(.primaryPlace(.bilabial)))),
+            .neighbour(.init(direction: .next, domain: .sameOnset), matches: .feature(.consonant(.primaryPlace(.velar))))
         ], output: Phone("b"))
         let initialInSyllable = AllophonicRule(conditions: [.firstInOnset, previous], output: Phone("b"))
         let phonology = try Phonology(allophonicRules: ["b": .init(rules: [initialInSyllable, bothPlaces])], phonemes: inventory)

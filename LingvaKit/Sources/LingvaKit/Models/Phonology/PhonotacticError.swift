@@ -3,7 +3,7 @@ import Foundation
 /// A zero-based location in a supplied syllabification. A missing segment is located
 /// immediately after the final supplied member of its constituent.
 public struct PhonotacticError: Equatable, LocalizedError {
-    public enum Reason: Equatable {
+    public enum Reason: Equatable, Sendable {
         case missingPhoneme
         case unexpectedPhoneme(Phoneme.ID)
         case unknownPhoneme(Phoneme.ID)

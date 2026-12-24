@@ -1,52 +1,41 @@
 import Foundation
 
-public struct Phoneme: Codable, Hashable, Identifiable {
-    public enum Kind: Codable, Equatable {
+public struct Phoneme: Codable, Hashable, Identifiable, Sendable {
+    public enum Kind: Codable, Equatable, Sendable {
         case consonant(Consonant)
         case vowel(Vowel)
     }
 
     /// Selects an inventory member by identity, description, or class membership.
-    public enum Match: Codable, Hashable {
+    public enum Match: Codable, Hashable, Sendable {
         case feature(Test)
         case id(Phoneme.ID)
         case memberOf(PhonemeClass.ID)
     }
 
-    public enum Nasality: String, Codable {
+    public enum Nasality: String, Codable, Sendable {
         case oral, nasal
     }
 
-    public enum Phonation: String, Codable {
+    public enum Phonation: String, Codable, Sendable {
         case voiceless, modal, breathy, creaky
     }
 
-    public enum SegmentalQuantity: String, Codable {
+    public enum SegmentalQuantity: String, Codable, Sendable {
         /// The inventory makes no length assertion about this segment.
         case unmarked
         case short, long, overlong
     }
 
     /// A comparison with one property of the phoneme's inventory description.
-    public enum Test: Codable, Hashable {
-        public enum QualityPosition: String, Codable, Hashable {
-            case final, initial
-        }
-
-        case consonantAirstream(Consonant.AirstreamMechanism)
-        case consonantAspiration(Consonant.Aspiration)
-        case consonantManner(Consonant.MannerOfArticulation)
-        case consonantPrimaryPlace(Consonant.PlaceOfArticulation)
-        case consonantSecondaryArticulation(Consonant.SecondaryArticulation)
+    public enum Test: Codable, Hashable, Sendable {
+        case consonant(Consonant.Test)
         case isConsonant
         case isVowel
         case nasality(Nasality)
         case phonation(Phonation)
         case quantity(SegmentalQuantity)
-        case vowelBackness(Vowel.Backness, at: QualityPosition)
-        case vowelHeight(Vowel.Height, at: QualityPosition)
-        case vowelRounding(Vowel.LipRounding, at: QualityPosition)
-        case vowelTongueRoot(Vowel.TongueRootPosition, at: QualityPosition)
+        case vowel(Vowel.Test)
     }
 
     private enum CodingKeys: String, CodingKey {

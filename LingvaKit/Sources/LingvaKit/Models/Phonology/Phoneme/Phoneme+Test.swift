@@ -7,25 +7,25 @@ public extension Phoneme.Test {
             try fields.decode(Value.self, forKey: .value)
         }
 
-        func position() throws -> QualityPosition {
-            try fields.decode(QualityPosition.self, forKey: .at)
+        func position() throws -> Vowel.Test.QualityPosition {
+            try fields.decode(Vowel.Test.QualityPosition.self, forKey: .at)
         }
 
         switch kind {
-        case .consonantAirstream: self = try .consonantAirstream(value())
-        case .consonantAspiration: self = try .consonantAspiration(value())
-        case .consonantManner: self = try .consonantManner(value())
-        case .consonantPrimaryPlace: self = try .consonantPrimaryPlace(value())
-        case .consonantSecondaryArticulation: self = try .consonantSecondaryArticulation(value())
+        case .consonantAirstream: self = try .consonant(.airstream(value()))
+        case .consonantAspiration: self = try .consonant(.aspiration(value()))
+        case .consonantManner: self = try .consonant(.manner(value()))
+        case .consonantPrimaryPlace: self = try .consonant(.primaryPlace(value()))
+        case .consonantSecondaryArticulation: self = try .consonant(.secondaryArticulation(value()))
         case .isConsonant: self = .isConsonant
         case .isVowel: self = .isVowel
         case .nasality: self = try .nasality(value())
         case .phonation: self = try .phonation(value())
         case .quantity: self = try .quantity(value())
-        case .vowelBackness: self = try .vowelBackness(value(), at: position())
-        case .vowelHeight: self = try .vowelHeight(value(), at: position())
-        case .vowelRounding: self = try .vowelRounding(value(), at: position())
-        case .vowelTongueRoot: self = try .vowelTongueRoot(value(), at: position())
+        case .vowelBackness: self = try .vowel(.backness(value(), at: position()))
+        case .vowelHeight: self = try .vowel(.height(value(), at: position()))
+        case .vowelRounding: self = try .vowel(.rounding(value(), at: position()))
+        case .vowelTongueRoot: self = try .vowel(.tongueRoot(value(), at: position()))
         }
 
         let payload = encodedFields
@@ -47,20 +47,20 @@ public extension Phoneme.Test {
 
     func matches(_ phoneme: Phoneme) -> Bool {
         switch self {
-        case let .consonantAirstream(value): phoneme.kind.consonantDescription?.airstream == value
-        case let .consonantAspiration(value): phoneme.kind.consonantDescription?.aspiration == value
-        case let .consonantManner(value): phoneme.kind.consonantDescription?.manner == value
-        case let .consonantPrimaryPlace(value): phoneme.kind.consonantDescription?.primaryPlaces.contains(value) == true
-        case let .consonantSecondaryArticulation(value): phoneme.kind.consonantDescription?.secondaryArticulations.contains(value) == true
+        case let .consonant(.airstream(value)): phoneme.kind.consonantDescription?.airstream == value
+        case let .consonant(.aspiration(value)): phoneme.kind.consonantDescription?.aspiration == value
+        case let .consonant(.manner(value)): phoneme.kind.consonantDescription?.manner == value
+        case let .consonant(.primaryPlace(value)): phoneme.kind.consonantDescription?.primaryPlaces.contains(value) == true
+        case let .consonant(.secondaryArticulation(value)): phoneme.kind.consonantDescription?.secondaryArticulations.contains(value) == true
         case .isConsonant: phoneme.kind.consonantDescription != nil
         case .isVowel: phoneme.kind.consonantDescription == nil
         case let .nasality(value): phoneme.nasality == value
         case let .phonation(value): phoneme.phonation == value
         case let .quantity(value): phoneme.quantity == value
-        case let .vowelBackness(value, at: position): phoneme.kind.vowelQuality(at: position)?.backness == value
-        case let .vowelHeight(value, at: position): phoneme.kind.vowelQuality(at: position)?.height == value
-        case let .vowelRounding(value, at: position): phoneme.kind.vowelQuality(at: position)?.rounding == value
-        case let .vowelTongueRoot(value, at: position): phoneme.kind.vowelQuality(at: position)?.tongueRoot == value
+        case let .vowel(.backness(value, at: position)): phoneme.kind.vowelQuality(at: position)?.backness == value
+        case let .vowel(.height(value, at: position)): phoneme.kind.vowelQuality(at: position)?.height == value
+        case let .vowel(.rounding(value, at: position)): phoneme.kind.vowelQuality(at: position)?.rounding == value
+        case let .vowel(.tongueRoot(value, at: position)): phoneme.kind.vowelQuality(at: position)?.tongueRoot == value
         }
     }
 }
@@ -82,22 +82,22 @@ private extension Phoneme.Test {
         case isConsonant, isVowel, nasality, phonation, quantity, vowelBackness, vowelHeight, vowelRounding, vowelTongueRoot
     }
 
-    var encodedFields: (kind: Kind, value: String?, position: QualityPosition?) {
+    var encodedFields: (kind: Kind, value: String?, position: Vowel.Test.QualityPosition?) {
         switch self {
-        case let .consonantAirstream(value): (.consonantAirstream, value.rawValue, nil)
-        case let .consonantAspiration(value): (.consonantAspiration, value.rawValue, nil)
-        case let .consonantManner(value): (.consonantManner, value.rawValue, nil)
-        case let .consonantPrimaryPlace(value): (.consonantPrimaryPlace, value.rawValue, nil)
-        case let .consonantSecondaryArticulation(value): (.consonantSecondaryArticulation, value.rawValue, nil)
+        case let .consonant(.airstream(value)): (.consonantAirstream, value.rawValue, nil)
+        case let .consonant(.aspiration(value)): (.consonantAspiration, value.rawValue, nil)
+        case let .consonant(.manner(value)): (.consonantManner, value.rawValue, nil)
+        case let .consonant(.primaryPlace(value)): (.consonantPrimaryPlace, value.rawValue, nil)
+        case let .consonant(.secondaryArticulation(value)): (.consonantSecondaryArticulation, value.rawValue, nil)
         case .isConsonant: (.isConsonant, nil, nil)
         case .isVowel: (.isVowel, nil, nil)
         case let .nasality(value): (.nasality, value.rawValue, nil)
         case let .phonation(value): (.phonation, value.rawValue, nil)
         case let .quantity(value): (.quantity, value.rawValue, nil)
-        case let .vowelBackness(value, at: position): (.vowelBackness, value.rawValue, position)
-        case let .vowelHeight(value, at: position): (.vowelHeight, value.rawValue, position)
-        case let .vowelRounding(value, at: position): (.vowelRounding, value.rawValue, position)
-        case let .vowelTongueRoot(value, at: position): (.vowelTongueRoot, value.rawValue, position)
+        case let .vowel(.backness(value, at: position)): (.vowelBackness, value.rawValue, position)
+        case let .vowel(.height(value, at: position)): (.vowelHeight, value.rawValue, position)
+        case let .vowel(.rounding(value, at: position)): (.vowelRounding, value.rawValue, position)
+        case let .vowel(.tongueRoot(value, at: position)): (.vowelTongueRoot, value.rawValue, position)
         }
     }
 }
@@ -110,7 +110,7 @@ private extension Phoneme.Kind {
         }
     }
 
-    func vowelQuality(at position: Phoneme.Test.QualityPosition) -> Vowel.Quality? {
+    func vowelQuality(at position: Vowel.Test.QualityPosition) -> Vowel.Quality? {
         switch self {
         case .consonant: nil
         case let .vowel(vowel):

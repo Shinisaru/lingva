@@ -1,7 +1,7 @@
 import Foundation
 
 public enum LanguageConfigurationError: LocalizedError, Equatable {
-    public enum MoraToneIssue: Equatable {
+    public enum MoraToneIssue: Equatable, Sendable {
         case analysis(ProsodyError)
         case moraIndexOutOfRange
         case overlapsSyllableTone

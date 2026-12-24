@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Phone: Codable, Hashable, Identifiable {
+public struct Phone: Codable, Hashable, Identifiable, Sendable {
     public enum ValidationError: LocalizedError, Equatable {
         case emptyTranscription
         case transcriptionDelimiter
