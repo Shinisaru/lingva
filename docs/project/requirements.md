@@ -17,6 +17,8 @@
 | R11 | Users create and revise language configurations by answering a predefined questionnaire. An agent applies their answers through the Model Context Protocol (MCP). A user should be able to finish the workflow without reading or editing JSON. Direct file edits are exceptional. |
 | R12 | Preserve lexical tone on individual syllable occurrences of embedded phonological forms. Validate form and inventory references within the owning variety, and distinguish a specified tone, an explicitly toneless syllable, and an unannotated occurrence. |
 | R13 | Validate supplied syllables against the complete ordered patterns declared for each constituent in a variety. Check all phoneme references, allow undeclared constituents any structurally valid sequence, and report placement errors at the affected occurrence. |
+| R14 | Support variety-specific weight and primary stress assignment on supplied parses, with explicit handling of lexical stress. Let rules select exact stress grades and let lexical tone address individual moras under a declared moraic analysis. |
+| R15 | Enumerate the legal syllabifications of an ordered sequence of inventory IDs. Preserve each occurrence and expose ambiguity. Apply a variety’s syllabification preference through a separate operation. |
 
 The Product Manager set the delivery order in the [roadmap](roadmap.md). The current phase is the general modeling framework. Review its design before implementation. Define the abstractions against attested linguistic variation and record their coverage limits and assumptions as they are tested.
 

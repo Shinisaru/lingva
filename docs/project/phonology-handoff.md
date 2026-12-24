@@ -23,6 +23,8 @@ Version 7 stores complete pattern lists by syllable constituent on `Phonology.sy
 
 Version 8 adds variety-specific weight, primary stress assignment on supplied parses, exact stress conditions, and independently addressable moras for lexical tone. Call `assigningStress(to:lexicalStress:)` to derive an annotated word and `moras(in:at:)` to inspect the bearers in one syllable. [Model and fixtures](swift-model-proposal.md#weight-stress-and-mora-tone-in-version-8)
 
+Version 9 stores a variety’s syllabification preference. Use `syllabifications(of:)` to enumerate all analyses for a sequence of inventory IDs and `preferredSyllabifications(of:)` to apply the declared preference. [Syllabification contract](swift-model-proposal.md#syllabification-and-preference-in-version-9)
+
 ## Coverage and open work
 
-Consonants support simultaneous primary places and secondary articulations. Vowels support an ordered trajectory of qualities. A segment-level quantity of `unmarked` leaves length unspecified. Automatic syllabification and the relative timing of multiple articulations in complex consonants remain on the roadmap.
+Consonants support simultaneous primary places and secondary articulations. Vowels support an ordered trajectory of qualities. A segment-level quantity of `unmarked` leaves length unspecified. The relative timing of multiple articulations in complex consonants is the next scheduled batch. Cross-constituent phonotactic restrictions remain an open modeling task.

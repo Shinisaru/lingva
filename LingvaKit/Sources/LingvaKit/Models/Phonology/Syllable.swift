@@ -58,6 +58,14 @@ public struct Syllable: Codable, Equatable {
 }
 
 extension Syllable {
+    /// Builds an unannotated parser result from a span with a known first nucleus member.
+    init(coda: ArraySlice<Phoneme.ID>, firstNuclearPhoneme: Phoneme.ID, remainingNucleus: ArraySlice<Phoneme.ID>, onset: ArraySlice<Phoneme.ID>) {
+        self.coda = Array(coda)
+        nucleus = [firstNuclearPhoneme] + remainingNucleus
+        self.onset = Array(onset)
+        stress = .unannotated
+    }
+
     func firstPatternViolation(in phonology: Phonology, syllableIndex: Int) -> PhonotacticError? {
         if phonology.syllablePatterns.isEmpty { return nil }
         return constituents.lazy.compactMap { constituent, ids -> PhonotacticError? in
@@ -66,10 +74,7 @@ extension Syllable {
             let segments = ids.compactMap { phonology.phonemes[$0] }
             var longestPrefix = 0
             let hasMatch = patterns.contains { pattern in
-                let sharedLength = min(segments.count, pattern.count)
-                let prefix = (0..<sharedLength).first { index in
-                    !pattern[index].matches(segments[index], classes: phonology.phonemeClasses)
-                } ?? sharedLength
+                let prefix = pattern.matchedPrefixLength(in: segments[...], classes: phonology.phonemeClasses)
                 longestPrefix = max(longestPrefix, prefix)
                 return prefix == segments.count && prefix == pattern.count
             }
