@@ -7,6 +7,7 @@ public struct AllophonicRule: Codable, Hashable {
         case inConstituent(Syllable.Constituent)
         case inStressedSyllable
         case neighbour(Neighbour, matches: NeighbourMatch)
+        case stress(StressLevel)
     }
 
     /// The adjacent occurrence in the given direction. Both occurrences must lie in the domain.
@@ -44,6 +45,11 @@ public struct AllophonicRule: Codable, Hashable {
 
     @available(*, deprecated, renamed: "NeighbourMatch")
     public typealias PhonemeTest = NeighbourMatch
+
+    /// A concrete syllable stress that can condition a rule.
+    public enum StressLevel: String, CaseIterable, Codable, Hashable {
+        case primary, secondary, unstressed
+    }
 
     public enum WordEdge: String, Codable, Hashable {
         case end, start
@@ -121,6 +127,8 @@ public extension AllophonicRule.Condition {
         case let .neighbour(neighbour, matches: test):
             try fields.encode(neighbour, forKey: .neighbour)
             try fields.encode(test, forKey: .matches)
+        case let .stress(level):
+            try fields.encode(level, forKey: .stress)
         }
     }
 }
@@ -157,6 +165,14 @@ extension AllophonicRule.Condition {
                 try fields.decode(AllophonicRule.Neighbour.self, forKey: .neighbour),
                 matches: try fields.decode(AllophonicRule.NeighbourMatch.self, forKey: .matches)
             )
+        case .stress:
+            if let version = decoder.userInfo[.languageConfigurationVersion] as? Int, version < 8 {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .kind, in: fields, debugDescription: "exact stress requires configuration schema version 8 or later"
+                )
+            }
+            try requireOnly([.stress])
+            self = .stress(try fields.decode(AllophonicRule.StressLevel.self, forKey: .stress))
         }
         if let inventory, let id = referencedPhonemeID, inventory[id] == nil {
             let field: [CodingKey] = kind == .immediatelyAfterInSameOnset
@@ -186,18 +202,25 @@ extension AllophonicRule.Condition {
     var referencedPhonemeID: Phoneme.ID? {
         switch self {
         case let .neighbour(_, matches: .id(id)): id
-        case .atWordEdge, .firstInOnset, .inConstituent, .inStressedSyllable, .neighbour: nil
+        case .atWordEdge, .firstInOnset, .inConstituent, .inStressedSyllable, .neighbour, .stress: nil
+        }
+    }
+
+    var testsExactStress: Bool {
+        switch self {
+        case .stress: true
+        default: false
         }
     }
 }
 
 private extension AllophonicRule.Condition {
     enum CodingKeys: String, CodingKey {
-        case constituent, edge, kind, matches, neighbour, phonemeID
+        case constituent, edge, kind, matches, neighbour, phonemeID, stress
     }
 
     enum Kind: String, Codable {
-        case atWordEdge, firstInOnset, immediatelyAfterInSameOnset, inConstituent, inStressedSyllable, neighbour
+        case atWordEdge, firstInOnset, immediatelyAfterInSameOnset, inConstituent, inStressedSyllable, neighbour, stress
     }
 
     var kind: Kind {
@@ -207,6 +230,7 @@ private extension AllophonicRule.Condition {
         case .inConstituent: .inConstituent
         case .inStressedSyllable: .inStressedSyllable
         case .neighbour: .neighbour
+        case .stress: .stress
         }
     }
 
@@ -221,6 +245,8 @@ private extension AllophonicRule.Condition {
         case let .neighbour(neighbour, matches: test):
             let (testKind, value, position) = test.sortKey
             return (kind.rawValue, neighbour.direction.rawValue, neighbour.domain.rawValue, testKind, value, position)
+        case let .stress(level):
+            return (kind.rawValue, level.rawValue, "", "", "", "")
         }
     }
 }

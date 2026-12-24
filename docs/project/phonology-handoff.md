@@ -21,6 +21,8 @@ Version 6 stores `Language.phonologicalForms` alongside each variety’s phonolo
 
 Version 7 stores complete pattern lists by syllable constituent on `Phonology.syllablePatterns`. Call `try phonology.validate(phonologicalWord: syllables)` to check a supplied parse. Embedded forms undergo the same placement checks during construction of the language and configuration loading. [Phonotactic validation](swift-model-proposal.md#phonotactic-validation-in-version-7)
 
+Version 8 adds variety-specific weight, primary stress assignment on supplied parses, exact stress conditions, and independently addressable moras for lexical tone. Call `assigningStress(to:lexicalStress:)` to derive an annotated word and `moras(in:at:)` to inspect the bearers in one syllable. [Model and fixtures](swift-model-proposal.md#weight-stress-and-mora-tone-in-version-8)
+
 ## Coverage and open work
 
-Consonants support simultaneous primary places and secondary articulations. Vowels support an ordered trajectory of qualities. A segment-level quantity of `unmarked` leaves length unspecified. The relative timing of multiple articulations in complex consonants, automatic syllabification, stress assignment and tone associations to moras remain open for linguistic review.
+Consonants support simultaneous primary places and secondary articulations. Vowels support an ordered trajectory of qualities. A segment-level quantity of `unmarked` leaves length unspecified. Automatic syllabification and the relative timing of multiple articulations in complex consonants remain on the roadmap.

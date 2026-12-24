@@ -65,7 +65,7 @@ For an inventory with ID `42` representing /p/, the following `allophonicRules` 
 }
 ```
 
-Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving selects the highest schema required by any language in the file. Syllable patterns require version 7, lexical tones or embedded forms require version 6, named phoneme classes or new feature tests require version 5, and unspecified aspiration requires version 4. Other configurations save as version 3.
+Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving selects the highest schema required by any language in the file. Prosodic profiles, exact stress conditions and mora tone associations use version 8. Syllable patterns require version 7, syllable-level lexical tones or embedded forms require version 6, named phoneme classes or new feature tests require version 5, and unspecified aspiration requires version 4. Other configurations save as version 3.
 
 Language IDs must be unique within a configuration. When a later entry repeats an earlier ID, the error points to the later entry’s `id`. Distinct varieties may share local phoneme and form IDs. The file loader checks for repeated JSON keys before migration in every supported version. A duplicate phoneme error identifies the owning variety and the inventory key, or the later record’s `id` in a v1 array.
 
@@ -175,7 +175,7 @@ The following fragment shows the `phonologicalForms` field of a language record 
 
 Changing the annotation to `{"syllableIndex":0,"kind":"toneless"}` explicitly marks this occurrence as toneless. An empty `syllableTones` array leaves the occurrence unannotated. Reject a mismatched form key and ID, a repeated bearer index, an out-of-range index, or a reference outside the enclosing variety. For example, an undeclared tone in the single-language example has the path `/data/phonologicalForms/bi-2/syllableTones/0/toneID`.
 
-The initial bearer is a syllable occurrence. The form owns the association so a later extension can address distinct moras within one syllable. Hyman and Katamba's Luganda analysis motivates that extension and distinguishes underlying tonelessness from surface pitch. Mora association is scheduled with the weight model in batch 3. [Hyman and Katamba, §2](https://linguistics.berkeley.edu/~hyman/papers/2010-hyman-katamba-luganda.pdf#page=2)
+In v6 the bearer is a syllable occurrence. Version 8 also supports individual moras. Hyman and Katamba’s Luganda analysis motivates that extension and distinguishes underlying tonelessness from surface pitch. [Hyman and Katamba, §2](https://linguistics.berkeley.edu/~hyman/papers/2010-hyman-katamba-luganda.pdf#page=2)
 
 ## Phonotactic validation in version 7
 
@@ -212,6 +212,42 @@ The example above is stored as the following field inside the variety’s phonol
   }
 }
 ```
+
+## Weight, stress and mora tone in version 8
+
+A variety may declare a weight criterion, a primary stress rule and a moraic analysis independently. The weight-sensitive rule requires a weight criterion. Construction and loading validate that dependency and resolve inventory IDs used in the moraic analysis.
+
+```swift
+let hopi = try Phonology(
+    phonemes: inventory,
+    primaryStressRule: .initialIfHeavyOtherwiseSecond(allowFinal: false),
+    weightCriterion: .longVowelOrCoda
+)
+let stressed = try hopi.assigningStress(to: syllables, lexicalStress: .preserve)
+let realized = try hopi.realize(phonologicalWord: stressed)
+```
+
+**Weight and stress.** Both operations consume a supplied, validated parse. Under `.longVowel`, a long or overlong vowel in the nucleus makes the syllable heavy. Under `.longVowelOrCoda`, an occupied coda also suffices. If weight depends on a vowel whose quantity is unmarked, the error identifies its position. A vowel’s quality trajectory does not establish its length. Under the Hopi fixture, *hoˈnani* has a light initial syllable, *ˈsipmasmi* has a closed initial syllable and *ˈnaatɪhota* has a long initial vowel. A monosyllable receives primary stress. Setting `allowFinal` to false also gives disyllables such as *ˈko.ho* initial stress. [WALS §2.4](https://wals.info/chapter/16#2.4) · [Gordon and van der Hulst, *Word Stress*](https://harry-van-der-hulst.uconn.edu/wp-content/uploads/sites/1733/2021/04/168-Word-stress.pdf#page=11)
+
+With `.preserve`, an authored primary overrides the regular position, secondary stress survives, and explicitly unstressed syllables stay unstressed. Successful assignment fills every remaining unannotated syllable as unstressed. For example, `[.primary, .unannotated]` becomes `[.primary, .unstressed]`, so an exact unstressed condition can select a phone on the second syllable. Multiple primaries or an annotation that blocks the predicted primary give a located error. With `.replace`, the result has primary stress on the predicted syllable and all other syllables are unstressed. Assignment returns a new word. Callers explicitly pass that word to realization.
+
+The exact allophonic condition is encoded as `{"kind":"stress","stress":"primary"}`. It also accepts `secondary` and `unstressed`. The existing `inStressedSyllable` condition matches both primary and secondary. An unannotated syllable admits each concrete stress grade. Realization can still determine a phone if all completions agree.
+
+**Mora occurrences.** The variety assigns one, two or three moras per listed nucleus ID. Each occurrence of a listed coda ID contributes one mora, including repeated occurrences. Onsets contribute zero under this analysis. An unlisted nucleus ID in a syllable whose moras are requested yields a located error. `moras(in:at:)` returns the ordered moras of the selected syllable, each with a zero-based address and the constituent and position of its supporting segment. A closed syllable can therefore be heavy for stress even when its coda contributes no tone bearer.
+
+```swift
+let analysis = MoraicAnalysis(nucleusMoras: ["aa": .two], moraicCodas: [])
+let form = try PhonologicalForm(id: "naa-excerpt", syllables: [naa], moraTones: [
+    MoraAddress(syllableIndex: 0, moraIndex: 0): .specified("H"),
+    MoraAddress(syllableIndex: 0, moraIndex: 1): .toneless
+])
+```
+
+In this excerpt from underlying Luganda *náa*, the two moras share one long vowel occurrence. An omitted annotation leaves the corresponding mora unannotated. A form may use syllable and mora annotations on different syllables. Assigning both tiers to the same syllable raises a validation error. [Hyman and Katamba, example (9)](https://linguistics.berkeley.edu/~hyman/papers/2010-hyman-katamba-luganda.pdf#page=5)
+
+Standalone construction and decoding of a `PhonologicalForm` check syllable indices and reject negative mora indices. To validate a mora’s upper bound and the declared tone IDs, embed the form through the throwing `Language` initializer. Loading an embedded form performs these checks against its enclosing phonology.
+
+**Persistence.** A v8 file requires the keys `weightCriterion`, `primaryStressRule` and `moraicAnalysis` in every phonology. JSON `null` denotes an undeclared setting. Each embedded form has both `syllableTones` and `moraTones`. Mora entries use the existing tone payload and add `moraIndex` to `syllableIndex`. The encoder sorts them by syllable and then mora. Earlier files retain their existing interpretation. Saving selects v8 if any variety uses a new feature. Swift clients recompiling exhaustive switches over rule conditions or configuration errors need to handle the additional enum cases. [Compatibility decision D2](architecture.md#decision-register)
 
 ## Earlier sketch for later review
 
