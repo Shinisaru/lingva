@@ -9,11 +9,21 @@ The Product Manager set the sequence below. Detailed model boundaries, milestone
 | M3 | Common-word dictionary | Compile a dictionary of common words to supply lexical data for later generation. Decide coverage and sourcing before data collection. |
 | M4 | Language inheritance and dialects | Extend the framework with transformations that model inherited changes and variation across related languages and dialects. |
 | M5 | Generation | Build generative functionality on the framework, grammar model, dictionary, and transformation functions. |
-| M6 | Lingva configuration UI | Pair generation configuration with the native macOS UI. |
+| M6 | Native macOS configuration UI · cancelled | The Product Manager cancelled the app. Its build and integration tasks are retired. |
 
 Aldisch and English-to-Aldisch translation remain product decisions. See [requirements](requirements.md).
 
+## Agent authoring through MCP
+
+The planned authoring integration connects a predefined questionnaire to LingvaKit through MCP. Its delivery date is open. Framework work can prepare for it as each model is implemented.
+
+- Use the framework's versioned configuration loader and saver, stable language-local IDs, and field-level validation in the adapter. Keep questionnaire prompts and MCP transport outside the linguistic models.
+- Define the first questionnaire and expose the model operations needed to read the current answers, validate proposed changes, and save and reopen the resulting configuration.
+- Verify that an agent session can create a language from answers, return a diagnostic for an invalid reference, accept a corrected answer, and reopen the saved configuration with its references intact. The participant works entirely through the questionnaire.
+
 ## Current design work
+
+The [spoken phonology implementation roadmap](phonology-roadmap.md) sequences the remaining M1 phonology tasks, beginning with lexical tone and phonotactic validation. Each batch has an acceptance example and identifies the model or engine capabilities it needs.
 
 - Map the phenomena the framework must be able to represent and their relationships across linguistic domains. Use the resulting coverage map to choose an initial set of attested examples with documented analyses. Include cases that would expose assumptions inherited from one language.
 - Identify what belongs in shared Swift abstractions, what belongs in a language-specific description, and what belongs in the later grammar model. Review the existing phonology and orthography types as candidates for reuse. Review public API compatibility before implementation.

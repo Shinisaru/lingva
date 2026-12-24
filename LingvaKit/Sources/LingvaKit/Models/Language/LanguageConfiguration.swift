@@ -89,7 +89,7 @@ private struct ConfigurationFile: Codable {
         case language, languages
     }
 
-    static let currentVersion = 5
+    static let currentVersion = 6
     let entries: [LanguageConfiguration.Entry]
 
     init(entries: [LanguageConfiguration.Entry]) {
@@ -149,16 +149,7 @@ private struct ConfigurationFile: Codable {
 
     /// Select the earliest writable schema that represents every entry.
     var schemaVersion: Int {
-        if entries.contains(where: { $0.language.phonology.requiresClassSchema }) { return 5 }
-        let usesUnspecifiedAspiration = entries.contains { entry in
-            entry.language.phonology.phonemes.values.contains { phoneme in
-                switch phoneme.kind {
-                case let .consonant(consonant): consonant.aspiration == .unspecified
-                case .vowel: false
-                }
-            }
-        }
-        return usesUnspecifiedAspiration ? 4 : 3
+        entries.lazy.map(\.language.minimumSchemaVersion).max() ?? Self.currentVersion
     }
 }
 
@@ -169,13 +160,18 @@ private struct ConfigurationHeader: Decodable {
 /// Version 1 placed an optional array of full phoneme descriptions on the language itself.
 private struct VersionOneEntry: Decodable {
     private enum CodingKeys: String, CodingKey {
-        case familyName, id, name, phonemes, phonology, relations
+        case familyName, id, name, phonemes, phonologicalForms, phonology, relations
     }
 
     let entry: LanguageConfiguration.Entry
 
     init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
+        if fields.contains(.phonologicalForms) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .phonologicalForms, in: fields, debugDescription: "phonologicalForms requires configuration schema version 6 or later"
+            )
+        }
         if fields.contains(.phonology) {
             throw DecodingError.dataCorruptedError(
                 forKey: .phonology, in: fields, debugDescription: "phonology requires configuration schema version 2 or later"

@@ -5,8 +5,8 @@
 | ID | Requirement |
 | --- | --- |
 | R1 | Build LingvaKit as a general Swift framework capable of modeling any language according to modern linguistic science. Use that framework as the foundation for constructing and eventually generating fictional languages. |
-| R2 | Pair language generation configuration with the native Lingva macOS UI once the framework and generation functionality are ready. |
-| R3 | Keep the engine separate from app presentation. Target stable Swift and prefer native Apple frameworks and structured concurrency where appropriate. |
+| R2 | Cancel the native Lingva macOS app and its delivery milestone. Use the agent authoring workflow in R11. |
+| R3 | Keep the engine independent of the authoring client and MCP transport. Target stable Swift and prefer native Apple frameworks and structured concurrency where appropriate. |
 | R4 | Validate the model and its operations against linguistic evidence and software invariants. Use independently specified examples, deterministic tests, and property-based checks where appropriate. Significant architectural changes and external dependencies need explicit justification. |
 | R5 | A configuration file can contain one language or several. Each language record covers one variety and can record relations to other languages. Derive families and their members from the family names in the language records. |
 | R6 | Model each segmental phoneme as either a consonant or a vowel. Store phonation, nasality and segmental quantity directly on the phoneme. Reject malformed phoneme descriptions when loading configuration files. |
@@ -14,6 +14,8 @@
 | R8 | Require at least one phoneme per language. Group the inventory and allophonic rules under `phonology` in Swift and in configuration files. Evaluate rules against isolated syllables or a complete phonological word and preserve each outcome in its original syllable and constituent. |
 | R9 | Validate authored phone transcriptions and locate malformed phonology fields in the variety configuration. Expose diagnostics for provably unreachable rules and elsewhere phones. Inventory feature edits must be visible when comparing language descriptions. |
 | R10 | Define reusable phoneme classes from shared inventory feature tests. Allow allophonic rules to select a class as a neighbour or a target. A class-target rule can supply one phone for the whole class or a phone for each member. |
+| R11 | Users create and revise language configurations by answering a predefined questionnaire. An agent applies their answers through the Model Context Protocol (MCP). A user should be able to finish the workflow without reading or editing JSON. Direct file edits are exceptional. |
+| R12 | Preserve lexical tone on individual syllable occurrences of embedded phonological forms. Validate form and inventory references within the owning variety, and distinguish a specified tone, an explicitly toneless syllable, and an unannotated occurrence. |
 
 The Product Manager set the delivery order in the [roadmap](roadmap.md). The current phase is the general modeling framework. Review its design before implementation. Define the abstractions against attested linguistic variation and record their coverage limits and assumptions as they are tested.
 
@@ -27,8 +29,8 @@ Historical Aldisch discussions describe a fictional language for game dialogue w
 | --- | --- | --- |
 | Q1 | Should Aldisch be the first reference language, and should English-to-Aldisch translation stay on the roadmap? What game dialogue scenarios define success? | Before committing to language-specific content or translation. |
 | Q2 | Which linguistic analyses, modalities, and phenomena should the first framework milestone demonstrably represent? What alternatives must coexist in the model? | During foundation design. The long-term goal remains modeling any language. |
-| Q3 | What is the first useful native Mac workflow? Who uses it, and which edit, save, reopen, import, or export operations are essential? | Before the first user-facing workflow. |
-| Q4 | What is the shipping macOS minimum and intended distribution path? Is iOS compatibility a supported obligation for the Swift package? | When app work resumes or a package platform change is proposed. |
+| Q3 | Which questions and model operations should the first MCP authoring session cover? | Before the first end-to-end questionnaire implementation. |
+| Q4 | Which platforms and deployment targets must LingvaKit support? | When a package platform change is proposed. |
 | Q5 | Which phoneme identity, transcription, feature ownership, orthography variants, and compatibility semantics should be public contracts? What subset of allophony is required? | Before consequential model changes. See [architecture decisions](architecture.md). |
 | Q6 | What language coverage, source material, and criteria for commonness define the first dictionary? | Before lexicon compilation. |
-| Q7 | What criteria govern actual generation, and which choices are configured through the UI? | After the modeling, grammar, lexicon, and transformation foundations. |
+| Q7 | What criteria govern actual generation, and which choices should the questionnaire expose? | After the modeling, grammar, lexicon, and transformation foundations. |

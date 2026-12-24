@@ -1,13 +1,21 @@
 # Lingva onboarding report and project status
 
+**Current delivery target.** The Product Manager cancelled the native macOS app and selected agent-led configuration authoring through a predefined questionnaire over MCP. Users answer questions and correct invalid answers in the conversation. Manual JSON edits are exceptional. [Decision D7](architecture.md#decision-register)
+
+**MCP readiness.** LingvaKit supplies programmatic model construction, versioned configuration loading, atomic saves, stable IDs and field paths for validation failures. The project still needs questionnaire definitions, an MCP adapter and an end-to-end agent session that creates, corrects and reopens a language. Package test results below cover the framework. [Authoring integration backlog](roadmap.md#agent-authoring-through-mcp)
+
+**Lexical tone verified.** On 2026-12-24 the full LingvaKit suite passed all 89 XCTest cases, including seven lexical-tone tests. The Yoruba fixture round-trips /bí/, /bī/ and /bì/ with the same /b/ and /i/ inventory IDs. Configuration tests verify version 6 embedded forms, validation paths, isolated inventories within a collection, and migration from versions 1–5. [File format](swift-model-proposal.md#lexical-tone-in-version-6) · [Acceptance tests](../../LingvaKit/Tests/LingvaKitTests/LexicalToneTests.swift)
+
+## Historical onboarding milestones
+
 **2026-12-16 · Native Mac shell built and package macros removed.** The Product Manager approved replacing the legacy app from scratch, retaining package sources, and dropping the custom macro exports and SwiftSyntax dependency.
 
-- Replaced the active iOS project with a SwiftUI macOS app and shared Xcode scheme. The unsigned Debug build succeeded with `xcodebuild -project Lingva.xcodeproj -scheme Lingva -destination 'generic/platform=macOS' -derivedDataPath .build/macos-bootstrap/DerivedData CODE_SIGNING_ALLOWED=NO build`. The built app declares a provisional macOS 14 minimum, matching the package. Launch and engine integration remain pending.
+- Replaced the active iOS project with a SwiftUI macOS app and shared Xcode scheme. The unsigned Debug build succeeded with `xcodebuild -project Lingva.xcodeproj -scheme Lingva -destination 'generic/platform=macOS' -derivedDataPath .build/macos-bootstrap/DerivedData CODE_SIGNING_ALLOWED=NO build`. The prototype used a provisional macOS 14 minimum matching the package. App launch and engine integration were still pending when the workstream was cancelled.
 - Moved the old app sources, project, and Aldisch umbrella header to the workspace-local `.build/retired-ios/` recovery copy. Preserved both Git directories and all package sources. The workspace now has its own Git root with an unborn branch, alongside the nested historical worktree. No Git history was changed.
 - Replaced the macro call sites with ordinary Swift declarations and moved the retired package and lockfile into the workspace recovery copy. The orthography rule initializer retains its argument labels. The package now explicitly compares phonemes by their existing ID field.
 - The active Swift package now lives at the workspace root under `LingvaKit/`, with its existing Swift package and module names.
 - `swift test --package-path LingvaKit` passed using workspace-local caches and scratch paths and `--disable-sandbox` inside the managed outer sandbox. Two XCTest cases passed, covering public orthography rule construction and position-aware multigraph lookup, and equality of distinct phoneme instances by ID.
-- The roadmap puts linguistic representation before grammar, common-word data, inheritance and dialect transformations, generation, and the Mac configuration UI. The Product Manager narrowed the first Swift step to the identifiable, configuration-backed language and family roots, with optional relations between languages. [Roadmap](roadmap.md) · [Decision D6](architecture.md#decision-register)
+- The original roadmap put linguistic representation before grammar, common-word data, inheritance and dialect transformations, generation, and the Mac configuration UI. The Product Manager narrowed the first Swift step to the identifiable, configuration-backed language and family roots, with optional relations between languages. [Roadmap](roadmap.md) · [Decision D6](architecture.md#decision-register)
 - **2026-12-22 · Root and file configuration implemented.** `swift test --package-path LingvaKit` passed on Swift 6.4.4 with workspace-local scratch and cache paths. All eight XCTest cases passed, including six new configuration tests for round trips, string IDs, omitted and empty optional fields, replacing a saved file, and rejecting a mismatched kind or unsupported version. [Root and file format](swift-model-proposal.md#implemented-root-and-file-format)
 - The Product Manager chose `Language` for the Swift root type. The rename preserves the version 1 JSON format. All eight package tests passed after the rename.
 - The Product Manager updated `LanguageFamily` to contain members and requested one-or-many language files. `LanguageConfiguration` loads and saves both forms and derives families from `familyName`. All 9 XCTest cases passed, including collection round trips, shared and one-member families, and defaults for omitted fields. [Current JSON format](swift-model-proposal.md#implemented-root-and-file-format)
@@ -41,21 +49,21 @@ On 2026-12-24, all 35 LingvaKit XCTest cases passed after adding neighbour condi
 
 The segmental phoneme model in [D2](architecture.md#decision-register) is implemented. Both kinds have immutable payloads, and decoding validates the required fields, feature values, kind and inventory uniqueness. On 2026-12-23, the full LingvaKit package suite passed with 15 XCTest cases and zero failures, including strict phoneme decoding and preservation of vowel target order.
 
-LingvaKit is intended as a general-purpose Swift framework for linguistic modeling. Fictional language generation and the native configuration UI build on it in later milestones. Historical Aldisch and translation proposals remain open. [Approved requirements and open questions](requirements.md)
+LingvaKit is intended as a general-purpose Swift framework for linguistic modeling. Fictional language generation and agent-led configuration authoring build on it. Historical Aldisch and translation proposals remain open. [Approved requirements and open questions](requirements.md)
 
-The working project is a prototype. LingvaKit contains partial sound models, an orthographic reverse lookup, and regression tests for the initializer and lookup and for phoneme equality. It has no word or sentence generator or approved language profile. The native SwiftUI shell builds and awaits package integration. The working models diverge from historical proposals around phoneme identity, transcription, and public orthography details. [Architecture, discrepancies, and decision register](architecture.md)
+The working project is a prototype. LingvaKit contains partial sound models, an orthographic reverse lookup, and regression tests for the initializer and lookup and for phoneme equality. It has no word or sentence generator or approved language profile. The working models diverge from historical proposals around phoneme identity, transcription, and public orthography details. [Architecture, discrepancies, and decision register](architecture.md)
 
 Linguistics, Swift, and independent acceptance reviews produced the representational foundation and compared external models and runtimes. The lead and linguistics specialist then fixed the core conceptual contract before seeing the reviewer’s independently selected Chintang example. The example exposed a missing prosodic hosting relationship. With that refinement, six checks on an in-memory representation passed, and all six corresponding mutations were detected. No Swift types or package code changed. [Foundation review](framework-design.md) · [Core contract and independent test](core-linguistic-model.md)
 
 ## Agent organization
 
-The root Codex agent is the Project Manager and technical lead. It assigns independent work, reconciles findings, validates integration, and reports to the Product Manager. Four project-scoped roles are available on demand. The onboarding audit used three read-only native subagents on the engine, app, and historical/linguistic review. The lead ran the toolchain checks and integrated their evidence. [Working agreement](../../AGENTS.md) · [Codex project agent format](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+The root Codex agent is the Project Manager and technical lead. It assigns independent work, reconciles findings, validates integration, and reports to the Product Manager. The onboarding audit used three read-only native subagents on the engine, app, and historical/linguistic review. The lead ran the toolchain checks and integrated their evidence. [Working agreement](../../AGENTS.md) · [Codex project agent format](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 
 | Role | Scope |
 | --- | --- |
 | [Linguistics](../../.codex/agents/linguistics.toml) | Linguistic contracts, profile rules and acceptance fixtures. |
 | [Swift engine](../../.codex/agents/swift_engine.toml) | SwiftPM library, algorithms, models, API and package validation. |
-| [macOS app](../../.codex/agents/macos_app.toml) | Native UX, app integration, target and launch validation. |
+| [macOS app](../../.codex/agents/macos_app.toml) | Retired workstream. Its role definition records the prototype's scope. |
 | [Independent reviewer](../../.codex/agents/independent_reviewer.toml) | Read-only software, linguistic and test review. |
 
 ## Onboarding workspace observations
