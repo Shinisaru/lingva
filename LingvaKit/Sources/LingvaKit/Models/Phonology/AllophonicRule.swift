@@ -1,6 +1,8 @@
 /// All conditions apply to the same occurrence of the target phoneme.
 public struct AllophonicRule: Codable, Hashable {
     public enum Condition: Codable, Hashable {
+        /// Matches the first (.start) or last (.end) segment occurrence in the phonological word.
+        case atWordEdge(WordEdge)
         case firstInOnset
         case inConstituent(Syllable.Constituent)
         case inStressedSyllable
@@ -44,6 +46,10 @@ public struct AllophonicRule: Codable, Hashable {
         case consonantPrimaryPlace(Consonant.PlaceOfArticulation)
         case id(Phoneme.ID)
         case nasality(Phoneme.Nasality)
+    }
+
+    public enum WordEdge: String, Codable, Hashable {
+        case end, start
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -102,6 +108,9 @@ public extension AllophonicRule.Condition {
         }
 
         switch kind {
+        case .atWordEdge:
+            try requireOnly([.edge])
+            self = .atWordEdge(try fields.decode(AllophonicRule.WordEdge.self, forKey: .edge))
         case .firstInOnset, .inStressedSyllable:
             try requireOnly([])
             self = kind == .firstInOnset ? .firstInOnset : .inStressedSyllable
@@ -129,6 +138,8 @@ public extension AllophonicRule.Condition {
         var fields = encoder.container(keyedBy: CodingKeys.self)
         try fields.encode(kind, forKey: .kind)
         switch self {
+        case let .atWordEdge(edge):
+            try fields.encode(edge, forKey: .edge)
         case .firstInOnset, .inStressedSyllable: break
         case let .inConstituent(constituent):
             try fields.encode(constituent, forKey: .constituent)
@@ -166,22 +177,23 @@ extension AllophonicRule.Condition {
     var referencedPhonemeID: Phoneme.ID? {
         switch self {
         case let .neighbour(_, matches: .id(id)): id
-        case .firstInOnset, .inConstituent, .inStressedSyllable, .neighbour: nil
+        case .atWordEdge, .firstInOnset, .inConstituent, .inStressedSyllable, .neighbour: nil
         }
     }
 }
 
 private extension AllophonicRule.Condition {
     enum CodingKeys: String, CodingKey {
-        case constituent, kind, matches, neighbour, phonemeID
+        case constituent, edge, kind, matches, neighbour, phonemeID
     }
 
     enum Kind: String, Codable {
-        case firstInOnset, immediatelyAfterInSameOnset, inConstituent, inStressedSyllable, neighbour
+        case atWordEdge, firstInOnset, immediatelyAfterInSameOnset, inConstituent, inStressedSyllable, neighbour
     }
 
     var kind: Kind {
         switch self {
+        case .atWordEdge: .atWordEdge
         case .firstInOnset: .firstInOnset
         case .inConstituent: .inConstituent
         case .inStressedSyllable: .inStressedSyllable
@@ -191,6 +203,8 @@ private extension AllophonicRule.Condition {
 
     var sortKey: (String, String, String, String, String) {
         switch self {
+        case let .atWordEdge(edge):
+            return (kind.rawValue, edge.rawValue, "", "", "")
         case .firstInOnset, .inStressedSyllable:
             return (kind.rawValue, "", "", "", "")
         case let .inConstituent(constituent):

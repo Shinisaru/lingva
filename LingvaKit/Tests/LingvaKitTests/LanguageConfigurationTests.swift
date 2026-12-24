@@ -211,11 +211,12 @@ final class LanguageConfigurationTests: XCTestCase {
         let rule = AllophonicRule(
             conditions: [.inConstituent(.coda), .neighbour(next, matches: .consonantPrimaryPlace(.velar))], output: Phone("k͡p")
         )
+        let singleSegment = AllophonicRule(conditions: [.atWordEdge(.start), .atWordEdge(.end)], output: Phone("pʰ"))
         let language = try Language(
             id: "variety:01",
             name: "Élan",
             phonology: Phonology(allophonicRules: [
-                "42": .init(elsewhere: Phone("p"), rules: [rule])
+                "42": .init(elsewhere: Phone("p"), rules: [rule, singleSegment])
             ], phonemes: [
                 "42": PhonemeFixture.consonant(id: "42"),
                 "7": PhonemeFixture.vowel(id: "7")

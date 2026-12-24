@@ -9,12 +9,14 @@ final class PhonologyTests: XCTestCase {
         let alveolarStop = Consonant(manner: .stop, primaryPlace: .alveolar, airstream: .pulmonicEgressive, aspiration: .unaspirated)
         let velarStop = Consonant(manner: .stop, primaryPlace: .velar, airstream: .pulmonicEgressive, aspiration: .unaspirated)
         let laxI = Vowel(initialQuality: .init(height: .nearClose, backness: .nearFront, rounding: .unrounded, tongueRoot: .unmarked))
+        let closeMidE = Vowel(initialQuality: .init(height: .closeMid, backness: .front, rounding: .unrounded, tongueRoot: .unmarked))
         let openMidE = Vowel(initialQuality: .init(height: .openMid, backness: .front, rounding: .unrounded, tongueRoot: .unmarked))
         let openA = Vowel(initialQuality: .init(height: .open, backness: .central, rounding: .unrounded, tongueRoot: .unmarked))
         let closeMidO = Vowel(initialQuality: .init(height: .closeMid, backness: .back, rounding: .rounded, tongueRoot: .unmarked))
         return [
             "a": Phoneme(id: "a", kind: .vowel(openA), phonation: .modal, nasality: .oral, quantity: .unmarked),
             "b": Phoneme(id: "b", kind: .consonant(bilabialStop), phonation: .modal, nasality: .oral, quantity: .unmarked),
+            "e": Phoneme(id: "e", kind: .vowel(closeMidE), phonation: .modal, nasality: .oral, quantity: .unmarked),
             "g": Phoneme(id: "g", kind: .consonant(velarStop), phonation: .modal, nasality: .oral, quantity: .unmarked),
             "k": Phoneme(id: "k", kind: .consonant(velarStop), phonation: .voiceless, nasality: .oral, quantity: .unmarked),
             "m": Phoneme(id: "m", kind: .consonant(bilabialStop), phonation: .modal, nasality: .nasal, quantity: .unmarked),
@@ -120,6 +122,8 @@ final class PhonologyTests: XCTestCase {
     func testConditionsDecodeStrictlyAndRejectDuplicates() throws {
         let first = #"{"kind":"firstInOnset"}"#
         let coda = #"{"kind":"inConstituent","constituent":"coda"}"#
+        let end = #"{"kind":"atWordEdge","edge":"end"}"#
+        XCTAssertEqual(try JSONDecoder().decode(AllophonicRule.Condition.self, from: Data(end.utf8)), .atWordEdge(.end))
         let decoded = try JSONDecoder().decode(AllophonicRule.Condition.self, from: Data(coda.utf8))
         XCTAssertEqual(decoded, .inConstituent(.coda))
         let legacy = #"{"kind":"immediatelyAfterInSameOnset","phonemeID":"s"}"#
@@ -132,6 +136,11 @@ final class PhonologyTests: XCTestCase {
         let canonical = neighbour(selector, id)
         let invalidConditions = [
             first + "," + first,
+            end + "," + end,
+            #"{"kind":"atWordEdge"}"#,
+            #"{"kind":"atWordEdge","edge":"final"}"#,
+            #"{"kind":"atWordEdge","edge":"start","constituent":"onset"}"#,
+            #"{"kind":"firstInOnset","edge":"start"}"#,
             coda + "," + coda,
             canonical + "," + canonical,
             legacy + "," + canonical,
@@ -229,6 +238,18 @@ final class PhonologyTests: XCTestCase {
         XCTAssertEqual(result.onset, [.unmapped, .unmapped])
     }
 
+    func testIsolatedSyllableHasCertainOutputWhenEveryWordEndingAgrees() throws {
+        let wordEnd = AllophonicRule(conditions: [.atWordEdge(.end)], output: Phone("a"))
+        let beforeA = AllophonicRule(conditions: [
+            .neighbour(.init(direction: .next, domain: .samePhonologicalWord), matches: .id("a"))
+        ], output: Phone("a"))
+        let rules = try AllophonicRuleSet(elsewhere: Phone("ə"), rules: [wordEnd, beforeA])
+        let phonology = try Phonology(allophonicRules: ["a": rules], phonemes: ["a": PhonemeFixture.vowel(id: "a")])
+        let isolated = try Syllable(nucleus: ["a"], stress: .unannotated)
+
+        XCTAssertEqual(try phonology.realize(isolated).nucleus, [.realized(Phone("a"))])
+    }
+
     func testMissingWordNeighbourMustSatisfyAllTestsOnThatNeighbour() throws {
         let next = AllophonicRule.Neighbour(direction: .next, domain: .samePhonologicalWord)
         let rule = AllophonicRule(conditions: [
@@ -239,6 +260,22 @@ final class PhonologyTests: XCTestCase {
         let ban = try Syllable(coda: ["n"], nucleus: ["a"], onset: ["b"], stress: .primary)
 
         XCTAssertEqual(try phonology.realize(ban).coda, [.realized(Phone("n"))])
+    }
+
+    func testPanAndPanesDistinguishWordEndFromSyllableEnd() throws {
+        let rule = AllophonicRule(conditions: [.atWordEdge(.end)], output: Phone("ŋ"))
+        let rules = try AllophonicRuleSet(elsewhere: Phone("n"), rules: [rule])
+        let phonology = try Phonology(allophonicRules: ["n": rules], phonemes: Self.inventory)
+        let pan = try Syllable(coda: ["n"], nucleus: ["a"], onset: ["p"], stress: .primary)
+        let pa = try Syllable(nucleus: ["a"], onset: ["p"], stress: .primary)
+        let nes = try Syllable(coda: ["s"], nucleus: ["e"], onset: ["n"], stress: .unstressed)
+        let sa = try Syllable(nucleus: ["a"], onset: ["s"], stress: .unstressed)
+
+        XCTAssertEqual(try phonology.realize(phonologicalWord: [pan]).map(\.coda), [[.realized(Phone("ŋ"))]])
+        XCTAssertEqual(try phonology.realize(phonologicalWord: [pa, nes]).map(\.onset), [[.unmapped], [.realized(Phone("n"))]])
+        XCTAssertEqual(try phonology.realize(phonologicalWord: [pan, sa]).map(\.coda), [[.realized(Phone("n"))], []])
+        XCTAssertEqual(try phonology.realize(pan).coda, [.undetermined])
+        XCTAssertEqual(try phonology.realize(nes).onset, [.realized(Phone("n"))])
     }
 
     func testPinAndSpinRealizeEachOccurrenceInItsOriginalRole() throws {
@@ -384,5 +421,37 @@ final class PhonologyTests: XCTestCase {
         let agreement = try Phonology(allophonicRules: ["p": .init(rules: [aspirated, certainAspirated])], phonemes: Self.inventory)
         XCTAssertEqual(try conflict.realize(unknown).onset, [.undetermined, .unmapped])
         XCTAssertEqual(try agreement.realize(unknown).onset, [.realized(Phone("pʰ")), .unmapped])
+    }
+
+    func testWordEdgeAndOutwardNeighbourCannotMatchTogether() throws {
+        let afterEnd = AllophonicRule(conditions: [
+            .atWordEdge(.end),
+            .neighbour(.init(direction: .next, domain: .samePhonologicalWord), matches: .id("a"))
+        ], output: Phone("ə"))
+        let beforeStart = AllophonicRule(conditions: [
+            .atWordEdge(.start),
+            .neighbour(.init(direction: .previous, domain: .samePhonologicalWord), matches: .id("a"))
+        ], output: Phone("ə"))
+        let rules = try AllophonicRuleSet(elsewhere: Phone("a"), rules: [afterEnd, beforeStart])
+        let phonology = try Phonology(allophonicRules: ["a": rules], phonemes: Self.inventory)
+        let syllable = try Syllable(nucleus: ["a"], stress: .unannotated)
+
+        XCTAssertEqual(try phonology.realize(syllable).nucleus, [.realized(Phone("a"))])
+    }
+
+    func testWordEdgesMatchFirstAndLastOccurrencesIncludingSingleSegmentWords() throws {
+        let start = AllophonicRule(conditions: [.atWordEdge(.start)], output: Phone("aː"))
+        let end = AllophonicRule(conditions: [.atWordEdge(.end)], output: Phone("ə"))
+        let rules = try AllophonicRuleSet(elsewhere: Phone("a"), rules: [start, end])
+        let phonology = try Phonology(allophonicRules: ["a": rules], phonemes: Self.inventory)
+        let syllable = try Syllable(nucleus: ["a"], stress: .unannotated)
+
+        XCTAssertEqual(try phonology.realize(phonologicalWord: [syllable, syllable, syllable]).map(\.nucleus), [
+            [.realized(Phone("aː"))], [.realized(Phone("a"))], [.realized(Phone("ə"))]
+        ])
+        XCTAssertEqual(try phonology.realize(phonologicalWord: [syllable]).map(\.nucleus), [
+            [.ambiguous([Phone("aː"), Phone("ə")])]
+        ])
+        XCTAssertEqual(try phonology.realize(syllable).nucleus, [.undetermined])
     }
 }
