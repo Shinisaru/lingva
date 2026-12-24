@@ -115,6 +115,6 @@ public extension Language {
 
 extension Language {
     var minimumSchemaVersion: Int {
-        phonologicalForms.isEmpty ? phonology.minimumSchemaVersion : 6
+        max(phonologicalForms.isEmpty ? 3 : 6, phonology.minimumSchemaVersion)
     }
 }

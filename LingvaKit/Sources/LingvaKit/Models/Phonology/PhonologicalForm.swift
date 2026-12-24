@@ -34,26 +34,29 @@ public struct PhonologicalForm: Codable, Equatable, Identifiable {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
         let formID = try fields.decode(String.self, forKey: .id)
         let word: PhonologicalWord = try fields.decodeElements(forKey: .syllables) { item in
-            let syllable: Syllable
             do {
-                syllable = try Syllable(from: item)
+                return try Syllable(from: item)
             } catch Syllable.ValidationError.emptyNucleus {
                 throw DecodingError.dataCorrupted(.init(
                     codingPath: item.codingPath + [FieldName(stringValue: "nucleus")],
                     debugDescription: Syllable.ValidationError.emptyNucleus.localizedDescription
                 ))
             }
-            if let phonology, let unknown = syllable.unknownPhoneme(in: phonology) {
-                let error = LanguageConfigurationError.unknownFormPhoneme(formID: formID, id: unknown.id)
-                throw DecodingError.dataCorrupted(.init(
-                    codingPath: item.codingPath + [FieldName(stringValue: unknown.constituent.rawValue), FieldName(intValue: unknown.index)],
-                    debugDescription: error.message
-                ))
-            }
-            return syllable
         }
         if word.isEmpty {
             throw DecodingError.dataCorruptedError(forKey: .syllables, in: fields, debugDescription: EmptyPhonologicalWordError().localizedDescription)
+        }
+
+        if let phonology {
+            do {
+                try phonology.validate(phonologicalWord: word)
+            } catch let error as PhonotacticError {
+                var path: [CodingKey] = decoder.codingPath + [
+                    CodingKeys.syllables, FieldName(intValue: error.syllableIndex), FieldName(stringValue: error.constituent.rawValue)
+                ]
+                if error.reason != .missingPhoneme { path.append(FieldName(intValue: error.position)) }
+                throw DecodingError.dataCorrupted(.init(codingPath: path, debugDescription: error.localizedDescription))
+            }
         }
 
         var annotated: Set<Int> = []
@@ -122,9 +125,12 @@ public struct PhonologicalForm: Codable, Equatable, Identifiable {
     }
 
     func validate(in phonology: Phonology) throws {
-        try syllables.forEach { syllable in
-            if let unknown = syllable.unknownPhoneme(in: phonology) {
-                throw LanguageConfigurationError.unknownFormPhoneme(formID: id, id: unknown.id)
+        do {
+            try phonology.validate(phonologicalWord: syllables)
+        } catch let error as PhonotacticError {
+            switch error.reason {
+            case let .unknownPhoneme(phonemeID): throw LanguageConfigurationError.unknownFormPhoneme(formID: id, id: phonemeID)
+            case .missingPhoneme, .unexpectedPhoneme: throw LanguageConfigurationError.invalidFormPlacement(formID: id, violation: error)
             }
         }
         try syllableTones.values.forEach { tone in
@@ -144,15 +150,5 @@ private extension PhonologicalForm {
 
     enum AnnotationKind: String, Codable {
         case specified, toneless
-    }
-}
-
-private extension Syllable {
-    func unknownPhoneme(in phonology: Phonology) -> (constituent: Constituent, index: Int, id: Phoneme.ID)? {
-        let parts: [(Constituent, [Phoneme.ID])] = [(.onset, onset), (.nucleus, nucleus), (.coda, coda)]
-        return parts.lazy.compactMap { part, ids -> (Constituent, Int, Phoneme.ID)? in
-            guard let index = ids.firstIndex(where: { phonology.phonemes[$0] == nil }) else { return nil }
-            return (part, index, ids[index])
-        }.first
     }
 }

@@ -44,11 +44,52 @@ public struct Syllable: Codable, Equatable {
         )
     }
 
-    /// Checks that each occurrence refers to a member of this language's inventory.
+    /// Checks inventory membership and the complete patterns declared for each constituent.
     public func validate(in language: Language) throws {
-        if let id = [onset, nucleus, coda].joined().first(where: { language.phonology.phonemes[$0] == nil }) {
-            throw ValidationError.unknownPhoneme(id: id, languageID: language.id)
+        do {
+            try language.phonology.validate(phonologicalWord: [self])
+        } catch let error as PhonotacticError {
+            switch error.reason {
+            case let .unknownPhoneme(id): throw ValidationError.unknownPhoneme(id: id, languageID: language.id)
+            case .missingPhoneme, .unexpectedPhoneme: throw error
+            }
         }
+    }
+}
+
+extension Syllable {
+    func firstPatternViolation(in phonology: Phonology, syllableIndex: Int) -> PhonotacticError? {
+        if phonology.syllablePatterns.isEmpty { return nil }
+        return constituents.lazy.compactMap { constituent, ids -> PhonotacticError? in
+            guard let patterns = phonology.syllablePatterns[constituent] else { return nil }
+            // The caller has resolved every ID in the word before checking placement.
+            let segments = ids.compactMap { phonology.phonemes[$0] }
+            var longestPrefix = 0
+            let hasMatch = patterns.contains { pattern in
+                let sharedLength = min(segments.count, pattern.count)
+                let prefix = (0..<sharedLength).first { index in
+                    !pattern[index].matches(segments[index], classes: phonology.phonemeClasses)
+                } ?? sharedLength
+                longestPrefix = max(longestPrefix, prefix)
+                return prefix == segments.count && prefix == pattern.count
+            }
+            if hasMatch { return nil }
+            let reason: PhonotacticError.Reason = longestPrefix == ids.count ? .missingPhoneme : .unexpectedPhoneme(ids[longestPrefix])
+            return PhonotacticError(syllableIndex: syllableIndex, constituent: constituent, position: longestPrefix, reason: reason)
+        }.first
+    }
+
+    func firstUnknownPhoneme(in phonology: Phonology, syllableIndex: Int) -> PhonotacticError? {
+        constituents.lazy.compactMap { constituent, ids -> PhonotacticError? in
+            guard let index = ids.firstIndex(where: { phonology.phonemes[$0] == nil }) else { return nil }
+            return PhonotacticError(syllableIndex: syllableIndex, constituent: constituent, position: index, reason: .unknownPhoneme(ids[index]))
+        }.first
+    }
+}
+
+private extension Syllable {
+    var constituents: [(Constituent, [Phoneme.ID])] {
+        [(.onset, onset), (.nucleus, nucleus), (.coda, coda)]
     }
 }
 

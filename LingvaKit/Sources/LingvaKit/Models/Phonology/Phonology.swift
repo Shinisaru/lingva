@@ -7,7 +7,7 @@ public struct Phonology: Codable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case classRules, elsewherePhones, phonemeClasses, phonemeRules, phonemes, toneIDs
+        case classRules, elsewherePhones, phonemeClasses, phonemeRules, phonemes, syllablePatterns, toneIDs
     }
 
     private enum LegacyKeys: String, CodingKey {
@@ -21,6 +21,8 @@ public struct Phonology: Codable, Equatable {
     public let phonemeClasses: [PhonemeClass.ID: PhonemeClass]
     public let phonemeRules: [Phoneme.ID: Set<AllophonicRule>]
     public let phonemes: [Phoneme.ID: Phoneme]
+    /// Each declared constituent must match one complete alternative in its set.
+    public let syllablePatterns: [Syllable.Constituent: Set<[Phoneme.Match]>]
     public let toneIDs: Set<String>
 
     public init(allophonicRules: [Phoneme.ID: AllophonicRuleSet], phonemes: [Phoneme.ID: Phoneme]) throws {
@@ -53,6 +55,18 @@ public struct Phonology: Codable, Equatable {
         phonemeClasses: [PhonemeClass.ID: PhonemeClass] = [:], phonemeRules: [Phoneme.ID: Set<AllophonicRule>] = [:],
         phonemes: [Phoneme.ID: Phoneme], toneIDs: Set<String>
     ) throws {
+        try self.init(
+            classRules: classRules, elsewherePhones: elsewherePhones, phonemeClasses: phonemeClasses,
+            phonemeRules: phonemeRules, phonemes: phonemes, syllablePatterns: [:], toneIDs: toneIDs
+        )
+    }
+
+    public init(
+        classRules: [PhonemeClass.ID: Set<ClassAllophonicRule>] = [:], elsewherePhones: [Phoneme.ID: Phone] = [:],
+        phonemeClasses: [PhonemeClass.ID: PhonemeClass] = [:], phonemeRules: [Phoneme.ID: Set<AllophonicRule>] = [:],
+        phonemes: [Phoneme.ID: Phoneme], syllablePatterns: [Syllable.Constituent: Set<[Phoneme.Match]>],
+        toneIDs: Set<String> = []
+    ) throws {
         if phonemes.isEmpty { throw LanguageConfigurationError.emptyPhonemeInventory }
         if let (key, phoneme) = phonemes.first(where: { $0.key != $0.value.id }) {
             throw LanguageConfigurationError.phonemeIDMismatch(key: key, id: phoneme.id)
@@ -60,6 +74,8 @@ public struct Phonology: Codable, Equatable {
         if let (key, value) = phonemeClasses.first(where: { $0.key != $0.value.id }) {
             throw LanguageConfigurationError.phonemeClassIDMismatch(key: key, id: value.id)
         }
+
+        try syllablePatterns.validateDeclarations(phonemes: phonemes, classes: phonemeClasses)
 
         func validate(_ conditions: Set<AllophonicRule.Condition>) throws {
             if let id = conditions.compactMap(\.referencedPhonemeID).first(where: { phonemes[$0] == nil }) {
@@ -107,6 +123,7 @@ public struct Phonology: Codable, Equatable {
         self.phonemeClasses = phonemeClasses
         self.phonemeRules = phonemeRules
         self.phonemes = phonemes
+        self.syllablePatterns = syllablePatterns
         self.toneIDs = toneIDs
     }
 
@@ -130,7 +147,13 @@ public struct Phonology: Codable, Equatable {
         }
 
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
-        let usesTones = version.map { $0 >= 6 } ?? fields.contains(.toneIDs)
+        let usesPatterns = version.map { $0 >= 7 } ?? fields.contains(.syllablePatterns)
+        if !usesPatterns && fields.contains(.syllablePatterns) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .syllablePatterns, in: fields, debugDescription: "syllablePatterns requires configuration schema version 7 or later"
+            )
+        }
+        let usesTones = version.map { $0 >= 6 } ?? (usesPatterns || fields.contains(.toneIDs))
         if !usesTones && fields.contains(.toneIDs) {
             throw DecodingError.dataCorruptedError(
                 forKey: .toneIDs, in: fields, debugDescription: "toneIDs requires configuration schema version 6 or later"
@@ -146,6 +169,9 @@ public struct Phonology: Codable, Equatable {
             ))
         }
 
+        let patterns: [Syllable.Constituent: Set<[Phoneme.Match]>] = usesPatterns
+            ? try fields.decodeSyllablePatterns(forKey: .syllablePatterns, phonemes: inventory, classes: classes)
+            : [:]
         let phonemeRules = try Self.decodeRuleGroups(AllophonicRule.self, key: .phonemeRules, fields: fields) { id, item in
             if inventory[id] == nil { throw LanguageConfigurationError.unknownRulePhoneme(id: id) }
             return try AllophonicRule(from: item, allowingAdditionalKeys: [], inventory: inventory, classes: classes)
@@ -169,7 +195,7 @@ public struct Phonology: Codable, Equatable {
         let elsewhere = try fields.decode([Phoneme.ID: Phone].self, forKey: .elsewherePhones)
         do {
             try self.init(classRules: classRules, elsewherePhones: elsewhere, phonemeClasses: classes,
-                          phonemeRules: phonemeRules, phonemes: inventory, toneIDs: tones)
+                          phonemeRules: phonemeRules, phonemes: inventory, syllablePatterns: patterns, toneIDs: tones)
         } catch let error as LanguageConfigurationError {
             let path: [CodingKey]
             switch error {
@@ -186,7 +212,8 @@ public extension Phonology {
     /// Compares the authored rules and the full description of each inventory member.
     static func == (lhs: Phonology, rhs: Phonology) -> Bool {
         lhs.phonemeRules == rhs.phonemeRules && lhs.classRules == rhs.classRules && lhs.elsewherePhones == rhs.elsewherePhones
-            && lhs.toneIDs == rhs.toneIDs && lhs.phonemeClasses == rhs.phonemeClasses && lhs.phonemes.count == rhs.phonemes.count
+            && lhs.syllablePatterns == rhs.syllablePatterns && lhs.toneIDs == rhs.toneIDs
+            && lhs.phonemeClasses == rhs.phonemeClasses && lhs.phonemes.count == rhs.phonemes.count
             && lhs.phonemes.allSatisfy { id, phoneme in
                 guard let other = rhs.phonemes[id] else { return false }
                 return phoneme.hasSameDescription(as: other)
@@ -231,6 +258,17 @@ public extension Phonology {
             return result
         }
     }
+
+    /// Validates inventory references throughout the word before testing its declared patterns.
+    func validate(phonologicalWord syllables: PhonologicalWord) throws {
+        if syllables.isEmpty { throw EmptyPhonologicalWordError() }
+        try syllables.enumerated().forEach { index, syllable in
+            if let error = syllable.firstUnknownPhoneme(in: self, syllableIndex: index) { throw error }
+        }
+        try syllables.enumerated().forEach { index, syllable in
+            if let error = syllable.firstPatternViolation(in: self, syllableIndex: index) { throw error }
+        }
+    }
 }
 
 extension Phonology {
@@ -246,11 +284,13 @@ extension Phonology {
             try fields.encode(phonemeClasses, forKey: .phonemeClasses)
             try fields.encode(phonemeRules.mapValues { $0.sorted { $0.precedesForEncoding($1) } }, forKey: .phonemeRules)
             try fields.encode(phonemes, forKey: .phonemes)
+            if version >= 7 { try fields.encode(syllablePatterns.patternsForEncoding, forKey: .syllablePatterns) }
             if version >= 6 { try fields.encode(toneIDs.sorted(), forKey: .toneIDs) }
         }
     }
 
     var minimumSchemaVersion: Int {
+        if !syllablePatterns.isEmpty { return 7 }
         if !toneIDs.isEmpty { return 6 }
         if !phonemeClasses.isEmpty || phonemeRules.values.contains(where: { $0.contains(where: \.requiresClassSchema) }) { return 5 }
         let usesUnspecifiedAspiration = phonemes.values.contains { phoneme in
