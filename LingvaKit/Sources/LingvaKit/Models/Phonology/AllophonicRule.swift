@@ -2,6 +2,7 @@
 public struct AllophonicRule: Codable, Hashable {
     public enum Condition: Codable, Hashable {
         case firstInOnset
+        case inConstituent(Syllable.Constituent)
         case inStressedSyllable
         case neighbour(Neighbour, matches: PhonemeTest)
     }
@@ -107,6 +108,9 @@ public extension AllophonicRule.Condition {
         case .immediatelyAfterInSameOnset:
             try requireOnly([.phonemeID])
             self = .immediatelyAfterInSameOnset(phonemeID: try fields.decode(Phoneme.ID.self, forKey: .phonemeID))
+        case .inConstituent:
+            try requireOnly([.constituent])
+            self = .inConstituent(try fields.decode(Syllable.Constituent.self, forKey: .constituent))
         case .neighbour:
             try requireOnly([.neighbour, .matches])
             self = .neighbour(
@@ -126,6 +130,8 @@ public extension AllophonicRule.Condition {
         try fields.encode(kind, forKey: .kind)
         switch self {
         case .firstInOnset, .inStressedSyllable: break
+        case let .inConstituent(constituent):
+            try fields.encode(constituent, forKey: .constituent)
         case let .neighbour(neighbour, matches: test):
             try fields.encode(neighbour, forKey: .neighbour)
             try fields.encode(test, forKey: .matches)
@@ -160,23 +166,24 @@ extension AllophonicRule.Condition {
     var referencedPhonemeID: Phoneme.ID? {
         switch self {
         case let .neighbour(_, matches: .id(id)): id
-        case .firstInOnset, .inStressedSyllable, .neighbour: nil
+        case .firstInOnset, .inConstituent, .inStressedSyllable, .neighbour: nil
         }
     }
 }
 
 private extension AllophonicRule.Condition {
     enum CodingKeys: String, CodingKey {
-        case kind, matches, neighbour, phonemeID
+        case constituent, kind, matches, neighbour, phonemeID
     }
 
     enum Kind: String, Codable {
-        case firstInOnset, immediatelyAfterInSameOnset, inStressedSyllable, neighbour
+        case firstInOnset, immediatelyAfterInSameOnset, inConstituent, inStressedSyllable, neighbour
     }
 
     var kind: Kind {
         switch self {
         case .firstInOnset: .firstInOnset
+        case .inConstituent: .inConstituent
         case .inStressedSyllable: .inStressedSyllable
         case .neighbour: .neighbour
         }
@@ -186,6 +193,8 @@ private extension AllophonicRule.Condition {
         switch self {
         case .firstInOnset, .inStressedSyllable:
             return (kind.rawValue, "", "", "", "")
+        case let .inConstituent(constituent):
+            return (kind.rawValue, constituent.rawValue, "", "", "")
         case let .neighbour(neighbour, matches: test):
             let (testKind, value) = test.encodedFields
             return (kind.rawValue, neighbour.direction.rawValue, neighbour.domain.rawValue, testKind.rawValue, value)

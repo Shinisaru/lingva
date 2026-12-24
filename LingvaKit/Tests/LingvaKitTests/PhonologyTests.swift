@@ -29,6 +29,14 @@ final class PhonologyTests: XCTestCase {
         ]
     }()
 
+    private static let nasalPlaceRule = AllophonicRule(
+        conditions: [
+            .inConstituent(.coda),
+            .neighbour(.init(direction: .next, domain: .samePhonologicalWord), matches: .consonantPrimaryPlace(.velar))
+        ],
+        output: Phone("ŋ")
+    )
+
     func testAmbiguityAndIdenticalOutputsDoNotDependOnRuleOrder() throws {
         let p = PhonemeFixture.consonant(id: "stop")
         let syllable = try Syllable(nucleus: ["stop"], onset: ["stop"], stress: .primary)
@@ -47,9 +55,8 @@ final class PhonologyTests: XCTestCase {
     }
 
     func testBancoMangaAndManoMatchNeighboursByPrimaryPlace() throws {
-        let following = AllophonicRule.Neighbour(direction: .next, domain: .samePhonologicalWord)
-        let rule = AllophonicRule(conditions: [.neighbour(following, matches: .consonantPrimaryPlace(.velar))], output: Phone("ŋ"))
-        let phonology = try Phonology(allophonicRules: ["n": .init(elsewhere: Phone("n"), rules: [rule])], phonemes: Self.inventory)
+        let nasalRules = try AllophonicRuleSet(elsewhere: Phone("n"), rules: [Self.nasalPlaceRule])
+        let phonology = try Phonology(allophonicRules: ["n": nasalRules], phonemes: Self.inventory)
         let ban = try Syllable(coda: ["n"], nucleus: ["a"], onset: ["b"], stress: .primary)
         let banco: PhonologicalWord = [ban, try Syllable(nucleus: ["o"], onset: ["k"], stress: .unstressed)]
         let manga: PhonologicalWord = try [
@@ -94,8 +101,27 @@ final class PhonologyTests: XCTestCase {
         XCTAssertEqual(try phonology.realize(finalVowel).nucleus, [.realized(Phone("ɛ"))])
     }
 
+    func testCodaRuleDistinguishesTwoSyllabificationsOfTheSameSequence() throws {
+        let nasalRules = try AllophonicRuleSet(elsewhere: Phone("n"), rules: [Self.nasalPlaceRule])
+        let phonology = try Phonology(allophonicRules: ["n": nasalRules], phonemes: Self.inventory)
+        let anKa: PhonologicalWord = try [
+            Syllable(coda: ["n"], nucleus: ["a"], stress: .primary),
+            Syllable(nucleus: ["a"], onset: ["k"], stress: .unstressed)
+        ]
+        let aNka: PhonologicalWord = try [
+            Syllable(nucleus: ["a"], stress: .primary),
+            Syllable(nucleus: ["a"], onset: ["n", "k"], stress: .unstressed)
+        ]
+
+        XCTAssertEqual(try phonology.realize(phonologicalWord: anKa).map(\.coda), [[.realized(Phone("ŋ"))], []])
+        XCTAssertEqual(try phonology.realize(phonologicalWord: aNka).map(\.onset), [[], [.realized(Phone("n")), .unmapped]])
+    }
+
     func testConditionsDecodeStrictlyAndRejectDuplicates() throws {
         let first = #"{"kind":"firstInOnset"}"#
+        let coda = #"{"kind":"inConstituent","constituent":"coda"}"#
+        let decoded = try JSONDecoder().decode(AllophonicRule.Condition.self, from: Data(coda.utf8))
+        XCTAssertEqual(decoded, .inConstituent(.coda))
         let legacy = #"{"kind":"immediatelyAfterInSameOnset","phonemeID":"s"}"#
         let selector = #"{"direction":"previous","domain":"sameOnset"}"#
         let id = #"{"kind":"id","value":"s"}"#
@@ -106,10 +132,15 @@ final class PhonologyTests: XCTestCase {
         let canonical = neighbour(selector, id)
         let invalidConditions = [
             first + "," + first,
+            coda + "," + coda,
             canonical + "," + canonical,
             legacy + "," + canonical,
             #"{"kind":"immediatelyAfterInSameOnset"}"#,
             #"{"kind":"inStressedSyllable","phonemeID":"s"}"#,
+            #"{"kind":"inConstituent"}"#,
+            #"{"kind":"inConstituent","constituent":"rime"}"#,
+            #"{"kind":"inConstituent","constituent":"onset","phonemeID":"s"}"#,
+            #"{"kind":"firstInOnset","constituent":"onset"}"#,
             #"{"kind":"firstInOnset","matches":\#(id)}"#,
             #"{"kind":"neighbour","neighbour":\#(selector)}"#,
             #"{"kind":"neighbour","matches":\#(id)}"#,
@@ -130,6 +161,21 @@ final class PhonologyTests: XCTestCase {
             let record = #"{"conditions":[\#(conditions)],"output":{"id":"p"}}"#
             XCTAssertThrowsError(try JSONDecoder().decode(AllophonicRule.self, from: Data(record.utf8)), conditions)
         }
+    }
+
+    func testConstituentConditionsApplyToEachOccurrenceOfTheTarget() throws {
+        let rules: Set<AllophonicRule> = [
+            .init(conditions: [.inConstituent(.onset)], output: Phone("n")),
+            .init(conditions: [.inConstituent(.nucleus)], output: Phone("n̩")),
+            .init(conditions: [.inConstituent(.coda)], output: Phone("n̥"))
+        ]
+        let phonology = try Phonology(allophonicRules: ["n": .init(rules: rules)], phonemes: Self.inventory)
+        let syllable = try Syllable(coda: ["n"], nucleus: ["n"], onset: ["n", "n"], stress: .unannotated)
+        let result = try phonology.realize(syllable)
+
+        XCTAssertEqual(result.onset, [.realized(Phone("n")), .realized(Phone("n"))])
+        XCTAssertEqual(result.nucleus, [.realized(Phone("n̩"))])
+        XCTAssertEqual(result.coda, [.realized(Phone("n̥"))])
     }
 
     func testDirectionAndDomainOnRepeatedPhonemeOccurrences() throws {

@@ -17,6 +17,8 @@
 
 ## Product and delivery assessment
 
+On 2026-12-24, all 48 LingvaKit XCTest cases passed with target constituent matching. The nasal rule gives [ŋ] for coda /n/ in /an.ka/ and [n] for onset /n/ in the synthetic /a.nka/. Tests also cover repeated target IDs across all three constituents and strict configuration round trips.
+
 On 2026-12-24, all 46 LingvaKit XCTest cases passed with primary-place matching. One word-scoped rule gives [ŋ] in *banco* and *manga* and the elsewhere [n] in *mano*. Additional checks cover simultaneous primary places, secondary velarization, and configuration decoding.
 
 On 2026-12-24, all 45 LingvaKit XCTest cases passed with phonological-word realization. The *banco* and *mano* fixtures exercise word-scoped neighbour matching. Additional checks cover known word boundaries, missing context around an isolated syllable, local stress and constituent boundaries, and a configuration round trip.
