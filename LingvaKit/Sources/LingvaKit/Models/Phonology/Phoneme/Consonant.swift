@@ -1,28 +1,36 @@
-public struct Consonant: Codable, Equatable {
-    public enum AirstreamMechanism: String, Codable {
+public struct Consonant: Codable, Equatable, Sendable {
+    public enum AirstreamMechanism: String, Codable, Sendable {
         case pulmonicEgressive, pulmonicIngressive, glottalicEgressive, glottalicIngressive, lingualIngressive
     }
 
-    public enum Aspiration: String, Codable {
+    public enum Aspiration: String, Codable, Sendable {
         /// The inventory analysis leaves aspiration unspecified for this phoneme.
         case unspecified
         case unaspirated, preaspirated, postaspirated, preAndPostaspirated
     }
 
-    public enum MannerOfArticulation: String, Codable {
+    public enum MannerOfArticulation: String, Codable, Sendable {
         /// Full closure. A nasal stop also has nasal airflow on the enclosing phoneme.
         case stop
         case fricative, affricate, approximant, trill, tapOrFlap
         case lateralFricative, lateralAffricate, lateralApproximant, lateralFlap
     }
 
-    public enum PlaceOfArticulation: String, Codable, Hashable {
+    public enum PlaceOfArticulation: String, Codable, Hashable, Sendable {
         case bilabial, labiodental, linguolabial, dental, alveolar, postalveolar
         case retroflex, alveolopalatal, palatal, velar, uvular, pharyngeal, epiglottal, glottal
     }
 
-    public enum SecondaryArticulation: String, Codable, Hashable {
+    public enum SecondaryArticulation: String, Codable, Hashable, Sendable {
         case labialization, palatalization, velarization, pharyngealization
+    }
+
+    public enum Test: Codable, Hashable, Sendable {
+        case airstream(AirstreamMechanism)
+        case aspiration(Aspiration)
+        case manner(MannerOfArticulation)
+        case primaryPlace(PlaceOfArticulation)
+        case secondaryArticulation(SecondaryArticulation)
     }
 
     public let airstream: AirstreamMechanism

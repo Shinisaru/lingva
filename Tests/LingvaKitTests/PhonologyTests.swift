@@ -35,7 +35,7 @@ final class PhonologyTests: XCTestCase {
     private static let nasalPlaceRule = AllophonicRule(
         conditions: [
             .inConstituent(.coda),
-            .neighbour(.init(direction: .next, domain: .samePhonologicalWord), matches: .feature(.consonantPrimaryPlace(.velar)))
+            .neighbour(.init(direction: .next, domain: .samePhonologicalWord), matches: .feature(.consonant(.primaryPlace(.velar))))
         ],
         output: Phone("ŋ")
     )
@@ -84,7 +84,7 @@ final class PhonologyTests: XCTestCase {
         let following = AllophonicRule.Neighbour(direction: .next, domain: .sameSyllable)
         let rule = AllophonicRule(
             conditions: [
-                .neighbour(following, matches: .feature(.consonantManner(.stop))),
+                .neighbour(following, matches: .feature(.consonant(.manner(.stop)))),
                 .neighbour(following, matches: .feature(.nasality(.nasal)))
             ],
             output: Phone("ɛ̃")
@@ -363,8 +363,8 @@ final class PhonologyTests: XCTestCase {
     func testPrimaryPlaceMatchesMultiplePrimaryConstrictionsAndExcludesSecondaryArticulation() throws {
         let next = AllophonicRule.Neighbour(direction: .next, domain: .sameSyllable)
         let rule = AllophonicRule(conditions: [
-            .neighbour(next, matches: .feature(.consonantPrimaryPlace(.bilabial))),
-            .neighbour(next, matches: .feature(.consonantPrimaryPlace(.velar)))
+            .neighbour(next, matches: .feature(.consonant(.primaryPlace(.bilabial)))),
+            .neighbour(next, matches: .feature(.consonant(.primaryPlace(.velar))))
         ], output: Phone("ŋ"))
         let velarized = Consonant(
             manner: .stop, primaryPlace: .bilabial, secondaryArticulations: [.velarization],

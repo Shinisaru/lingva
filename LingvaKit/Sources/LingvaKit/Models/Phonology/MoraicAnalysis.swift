@@ -63,7 +63,7 @@ public struct Mora: Equatable {
 }
 
 /// Both indices are zero-based. The mora index starts again at the beginning of each syllable.
-public struct MoraAddress: Hashable {
+public struct MoraAddress: Hashable, Sendable {
     public let moraIndex: Int
     public let syllableIndex: Int
 

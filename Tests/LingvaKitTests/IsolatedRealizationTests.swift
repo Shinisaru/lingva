@@ -49,7 +49,7 @@ final class IsolatedRealizationTests: XCTestCase {
         try check(.next, codas: [[]], licensedSyllables: [a, ka], expected: .undetermined)
         try check(.previous, codas: [[], [.id("k")]], licensedSyllables: [a, ka, ak, kak], expected: .undetermined)
         // A final /k/ in the second coda alternative requires a uvular in the first slot.
-        try check(.previous, codas: [[], [.feature(.consonantPrimaryPlace(.uvular)), .id("k")]],
+        try check(.previous, codas: [[], [.feature(.consonant(.primaryPlace(.uvular))), .id("k")]],
                   licensedSyllables: [a, ka], expected: .realized(Phone("a")))
     }
 

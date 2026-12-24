@@ -8,7 +8,7 @@ final class ClassNeighbourTests: XCTestCase {
         let back = Vowel.Quality(height: .close, backness: .back, rounding: .rounded, tongueRoot: .unmarked)
         let open = Vowel.Quality(height: .openMid, backness: .front, rounding: .unrounded, tongueRoot: .unmarked)
         let vowels = PhonemeClass(
-            id: "closeFront", predicates: [.vowelHeight(.close, at: .initial), .vowelBackness(.front, at: .initial)]
+            id: "closeFront", predicates: [.vowel(.height(.close, at: .initial)), .vowel(.backness(.front, at: .initial))]
         )
         let next = AllophonicRule.Neighbour(direction: .next, domain: .samePhonologicalWord)
         let rule = AllophonicRule(conditions: [.neighbour(next, matches: .memberOf(vowels.id))], output: Phone("tʲ"))
@@ -42,7 +42,7 @@ final class ClassNeighbourTests: XCTestCase {
             }
         })
 
-        let revised = PhonemeClass(id: vowels.id, predicates: [.vowelBackness(.back, at: .initial)])
+        let revised = PhonemeClass(id: vowels.id, predicates: [.vowel(.backness(.back, at: .initial))])
         let other = try Phonology(allophonicRules: rules, phonemeClasses: [vowels.id: revised], phonemes: inventory)
         XCTAssertNotEqual(other, phonology)
         XCTAssertEqual(try other.realize(phonologicalWord: [target, no])[0].coda, [.realized(Phone("tʲ"))])
@@ -120,7 +120,7 @@ final class ClassNeighbourTests: XCTestCase {
     }
 
     func testDanglingNeighbourAndDuplicatePredicateReportTheirConfigurationPaths() throws {
-        let stops = PhonemeClass(id: "stops", predicates: [.consonantManner(.stop)])
+        let stops = PhonemeClass(id: "stops", predicates: [.consonant(.manner(.stop))])
         let next = AllophonicRule.Neighbour(direction: .next, domain: .sameSyllable)
         let rule = AllophonicRule(conditions: [.neighbour(next, matches: .memberOf(stops.id))], output: Phone("p"))
         let inventory = ["p": consonant("p", place: .bilabial)]
@@ -194,7 +194,7 @@ final class ClassNeighbourTests: XCTestCase {
         let id = "p"
         let inventory = [id: consonant(id, place: .bilabial)]
         let examples: [(AllophonicRule.NeighbourMatch, Int)] = [
-            (.feature(.phonation(.voiceless)), 5), (.feature(.consonantManner(.stop)), 4), (.id(id), 4)
+            (.feature(.phonation(.voiceless)), 5), (.feature(.consonant(.manner(.stop))), 4), (.id(id), 4)
         ]
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: url) }
@@ -212,7 +212,7 @@ final class ClassNeighbourTests: XCTestCase {
 
     func testOverlappingClassAndPhonemeRulesAggregateDistinctOutputsBeforeElsewhere() throws {
         let reference = try englishStops()
-        let labial = PhonemeClass(id: "labials", predicates: [.consonantPrimaryPlace(.bilabial)])
+        let labial = PhonemeClass(id: "labials", predicates: [.consonant(.primaryPlace(.bilabial))])
         let same = ClassAllophonicRule(conditions: [.firstInOnset], output: .fixed(Phone("pʰ")))
         let direct = AllophonicRule(conditions: [.inConstituent(.onset)], output: Phone("p"))
         let phonology = try Phonology(
@@ -253,7 +253,7 @@ private extension ClassNeighbourTests {
 
     func englishStops() throws -> Phonology {
         let stops = PhonemeClass(
-            id: "stops", predicates: [.consonantManner(.stop), .nasality(.oral), .phonation(.voiceless)]
+            id: "stops", predicates: [.consonant(.manner(.stop)), .nasality(.oral), .phonation(.voiceless)]
         )
         let phones = ["p": Phone("pʰ"), "t": Phone("tʰ"), "k": Phone("kʰ")]
         let rule = ClassAllophonicRule(conditions: [.firstInOnset, .inStressedSyllable], output: .byMember(phones))

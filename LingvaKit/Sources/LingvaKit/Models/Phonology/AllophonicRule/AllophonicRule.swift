@@ -1,6 +1,6 @@
 /// All conditions apply to the same occurrence of the target phoneme.
-public struct AllophonicRule: Codable, Hashable {
-    public enum Condition: Codable, Hashable {
+public struct AllophonicRule: Codable, Hashable, Sendable {
+    public enum Condition: Codable, Hashable, Sendable {
         /// Matches the first (.start) or last (.end) segment occurrence in the phonological word.
         case atWordEdge(WordEdge)
         case firstInOnset
@@ -11,12 +11,12 @@ public struct AllophonicRule: Codable, Hashable {
     }
 
     /// The adjacent occurrence in the given direction. Both occurrences must lie in the domain.
-    public struct Neighbour: Codable, Hashable {
-        public enum Direction: String, Codable, Hashable {
+    public struct Neighbour: Codable, Hashable, Sendable {
+        public enum Direction: String, Codable, Hashable, Sendable {
             case next, previous
         }
 
-        public enum Domain: String, Codable, Hashable {
+        public enum Domain: String, Codable, Hashable, Sendable {
             case sameOnset, samePhonologicalWord, sameSyllable
         }
 
@@ -47,11 +47,11 @@ public struct AllophonicRule: Codable, Hashable {
     public typealias PhonemeTest = NeighbourMatch
 
     /// A concrete syllable stress that can condition a rule.
-    public enum StressLevel: String, CaseIterable, Codable, Hashable {
+    public enum StressLevel: String, CaseIterable, Codable, Hashable, Sendable {
         case primary, secondary, unstressed
     }
 
-    public enum WordEdge: String, Codable, Hashable {
+    public enum WordEdge: String, Codable, Hashable, Sendable {
         case end, start
     }
 
