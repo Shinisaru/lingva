@@ -6,7 +6,7 @@
 | --- | --- |
 | R1 | Build LingvaKit as a general Swift framework capable of modeling any language according to modern linguistic science. Use that framework as the foundation for constructing and eventually generating fictional languages. |
 | R2 | Cancel the native Lingva macOS app and its delivery milestone. Use the agent authoring workflow in R11. |
-| R3 | Keep the engine independent of the authoring client and MCP transport. Target stable Swift and prefer native Apple frameworks and structured concurrency where appropriate. |
+| R3 | Keep the engine independent of the authoring client and MCP transport. Target stable Swift and prefer native Apple frameworks and structured concurrency where appropriate. iOS support is outside the product scope. |
 | R4 | Validate the model and its operations against linguistic evidence and software invariants. Use independently specified examples, deterministic tests, and property-based checks where appropriate. Significant architectural changes and external dependencies need explicit justification. |
 | R5 | A configuration file can contain one language or several. Each language record covers one variety and can record relations to other languages. Derive families and their members from the family names in the language records. |
 | R6 | Model each segmental phoneme as either a consonant or a vowel. Store phonation, nasality and segmental quantity directly on the phoneme. Reject malformed phoneme descriptions when loading configuration files. |
