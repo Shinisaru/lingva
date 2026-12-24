@@ -81,7 +81,7 @@ public struct PhonologicalForm: Codable, Equatable, Identifiable {
                 if let phonology, !phonology.toneIDs.contains(toneID) {
                     throw DecodingError.dataCorruptedError(
                         forKey: .toneID, in: annotation,
-                        debugDescription: LanguageConfigurationError.unknownFormTone(formID: formID, id: toneID).message
+                        debugDescription: LanguageConfigurationError.unknownToneAtSyllable(formID: formID, syllableIndex: index, id: toneID).message
                     )
                 }
                 tone = .specified(toneID)
@@ -128,15 +128,12 @@ public struct PhonologicalForm: Codable, Equatable, Identifiable {
         do {
             try phonology.validate(phonologicalWord: syllables)
         } catch let error as PhonotacticError {
-            switch error.reason {
-            case let .unknownPhoneme(phonemeID): throw LanguageConfigurationError.unknownFormPhoneme(formID: id, id: phonemeID)
-            case .missingPhoneme, .unexpectedPhoneme: throw LanguageConfigurationError.invalidFormPlacement(formID: id, violation: error)
-            }
+            throw LanguageConfigurationError.invalidFormPlacement(formID: id, violation: error)
         }
-        try syllableTones.values.forEach { tone in
+        try syllableTones.sorted { $0.key < $1.key }.forEach { index, tone in
             switch tone {
             case let .specified(toneID) where !phonology.toneIDs.contains(toneID):
-                throw LanguageConfigurationError.unknownFormTone(formID: id, id: toneID)
+                throw LanguageConfigurationError.unknownToneAtSyllable(formID: id, syllableIndex: index, id: toneID)
             case .specified, .toneless: break
             }
         }

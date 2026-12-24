@@ -3,6 +3,28 @@ import LingvaKit
 import XCTest
 
 final class LexicalToneTests: XCTestCase {
+    func testAuthoredFormErrorsLocateRepeatedUnknownReferences() throws {
+        let phonology = try Phonology(phonemes: inventory, toneIDs: ["M"])
+        let syllable = try Syllable(nucleus: ["i"], stress: .unannotated)
+        let invalid = try Syllable(nucleus: ["i", "q", "q"], stress: .unannotated)
+        let badSegments = try PhonologicalForm(id: "segments", syllables: [syllable, syllable, invalid])
+        let badTones = try PhonologicalForm(
+            id: "tones", syllables: Array(repeating: syllable, count: 4),
+            syllableTones: [3: .specified("X"), 0: .toneless, 2: .specified("X")]
+        )
+
+        let expected = PhonotacticError(syllableIndex: 2, constituent: .nucleus, position: 1, reason: .unknownPhoneme("q"))
+        let examples: [(PhonologicalForm, LanguageConfigurationError)] = [
+            (badSegments, .invalidFormPlacement(formID: "segments", violation: expected)),
+            (badTones, .unknownToneAtSyllable(formID: "tones", syllableIndex: 2, id: "X"))
+        ]
+        try examples.forEach { form, error in
+            XCTAssertThrowsError(try Language(id: "yo", name: "Yoruba", phonologicalForms: [form.id: form], phonology: phonology)) {
+                XCTAssertEqual($0 as? LanguageConfigurationError, error)
+            }
+        }
+    }
+
     func testAuthoredFormsRejectInvalidReferencesAndBearersOnConstruction() throws {
         let phonology = try Phonology(phonemes: inventory, toneIDs: ["M"])
         let bi = try Syllable(nucleus: ["i"], onset: ["b"], stress: .unannotated)
@@ -40,6 +62,19 @@ final class LexicalToneTests: XCTestCase {
         try [missingForms, missingTones].forEach { invalid in
             let bytes = try JSONSerialization.data(withJSONObject: invalid)
             XCTAssertThrowsError(try decoder.decode(Language.self, from: bytes))
+        }
+    }
+
+    func testDistinctVarietiesCanReuseFormAndPhonemeIDs() throws {
+        let phonology = try Phonology(phonemes: inventory, toneIDs: ["H", "L"])
+        let bi = try Syllable(nucleus: ["i"], onset: ["b"], stress: .unannotated)
+        let languages = try [("north", "H"), ("south", "L")].map { id, tone in
+            let form = try PhonologicalForm(id: "f", syllables: [bi], syllableTones: [0: .specified(tone)])
+            return try Language(id: id, name: id, phonologicalForms: [form.id: form], phonology: phonology)
+        }
+        try withURL { url in
+            try LanguageConfiguration(languages: languages).save(to: url)
+            XCTAssertEqual(try LanguageConfiguration.load(from: url).languages, languages)
         }
     }
 
@@ -99,6 +134,29 @@ final class LexicalToneTests: XCTestCase {
                 XCTAssertEqual(Set(language.phonology.phonemes.keys), ["b", "i"])
                 XCTAssertTrue(language.phonologicalForms.isEmpty)
                 XCTAssertTrue(language.phonology.toneIDs.isEmpty)
+            }
+        }
+    }
+
+    func testSparseUnknownToneReportsSourceEntryAndBearerSyllable() throws {
+        let phonology = try Phonology(phonemes: inventory, toneIDs: ["M"])
+        let syllable = try Syllable(nucleus: ["i"], stress: .unannotated)
+        let form = try PhonologicalForm(id: "f", syllables: Array(repeating: syllable, count: 3), syllableTones: [2: .specified("M")])
+        let language = try Language(id: "yo", name: "Yoruba", phonologicalForms: [form.id: form], phonology: phonology)
+        try withURL { url in
+            try language.save(to: url)
+            var file = try readJSON(at: url)
+            var entry = try XCTUnwrap(file["data"] as? [String: Any])
+            var profile = try XCTUnwrap(entry["phonology"] as? [String: Any])
+            profile["toneIDs"] = []
+            entry["phonology"] = profile
+            file["data"] = entry
+            try JSONSerialization.data(withJSONObject: file).write(to: url)
+            XCTAssertThrowsError(try LanguageConfiguration.load(from: url)) { error in
+                XCTAssertEqual(error as? LanguageConfigurationError, .invalidField(
+                    languageID: "yo", path: ["data", "phonologicalForms", "f", "syllableTones", "0", "toneID"],
+                    reason: "form `f` refers to unknown tone `M` at syllable 2"
+                ))
             }
         }
     }

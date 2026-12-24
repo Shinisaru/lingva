@@ -1,5 +1,7 @@
 # Lingva onboarding report and project status
 
+**Package review fixes verified, 2026-12-24.** All 106 LingvaKit XCTest cases passed on macOS, up from 95 at the reviewed revision `e03ddea`. The loader locates conflicting v1 fields and duplicate language or inventory IDs. In-memory form errors identify the offending occurrence. Isolated realization and elsewhere coverage now use the variety’s licensed syllable patterns. All six accepted findings have regression coverage. [Review findings and verification](lingvakit-package-review.md)
+
 **Current delivery target.** The Product Manager cancelled the native macOS app and selected agent-led configuration authoring through a predefined questionnaire over MCP. Users answer questions and correct invalid answers in the conversation. Manual JSON edits are exceptional. [Decision D7](architecture.md#decision-register)
 
 **MCP readiness.** LingvaKit supplies programmatic model construction, versioned configuration loading, atomic saves, stable IDs and field paths for validation failures. The project still needs questionnaire definitions, an MCP adapter and an end-to-end agent session that creates, corrects and reopens a language. Package test results below cover the framework. [Authoring integration backlog](roadmap.md#agent-authoring-through-mcp)

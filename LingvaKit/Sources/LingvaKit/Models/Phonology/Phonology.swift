@@ -2,6 +2,7 @@
 public struct Phonology: Codable, Equatable {
     public enum Diagnostic: Equatable {
         case emptyTargetClass(id: PhonemeClass.ID)
+        case unlicensedTarget(target: Phoneme.ID)
         case unreachableElsewhere(target: Phoneme.ID)
         case unreachableRule(target: Phoneme.ID, rule: AllophonicRule, reason: String)
     }
@@ -220,17 +221,21 @@ public extension Phonology {
             }
     }
 
-    /// Reports provable contradictions and elsewhere phones whose ordinary rules cover every context.
+    /// Reports rule contradictions, targets with no licensed occurrence, and exhausted elsewhere phones.
     var authoringDiagnostics: [Diagnostic] {
         let emptyTargets = phonemeClasses.values.filter { definition in
             classRules[definition.id] != nil && !phonemes.values.contains(where: definition.contains)
         }.map(\.id).sorted().map(Diagnostic.emptyTargetClass)
+        let contexts = licensedSyllableContexts
         return emptyTargets + allophonicRules.sorted { $0.key < $1.key }.flatMap { target, ruleSet in
             let rules = ruleSet.rules.sorted { $0.precedesForEncoding($1) }
             var diagnostics = rules.compactMap { rule in
                 unreachableReason(for: rule).map { Diagnostic.unreachableRule(target: target, rule: rule, reason: $0) }
             }
-            if ruleSet.elsewhere != nil && coversEveryContext(rules) {
+            let occurrences = phonemes[target].flatMap { contexts?.occurrences(of: $0) }
+            if let occurrences, occurrences.isEmpty {
+                diagnostics.append(.unlicensedTarget(target: target))
+            } else if ruleSet.elsewhere != nil && coversEveryContext(rules, occurrences: occurrences) {
                 diagnostics.append(.unreachableElsewhere(target: target))
             }
             return diagnostics
@@ -244,7 +249,7 @@ public extension Phonology {
     /// Realizes one syllable with unknown context beyond its edges.
     func realize(_ syllable: Syllable) throws -> SyllableRealization {
         let segments = try resolveSegments(in: [syllable])
-        return realize(syllable, startingAt: 0, in: segments, wordEdgesKnown: false)
+        return realize(syllable, startingAt: 0, in: segments, wordEdgesKnown: false, contexts: licensedSyllableContexts)
     }
 
     /// Realizes a complete, nonempty word with a result for each syllable in input order.
@@ -331,14 +336,13 @@ private extension Phonology {
         return .classOutputMismatch(classID: classID, missing: missing, extra: extra)
     }
 
-    func coversEveryContext(_ rules: [AllophonicRule]) -> Bool {
+    func coversEveryContext(_ rules: [AllophonicRule], occurrences: [LicensedSyllableContexts.Occurrence]?) -> Bool {
         if rules.contains(where: { $0.conditions.isEmpty }) { return true }
         let conditions = Set(rules.flatMap(\.conditions))
-        let previous = phonemes.representatives(for: conditions.neighbourTests(.previous), classes: phonemeClasses)
-        let next = phonemes.representatives(for: conditions.neighbourTests(.next), classes: phonemeClasses)
+        let previousTests = conditions.neighbourTests(.previous)
+        let nextTests = conditions.neighbourTests(.next)
 
-        return SegmentPosition.all.allSatisfy { position in
-            // A neighbour outside the syllable may be absent at the boundary of the word.
+        func covered(_ position: SegmentPosition, previous: [Phoneme], next: [Phoneme]) -> Bool {
             let left: [Phoneme?] = position.previousDomain == .samePhonologicalWord ? [nil] + previous : previous
             let right: [Phoneme?] = position.nextDomain == .samePhonologicalWord ? [nil] + next : next
             return left.allSatisfy { before in
@@ -348,10 +352,30 @@ private extension Phonology {
                 }
             }
         }
+
+        if let occurrences {
+            return occurrences.allSatisfy { occurrence in
+                let position = SegmentPosition(
+                    constituent: occurrence.constituent, nextDomain: occurrence.next.domain, previousDomain: occurrence.previous.domain
+                )
+                return covered(
+                    position, previous: occurrence.previous.phonemes.representatives(for: previousTests, classes: phonemeClasses),
+                    next: occurrence.next.phonemes.representatives(for: nextTests, classes: phonemeClasses)
+                )
+            }
+        }
+        let previous = phonemes.values.representatives(for: previousTests, classes: phonemeClasses)
+        let next = phonemes.values.representatives(for: nextTests, classes: phonemeClasses)
+        return SegmentPosition.all.allSatisfy { covered($0, previous: previous, next: next) }
+    }
+
+    var licensedSyllableContexts: LicensedSyllableContexts? {
+        syllablePatterns.isEmpty ? nil : LicensedSyllableContexts(self)
     }
 
     func realize(
-        _ syllable: Syllable, startingAt start: Int, in segments: [Phoneme], wordEdgesKnown: Bool
+        _ syllable: Syllable, startingAt start: Int, in segments: [Phoneme], wordEdgesKnown: Bool,
+        contexts: LicensedSyllableContexts? = nil
     ) -> SyllableRealization {
         let onsetEnd = start + syllable.onset.count
         let nucleusEnd = onsetEnd + syllable.nucleus.count
@@ -361,7 +385,7 @@ private extension Phonology {
             indices.map { index in
                 guard let ruleSet = allophonicRules[segments[index].id] else { return .unmapped }
                 return RealizationContext(
-                    classes: phonemeClasses, constituent: constituent, index: index, inventory: phonemes, onset: start..<onsetEnd,
+                    classes: phonemeClasses, constituent: constituent, contexts: contexts, index: index, inventory: phonemes, onset: start..<onsetEnd,
                     segments: segments, stress: syllable.stress,
                     syllable: start..<syllableEnd, wordEdgesKnown: wordEdgesKnown
                 ).realize(ruleSet)
@@ -432,6 +456,7 @@ private extension Phonology {
 private struct RealizationContext {
     let classes: [PhonemeClass.ID: PhonemeClass]
     let constituent: Syllable.Constituent
+    let contexts: LicensedSyllableContexts?
     let index: Int
     let inventory: [Phoneme.ID: Phoneme]
     let onset: Range<Int>
@@ -448,12 +473,12 @@ private struct SegmentPosition {
     let previousDomain: AllophonicRule.Neighbour.Domain
 }
 
-private extension Dictionary where Key == Phoneme.ID, Value == Phoneme {
+private extension Collection where Element == Phoneme {
     /// Rules cannot distinguish inventory members with the same set of matching tests.
     func representatives(for tests: Set<AllophonicRule.NeighbourMatch>, classes: [PhonemeClass.ID: PhonemeClass]) -> [Phoneme] {
-        if tests.isEmpty { return Array(values.prefix(1)) }
+        if tests.isEmpty { return Array(prefix(1)) }
         var signatures: Set<Set<AllophonicRule.NeighbourMatch>> = []
-        return values.filter { phoneme in
+        return filter { phoneme in
             signatures.insert(tests.filter { $0.matches(phoneme, classes: classes) }).inserted
         }
     }
@@ -478,7 +503,11 @@ private extension RealizationContext {
         let tests = conditions.neighbourTests(direction, restrictedTo: .samePhonologicalWord)
         let edge: AllophonicRule.WordEdge = direction == .previous ? .start : .end
         if tests.isEmpty && !conditions.contains(.atWordEdge(edge)) { return [nil] }
-        return [nil] + inventory.representatives(for: tests, classes: classes)
+        if let contexts {
+            let candidates = direction == .previous ? contexts.last : contexts.first
+            return [nil] + candidates.representatives(for: tests, classes: classes)
+        }
+        return [nil] + inventory.values.representatives(for: tests, classes: classes)
     }
 
     func phones(

@@ -15,6 +15,44 @@ final class IsolatedRealizationTests: XCTestCase {
         ]
     }()
 
+    func testDeclaredSyllableEdgesAgreeWithConcreteWordCompletions() throws {
+        let a = try Syllable(nucleus: ["a"], stress: .unstressed)
+        let ka = try Syllable(nucleus: ["a"], onset: ["k"], stress: .unstressed)
+        let ak = try Syllable(coda: ["k"], nucleus: ["a"], stress: .unstressed)
+        let kak = try Syllable(coda: ["k"], nucleus: ["a"], onset: ["k"], stress: .unstressed)
+        let inventory = ["a": PhonemeFixture.vowel(id: "a"), "k": PhonemeFixture.consonant(id: "k")]
+
+        func check(
+            _ direction: AllophonicRule.Neighbour.Direction, codas: Set<[Phoneme.Match]>,
+            licensedSyllables: [Syllable], expected: PhoneRealization,
+            file: StaticString = #filePath, line: UInt = #line
+        ) throws {
+            let neighbour = AllophonicRule.Neighbour(direction: direction, domain: .samePhonologicalWord)
+            let rule = AllophonicRule(conditions: [.neighbour(neighbour, matches: .id("k"))], output: Phone("ə"))
+            let phonology = try Phonology(
+                elsewherePhones: ["a": Phone("a")], phonemeRules: ["a": [rule]], phonemes: inventory,
+                syllablePatterns: [.onset: [[], [.id("k")]], .nucleus: [[.id("a")]], .coda: codas]
+            )
+            let margins = [[]] + licensedSyllables.map { [$0] }
+            let complete = try margins.flatMap { prefix in
+                try margins.map { suffix in
+                    let word = prefix + [a] + suffix
+                    try phonology.validate(phonologicalWord: word)
+                    return try phonology.realize(phonologicalWord: word)[prefix.count].nucleus[0]
+                }
+            }
+            XCTAssertEqual(expectedOutcome(across: complete), expected, file: file, line: line)
+            XCTAssertEqual(try phonology.realize(a).nucleus, [expected], file: file, line: line)
+        }
+
+        try check(.previous, codas: [[]], licensedSyllables: [a, ka], expected: .realized(Phone("a")))
+        try check(.next, codas: [[]], licensedSyllables: [a, ka], expected: .undetermined)
+        try check(.previous, codas: [[], [.id("k")]], licensedSyllables: [a, ka, ak, kak], expected: .undetermined)
+        // A final /k/ in the second coda alternative requires a uvular in the first slot.
+        try check(.previous, codas: [[], [.feature(.consonantPrimaryPlace(.uvular)), .id("k")]],
+                  licensedSyllables: [a, ka], expected: .realized(Phone("a")))
+    }
+
     func testEveryRuleSubsetAgreesWithAllConcreteCompletions() throws {
         let subsets = Self.candidates.reduce([Set<AllophonicRule>()]) { subsets, candidate in
             subsets + subsets.map { $0.union([candidate]) }
@@ -53,6 +91,22 @@ final class IsolatedRealizationTests: XCTestCase {
             let phonology = try Phonology(allophonicRules: ["a": set], phonemes: inventory)
             XCTAssertEqual(try phonology.realize(unknown).nucleus, [.ambiguous([Phone("a"), Phone("e"), Phone("i")])])
         }
+    }
+
+    func testSuppliedWordUsesItsObservedNeighbourEvenWhenTheParseFailsValidation() throws {
+        let previous = AllophonicRule.Neighbour(direction: .previous, domain: .samePhonologicalWord)
+        let rule = AllophonicRule(conditions: [.neighbour(previous, matches: .id("k"))], output: Phone("ə"))
+        let phonology = try Phonology(
+            elsewherePhones: ["a": Phone("a")], phonemeRules: ["a": [rule]],
+            phonemes: ["a": PhonemeFixture.vowel(id: "a"), "k": PhonemeFixture.consonant(id: "k")],
+            syllablePatterns: [.onset: [[], [.id("k")]], .nucleus: [[.id("a")]], .coda: [[]]]
+        )
+        let word = try [
+            Syllable(coda: ["k"], nucleus: ["a"], stress: .unstressed),
+            Syllable(nucleus: ["a"], stress: .unstressed)
+        ]
+        XCTAssertThrowsError(try phonology.validate(phonologicalWord: word))
+        XCTAssertEqual(try phonology.realize(phonologicalWord: word)[1].nucleus, [.realized(Phone("ə"))])
     }
 
     private func expectedOutcome(across complete: [PhoneRealization]) -> PhoneRealization {

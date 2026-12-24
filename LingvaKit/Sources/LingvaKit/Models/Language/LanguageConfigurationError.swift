@@ -24,6 +24,7 @@ public enum LanguageConfigurationError: LocalizedError, Equatable {
     case unknownPatternPhoneme(id: String)
     case unknownPhonemeClass(id: String)
     case unknownRulePhoneme(id: String)
+    case unknownToneAtSyllable(formID: String, syllableIndex: Int, id: String)
     case unsupportedVersion(Int)
 
     public var errorDescription: String? { message }
@@ -54,6 +55,7 @@ public enum LanguageConfigurationError: LocalizedError, Equatable {
         case let .unknownPatternPhoneme(id): "syllable pattern refers to unknown phoneme `\(id)`"
         case let .unknownPhonemeClass(id): "allophonic rule refers to unknown phoneme class with id `\(id)`"
         case let .unknownRulePhoneme(id): "allophonic rule refers to unknown phoneme with id `\(id)`"
+        case let .unknownToneAtSyllable(formID, syllableIndex, id): "form `\(formID)` refers to unknown tone `\(id)` at syllable \(syllableIndex)"
         case let .unsupportedVersion(version): "unsupported language configuration schema version \(version)"
         }
     }

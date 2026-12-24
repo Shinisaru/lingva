@@ -111,21 +111,53 @@ final class LanguageConfigurationTests: XCTestCase {
         }
     }
 
-    func testLoadingRejectsDuplicatePhonemeIDs() throws {
-        let phonemes = [PhonemeFixture.consonant(id: "42"), PhonemeFixture.vowel(id: "42")]
-        let encoded = try JSONEncoder().encode(phonemes)
-        try withConfigurationURL { url in
-            try Data("""
-                {
-                  "schemaVersion": 1,
-                  "kind": "language",
-                  "data": { "id": "a", "name": "A", "phonemes": \(String(decoding: encoded, as: UTF8.self)) }
-                }
-                """.utf8).write(to: url)
+    func testDuplicateLanguageIDsAreRejectedByBothConstructors() throws {
+        let phonology = try Phonology(phonemes: ["p": PhonemeFixture.consonant(id: "p")])
+        let languages = ["North", "South"].map { Language(id: "x", name: $0, phonology: phonology) }
+        let expected = LanguageConfigurationError.invalidField(
+            languageID: "x", path: ["data", "1", "id"], reason: "duplicate language with id `x`"
+        )
+        XCTAssertThrowsError(try LanguageConfiguration(languages: languages)) {
+            XCTAssertEqual($0 as? LanguageConfigurationError, expected)
+        }
+        XCTAssertThrowsError(try LanguageConfiguration(entries: languages.map { .init(language: $0, familyName: $0.name) })) {
+            XCTAssertEqual($0 as? LanguageConfigurationError, expected)
+        }
+    }
 
-            XCTAssertThrowsError(try Language.load(from: url)) { error in
-                XCTAssertEqual(error as? LanguageConfigurationError, .duplicatePhoneme(id: "42"))
-                XCTAssertEqual(error.localizedDescription, "duplicate phoneme with id `42`")
+    func testDuplicateLanguageIDsAreRejectedInEverySupportedSchema() throws {
+        let phoneme = try JSONSerialization.jsonObject(with: JSONEncoder().encode(PhonemeFixture.consonant(id: "p")))
+        try withConfigurationURL { url in
+            try (1...7).forEach { version in
+                let entries = ["North", "South"].map { name in
+                    var entry: [String: Any] = ["id": "x", "name": name]
+                    var phonology: [String: Any] = ["phonemes": ["p": phoneme]]
+                    switch version {
+                    case 1:
+                        entry["phonemes"] = [phoneme]
+                    case 2...4:
+                        phonology["allophonicRules"] = version == 2 ? [] as [Any] : [:] as [String: Any]
+                        entry["phonology"] = phonology
+                    default:
+                        ["classRules", "elsewherePhones", "phonemeClasses", "phonemeRules"].forEach {
+                            phonology[$0] = [:] as [String: Any]
+                        }
+                        if version >= 6 {
+                            phonology["toneIDs"] = [] as [String]
+                            entry["phonologicalForms"] = [:] as [String: Any]
+                        }
+                        if version >= 7 { phonology["syllablePatterns"] = [:] as [String: Any] }
+                        entry["phonology"] = phonology
+                    }
+                    return entry
+                }
+                let file: [String: Any] = ["schemaVersion": version, "kind": "languages", "data": entries]
+                try JSONSerialization.data(withJSONObject: file).write(to: url)
+                XCTAssertThrowsError(try LanguageConfiguration.load(from: url)) {
+                    XCTAssertEqual($0 as? LanguageConfigurationError, .invalidField(
+                        languageID: "x", path: ["data", "1", "id"], reason: "duplicate language with id `x`"
+                    ), "schema \(version)")
+                }
             }
         }
     }
@@ -348,6 +380,48 @@ final class LanguageConfigurationTests: XCTestCase {
         }
     }
 
+    func testVersionOneLocatesConflictingAspirationBeforeMigration() throws {
+        let inventory = try JSONEncoder().encode([PhonemeFixture.consonant(id: "p")])
+        let valid = #"""
+            {"schemaVersion":1,"kind":"language","data":{"phonemes":\#(String(decoding: inventory, as: UTF8.self)),
+            "id":"a","name":"Variety","familyID":"legacy"}}
+            """#
+        let conflict = valid.replacingOccurrences(
+            of: #""aspiration":"unaspirated""#, with: #""aspiration":"unaspirated","aspiration":"postaspirated""#
+        )
+        let encodings: [String.Encoding] = [.utf8, .utf16, .utf16LittleEndian, .utf16BigEndian, .utf32LittleEndian, .utf32BigEndian]
+        try withConfigurationURL { url in
+            try encodings.forEach { encoding in
+                try XCTUnwrap(valid.data(using: encoding)).write(to: url)
+                XCTAssertEqual(try Language.load(from: url).id, "a")
+                try XCTUnwrap(conflict.data(using: encoding)).write(to: url)
+                XCTAssertThrowsError(try Language.load(from: url)) {
+                    XCTAssertEqual($0 as? LanguageConfigurationError, .invalidField(
+                        languageID: "a", path: ["data", "phonemes", "0", "kind", "consonant", "aspiration"],
+                        reason: "duplicate configuration field `aspiration`"
+                    ))
+                }
+            }
+        }
+    }
+
+    func testVersionOneLocatesRepeatedPhonemeIDWithinItsVariety() throws {
+        let stop = String(decoding: try JSONEncoder().encode(PhonemeFixture.consonant(id: "p")), as: UTF8.self)
+        let vowel = String(decoding: try JSONEncoder().encode(PhonemeFixture.vowel(id: "p")), as: UTF8.self)
+        let file = #"""
+            {"schemaVersion":1,"kind":"languages","data":[{"id":"one","name":"North","phonemes":[\#(stop)]},
+            {"id":"two","name":"South","phonemes":[\#(stop),\#(vowel)]}]}
+            """#
+        try withConfigurationURL { url in
+            try Data(file.utf8).write(to: url)
+            XCTAssertThrowsError(try LanguageConfiguration.load(from: url)) {
+                XCTAssertEqual($0 as? LanguageConfigurationError, .invalidField(
+                    languageID: "two", path: ["data", "1", "phonemes", "1", "id"], reason: "duplicate phoneme with id `p`"
+                ))
+            }
+        }
+    }
+
     func testVersionThreeIdentifiesVarietyTargetAndFieldForDanglingNeighbour() throws {
         let inventory = try JSONEncoder().encode(["n": PhonemeFixture.consonant(id: "n")])
         let unknown = #"{"kind":"neighbour","neighbour":{"direction":"next","domain":"sameSyllable"},"matches":{"kind":"id","value":"missing"}}"#
@@ -491,11 +565,13 @@ final class LanguageConfigurationTests: XCTestCase {
             let loaded = try LanguageConfiguration.load(from: url)
             XCTAssertEqual(loaded.languages.compactMap { $0.phonology.phonemes["p"]?.id }, ["p", "p"])
 
-            let duplicate = language("one", inventory: literalKey + "," + escapedKey)
-            let invalid = #"{"schemaVersion":2,"kind":"language","data":\#(duplicate)}"#
+            let duplicate = language("two", inventory: literalKey + "," + escapedKey)
+            let invalid = #"{"schemaVersion":2,"kind":"languages","data":[\#(first),\#(duplicate)]}"#
             try Data(invalid.utf8).write(to: url)
             XCTAssertThrowsError(try LanguageConfiguration.load(from: url)) { error in
-                XCTAssertEqual(error as? LanguageConfigurationError, .duplicatePhoneme(id: "p"))
+                XCTAssertEqual(error as? LanguageConfigurationError, .invalidField(
+                    languageID: "two", path: ["data", "1", "phonology", "phonemes", "p"], reason: "duplicate phoneme with id `p`"
+                ))
             }
         }
     }
