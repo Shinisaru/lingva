@@ -32,7 +32,7 @@ final class SyllableTests: XCTestCase {
         var badStress = fields
         badStress["stress"] = "strong"
         invalidRecords.append(badStress)
-        for record in invalidRecords {
+        try invalidRecords.forEach { record in
             let data = try JSONSerialization.data(withJSONObject: record)
             XCTAssertThrowsError(try JSONDecoder().decode(Syllable.self, from: data))
         }
@@ -52,7 +52,7 @@ final class SyllableTests: XCTestCase {
     }
 
     func testUnannotatedAndUnstressedAreDistinctOnDisk() throws {
-        for stress in [Syllable.Stress.unannotated, .unstressed] {
+        try [Syllable.Stress.unannotated, .unstressed].forEach { stress in
             let syllable = try Syllable(nucleus: ["v"], stress: stress)
             let encoded = try JSONEncoder().encode(syllable)
             let fields = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
@@ -88,7 +88,7 @@ final class SyllableTests: XCTestCase {
             try Syllable(nucleus: [id, "c2"], stress: .primary),
             try Syllable(coda: [id, "c2"], nucleus: [id], stress: .primary)
         ]
-        for syllable in roles {
+        try roles.forEach { syllable in
             XCTAssertThrowsError(try syllable.validate(in: language)) { error in
                 XCTAssertEqual(error as? Syllable.ValidationError, .unknownPhoneme(id: "c2", languageID: language.id))
             }

@@ -4,24 +4,23 @@ public struct Phonology: Codable, Equatable {
         case allophonicRules, phonemes
     }
 
-    public let allophonicRules: [AllophonicRule]
+    public let allophonicRules: [Phoneme.ID: AllophonicRuleSet]
     public let phonemes: [Phoneme.ID: Phoneme]
 
-    public init(allophonicRules: [AllophonicRule] = [], phonemes: [Phoneme.ID: Phoneme]) throws {
+    public init(allophonicRules: [Phoneme.ID: AllophonicRuleSet] = [:], phonemes: [Phoneme.ID: Phoneme]) throws {
         if phonemes.isEmpty {
             throw LanguageConfigurationError.emptyPhonemeInventory
         }
         if let (key, phoneme) = phonemes.first(where: { $0.key != $0.value.id }) {
             throw LanguageConfigurationError.phonemeIDMismatch(key: key, id: phoneme.id)
         }
-        try allophonicRules.forEach { rule in
-            if phonemes[rule.targetPhonemeID] == nil {
-                throw LanguageConfigurationError.unknownRulePhoneme(id: rule.targetPhonemeID)
+        try allophonicRules.forEach { target, ruleSet in
+            if phonemes[target] == nil {
+                throw LanguageConfigurationError.unknownRulePhoneme(id: target)
             }
-            try rule.conditions.forEach { condition in
-                if let id = condition.referencedPhonemeID, phonemes[id] == nil {
-                    throw LanguageConfigurationError.unknownRulePhoneme(id: id)
-                }
+            let references = ruleSet.rules.lazy.flatMap(\.conditions).compactMap(\.referencedPhonemeID)
+            if let id = references.first(where: { phonemes[$0] == nil }) {
+                throw LanguageConfigurationError.unknownRulePhoneme(id: id)
             }
         }
         self.allophonicRules = allophonicRules
@@ -31,7 +30,7 @@ public struct Phonology: Codable, Equatable {
     public init(from decoder: Decoder) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
         try self.init(
-            allophonicRules: fields.decode([AllophonicRule].self, forKey: .allophonicRules),
+            allophonicRules: fields.decode([Phoneme.ID: AllophonicRuleSet].self, forKey: .allophonicRules),
             phonemes: fields.decode([Phoneme.ID: Phoneme].self, forKey: .phonemes)
         )
     }
@@ -40,7 +39,6 @@ public struct Phonology: Codable, Equatable {
 public extension Phonology {
     /// Realizes each occurrence independently, preserving the syllable's constituent boundaries.
     func realize(_ syllable: Syllable) throws -> SyllableRealization {
-        let rulesByTarget = Dictionary(grouping: allophonicRules, by: \.targetPhonemeID)
         let segments = try [syllable.onset, syllable.nucleus, syllable.coda].joined().map { id in
             guard let phoneme = phonemes[id] else {
                 throw SyllableRealization.ValidationError(unknownPhonemeID: id)
@@ -52,10 +50,10 @@ public extension Phonology {
 
         func realizeConstituent(_ indices: Range<Int>) -> [PhoneRealization] {
             indices.map { index in
-                guard let rules = rulesByTarget[segments[index].id] else { return .unmapped }
+                guard let ruleSet = allophonicRules[segments[index].id] else { return .unmapped }
                 return RealizationContext(
                     index: index, onsetEnd: onsetEnd, segments: segments, stress: syllable.stress
-                ).realize(rules)
+                ).realize(ruleSet)
             }
         }
 
@@ -114,15 +112,18 @@ private extension RealizationContext {
         return segments[adjacent]
     }
 
-    func realize(_ rules: [AllophonicRule]) -> PhoneRealization {
-        let matches = Dictionary(grouping: rules, by: match)
-        let certain = Set(matches[.certain, default: []].map(\.output.id))
-        let possible = Set(matches[.possible, default: []].map(\.output.id))
+    func realize(_ ruleSet: AllophonicRuleSet) -> PhoneRealization {
+        let matches = Dictionary(grouping: ruleSet.rules, by: match)
+        let certain = Set(matches[.certain, default: []].map(\.output))
+        if certain.count > 1 {
+            return .ambiguous(certain.sorted { $0.id < $1.id })
+        }
 
-        if certain.count > 1 { return .ambiguous(certain.sorted().map(Phone.init)) }
-        if !possible.isSubset(of: certain) { return .undetermined }
-        if let id = certain.first { return .realized(Phone(id)) }
-        return .unmapped
+        let output = certain.first ?? ruleSet.elsewhere
+        if matches[.possible, default: []].contains(where: { $0.output != output }) {
+            return .undetermined
+        }
+        return output.map(PhoneRealization.realized) ?? .unmapped
     }
 }
 

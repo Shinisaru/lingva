@@ -38,7 +38,7 @@ final class PhonemeTests: XCTestCase {
 
     func testVowelQualityRequiresEveryField() throws {
         let fields = ["height": "close", "backness": "front", "rounding": "unrounded", "tongueRoot": "unmarked"]
-        for missing in fields.keys.sorted() {
+        try fields.keys.sorted().forEach { missing in
             var incomplete = fields
             incomplete.removeValue(forKey: missing)
             let data = try JSONSerialization.data(withJSONObject: incomplete)
@@ -70,7 +70,7 @@ final class PhonemeTests: XCTestCase {
             valid.replacingOccurrences(of: #","phonation":"modal""#, with: ""),
             valid.replacingOccurrences(of: #""unrounded""#, with: #""typo""#)
         ]
-        for record in malformed {
+        try malformed.forEach { record in
             XCTAssertThrowsError(try decoder.decode(Phoneme.self, from: Data(record.utf8)), record)
         }
     }
@@ -98,7 +98,7 @@ final class PhonemeTests: XCTestCase {
         let stop = try decoder.decode(Consonant.self, from: Data(valid.utf8))
         XCTAssertEqual(stop.primaryPlaces, [.bilabial, .velar])
 
-        for places in ["[]", #"["velar","velar"]"#] {
+        try ["[]", #"["velar","velar"]"#].forEach { places in
             let record = valid.replacingOccurrences(of: #"["bilabial","velar"]"#, with: places)
             XCTAssertThrowsError(try decoder.decode(Consonant.self, from: Data(record.utf8)), record)
         }

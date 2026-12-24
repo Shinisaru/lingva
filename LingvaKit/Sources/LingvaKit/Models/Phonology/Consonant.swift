@@ -48,15 +48,13 @@ public struct Consonant: Codable, Equatable {
     public init(from decoder: Decoder) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
         manner = try fields.decode(MannerOfArticulation.self, forKey: .manner)
-        primaryPlaces = try Self.decodeSet(PlaceOfArticulation.self, forKey: .primaryPlaces, in: fields)
+        primaryPlaces = try fields.decodeUniqueSet(of: PlaceOfArticulation.self, forKey: .primaryPlaces)
         if primaryPlaces.isEmpty {
             throw DecodingError.dataCorruptedError(
                 forKey: .primaryPlaces, in: fields, debugDescription: "a consonant must have at least one primary place"
             )
         }
-        secondaryArticulations = try Self.decodeSet(
-            SecondaryArticulation.self, forKey: .secondaryArticulations, in: fields
-        )
+        secondaryArticulations = try fields.decodeUniqueSet(of: SecondaryArticulation.self, forKey: .secondaryArticulations)
         airstream = try fields.decode(AirstreamMechanism.self, forKey: .airstream)
         aspiration = try fields.decode(Aspiration.self, forKey: .aspiration)
     }
@@ -74,21 +72,5 @@ public struct Consonant: Codable, Equatable {
 private extension Consonant {
     enum CodingKeys: String, CodingKey {
         case manner, primaryPlaces, secondaryArticulations, airstream, aspiration
-    }
-
-    static func decodeSet<Element: Decodable & Hashable>(
-        _ type: Element.Type, forKey key: CodingKeys, in fields: KeyedDecodingContainer<CodingKeys>
-    ) throws -> Set<Element> {
-        var entries = try fields.nestedUnkeyedContainer(forKey: key)
-        var values: Set<Element> = []
-        while !entries.isAtEnd {
-            let value = try entries.decode(type)
-            guard values.insert(value).inserted else {
-                throw DecodingError.dataCorruptedError(
-                    forKey: key, in: fields, debugDescription: "duplicate value `\(value)` in \(key.stringValue)"
-                )
-            }
-        }
-        return values
     }
 }

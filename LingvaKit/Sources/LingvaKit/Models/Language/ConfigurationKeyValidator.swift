@@ -17,15 +17,27 @@ enum ConfigurationKeyValidator {
         // UTF-16/32 JSON necessarily contains zero bytes in its structural characters.
         // An actual zero byte is never legal in UTF-8 JSON, even in a string.
         if bytes.contains(0) {
-            throw invalid("configuration schema version 2 requires UTF-8 JSON")
+            throw invalid("this configuration requires UTF-8 JSON")
         }
 
         var containers: [Container] = []
-        var cursor = bytes.startIndex
-        while cursor < bytes.endIndex {
-            let start = cursor
-            let byte = bytes[cursor]
-            cursor += 1
+        var stringStart: Data.Index?
+        var escaped = false
+        var lastString: ClosedRange<Data.Index>?
+        try bytes.indices.forEach { index in
+            let byte = bytes[index]
+            if let start = stringStart {
+                if escaped {
+                    escaped = false
+                } else if byte == UInt8(ascii: "\\") {
+                    escaped = true
+                } else if byte == UInt8(ascii: "\"") {
+                    lastString = start...index
+                    stringStart = nil
+                }
+                return
+            }
+
             switch byte {
             case UInt8(ascii: "{"), UInt8(ascii: "["):
                 let scope = childScope(of: containers.last, array: byte == UInt8(ascii: "["))
@@ -33,25 +45,24 @@ enum ConfigurationKeyValidator {
             case UInt8(ascii: "}"), UInt8(ascii: "]"):
                 _ = containers.popLast()
             case UInt8(ascii: "\""):
-                let end = try endOfString(in: bytes, from: cursor)
-                cursor = end
-                while cursor < bytes.endIndex, [9, 10, 13, 32].contains(bytes[cursor]) {
-                    cursor += 1
-                }
-                guard cursor < bytes.endIndex, bytes[cursor] == UInt8(ascii: ":"),
-                      let index = containers.indices.last else { continue }
-
-                let key = try decodeKey(in: bytes[start..<end])
-                guard containers[index].keys.insert(key).inserted else {
-                    if containers[index].scope == .inventory {
+                stringStart = index
+            case UInt8(ascii: ":"):
+                // In syntax-checked JSON the string immediately before a colon is an object key.
+                guard let lastString, let container = containers.indices.last else { return }
+                let key = try decodeKey(in: bytes[lastString])
+                if !containers[container].keys.insert(key).inserted {
+                    if containers[container].scope == .inventory {
                         throw LanguageConfigurationError.duplicatePhoneme(id: key)
                     }
                     throw invalid("duplicate configuration field `\(key)`")
                 }
-                containers[index].member = key
+                containers[container].member = key
             default:
-                continue
+                break
             }
+        }
+        if stringStart != nil {
+            throw invalid("unterminated JSON string")
         }
     }
 
@@ -76,22 +87,6 @@ enum ConfigurationKeyValidator {
             throw invalid("invalid UTF-8 in configuration key")
         }
         return key
-    }
-
-    /// Returns the index immediately following the closing quote.
-    private static func endOfString(in bytes: Data, from start: Int) throws -> Int {
-        var index = start
-        while index < bytes.endIndex {
-            let byte = bytes[index]
-            index += 1
-            if byte == UInt8(ascii: "\"") {
-                return index
-            }
-            if byte == UInt8(ascii: "\\"), index < bytes.endIndex {
-                index += 1
-            }
-        }
-        throw invalid("unterminated JSON string")
     }
 
     private static func invalid(_ description: String) -> DecodingError {

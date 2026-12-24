@@ -27,7 +27,7 @@ Start at the workspace root, the directory containing both `Lingva.xcodeproj` an
 - Avoid `if case`. Use `switch` for enum pattern matching and associated values, or equality when comparing complete enum values.
 - Avoid single-case enums. Use a struct for a single value with associated data.
 - Write throwing validation checks as `if invalidCondition { throw ... }` when the error condition can be stated directly.
-- Prefer collection operations such as `map`, `first(where:)`, and `reduce(into:)` when they express the operation clearly. Use explicit loops when sequential traversal or early exit makes the code clearer.
+- Prefer collection operations such as `map`, `first(where:)`, and `reduce(into:)`. Avoid explicit `for` and `while` loops in Swift sources and tests whenever a readable collection operation fits.
 
 ## Delegation
 
