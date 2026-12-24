@@ -65,6 +65,8 @@ Loading version 2 groups the flat rule array by target ID, collapses exact copie
 
 The condition `{"kind":"inConstituent","constituent":"coda"}` matches a target occurrence anywhere in its syllable’s coda. The other accepted values are `nucleus` and `onset`.
 
+The condition `{"kind":"atWordEdge","edge":"end"}` matches the last segment of a complete phonological word. Use `"start"` for its first segment. In a one-segment word both conditions hold.
+
 For *spin*, a rule can check whether the immediately preceding phoneme in the onset has inventory ID `s`. The loader accepts the earlier spelling `{"kind":"immediatelyAfterInSameOnset","phonemeID":"s"}`. Saving writes the following condition.
 
 ```json

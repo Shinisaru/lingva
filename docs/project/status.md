@@ -17,6 +17,8 @@
 
 ## Product and delivery assessment
 
+On 2026-12-24, all 52 LingvaKit XCTest cases passed with phonological word-edge conditions. The word-final nasal rule gives [ŋ] in *pan* and [n] in *panes*. Isolated /pan/ leaves the nasal undetermined. Tests also cover both edges of a one-segment word, interactions with neighbour rules, and strict configuration round trips.
+
 On 2026-12-24, all 48 LingvaKit XCTest cases passed with target constituent matching. The nasal rule gives [ŋ] for coda /n/ in /an.ka/ and [n] for onset /n/ in the synthetic /a.nka/. Tests also cover repeated target IDs across all three constituents and strict configuration round trips.
 
 On 2026-12-24, all 46 LingvaKit XCTest cases passed with primary-place matching. One word-scoped rule gives [ŋ] in *banco* and *manga* and the elsewhere [n] in *mano*. Additional checks cover simultaneous primary places, secondary velarization, and configuration decoding.

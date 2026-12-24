@@ -94,6 +94,11 @@ private extension Phonology {
 }
 
 private struct RealizationContext {
+    enum ExternalContext {
+        case phoneme(Phoneme)
+        case wordEdge
+    }
+
     enum Match {
         case certain, impossible, possible
     }
@@ -109,10 +114,11 @@ private struct RealizationContext {
 }
 
 private extension RealizationContext {
-    func match(_ rule: AllophonicRule) -> Match {
+    func match(_ rule: AllophonicRule, external: [AllophonicRule.WordEdge: ExternalContext]) -> Match {
         var neighbourTests: [AllophonicRule.Neighbour: [AllophonicRule.PhonemeTest]] = [:]
         let localMatches = rule.conditions.compactMap { condition -> Match? in
             switch condition {
+            case let .atWordEdge(edge): return match(edge, external: external)
             case .firstInOnset: return index == onset.first ? .certain : .impossible
             case let .inConstituent(required): return constituent == required ? .certain : .impossible
             case .inStressedSyllable: return stressMatch
@@ -121,13 +127,32 @@ private extension RealizationContext {
                 return nil
             }
         }
-        let conditionMatches = localMatches + neighbourTests.map { match($0.key, against: $0.value) }
+        let conditionMatches = localMatches + neighbourTests.map { selector, tests in
+            match(selector, against: tests, external: external)
+        }
         if conditionMatches.contains(.impossible) { return .impossible }
         if conditionMatches.contains(.possible) { return .possible }
         return .certain
     }
 
-    func match(_ selector: AllophonicRule.Neighbour, against tests: [AllophonicRule.PhonemeTest]) -> Match {
+    func match(_ edge: AllophonicRule.WordEdge, external: [AllophonicRule.WordEdge: ExternalContext]) -> Match {
+        let boundary = switch edge {
+        case .end: segments.indices.last
+        case .start: segments.indices.first
+        }
+        if index != boundary { return .impossible }
+        if wordEdgesKnown { return .certain }
+        switch external[edge] {
+        case .phoneme: return .impossible
+        case .wordEdge: return .certain
+        case nil: return .possible
+        }
+    }
+
+    func match(
+        _ selector: AllophonicRule.Neighbour, against tests: [AllophonicRule.PhonemeTest],
+        external: [AllophonicRule.WordEdge: ExternalContext]
+    ) -> Match {
         func satisfiesTests(_ phoneme: Phoneme) -> Bool {
             tests.allSatisfy { $0.matches(phoneme) }
         }
@@ -145,13 +170,20 @@ private extension RealizationContext {
             return satisfiesTests(segments[adjacent]) ? .certain : .impossible
         }
         if selector.domain == .samePhonologicalWord && !wordEdgesKnown {
-            return inventory.values.contains(where: satisfiesTests) ? .possible : .impossible
+            let edge: AllophonicRule.WordEdge = selector.direction == .previous ? .start : .end
+            switch external[edge] {
+            case let .phoneme(phoneme): return satisfiesTests(phoneme) ? .certain : .impossible
+            case .wordEdge: return .impossible
+            case nil: return inventory.values.contains(where: satisfiesTests) ? .possible : .impossible
+            }
         }
         return .impossible
     }
 
-    func realize(_ ruleSet: AllophonicRuleSet) -> PhoneRealization {
-        let matches = Dictionary(grouping: ruleSet.rules, by: match)
+    func realize(
+        _ ruleSet: AllophonicRuleSet, external: [AllophonicRule.WordEdge: ExternalContext] = [:]
+    ) -> PhoneRealization {
+        let matches = Dictionary(grouping: ruleSet.rules) { match($0, external: external) }
         let certain = Set(matches[.certain, default: []].map(\.output))
         if certain.count > 1 {
             return .ambiguous(certain.sorted { $0.id < $1.id })
@@ -159,7 +191,18 @@ private extension RealizationContext {
 
         let output = certain.first ?? ruleSet.elsewhere
         if matches[.possible, default: []].contains(where: { $0.output != output }) {
-            return .undetermined
+            // Edge and outward-neighbour tests depend on the same missing context.
+            let conditions = matches[.possible, default: []].flatMap(\.conditions)
+            guard let edge = unresolvedEdge(in: conditions, external: external) else { return .undetermined }
+            var context = external
+            context[edge] = .wordEdge
+            let boundaryResult = realize(ruleSet, external: context)
+            guard boundaryResult != .undetermined else { return .undetermined }
+            let agrees = inventory.values.allSatisfy { phoneme in
+                context[edge] = .phoneme(phoneme)
+                return realize(ruleSet, external: context) == boundaryResult
+            }
+            return agrees ? boundaryResult : .undetermined
         }
         return output.map(PhoneRealization.realized) ?? .unmapped
     }
@@ -169,6 +212,20 @@ private extension RealizationContext {
         case .primary, .secondary: .certain
         case .unannotated: .possible
         case .unstressed: .impossible
+        }
+    }
+
+    func unresolvedEdge(
+        in conditions: [AllophonicRule.Condition], external: [AllophonicRule.WordEdge: ExternalContext]
+    ) -> AllophonicRule.WordEdge? {
+        conditions.compactMap { condition -> AllophonicRule.WordEdge? in
+            switch condition {
+            case let .neighbour(selector, _) where selector.domain == .samePhonologicalWord:
+                return selector.direction == .previous ? .start : .end
+            default: return nil
+            }
+        }.first { edge in
+            conditions.contains(.atWordEdge(edge)) && match(edge, external: external) == .possible
         }
     }
 }
