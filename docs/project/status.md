@@ -17,6 +17,8 @@
 
 ## Product and delivery assessment
 
+On 2026-12-24, all 45 LingvaKit XCTest cases passed with phonological-word realization. The *banco* and *mano* fixtures exercise word-scoped neighbour matching. Additional checks cover known word boundaries, missing context around an isolated syllable, local stress and constituent boundaries, and a configuration round trip.
+
 On 2026-12-24, all 41 LingvaKit XCTest cases passed with nonempty per-phoneme rule sets and optional elsewhere phones. Coverage includes [ɛ̃] in *bent* and [ɛ] in *bet*, missing stress, ambiguous outputs, strict version 3 loading and deterministic saves, and migration from versions 1 and 2.
 
 On 2026-12-24, all 35 LingvaKit XCTest cases passed after adding neighbour conditions. Coverage includes *pin/spin*, *bent/bet*, onset and syllable boundaries, strict condition decoding, and loading and re-saving the earlier onset condition.

@@ -207,11 +207,13 @@ final class LanguageConfigurationTests: XCTestCase {
     }
 
     func testSingleLanguageRoundTripPreservesConfigurationMetadataAndRelations() throws {
+        let next = AllophonicRule.Neighbour(direction: .next, domain: .samePhonologicalWord)
+        let rule = AllophonicRule(conditions: [.firstInOnset, .neighbour(next, matches: .id("7"))], output: Phone("k͡p"))
         let language = try Language(
             id: "variety:01",
             name: "Élan",
             phonology: Phonology(allophonicRules: [
-                "42": .init(elsewhere: Phone("p"), rules: [.init(conditions: [.firstInOnset], output: Phone("k͡p"))])
+                "42": .init(elsewhere: Phone("p"), rules: [rule])
             ], phonemes: [
                 "42": PhonemeFixture.consonant(id: "42"),
                 "7": PhonemeFixture.vowel(id: "7")
