@@ -13,7 +13,7 @@ public struct AllophonicRule: Codable, Hashable {
         }
 
         public enum Domain: String, Codable, Hashable {
-            case sameOnset, sameSyllable
+            case sameOnset, samePhonologicalWord, sameSyllable
         }
 
         private enum CodingKeys: String, CodingKey {

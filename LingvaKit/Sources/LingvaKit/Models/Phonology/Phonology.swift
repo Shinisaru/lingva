@@ -37,31 +37,58 @@ public struct Phonology: Codable, Equatable {
 }
 
 public extension Phonology {
-    /// Realizes each occurrence independently, preserving the syllable's constituent boundaries.
+    /// Realizes one syllable with unknown context beyond its edges.
     func realize(_ syllable: Syllable) throws -> SyllableRealization {
-        let segments = try [syllable.onset, syllable.nucleus, syllable.coda].joined().map { id in
-            guard let phoneme = phonemes[id] else {
-                throw SyllableRealization.ValidationError(unknownPhonemeID: id)
-            }
-            return phoneme
+        let segments = try resolveSegments(in: [syllable])
+        return realize(syllable, startingAt: 0, in: segments, wordEdgesKnown: false)
+    }
+
+    /// Realizes a complete, nonempty word with a result for each syllable in input order.
+    func realize(phonologicalWord syllables: PhonologicalWord) throws -> [SyllableRealization] {
+        if syllables.isEmpty { throw EmptyPhonologicalWordError() }
+        let segments = try resolveSegments(in: syllables)
+        var start = 0
+        return syllables.map { syllable in
+            let result = realize(syllable, startingAt: start, in: segments, wordEdgesKnown: true)
+            start += syllable.onset.count + syllable.nucleus.count + syllable.coda.count
+            return result
         }
-        let onsetEnd = syllable.onset.count
+    }
+}
+
+private extension Phonology {
+    func realize(
+        _ syllable: Syllable, startingAt start: Int, in segments: [Phoneme], wordEdgesKnown: Bool
+    ) -> SyllableRealization {
+        let onsetEnd = start + syllable.onset.count
         let nucleusEnd = onsetEnd + syllable.nucleus.count
+        let syllableEnd = nucleusEnd + syllable.coda.count
 
         func realizeConstituent(_ indices: Range<Int>) -> [PhoneRealization] {
             indices.map { index in
                 guard let ruleSet = allophonicRules[segments[index].id] else { return .unmapped }
                 return RealizationContext(
-                    index: index, onsetEnd: onsetEnd, segments: segments, stress: syllable.stress
+                    index: index, inventory: phonemes, onset: start..<onsetEnd, segments: segments, stress: syllable.stress,
+                    syllable: start..<syllableEnd, wordEdgesKnown: wordEdgesKnown
                 ).realize(ruleSet)
             }
         }
 
         return SyllableRealization(
-            coda: realizeConstituent(nucleusEnd..<segments.count),
+            coda: realizeConstituent(nucleusEnd..<syllableEnd),
             nucleus: realizeConstituent(onsetEnd..<nucleusEnd),
-            onset: realizeConstituent(0..<onsetEnd)
+            onset: realizeConstituent(start..<onsetEnd)
         )
+    }
+
+    func resolveSegments(in syllables: [Syllable]) throws -> [Phoneme] {
+        let ids = syllables.lazy.flatMap { [$0.onset, $0.nucleus, $0.coda].joined() }
+        return try ids.map { id in
+            guard let phoneme = phonemes[id] else {
+                throw SyllableRealization.ValidationError(unknownPhonemeID: id)
+            }
+            return phoneme
+        }
     }
 }
 
@@ -71,45 +98,53 @@ private struct RealizationContext {
     }
 
     let index: Int
-    let onsetEnd: Int
+    let inventory: [Phoneme.ID: Phoneme]
+    let onset: Range<Int>
     let segments: [Phoneme]
     let stress: Syllable.Stress
+    let syllable: Range<Int>
+    let wordEdgesKnown: Bool
 }
 
 private extension RealizationContext {
-    func match(_ condition: AllophonicRule.Condition) -> Match {
-        switch condition {
-        case .firstInOnset:
-            index == 0 && onsetEnd > 0 ? .certain : .impossible
-        case .inStressedSyllable:
-            switch stress {
-            case .primary, .secondary: .certain
-            case .unannotated: .possible
-            case .unstressed: .impossible
-            }
-        case let .neighbour(selector, test):
-            neighbour(selector).map(test.matches) == true ? .certain : .impossible
-        }
-    }
-
     func match(_ rule: AllophonicRule) -> Match {
-        let conditionMatches = rule.conditions.map(match)
+        var neighbourTests: [AllophonicRule.Neighbour: [AllophonicRule.PhonemeTest]] = [:]
+        let localMatches = rule.conditions.compactMap { condition -> Match? in
+            switch condition {
+            case .firstInOnset: return index == onset.first ? .certain : .impossible
+            case .inStressedSyllable: return stressMatch
+            case let .neighbour(selector, test):
+                neighbourTests[selector, default: []].append(test)
+                return nil
+            }
+        }
+        let conditionMatches = localMatches + neighbourTests.map { match($0.key, against: $0.value) }
         if conditionMatches.contains(.impossible) { return .impossible }
         if conditionMatches.contains(.possible) { return .possible }
         return .certain
     }
 
-    func neighbour(_ selector: AllophonicRule.Neighbour) -> Phoneme? {
+    func match(_ selector: AllophonicRule.Neighbour, against tests: [AllophonicRule.PhonemeTest]) -> Match {
+        func satisfiesTests(_ phoneme: Phoneme) -> Bool {
+            tests.allSatisfy { $0.matches(phoneme) }
+        }
+
         let adjacent = switch selector.direction {
         case .next: index + 1
         case .previous: index - 1
         }
         let domain = switch selector.domain {
-        case .sameOnset: 0..<onsetEnd
-        case .sameSyllable: segments.indices
+        case .sameOnset: onset
+        case .samePhonologicalWord: segments.indices
+        case .sameSyllable: syllable
         }
-        guard domain.contains(index), domain.contains(adjacent) else { return nil }
-        return segments[adjacent]
+        if domain.contains(index), domain.contains(adjacent) {
+            return satisfiesTests(segments[adjacent]) ? .certain : .impossible
+        }
+        if selector.domain == .samePhonologicalWord && !wordEdgesKnown {
+            return inventory.values.contains(where: satisfiesTests) ? .possible : .impossible
+        }
+        return .impossible
     }
 
     func realize(_ ruleSet: AllophonicRuleSet) -> PhoneRealization {
@@ -124,6 +159,14 @@ private extension RealizationContext {
             return .undetermined
         }
         return output.map(PhoneRealization.realized) ?? .unmapped
+    }
+
+    var stressMatch: Match {
+        switch stress {
+        case .primary, .secondary: .certain
+        case .unannotated: .possible
+        case .unstressed: .impossible
+        }
     }
 }
 
