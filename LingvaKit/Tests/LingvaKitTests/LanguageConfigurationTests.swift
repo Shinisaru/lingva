@@ -47,7 +47,7 @@ final class LanguageConfigurationTests: XCTestCase {
             let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
             let file = try XCTUnwrap(object as? [String: Any])
             let payloads = try XCTUnwrap(file["data"] as? [[String: Any]])
-            XCTAssertEqual(file["schemaVersion"] as? Int, 2)
+            XCTAssertEqual(file["schemaVersion"] as? Int, 3)
             XCTAssertTrue(payloads.allSatisfy { $0["phonemes"] == nil && $0["phonology"] != nil })
             XCTAssertTrue(payloads.allSatisfy { $0["familyID"] == nil })
 
@@ -100,20 +100,20 @@ final class LanguageConfigurationTests: XCTestCase {
                 .neighbour(previous, matches: .id("stop")),
                 .neighbour(previous, matches: .nasality(.oral))
             ],
-            output: Phone("p"),
-            targetPhonemeID: "stop"
+            output: Phone("p")
         )
+        let expectedGroups = try ["stop": AllophonicRuleSet(rules: [expected])]
 
         try withConfigurationURL { url in
             try Data(record.utf8).write(to: url)
             let loaded = try Language.load(from: url)
-            XCTAssertEqual(loaded.phonology.allophonicRules, [expected])
+            XCTAssertEqual(loaded.phonology.allophonicRules, expectedGroups)
 
             try loaded.save(to: url)
             let canonical = try Data(contentsOf: url)
             XCTAssertFalse(String(decoding: canonical, as: UTF8.self).contains("immediatelyAfterInSameOnset"))
             let reloaded = try Language.load(from: url)
-            XCTAssertEqual(reloaded.phonology.allophonicRules, [expected])
+            XCTAssertEqual(reloaded.phonology.allophonicRules, expectedGroups)
             try reloaded.save(to: url)
             XCTAssertEqual(try Data(contentsOf: url), canonical)
 
@@ -146,7 +146,7 @@ final class LanguageConfigurationTests: XCTestCase {
 
     func testRejectsMissingOrEmptyInventoryDuringLegacyMigration() throws {
         try withConfigurationURL { url in
-            for fields in ["", #","phonemes":[]"#] {
+            try ["", #","phonemes":[]"#].forEach { fields in
                 let record = #"{"schemaVersion":1,"kind":"language","data":{"id":"a","name":"A"\#(fields)}}"#
                 try Data(record.utf8).write(to: url)
                 XCTAssertThrowsError(try Language.load(from: url)) { error in
@@ -211,7 +211,7 @@ final class LanguageConfigurationTests: XCTestCase {
             id: "variety:01",
             name: "Élan",
             phonology: Phonology(allophonicRules: [
-                AllophonicRule(conditions: [.firstInOnset], output: Phone("k͡p"), targetPhonemeID: "42")
+                "42": .init(elsewhere: Phone("p"), rules: [.init(conditions: [.firstInOnset], output: Phone("k͡p"))])
             ], phonemes: [
                 "42": PhonemeFixture.consonant(id: "42"),
                 "7": PhonemeFixture.vowel(id: "7")
@@ -251,7 +251,7 @@ final class LanguageConfigurationTests: XCTestCase {
 
             let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
             let file = try XCTUnwrap(object as? [String: Any])
-            XCTAssertEqual(file["schemaVersion"] as? Int, 2)
+            XCTAssertEqual(file["schemaVersion"] as? Int, 3)
             let payload = try XCTUnwrap(file["data"] as? [String: Any])
             XCTAssertNil(payload["phonemes"])
             let phonology = try XCTUnwrap(payload["phonology"] as? [String: Any])
@@ -286,6 +286,60 @@ final class LanguageConfigurationTests: XCTestCase {
         }
     }
 
+    func testVersionThreeRejectsDuplicateRulesAtTheRepeatedEntry() throws {
+        let phonemes = try JSONEncoder().encode(["p": PhonemeFixture.consonant(id: "p")])
+        let first = #"{"kind":"firstInOnset"}"#
+        let stressed = #"{"kind":"inStressedSyllable"}"#
+        let record = #"""
+            {"schemaVersion":3,"kind":"language","data":{"id":"a","name":"A","phonology":{
+                "phonemes":\#(String(decoding: phonemes, as: UTF8.self)),
+                "allophonicRules":{"p":{"rules":[
+                    {"conditions":[\#(first),\#(stressed)],"output":{"id":"p"}},
+                    {"conditions":[\#(stressed),\#(first)],"output":{"id":"p"}}
+                ]}}
+            }}}
+            """#
+        try withConfigurationURL { url in
+            try Data(record.utf8).write(to: url)
+            XCTAssertThrowsError(try Language.load(from: url)) { error in
+                guard case let DecodingError.dataCorrupted(context) = error else {
+                    return XCTFail("Expected a duplicate rule error, got \(error)")
+                }
+                XCTAssertEqual(context.codingPath.dropLast().last?.stringValue, "rules")
+                XCTAssertEqual(context.codingPath.last?.intValue, 1)
+            }
+        }
+    }
+
+    func testVersionThreeRequiresStrictRuleGroups() throws {
+        let phonemes = try JSONEncoder().encode(["p": PhonemeFixture.consonant(id: "p")])
+        let inventory = String(decoding: phonemes, as: UTF8.self)
+        let phone = #"{"id":"p"}"#
+        let rule = #"{"conditions":[],"output":\#(phone)}"#
+        let invalid = [
+            "[]",
+            #"{"p":{"rules":[]}}"#,
+            #"{"p":{"rules":[],"elsewhere":\#(phone)}}"#,
+            #"{"p":{"elsewhere":\#(phone)}}"#,
+            #"{"p":{"rules":[\#(rule)],"elsewhere":null}}"#,
+            #"{"p":{"rules":[\#(rule)],"unexpected":0}}"#,
+            #"{"p":{"rules":[{"conditions":[],"output":\#(phone),"targetPhonemeID":"p"}]}}"#,
+            #"{"p":{"rules":[\#(rule)]},"\u0070":{"rules":[\#(rule)]}}"#,
+            #"{"absent":{"rules":[\#(rule)]}}"#
+        ]
+        try withConfigurationURL { url in
+            try invalid.forEach { groups in
+                let record = #"""
+                    {"schemaVersion":3,"kind":"language","data":{"id":"a","name":"A","phonology":{
+                        "phonemes":\#(inventory),"allophonicRules":\#(groups)
+                    }}}
+                    """#
+                try Data(record.utf8).write(to: url)
+                XCTAssertThrowsError(try Language.load(from: url), groups)
+            }
+        }
+    }
+
     func testVersionTwoDetectsEscapedDuplicatePhonemeKeysWithinOneInventory() throws {
         let encoded = try JSONEncoder().encode(PhonemeFixture.consonant(id: "p"))
         let phoneme = String(decoding: encoded, as: UTF8.self)
@@ -313,6 +367,54 @@ final class LanguageConfigurationTests: XCTestCase {
             XCTAssertThrowsError(try LanguageConfiguration.load(from: url)) { error in
                 XCTAssertEqual(error as? LanguageConfigurationError, .duplicatePhoneme(id: "p"))
             }
+        }
+    }
+
+    func testVersionTwoMigrationGroupsRulesAndPreservesUnconditionalRules() throws {
+        let phonemes = ["p": PhonemeFixture.consonant(id: "p"), "b": PhonemeFixture.consonant(id: "b")]
+        let inventory = String(decoding: try JSONEncoder().encode(phonemes), as: UTF8.self)
+        let unconditional = #"{"targetPhonemeID":"p","conditions":[],"output":{"id":"p"}}"#
+        let aspirated = #"{"targetPhonemeID":"p","conditions":[{"kind":"firstInOnset"}],"output":{"id":"pʰ"}}"#
+        let initial = #"{"targetPhonemeID":"p","conditions":[{"kind":"firstInOnset"}],"output":{"id":"p"}}"#
+        let otherTarget = #"{"targetPhonemeID":"b","conditions":[],"output":{"id":"p"}}"#
+        func record(_ rules: [String]) -> Data {
+            Data(#"""
+                {"schemaVersion":2,"kind":"language","data":{"id":"a","name":"A","phonology":{
+                    "phonemes":\#(inventory),"allophonicRules":[\#(rules.joined(separator: ","))]
+                }}}
+                """#.utf8)
+        }
+
+        try withConfigurationURL { url in
+            let rules = [unconditional, aspirated, unconditional, otherTarget, initial]
+            try record(rules).write(to: url)
+            let language = try Language.load(from: url)
+            let groups = language.phonology.allophonicRules
+            XCTAssertEqual(Set(groups.keys), ["b", "p"])
+            let p = try XCTUnwrap(groups["p"])
+            XCTAssertEqual(p.rules.count, 3)
+            XCTAssertNil(p.elsewhere)
+            XCTAssertEqual(groups["b"]?.rules, [AllophonicRule(conditions: [], output: Phone("p"))])
+            let syllable = try Syllable(nucleus: ["b"], onset: ["p"], stress: .unstressed)
+            XCTAssertEqual(try language.phonology.realize(syllable).onset, [.ambiguous([Phone("p"), Phone("pʰ")])])
+
+            try language.save(to: url)
+            let saved = try Data(contentsOf: url)
+            let text = String(decoding: saved, as: UTF8.self)
+            XCTAssertFalse(text.contains("targetPhonemeID"))
+            XCTAssertFalse(text.contains("elsewhere"))
+            try record(Array(rules.reversed())).write(to: url)
+            try Language.load(from: url).save(to: url)
+            XCTAssertEqual(try Data(contentsOf: url), saved)
+
+            let missing = unconditional.replacingOccurrences(of: #""targetPhonemeID":"p""#, with: #""targetPhonemeID":"absent""#)
+            try record([missing]).write(to: url)
+            XCTAssertThrowsError(try Language.load(from: url)) { error in
+                XCTAssertEqual(error as? LanguageConfigurationError, .unknownRulePhoneme(id: "absent"))
+            }
+            let extraField = unconditional.replacingOccurrences(of: #""conditions""#, with: #""typo":1,"conditions""#)
+            try record([extraField]).write(to: url)
+            XCTAssertThrowsError(try Language.load(from: url))
         }
     }
 
@@ -344,7 +446,7 @@ final class LanguageConfigurationTests: XCTestCase {
             #","phonemes":[],"# + valid
         ]
         try withConfigurationURL { url in
-            for fields in invalid {
+            try invalid.forEach { fields in
                 let record = #"{"schemaVersion":2,"kind":"language","data":{"id":"a","name":"A"\#(fields)}}"#
                 try Data(record.utf8).write(to: url)
                 XCTAssertThrowsError(try LanguageConfiguration.load(from: url), record)

@@ -1,4 +1,4 @@
-public struct Phone: Codable, Equatable, Identifiable {
+public struct Phone: Codable, Hashable, Identifiable {
     public let id: String
 
     public init(_ id: String) {

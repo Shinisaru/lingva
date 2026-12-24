@@ -12,7 +12,11 @@ public struct LanguageConfiguration {
         }
 
         public init(from decoder: Decoder) throws {
-            language = try Language(from: decoder, allowingFamilyName: true)
+            try self.init(from: decoder, decodePhonology: Phonology.init(from:))
+        }
+
+        fileprivate init(from decoder: Decoder, decodePhonology: (Decoder) throws -> Phonology) throws {
+            language = try Language(from: decoder, allowingFamilyName: true, decodePhonology: decodePhonology)
             let fields = try decoder.container(keyedBy: FieldName.self)
             familyName = try fields.decodeIfPresent(String.self, forKey: Self.familyNameKey) ?? ""
         }
@@ -35,7 +39,7 @@ public struct LanguageConfiguration {
         let bytes = try Data(contentsOf: url)
         let decoder = JSONDecoder()
         let header = try decoder.decode(ConfigurationHeader.self, from: bytes)
-        if header.schemaVersion == ConfigurationFile.currentVersion {
+        if (2...ConfigurationFile.currentVersion).contains(header.schemaVersion) {
             try ConfigurationKeyValidator.validate(in: bytes)
         }
         let file = try decoder.decode(ConfigurationFile.self, from: bytes)
@@ -78,7 +82,7 @@ private struct ConfigurationFile: Codable {
         case language, languages
     }
 
-    static let currentVersion = 2
+    static let currentVersion = 3
     let entries: [LanguageConfiguration.Entry]
 
     init(entries: [LanguageConfiguration.Entry]) {
@@ -88,7 +92,7 @@ private struct ConfigurationFile: Codable {
     init(from decoder: Decoder) throws {
         let header = try decoder.container(keyedBy: CodingKeys.self)
         let version = try header.decode(Int.self, forKey: .schemaVersion)
-        guard version == 1 || version == Self.currentVersion else {
+        if !(1...Self.currentVersion).contains(version) {
             throw LanguageConfigurationError.unsupportedVersion(version)
         }
         let rawKind = try header.decode(String.self, forKey: .kind)
@@ -96,10 +100,13 @@ private struct ConfigurationFile: Codable {
             throw LanguageConfigurationError.unexpectedKind(expected: "language or languages", actual: rawKind)
         }
 
-        if version == 1 {
-            entries = try Self.decodeEntries(LegacyEntry.self, kind: kind, from: header).map(\.entry)
-        } else {
-            let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+        let fields = version == 1 ? header : try decoder.strictContainer(keyedBy: CodingKeys.self)
+        switch version {
+        case 1:
+            entries = try Self.decodeEntries(VersionOneEntry.self, kind: kind, from: fields).map(\.entry)
+        case 2:
+            entries = try Self.decodeEntries(VersionTwoEntry.self, kind: kind, from: fields).map(\.entry)
+        default:
             entries = try Self.decodeEntries(LanguageConfiguration.Entry.self, kind: kind, from: fields)
         }
     }
@@ -131,7 +138,7 @@ private struct ConfigurationHeader: Decodable {
 }
 
 /// Version 1 placed an optional array of full phoneme descriptions on the language itself.
-private struct LegacyEntry: Decodable {
+private struct VersionOneEntry: Decodable {
     private enum CodingKeys: String, CodingKey {
         case familyName, id, name, phonemes, phonology, relations
     }
@@ -142,18 +149,14 @@ private struct LegacyEntry: Decodable {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         if fields.contains(.phonology) {
             throw DecodingError.dataCorruptedError(
-                forKey: .phonology, in: fields, debugDescription: "phonology requires configuration schema version 2"
+                forKey: .phonology, in: fields, debugDescription: "phonology requires configuration schema version 2 or later"
             )
         }
 
-        var inventory: [Phoneme.ID: Phoneme] = [:]
-        if fields.contains(.phonemes) {
-            var values = try fields.nestedUnkeyedContainer(forKey: .phonemes)
-            while !values.isAtEnd {
-                let phoneme = try values.decode(Phoneme.self)
-                guard inventory.updateValue(phoneme, forKey: phoneme.id) == nil else {
-                    throw LanguageConfigurationError.duplicatePhoneme(id: phoneme.id)
-                }
+        let phonemes = fields.contains(.phonemes) ? try fields.decode([Phoneme].self, forKey: .phonemes) : []
+        let inventory = try phonemes.reduce(into: [Phoneme.ID: Phoneme]()) { inventory, phoneme in
+            if inventory.updateValue(phoneme, forKey: phoneme.id) != nil {
+                throw LanguageConfigurationError.duplicatePhoneme(id: phoneme.id)
             }
         }
         let language = try Language(
@@ -165,5 +168,40 @@ private struct LegacyEntry: Decodable {
         entry = try LanguageConfiguration.Entry(
             language: language, familyName: fields.decodeIfPresent(String.self, forKey: .familyName) ?? ""
         )
+    }
+}
+
+/// Version 2 stored the target ID on each entry in a flat array of rules.
+private struct VersionTwoEntry: Decodable {
+    private enum PhonologyKeys: String, CodingKey {
+        case allophonicRules, phonemes
+    }
+
+    private struct TargetedRule: Decodable {
+        let rule: AllophonicRule
+        let targetPhonemeID: Phoneme.ID
+
+        init(from decoder: Decoder) throws {
+            let key = FieldName(stringValue: "targetPhonemeID")
+            let fields = try decoder.container(keyedBy: FieldName.self)
+            targetPhonemeID = try fields.decode(Phoneme.ID.self, forKey: key)
+            rule = try AllophonicRule(from: decoder, allowingAdditionalKeys: [key.stringValue])
+        }
+    }
+
+    let entry: LanguageConfiguration.Entry
+
+    init(from decoder: Decoder) throws {
+        entry = try LanguageConfiguration.Entry(from: decoder) { phonologyDecoder in
+            let fields = try phonologyDecoder.strictContainer(keyedBy: PhonologyKeys.self)
+            let rules = try fields.decode([TargetedRule].self, forKey: .allophonicRules)
+            let sets = try Dictionary(grouping: rules, by: \.targetPhonemeID).mapValues { entries in
+                try AllophonicRuleSet(rules: Set(entries.map(\.rule)))
+            }
+            return try Phonology(
+                allophonicRules: sets,
+                phonemes: fields.decode([Phoneme.ID: Phoneme].self, forKey: .phonemes)
+            )
+        }
     }
 }

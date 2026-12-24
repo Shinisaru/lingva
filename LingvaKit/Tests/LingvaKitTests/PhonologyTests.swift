@@ -24,15 +24,17 @@ final class PhonologyTests: XCTestCase {
     func testAmbiguityAndIdenticalOutputsDoNotDependOnRuleOrder() throws {
         let p = PhonemeFixture.consonant(id: "stop")
         let syllable = try Syllable(nucleus: ["stop"], onset: ["stop"], stress: .primary)
-        let plain = AllophonicRule(conditions: [.firstInOnset], output: Phone("p"), targetPhonemeID: p.id)
-        let aspirated = AllophonicRule(conditions: [.firstInOnset], output: Phone("pʰ"), targetPhonemeID: p.id)
-        let alsoPlain = AllophonicRule(conditions: [.inStressedSyllable], output: Phone("p"), targetPhonemeID: p.id)
+        let plain = AllophonicRule(conditions: [.firstInOnset], output: Phone("p"))
+        let aspirated = AllophonicRule(conditions: [.firstInOnset], output: Phone("pʰ"))
+        let alsoPlain = AllophonicRule(conditions: [.inStressedSyllable], output: Phone("p"))
 
-        for rules in [[plain, aspirated], [aspirated, plain]] {
-            let phonology = try Phonology(allophonicRules: rules, phonemes: [p.id: p])
-            XCTAssertEqual(try phonology.realize(syllable).onset, [.ambiguous([Phone("p"), Phone("pʰ")])])
-        }
-        let phonology = try Phonology(allophonicRules: [plain, alsoPlain], phonemes: [p.id: p])
+        let conflicting = try AllophonicRuleSet(elsewhere: Phone("b"), rules: [plain, aspirated, plain])
+        XCTAssertEqual(conflicting.rules.count, 2)
+        let conflict = try Phonology(allophonicRules: [p.id: conflicting], phonemes: [p.id: p])
+        XCTAssertEqual(try conflict.realize(syllable).onset, [.ambiguous([Phone("p"), Phone("pʰ")])])
+
+        let agreeing = try AllophonicRuleSet(rules: [plain, alsoPlain])
+        let phonology = try Phonology(allophonicRules: [p.id: agreeing], phonemes: [p.id: p])
         XCTAssertEqual(try phonology.realize(syllable).onset, [.realized(Phone("p"))])
     }
 
@@ -43,21 +45,21 @@ final class PhonologyTests: XCTestCase {
                 .neighbour(following, matches: .consonantManner(.stop)),
                 .neighbour(following, matches: .nasality(.nasal))
             ],
-            output: Phone("ɛ̃"),
-            targetPhonemeID: "ɛ"
+            output: Phone("ɛ̃")
         )
-        let phonology = try Phonology(allophonicRules: [rule], phonemes: Self.inventory)
+        let vowelRules = try AllophonicRuleSet(elsewhere: Phone("ɛ"), rules: [rule])
+        let phonology = try Phonology(allophonicRules: ["ɛ": vowelRules], phonemes: Self.inventory)
         let bent = try Syllable(coda: ["n", "t"], nucleus: ["ɛ"], onset: ["b"], stress: .primary)
         let bet = try Syllable(coda: ["t"], nucleus: ["ɛ"], onset: ["b"], stress: .primary)
         XCTAssertEqual(try phonology.realize(bent).nucleus, [.realized(Phone("ɛ̃"))])
-        XCTAssertEqual(try phonology.realize(bet).nucleus, [.unmapped])
+        XCTAssertEqual(try phonology.realize(bet).nucleus, [.realized(Phone("ɛ"))])
 
         let interveningStop = try Syllable(coda: ["t", "n"], nucleus: ["ɛ"], stress: .primary)
         let nasalVowel = try Syllable(nucleus: ["ɛ", "nasalVowel"], stress: .primary)
         let finalVowel = try Syllable(nucleus: ["ɛ"], stress: .primary)
-        XCTAssertEqual(try phonology.realize(interveningStop).nucleus, [.unmapped])
-        XCTAssertEqual(try phonology.realize(nasalVowel).nucleus, [.unmapped, .unmapped])
-        XCTAssertEqual(try phonology.realize(finalVowel).nucleus, [.unmapped])
+        XCTAssertEqual(try phonology.realize(interveningStop).nucleus, [.realized(Phone("ɛ"))])
+        XCTAssertEqual(try phonology.realize(nasalVowel).nucleus, [.realized(Phone("ɛ")), .unmapped])
+        XCTAssertEqual(try phonology.realize(finalVowel).nucleus, [.realized(Phone("ɛ"))])
     }
 
     func testConditionsDecodeStrictlyAndRejectDuplicates() throws {
@@ -92,7 +94,7 @@ final class PhonologyTests: XCTestCase {
             #"{"kind":"typo"}"#
         ]
         try invalidConditions.forEach { conditions in
-            let record = #"{"conditions":[\#(conditions)],"output":{"id":"p"},"targetPhonemeID":"p"}"#
+            let record = #"{"conditions":[\#(conditions)],"output":{"id":"p"}}"#
             XCTAssertThrowsError(try JSONDecoder().decode(AllophonicRule.self, from: Data(record.utf8)), conditions)
         }
     }
@@ -101,18 +103,41 @@ final class PhonologyTests: XCTestCase {
         let following = AllophonicRule.Neighbour(direction: .next, domain: .sameOnset)
         let preceding = AllophonicRule.Neighbour(direction: .previous, domain: .sameSyllable)
         let aspirated = AllophonicRule(
-            conditions: [.neighbour(following, matches: .id("p"))], output: Phone("pʰ"), targetPhonemeID: "p"
+            conditions: [.neighbour(following, matches: .id("p"))], output: Phone("pʰ")
         )
         let plain = AllophonicRule(
-            conditions: [.neighbour(preceding, matches: .id("p"))], output: Phone("p"), targetPhonemeID: "p"
+            conditions: [.neighbour(preceding, matches: .id("p"))], output: Phone("p")
         )
-        let phonology = try Phonology(allophonicRules: [aspirated, plain], phonemes: Self.inventory)
+        let phonology = try Phonology(allophonicRules: ["p": .init(rules: [aspirated, plain])], phonemes: Self.inventory)
         let repeated = try Syllable(coda: ["p"], nucleus: ["p"], onset: ["p", "p"], stress: .unannotated)
         let result = try phonology.realize(repeated)
 
         XCTAssertEqual(result.onset, [.realized(Phone("pʰ")), .realized(Phone("p"))])
         XCTAssertEqual(result.nucleus, [.realized(Phone("p"))])
         XCTAssertEqual(result.coda, [.realized(Phone("p"))])
+    }
+
+    func testElsewhereIsUnreachableWithAnUnconditionalRule() throws {
+        let rule = AllophonicRule(conditions: [], output: Phone("i"))
+        let phonology = try Phonology(allophonicRules: [
+            "ɪ": .init(elsewhere: Phone("ə"), rules: [rule])
+        ], phonemes: Self.inventory)
+        let syllable = try Syllable(coda: ["n"], nucleus: ["ɪ"], onset: ["p"], stress: .unannotated)
+        let result = try phonology.realize(syllable)
+        XCTAssertEqual(result.coda, [.unmapped])
+        XCTAssertEqual(result.nucleus, [.realized(Phone("i"))])
+        XCTAssertEqual(result.onset, [.unmapped])
+    }
+
+    func testElsewhereWithUnknownStress() throws {
+        let stressed = AllophonicRule(conditions: [.inStressedSyllable], output: Phone("pʰ"))
+        let unknown = try Syllable(nucleus: ["p"], stress: .unannotated)
+        let unstressed = try Syllable(nucleus: ["p"], stress: .unstressed)
+        let differing = try Phonology(allophonicRules: ["p": .init(elsewhere: Phone("p"), rules: [stressed])], phonemes: Self.inventory)
+        let agreeing = try Phonology(allophonicRules: ["p": .init(elsewhere: Phone("pʰ"), rules: [stressed])], phonemes: Self.inventory)
+        XCTAssertEqual(try differing.realize(unknown).nucleus, [.undetermined])
+        XCTAssertEqual(try differing.realize(unstressed).nucleus, [.realized(Phone("p"))])
+        XCTAssertEqual(try agreeing.realize(unknown).nucleus, [.realized(Phone("pʰ"))])
     }
 
     func testInventoryWithoutRulesPreservesUnmappedOccurrences() throws {
@@ -127,13 +152,13 @@ final class PhonologyTests: XCTestCase {
 
     func testPinAndSpinRealizeEachOccurrenceInItsOriginalRole() throws {
         let aspirated = AllophonicRule(
-            conditions: [.firstInOnset, .inStressedSyllable], output: Phone("pʰ"), targetPhonemeID: "p"
+            conditions: [.firstInOnset, .inStressedSyllable], output: Phone("pʰ")
         )
         let plain = AllophonicRule(
             conditions: [.neighbour(.init(direction: .previous, domain: .sameOnset), matches: .id("s"))],
-            output: Phone("p"), targetPhonemeID: "p"
+            output: Phone("p")
         )
-        let phonology = try Phonology(allophonicRules: [aspirated, plain], phonemes: Self.inventory)
+        let phonology = try Phonology(allophonicRules: ["p": .init(rules: [aspirated, plain])], phonemes: Self.inventory)
         let pin = try Syllable(coda: ["n"], nucleus: ["ɪ"], onset: ["p"], stress: .primary)
         let spin = try Syllable(coda: ["n"], nucleus: ["ɪ"], onset: ["s", "p"], stress: .primary)
         let initial = try phonology.realize(pin)
@@ -152,11 +177,19 @@ final class PhonologyTests: XCTestCase {
         XCTAssertEqual(occurrences.coda, [.unmapped, .unmapped])
     }
 
+    func testRejectsEmptyAllophonicRuleSet() throws {
+        try [nil, Phone("p")].forEach { elsewhere in
+            XCTAssertThrowsError(try AllophonicRuleSet(elsewhere: elsewhere, rules: [])) { error in
+                XCTAssertEqual(error as? LanguageConfigurationError, .emptyAllophonicRuleSet)
+            }
+        }
+    }
+
     func testRejectsEmptyInventoryOnConstructionAndDecoding() {
         XCTAssertThrowsError(try Phonology(phonemes: [:])) { error in
             XCTAssertEqual(error as? LanguageConfigurationError, .emptyPhonemeInventory)
         }
-        let empty = Data(#"{"allophonicRules":[],"phonemes":{}}"#.utf8)
+        let empty = Data(#"{"allophonicRules":{},"phonemes":{}}"#.utf8)
         XCTAssertThrowsError(try JSONDecoder().decode(Phonology.self, from: empty)) { error in
             XCTAssertEqual(error as? LanguageConfigurationError, .emptyPhonemeInventory)
         }
@@ -166,16 +199,19 @@ final class PhonologyTests: XCTestCase {
         let wrongKey = ["other": PhonemeFixture.consonant(id: "p")]
         XCTAssertThrowsError(try Phonology(phonemes: wrongKey))
         let encoded = try JSONEncoder().encode(wrongKey)
-        let record = #"{"allophonicRules":[],"phonemes":\#(String(decoding: encoded, as: UTF8.self))}"#
+        let record = #"{"allophonicRules":{},"phonemes":\#(String(decoding: encoded, as: UTF8.self))}"#
         XCTAssertThrowsError(try JSONDecoder().decode(Phonology.self, from: Data(record.utf8)))
 
-        let badTarget = AllophonicRule(conditions: [.firstInOnset], output: Phone("p"), targetPhonemeID: "absent")
         let badNeighbour = AllophonicRule(
             conditions: [.neighbour(.init(direction: .next, domain: .sameSyllable), matches: .id("absent"))],
-            output: Phone("p"), targetPhonemeID: "p"
+            output: Phone("p")
         )
-        for rule in [badTarget, badNeighbour] {
-            XCTAssertThrowsError(try Phonology(allophonicRules: [rule], phonemes: Self.inventory))
+        let unknownTarget = try AllophonicRuleSet(rules: [.init(conditions: [], output: Phone("p"))])
+        let invalidReference = try AllophonicRuleSet(rules: [badNeighbour])
+        try [["absent": unknownTarget], ["p": invalidReference]].forEach { groups in
+            XCTAssertThrowsError(try Phonology(allophonicRules: groups, phonemes: Self.inventory)) { error in
+                XCTAssertEqual(error as? LanguageConfigurationError, .unknownRulePhoneme(id: "absent"))
+            }
         }
         let phonology = try Phonology(phonemes: Self.inventory)
         let unresolvable = try Syllable(nucleus: ["absent"], stress: .primary)
@@ -184,10 +220,10 @@ final class PhonologyTests: XCTestCase {
 
     func testUnannotatedStressOnlyAffectsPotentialMatches() throws {
         let aspirated = AllophonicRule(
-            conditions: [.firstInOnset, .inStressedSyllable], output: Phone("pʰ"), targetPhonemeID: "p"
+            conditions: [.firstInOnset, .inStressedSyllable], output: Phone("pʰ")
         )
-        let phonology = try Phonology(allophonicRules: [aspirated], phonemes: Self.inventory)
-        for stress in [Syllable.Stress.primary, .secondary] {
+        let phonology = try Phonology(allophonicRules: ["p": .init(rules: [aspirated])], phonemes: Self.inventory)
+        try [Syllable.Stress.primary, .secondary].forEach { stress in
             let syllable = try Syllable(nucleus: ["ɪ"], onset: ["p"], stress: stress)
             XCTAssertEqual(try phonology.realize(syllable).onset, [.realized(Phone("pʰ"))])
         }
@@ -196,10 +232,10 @@ final class PhonologyTests: XCTestCase {
         XCTAssertEqual(try phonology.realize(unknown).onset, [.undetermined, .unmapped])
         XCTAssertEqual(try phonology.realize(unstressed).onset, [.unmapped])
 
-        let certainPlain = AllophonicRule(conditions: [.firstInOnset], output: Phone("p"), targetPhonemeID: "p")
-        let certainAspirated = AllophonicRule(conditions: [.firstInOnset], output: Phone("pʰ"), targetPhonemeID: "p")
-        let conflict = try Phonology(allophonicRules: [certainPlain, aspirated], phonemes: Self.inventory)
-        let agreement = try Phonology(allophonicRules: [aspirated, certainAspirated], phonemes: Self.inventory)
+        let certainPlain = AllophonicRule(conditions: [.firstInOnset], output: Phone("p"))
+        let certainAspirated = AllophonicRule(conditions: [.firstInOnset], output: Phone("pʰ"))
+        let conflict = try Phonology(allophonicRules: ["p": .init(rules: [certainPlain, aspirated])], phonemes: Self.inventory)
+        let agreement = try Phonology(allophonicRules: ["p": .init(rules: [aspirated, certainAspirated])], phonemes: Self.inventory)
         XCTAssertEqual(try conflict.realize(unknown).onset, [.undetermined, .unmapped])
         XCTAssertEqual(try agreement.realize(unknown).onset, [.realized(Phone("pʰ")), .unmapped])
     }

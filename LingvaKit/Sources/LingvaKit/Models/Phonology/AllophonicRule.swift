@@ -1,5 +1,5 @@
 /// All conditions apply to the same occurrence of the target phoneme.
-public struct AllophonicRule: Codable, Equatable {
+public struct AllophonicRule: Codable, Hashable {
     public enum Condition: Codable, Hashable {
         case firstInOnset
         case inStressedSyllable
@@ -44,44 +44,44 @@ public struct AllophonicRule: Codable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case conditions, output, targetPhonemeID
+        case conditions, output
     }
 
     public let conditions: Set<Condition>
     public let output: Phone
-    public let targetPhonemeID: Phoneme.ID
 
-    public init(conditions: Set<Condition>, output: Phone, targetPhonemeID: Phoneme.ID) {
+    public init(conditions: Set<Condition>, output: Phone) {
         self.conditions = conditions
         self.output = output
-        self.targetPhonemeID = targetPhonemeID
     }
 
     public init(from decoder: Decoder) throws {
-        let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
-        var entries = try fields.nestedUnkeyedContainer(forKey: .conditions)
-        var conditions: Set<Condition> = []
-        while !entries.isAtEnd {
-            let entry = try entries.superDecoder()
-            let condition = try Condition(from: entry)
-            if !conditions.insert(condition).inserted {
-                throw DecodingError.dataCorrupted(.init(
-                    codingPath: entry.codingPath, debugDescription: "duplicate allophonic condition"
-                ))
-            }
-        }
+        try self.init(from: decoder, allowingAdditionalKeys: [])
+    }
+
+    init(from decoder: Decoder, allowingAdditionalKeys: Set<String>) throws {
+        let fields = try decoder.strictContainer(keyedBy: CodingKeys.self, allowingAdditionalKeys: allowingAdditionalKeys)
         self.init(
-            conditions: conditions,
-            output: try fields.decode(Phone.self, forKey: .output),
-            targetPhonemeID: try fields.decode(Phoneme.ID.self, forKey: .targetPhonemeID)
+            conditions: try fields.decodeUniqueSet(
+                of: Condition.self, forKey: .conditions, duplicateDescription: "duplicate allophonic condition"
+            ),
+            output: try fields.decode(Phone.self, forKey: .output)
         )
     }
 
     public func encode(to encoder: Encoder) throws {
         var fields = encoder.container(keyedBy: CodingKeys.self)
-        try fields.encode(conditions.sorted { $0.sortKey < $1.sortKey }, forKey: .conditions)
+        try fields.encode(sortedConditions, forKey: .conditions)
         try fields.encode(output, forKey: .output)
-        try fields.encode(targetPhonemeID, forKey: .targetPhonemeID)
+    }
+
+    func precedesForEncoding(_ other: Self) -> Bool {
+        if output.id != other.output.id { return output.id < other.output.id }
+        return sortedConditions.lexicographicallyPrecedes(other.sortedConditions) { $0.sortKey < $1.sortKey }
+    }
+
+    private var sortedConditions: [Condition] {
+        conditions.sorted { $0.sortKey < $1.sortKey }
     }
 }
 

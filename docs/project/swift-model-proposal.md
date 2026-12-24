@@ -12,14 +12,14 @@ Use the configuration methods to round-trip family names. `Language.load(from:)`
 
 ```json
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "kind": "language",
   "data": {
     "id": "river-variety",
     "name": "River Variety",
     "familyName": "River Family",
     "phonology": {
-      "allophonicRules": [],
+      "allophonicRules": {},
       "phonemes": {
         "42": {
           "id": "42",
@@ -45,19 +45,25 @@ Use the configuration methods to round-trip family names. `Language.load(from:)`
 }
 ```
 
-Version 2 requires a `phonology` object on each language. Its `phonemes` dictionary uses local IDs as keys, and each record carries the matching `id`. Its `allophonicRules` array refers to IDs from that dictionary. Every language requires at least one phoneme. A rule list may be empty. Loading version 1 converts a nonempty top-level phoneme array into this dictionary and starts with an empty rule list. An absent or empty version 1 inventory fails validation. Saving always writes version 2.
+Version 3 requires a `phonology` object on each language. Its `phonemes` dictionary uses local IDs as keys, and each record carries the matching `id`. Every language requires at least one phoneme. The `allophonicRules` dictionary maps any subset of these IDs to rule sets. Each set requires a nonempty `rules` array and may include an `elsewhere` phone. Omit the target entry when the phoneme has no rules.
 
-For an inventory with ID `42` representing /p/, this entry in `allophonicRules` produces [pʰ] at the start of a stressed onset. Every listed condition must hold.
+For an inventory with ID `42` representing /p/, the following `allophonicRules` dictionary gives [pʰ] at the start of a stressed onset and [p] elsewhere. Missing stress at the start of an onset leaves the result undetermined.
 
 ```json
 {
-  "conditions": [{ "kind": "firstInOnset" }, { "kind": "inStressedSyllable" }],
-  "output": { "id": "pʰ" },
-  "targetPhonemeID": "42"
+  "42": {
+    "elsewhere": { "id": "p" },
+    "rules": [{
+      "conditions": [{ "kind": "firstInOnset" }, { "kind": "inStressedSyllable" }],
+      "output": { "id": "pʰ" }
+    }]
+  }
 }
 ```
 
-For *spin*, a rule can check whether the immediately preceding phoneme in the onset has inventory ID `s`. Version 2 also accepts the earlier spelling `{"kind":"immediatelyAfterInSameOnset","phonemeID":"s"}`. Saving writes the following condition.
+Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving writes version 3.
+
+For *spin*, a rule can check whether the immediately preceding phoneme in the onset has inventory ID `s`. The loader accepts the earlier spelling `{"kind":"immediatelyAfterInSameOnset","phonemeID":"s"}`. Saving writes the following condition.
 
 ```json
 {

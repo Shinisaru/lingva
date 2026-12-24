@@ -21,13 +21,17 @@ public struct Language: Codable, Equatable, Identifiable {
         try self.init(from: decoder, allowingFamilyName: false)
     }
 
-    init(from decoder: Decoder, allowingFamilyName: Bool) throws {
+    init(
+        from decoder: Decoder,
+        allowingFamilyName: Bool,
+        decodePhonology: (Decoder) throws -> Phonology = Phonology.init(from:)
+    ) throws {
         let fields = try decoder.strictContainer(
             keyedBy: CodingKeys.self, allowingAdditionalKeys: allowingFamilyName ? ["familyName"] : []
         )
         id = try fields.decode(String.self, forKey: .id)
         name = try fields.decode(String.self, forKey: .name)
-        phonology = try fields.decode(Phonology.self, forKey: .phonology)
+        phonology = try decodePhonology(fields.superDecoder(forKey: .phonology))
         relations = try fields.decodeIfPresent([LanguageRelation].self, forKey: .relations) ?? []
     }
 }
