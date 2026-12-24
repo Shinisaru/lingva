@@ -58,14 +58,14 @@ public extension Phonology {
             }
     }
 
-    /// Reports provable contradictions in authored rules and unconditional coverage of an elsewhere phone.
+    /// Reports provable contradictions and elsewhere phones whose ordinary rules cover every context.
     var authoringDiagnostics: [Diagnostic] {
         allophonicRules.sorted { $0.key < $1.key }.flatMap { target, ruleSet in
             let rules = ruleSet.rules.sorted { $0.precedesForEncoding($1) }
             var diagnostics = rules.compactMap { rule in
                 unreachableReason(for: rule).map { Diagnostic.unreachableRule(target: target, rule: rule, reason: $0) }
             }
-            if ruleSet.elsewhere != nil && rules.contains(where: { $0.conditions.isEmpty }) {
+            if ruleSet.elsewhere != nil && coversEveryContext(rules) {
                 diagnostics.append(.unreachableElsewhere(target: target))
             }
             return diagnostics
@@ -92,6 +92,25 @@ public extension Phonology {
 }
 
 private extension Phonology {
+    func coversEveryContext(_ rules: [AllophonicRule]) -> Bool {
+        if rules.contains(where: { $0.conditions.isEmpty }) { return true }
+        let conditions = Set(rules.flatMap(\.conditions))
+        let previous = phonemes.representatives(for: conditions.neighbourTests(.previous))
+        let next = phonemes.representatives(for: conditions.neighbourTests(.next))
+
+        return SegmentPosition.all.allSatisfy { position in
+            // A neighbour outside the syllable may be absent at the boundary of the word.
+            let left: [Phoneme?] = position.previousDomain == .samePhonologicalWord ? [nil] + previous : previous
+            let right: [Phoneme?] = position.nextDomain == .samePhonologicalWord ? [nil] + next : next
+            return left.allSatisfy { before in
+                right.allSatisfy { after in
+                    // Stress can only enable additional rules under the current positive stress condition.
+                    rules.contains { position.matches($0, previous: before, next: after, stressed: false) }
+                }
+            }
+        }
+    }
+
     func realize(
         _ syllable: Syllable, startingAt start: Int, in segments: [Phoneme], wordEdgesKnown: Bool
     ) -> SyllableRealization {
@@ -182,6 +201,13 @@ private struct RealizationContext {
     let wordEdgesKnown: Bool
 }
 
+/// The narrowest shared domain on each side determines all available neighbour selectors.
+private struct SegmentPosition {
+    let constituent: Syllable.Constituent
+    let nextDomain: AllophonicRule.Neighbour.Domain
+    let previousDomain: AllophonicRule.Neighbour.Domain
+}
+
 extension AllophonicRule.PhonemeTest {
     func matches(_ phoneme: Phoneme) -> Bool {
         switch (self, phoneme.kind) {
@@ -194,27 +220,22 @@ extension AllophonicRule.PhonemeTest {
     }
 }
 
-private extension RealizationContext {
-    func matches(
-        _ condition: AllophonicRule.Condition, previous: Phoneme?, next: Phoneme?, stressed: Bool
-    ) -> Bool {
-        switch condition {
-        case .atWordEdge(.end): return next == nil
-        case .atWordEdge(.start): return previous == nil
-        case .firstInOnset: return index == onset.first
-        case let .inConstituent(required): return constituent == required
-        case .inStressedSyllable: return stressed
-        case let .neighbour(selector, test):
-            let adjacent = selector.direction == .previous ? index - 1 : index + 1
-            let withinDomain = switch selector.domain {
-            case .sameOnset: onset.contains(index) && onset.contains(adjacent)
-            case .samePhonologicalWord: true
-            case .sameSyllable: syllable.contains(adjacent)
-            }
-            if !withinDomain { return false }
-            let neighbour = selector.direction == .previous ? previous : next
-            return neighbour.map(test.matches) ?? false
+private extension Dictionary where Key == Phoneme.ID, Value == Phoneme {
+    /// Rules cannot distinguish inventory members with the same set of matching tests.
+    func representatives(for tests: Set<AllophonicRule.PhonemeTest>) -> [Phoneme] {
+        if tests.isEmpty { return Array(values.prefix(1)) }
+        var signatures: Set<Set<AllophonicRule.PhonemeTest>> = []
+        return values.filter { phoneme in
+            signatures.insert(tests.filter { $0.matches(phoneme) }).inserted
         }
+    }
+}
+
+private extension RealizationContext {
+    func domain(at adjacent: Int) -> AllophonicRule.Neighbour.Domain {
+        if constituent == .onset && onset.contains(adjacent) { return .sameOnset }
+        if syllable.contains(adjacent) { return .sameSyllable }
+        return .samePhonologicalWord
     }
 
     /// A nil neighbour is a word boundary. External phonemes that satisfy exactly the
@@ -226,30 +247,17 @@ private extension RealizationContext {
         if segments.indices.contains(adjacent) { return [segments[adjacent]] }
         if wordEdgesKnown { return [nil] }
 
-        let selector = AllophonicRule.Neighbour(direction: direction, domain: .samePhonologicalWord)
-        let tests = Set(conditions.compactMap { condition -> AllophonicRule.PhonemeTest? in
-            switch condition {
-            case let .neighbour(location, test) where location == selector: test
-            default: nil
-            }
-        })
-        if tests.isEmpty {
-            let edge: AllophonicRule.WordEdge = direction == .previous ? .start : .end
-            return conditions.contains(.atWordEdge(edge)) ? [nil, inventory.values.first] : [nil]
-        }
-
-        var signatures: Set<Set<AllophonicRule.PhonemeTest>> = []
-        return inventory.values.reduce(into: [nil]) { choices, phoneme in
-            let signature = tests.filter { $0.matches(phoneme) }
-            if signatures.insert(signature).inserted { choices.append(phoneme) }
-        }
+        let tests = conditions.neighbourTests(direction, restrictedTo: .samePhonologicalWord)
+        let edge: AllophonicRule.WordEdge = direction == .previous ? .start : .end
+        if tests.isEmpty && !conditions.contains(.atWordEdge(edge)) { return [nil] }
+        return [nil] + inventory.representatives(for: tests)
     }
 
     func phones(
-        in ruleSet: AllophonicRuleSet, previous: Phoneme?, next: Phoneme?, stressed: Bool
+        in ruleSet: AllophonicRuleSet, at position: SegmentPosition, previous: Phoneme?, next: Phoneme?, stressed: Bool
     ) -> Set<Phone> {
         let phones = Set(ruleSet.rules.compactMap { rule in
-            let applies = rule.conditions.allSatisfy { matches($0, previous: previous, next: next, stressed: stressed) }
+            let applies = position.matches(rule, previous: previous, next: next, stressed: stressed)
             return applies ? rule.output : nil
         })
         if phones.isEmpty, let elsewhere = ruleSet.elsewhere { return [elsewhere] }
@@ -257,6 +265,9 @@ private extension RealizationContext {
     }
 
     func realize(_ ruleSet: AllophonicRuleSet) -> PhoneRealization {
+        let position = SegmentPosition(
+            constituent: constituent, nextDomain: domain(at: index + 1), previousDomain: domain(at: index - 1)
+        )
         let conditions = Set(ruleSet.rules.flatMap(\.conditions))
         let previousOptions = neighbours(.previous, conditions: conditions)
         let nextOptions = neighbours(.next, conditions: conditions)
@@ -271,7 +282,7 @@ private extension RealizationContext {
         previousOptions.forEach { previous in
             nextOptions.forEach { next in
                 stressOptions.forEach { stressed in
-                    let phones = phones(in: ruleSet, previous: previous, next: next, stressed: stressed)
+                    let phones = phones(in: ruleSet, at: position, previous: previous, next: next, stressed: stressed)
                     if let common = guaranteed {
                         if common != phones { outcomesAgree = false }
                         guaranteed = common.intersection(phones)
@@ -286,5 +297,59 @@ private extension RealizationContext {
         if common.count > 1 { return .ambiguous(common.sorted { $0.id < $1.id }) }
         if !outcomesAgree { return .undetermined }
         return common.first.map(PhoneRealization.realized) ?? .unmapped
+    }
+}
+
+private extension SegmentPosition {
+    /// Every syllable has a nucleus. An onset must have a following segment in its syllable,
+    /// and a coda must have a preceding one. Nuclei and margins may each span several segments.
+    static var all: [Self] {
+        func positions(
+            _ constituent: Syllable.Constituent,
+            previous: [AllophonicRule.Neighbour.Domain], next: [AllophonicRule.Neighbour.Domain]
+        ) -> [Self] {
+            previous.flatMap { before in
+                next.map { after in Self(constituent: constituent, nextDomain: after, previousDomain: before) }
+            }
+        }
+        let syllableOrWord: [AllophonicRule.Neighbour.Domain] = [.sameSyllable, .samePhonologicalWord]
+        return positions(.onset, previous: [.samePhonologicalWord, .sameOnset], next: [.sameOnset, .sameSyllable])
+            + positions(.nucleus, previous: syllableOrWord, next: syllableOrWord)
+            + positions(.coda, previous: [.sameSyllable], next: syllableOrWord)
+    }
+
+    func matches(_ rule: AllophonicRule, previous: Phoneme?, next: Phoneme?, stressed: Bool) -> Bool {
+        rule.conditions.allSatisfy { condition in
+            switch condition {
+            case .atWordEdge(.end): return next == nil
+            case .atWordEdge(.start): return previous == nil
+            case .firstInOnset: return constituent == .onset && previousDomain != .sameOnset
+            case let .inConstituent(required): return constituent == required
+            case .inStressedSyllable: return stressed
+            case let .neighbour(selector, test):
+                let domain = selector.direction == .previous ? previousDomain : nextDomain
+                switch selector.domain {
+                case .sameOnset where domain != .sameOnset: return false
+                case .sameSyllable where domain == .samePhonologicalWord: return false
+                case .sameOnset, .sameSyllable, .samePhonologicalWord:
+                    let neighbour = selector.direction == .previous ? previous : next
+                    return neighbour.map(test.matches) ?? false
+                }
+            }
+        }
+    }
+}
+
+private extension Set where Element == AllophonicRule.Condition {
+    func neighbourTests(
+        _ direction: AllophonicRule.Neighbour.Direction, restrictedTo domain: AllophonicRule.Neighbour.Domain? = nil
+    ) -> Set<AllophonicRule.PhonemeTest> {
+        Set<AllophonicRule.PhonemeTest>(compactMap { condition in
+            switch condition {
+            case let .neighbour(selector, test) where selector.direction == direction && (domain == nil || selector.domain == domain):
+                test
+            default: nil
+            }
+        })
     }
 }

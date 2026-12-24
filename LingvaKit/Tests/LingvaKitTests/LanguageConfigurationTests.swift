@@ -3,6 +3,57 @@ import LingvaKit
 import XCTest
 
 final class LanguageConfigurationTests: XCTestCase {
+    private static let aspirationPath = ["data", "phonology", "phonemes", "stop", "kind", "consonant", "aspiration"]
+
+    func testAspirationRejectsMissingNullUnknownAndUnsupportedValues() throws {
+        let invalid: [(Int, String?)] = [(4, nil), (4, "null"), (4, #""unknown""#), (3, #""unspecified""#)]
+        try withConfigurationURL { url in
+            try invalid.forEach { version, value in
+                try configurationWithAspiration(value, version: version).write(to: url)
+                XCTAssertThrowsError(try Language.load(from: url)) { error in
+                    switch error as? LanguageConfigurationError {
+                    case let .invalidField(languageID, path, _):
+                        XCTAssertEqual(languageID, "test")
+                        XCTAssertEqual(path, Self.aspirationPath)
+                    default: XCTFail("Expected an aspiration field error, got \(error)")
+                    }
+                }
+            }
+        }
+    }
+
+    func testAspirationRoundTripPreservesUnspecifiedAndExplicitUnaspirated() throws {
+        let cases: [(Int, String, Consonant.Aspiration)] = [
+            (3, "unaspirated", .unaspirated), (4, "unspecified", .unspecified)
+        ]
+        try withConfigurationURL { url in
+            let languages = try cases.map { version, value, expected in
+                try configurationWithAspiration("\"\(value)\"", version: version, languageID: value).write(to: url)
+                let language = try Language.load(from: url)
+                let phoneme = try XCTUnwrap(language.phonology.phonemes["stop"])
+                switch phoneme.kind {
+                case let .consonant(stop): XCTAssertEqual(stop.aspiration, expected)
+                case .vowel: XCTFail("Expected a consonant")
+                }
+
+                try language.save(to: url)
+                let file = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
+                XCTAssertEqual((file as? [String: Any])?["schemaVersion"] as? Int, version)
+                let saved = Self.aspirationPath.reduce(file as Any?) { object, key in
+                    (object as? [String: Any])?[key]
+                }
+                XCTAssertEqual(saved as? String, value)
+                XCTAssertEqual(try Language.load(from: url), language)
+                return language
+            }
+
+            try LanguageConfiguration(languages: languages).save(to: url)
+            let collection = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+            XCTAssertEqual(collection?["schemaVersion"] as? Int, 4)
+            XCTAssertEqual(try LanguageConfiguration.load(from: url).languages, languages)
+        }
+    }
+
     func testCollectionGroupsByFamilyNameAndDiscardsRedundantFamilyIDs() throws {
         let encoded = try JSONEncoder().encode([PhonemeFixture.vowel(id: "7")])
         let inventory = String(decoding: encoded, as: UTF8.self)
@@ -537,6 +588,17 @@ final class LanguageConfigurationTests: XCTestCase {
                 XCTAssertThrowsError(try LanguageConfiguration.load(from: url), record)
             }
         }
+    }
+
+    private func configurationWithAspiration(_ jsonValue: String?, version: Int, languageID: String = "test") -> Data {
+        let field = jsonValue.map { #","aspiration":\#($0)"# } ?? ""
+        return Data(#"""
+            {"schemaVersion":\#(version),"kind":"language","data":{"id":"\#(languageID)","name":"Variety","phonology":{
+                "allophonicRules":{},"phonemes":{"stop":{"id":"stop","phonation":"voiceless","quantity":"unmarked","nasality":"oral",
+                "kind":{"consonant":{"manner":"stop","primaryPlaces":["bilabial"],"secondaryArticulations":[],
+                "airstream":"pulmonicEgressive"\#(field)}}}}
+            }}}
+            """#.utf8)
     }
 
     private func stringID<Value: Identifiable>(of value: Value) -> String where Value.ID == String {

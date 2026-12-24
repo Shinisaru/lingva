@@ -17,6 +17,10 @@
 
 ## Product and delivery assessment
 
+On 2026-12-24, all 70 LingvaKit XCTest cases passed. The English /p/ inventory entry uses unspecified aspiration and its rules produce [pʰ] in *pin* and [p] in *spin*. Configuration tests verify the required field, preservation of explicit unaspirated values, and version 4 round trips for unspecified aspiration in both single-language and collection files.
+
+On 2026-12-24, all 68 LingvaKit XCTest cases passed. Authoring diagnostics now detect an unreachable elsewhere phone when several rules jointly cover the target’s possible contexts. Regression tests exercise incomplete partitions, unstressed nuclei, cross-syllable neighbours and one-segment words. The Hindi aspiration fixture complements English *pin/spin*. The [inventory treatment of aspiration](swift-model-proposal.md#inventory-treatment-of-aspiration) was proposed for review.
+
 On 2026-12-24, all 63 LingvaKit XCTest cases passed after the correctness and authoring changes. Isolated realization agreed with concrete word completions across 252 small rule configurations. A synthetic three-word variety retained every phone through save/reload, and editing a conditioning phoneme's place changed both language equality and the nasal output. Further tests cover malformed transcriptions, configuration field locations and unreachable-rule diagnostics.
 
 On 2026-12-24, all 52 LingvaKit XCTest cases passed with phonological word-edge conditions. The word-final nasal rule gives [ŋ] in *pan* and [n] in *panes*. Isolated /pan/ leaves the nasal undetermined. Tests also cover both edges of a one-segment word, interactions with neighbour rules, and strict configuration round trips.
