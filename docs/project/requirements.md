@@ -20,6 +20,7 @@
 | R14 | Support variety-specific weight and primary stress assignment on supplied parses, with explicit handling of lexical stress. Let rules select exact stress grades and let lexical tone address individual moras under a declared moraic analysis. |
 | R15 | Enumerate the legal syllabifications of an ordered sequence of inventory IDs. Preserve each occurrence and expose ambiguity. Apply a variety’s syllabification preference through a separate operation. |
 | R16 | Align a surface word with its input occurrences through insertion, deletion, coalescence, splitting and reordering. Keep explicit deletion distinguishable from an unmapped realization. Report the fate of lexical stress and tone when their original bearers move, change or disappear. |
+| R17 | Represent explicitly licensed phone variants and identify conflicting declarations for a realizable occurrence. Preserve uncertainty when context is missing. Resolve a lexical phone exception by the stable identity of its form and the targeted input occurrence. |
 
 The Product Manager set the delivery order in the [roadmap](roadmap.md). The current phase is the general modeling framework. Review its design before implementation. Define the abstractions against attested linguistic variation and record their coverage limits and assumptions as they are tested.
 

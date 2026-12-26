@@ -446,6 +446,34 @@ For the *camp* rule, the JSON offsets below refer to the two positions of the ma
 }
 ```
 
+## Variation and lexical exceptions in version 14
+
+A variety can license an unordered set of at least two distinct phones for a particular phoneme in a shared context. Each `AllophonicVariation` uses the same conditions as an ordinary allophonic rule. In the American English teaching fixture, both occurrences of /p/ in *pip* have the same inventory ID. The initial occurrence has an aspirated realization. For the final occurrence after /ɪ/, the author licenses audible release [p] and no audible release [p̚]. This example models oral release. Relative frequency, preglottalization and selection by speaker or register are outside this declaration. [Hayes, *Allophones of American English*, §§25, 29 and 35](https://brucehayes.org/103/Allophones2/AllophonesOfAmericanEnglish.pdf#page=6)
+
+```swift
+let finalP = try AllophonicVariation(
+    conditions: [
+        .atWordEdge(.end),
+        .neighbour(.init(direction: .previous, domain: .sameSyllable), matches: .id("KIT"))
+    ],
+    outputs: [Phone("p"), Phone("p̚")]
+)
+```
+
+| Evidence at the occurrence | Result |
+| --- | --- |
+| The matching declarations agree on one phone | `.realized(phone)` |
+| The matching declarations agree on the same explicit set of alternatives | `.variants(phones)` |
+| Fully known context admits declarations with unequal output sets | `.ambiguous(phones)`, with competing declarations available in `authoringDiagnostics` |
+| Missing stress or word context changes whether the variation applies | `.undetermined` |
+| No rule or elsewhere phone supplies an output | `.unmapped` |
+
+Both multi-phone results use deterministic phone-ID order. When every compatible completion gives a conflict, the result reports the phones shared by every conflict if at least two survive. Otherwise it reports uncertainty. This holds for mixtures of fixed and variation rules as well as fixed-only profiles. A mixture of licensed variation and conflict across completions yields uncertainty even when the phone sets coincide. Swift clients with exhaustive switches must handle `.variants` on `PhoneRealization` and both `.conflictingOutputs` and `.unreachableVariation` on `Phonology.Diagnostic`. A conflict diagnostic names the inventory member and the two authored declarations, including the original class ID and output table for a class rule. A warning requires a context in which both rules apply, with the same neighbours, constituent and stress. An elsewhere phone applies only when every ordinary and variation rule misses.
+
+**Form identity.** A future lexical entry can refer to a form through its owning language and `PhonologicalForm.ID`. `Language.realize(formID:)` looks up that exact record and returns its surface syllables. `Phonology.realize(form:)` accepts the form directly. Both apply its lexical phone exceptions and check explicit sequence-rule mora references. `Language.trace(formID:)` additionally requests prosodic correspondence, which can require mora counts on retained segments. `PhonologicalForm.phoneExceptions` maps zero-based input segment indices to a fixed phone and the expected underlying phoneme ID. In a synthetic pair of forms with identical /pɪp/, an exception at index 2 on one record can require released [p]. Reordering or copying that input material carries the exception to each reused output. Deletion yields no segment. An explicit replacement supplies its own phone even if it cites the exceptional input as a source. The exception changes final transcription only. Feature-stage evidence, segment correspondence and prosody retain their usual interpretation. Realizing a bare word uses general rules.
+
+**Configuration.** Schema 14 adds a required `variationRules` dictionary on every phonology and a required `phoneExceptions` array on every stored form. Each exception row contains `inputIndex`, `phoneme` (the underlying ID) and `phone` (its exceptional realization). Earlier configurations keep their minimum writable version. In particular, a v5 file with competing class and phoneme rules still returns `.ambiguous` after reopening. The Mojeño Trinitario pair *vich’o* and *wich’o*, which share underlying /ˈwitʃʔo/ and differ in initial /w/ realization, is reserved for independent review. [Rose, “The labio-velar approximant /w/”](https://www.cambridge.org/core/journals/journal-of-the-international-phonetic-association/article/mojeno-trinitario/8BD8F413069BDC73EE0906A27BF755D8)
+
 ## Earlier sketch for later review
 
 These snippets were exploratory. In particular, the shared `LinguisticUnit` collection and the identifiers proposed below are open for review and are not part of the implemented root.

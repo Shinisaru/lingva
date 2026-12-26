@@ -119,6 +119,9 @@ final class IsolatedRealizationTests: XCTestCase {
             case .undetermined:
                 XCTFail("A complete word with annotated stress has a determined outcome.")
                 return []
+            case .variants:
+                XCTFail("These fixed-phone fixtures have no declaration licensing alternatives.")
+                return []
             }
         }
         let common = phoneSets.dropFirst().reduce(phoneSets.first ?? []) { $0.intersection($1) }
