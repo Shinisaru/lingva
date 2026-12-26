@@ -23,6 +23,10 @@ public struct SurfaceProfile: Codable, Equatable, Sendable {
         }
         let sortedRules = rules.sorted { $0.precedesForEncoding($1) }
         try sortedRules.enumerated().forEach { index, rule in
+            if rule.operation.requiresTrigger && rule.trigger == nil {
+                throw LanguageConfigurationError.invalidField(languageID: nil, path: ["rules", String(index), "trigger"],
+                                                             reason: "copyFromTrigger requires a trigger")
+            }
             switch rule.operation {
             case let .set(value) where !value.isConcrete:
                 throw LanguageConfigurationError.invalidField(languageID: nil, path: ["rules", String(index), "operation", "value", "value"],
@@ -42,13 +46,13 @@ public struct SurfaceProfile: Codable, Equatable, Sendable {
     }
 
     public init(from decoder: Decoder) throws {
-        try self.init(from: decoder, decodeCondition: AllophonicRule.Condition.init(from:))
+        try self.init(from: decoder, onReference: { _, _ in })
     }
 
-    init(from decoder: Decoder, decodeCondition: @escaping (Decoder) throws -> AllophonicRule.Condition) throws {
+    init(from decoder: Decoder, onReference: @escaping (SurfaceRuleReference, [CodingKey]) -> Void) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
         rules = try fields.decodeUniqueSet(of: AllophonicRule.FeatureChange.self, forKey: .rules, duplicateDescription: "duplicate feature change") {
-            try AllophonicRule.FeatureChange(from: $0, decodeCondition: decodeCondition)
+            try AllophonicRule.FeatureChange(from: $0, onReference: onReference)
         }
         if rules.isEmpty {
             throw DecodingError.dataCorruptedError(forKey: .rules, in: fields, debugDescription: Self.emptyRulesMessage)
