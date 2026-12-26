@@ -1,6 +1,7 @@
 # Spoken phonology implementation roadmap
 
-**Batch 7 is implemented and all four review findings are resolved.** Ordered processes can inspect an earlier result and search across intervening segments within a complete word. [Version 12 model](swift-model-proposal.md#nonlocal-selection-and-ordered-stages-in-version-12) · [Review and measurements](phonology-v12-review.md#resolution)
+**Batch 8 is implemented and its four review findings are closed.** Word traces expose segment and prosodic correspondence through all five sequence changes. [Version 13 model](swift-model-proposal.md#sequence-correspondence-in-version-13) · [Verification](status.md)
+
 
 
 The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tests. Given syllables with inventory IDs, the engine can already select phones using unordered individual and class rules, including local neighbours, stress, word edges and elsewhere phones. The checklist tracks the spoken phonology work for M1. Numbers indicate delivery preference. Prerequisites are stated where one batch consumes another's output. [Current model and fixtures](phonology-handoff.md) · [Project roadmap](roadmap.md)
@@ -52,7 +53,7 @@ The [version 12 model](swift-model-proposal.md#nonlocal-selection-and-ordered-st
 
 ### 8. Align inputs and outputs for sequence changes
 
-- [ ] Give a derived surface sequence an explicit correspondence to the input occurrences. Implement insertion and deletion first, followed by coalescence, splitting and reordering as separate tasks. Specify how syllable and tone associations follow surviving or newly created bearers.
+- [x] Give a derived surface sequence an explicit correspondence to the input occurrences. Implement insertion and deletion first, followed by coalescence, splitting and reordering as separate tasks. Specify how syllable and tone associations follow surviving or newly created bearers.
 - **Acceptance.** In synthetic examples, an inserted vowel has an output position and no source segment, an explicitly deleted input has no output segment, and an input lacking a realization rule still reports `.unmapped`. Trace two inputs to one coalesced output, one input to two outputs, and reordered repeated segments to their original occurrences.
 
 ### 9. Distinguish variation, conflicts and lexical exceptions

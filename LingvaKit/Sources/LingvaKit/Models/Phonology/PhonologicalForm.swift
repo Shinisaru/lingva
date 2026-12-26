@@ -196,7 +196,7 @@ private extension PhonologicalForm {
                 )
             }
             let tone = try Self.decodeTone(from: annotation)
-            if let issue = try validator.issue(at: address, tone: tone) {
+            if let issue = validator.issue(at: address, tone: tone) {
                 let path: [CodingKey]
                 switch issue {
                 case let .analysis(.missingMoraCount(_, syllableIndex, position)):
@@ -240,30 +240,32 @@ private extension PhonologicalForm {
 }
 
 private struct MoraToneValidator {
+    struct KnownPrefix {
+        var count = 0
+        var nextRimeOffset = 0
+    }
+
     let phonology: Phonology?
     let syllables: PhonologicalWord
     let syllableTones: [Int: PhonologicalForm.Tone]
-    var moraCounts: [Int: Int] = [:]
+    var knownPrefixes: [Int: KnownPrefix] = [:]
 
-    mutating func issue(at address: MoraAddress, tone: PhonologicalForm.Tone) throws -> LanguageConfigurationError.MoraToneIssue? {
+    mutating func issue(at address: MoraAddress, tone: PhonologicalForm.Tone) -> LanguageConfigurationError.MoraToneIssue? {
         let index = address.syllableIndex
         if !syllables.indices.contains(index) { return .syllableIndexOutOfRange }
         if address.moraIndex < 0 { return .moraIndexOutOfRange }
         if syllableTones[index] != nil { return .overlapsSyllableTone }
         guard let phonology else { return nil }
 
-        let count: Int
-        if let cached = moraCounts[index] {
-            count = cached
-        } else {
-            do {
-                count = try phonology.moras(in: syllables[index], at: index).count
-            } catch let error as ProsodyError {
-                return .analysis(error)
-            }
-            moraCounts[index] = count
+        guard let analysis = phonology.moraicAnalysis else { return .analysis(.missingMoraicAnalysis) }
+        do {
+            let contains = try knownPrefixes[index, default: KnownPrefix()].contains(
+                address, in: syllables[index], analysis: analysis
+            )
+            if !contains { return .moraIndexOutOfRange }
+        } catch {
+            return .analysis(error)
         }
-        if address.moraIndex >= count { return .moraIndexOutOfRange }
         switch tone {
         case let .specified(id) where !phonology.toneIDs.contains(id): return .unknownTone(id: id)
         case .specified, .toneless: return nil
@@ -272,10 +274,22 @@ private struct MoraToneValidator {
 
     mutating func validate(_ tones: [MoraAddress: PhonologicalForm.Tone], formID: String) throws {
         try tones.sortedByAddress.forEach { address, tone in
-            if let reason = try issue(at: address, tone: tone) {
+            if let reason = issue(at: address, tone: tone) {
                 throw LanguageConfigurationError.invalidMoraTone(formID: formID, address: address, reason: reason)
             }
         }
+    }
+}
+
+private extension MoraToneValidator.KnownPrefix {
+    mutating func contains(_ address: MoraAddress, in syllable: Syllable, analysis: MoraicAnalysis) throws(ProsodyError) -> Bool {
+        let end = syllable.nucleus.count + syllable.coda.count
+        while count <= address.moraIndex && nextRimeOffset < end {
+            let bearer = try analysis.contribution(in: syllable, at: address.syllableIndex, rimeOffset: nextRimeOffset)
+            count += bearer.count
+            nextRimeOffset += 1
+        }
+        return address.moraIndex < count
     }
 }
 
