@@ -4,7 +4,7 @@
 
 | ID | Requirement |
 | --- | --- |
-| R1 | Build LingvaKit as a general Swift framework capable of modeling any language according to modern linguistic science. Use that framework as the foundation for constructing and eventually generating fictional languages. |
+| R1 | Build LingvaKit as a general Swift framework capable of modeling spoken languages and their written forms according to modern linguistic science. Sign languages are outside the product scope. Use that framework as the foundation for constructing and eventually generating fictional languages. |
 | R2 | Cancel the native Lingva macOS app and its delivery milestone. Use the agent authoring workflow in R11. |
 | R3 | Keep the engine independent of the authoring client and MCP transport. Use Swift 6 language mode and prefer native Apple frameworks and structured concurrency where appropriate. iOS support is outside the product scope. |
 | R4 | Validate the model and its operations against linguistic evidence and software invariants. Use independently specified examples, deterministic tests, and property-based checks where appropriate. Significant architectural changes and external dependencies need explicit justification. |
@@ -21,6 +21,7 @@
 | R15 | Enumerate the legal syllabifications of an ordered sequence of inventory IDs. Preserve each occurrence and expose ambiguity. Apply a variety’s syllabification preference through a separate operation. |
 | R16 | Align a surface word with its input occurrences through insertion, deletion, coalescence, splitting and reordering. Keep explicit deletion distinguishable from an unmapped realization. Report the fate of lexical stress and tone when their original bearers move, change or disappear. |
 | R17 | Represent explicitly licensed phone variants and identify conflicting declarations for a realizable occurrence. Preserve uncertainty when context is missing. Resolve a lexical phone exception by the stable identity of its form and the targeted input occurrence. |
+| R18 | Represent ordered phonological-word occurrences, prosodic breaks and variety-defined cross-word assimilation and syllable-tone sandhi. Keep lexical tone, derived tone and intonational events accessible in each phrase reading. Report uncertainty when the following context needed by a rule is missing. |
 
 The Product Manager set the delivery order in the [roadmap](roadmap.md). The current phase is the general modeling framework. Review its design before implementation. Define the abstractions against attested linguistic variation and record their coverage limits and assumptions as they are tested.
 
@@ -33,7 +34,7 @@ Historical Aldisch discussions describe a fictional language for game dialogue w
 | ID | Decision needed | When needed |
 | --- | --- | --- |
 | Q1 | Should Aldisch be the first reference language, and should English-to-Aldisch translation stay on the roadmap? What game dialogue scenarios define success? | Before committing to language-specific content or translation. |
-| Q2 | Which linguistic analyses, modalities, and phenomena should the first framework milestone demonstrably represent? What alternatives must coexist in the model? | During foundation design. The long-term goal remains modeling any language. |
+| Q2 | Which linguistic analyses and phenomena should the first framework milestone demonstrably represent? What alternatives must coexist in the model? | During foundation design, within the scope of R1. |
 | Q3 | Which questions and model operations should the first MCP authoring session cover? | Before the first end-to-end questionnaire implementation. |
 | Q4 | Which platforms and deployment targets must LingvaKit support? | When a package platform change is proposed. |
 | Q5 | Which phoneme identity, transcription, feature ownership, orthography variants, and compatibility semantics should be public contracts? What subset of allophony is required? | Before consequential model changes. See [architecture decisions](architecture.md). |

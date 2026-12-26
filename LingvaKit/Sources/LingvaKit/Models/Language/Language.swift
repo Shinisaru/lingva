@@ -9,13 +9,22 @@ public struct Language: Codable, Equatable, Identifiable {
         }
     }
 
+    public struct UnknownPhraseError: LocalizedError, Equatable {
+        public let phraseID: PhonologicalPhrase.ID
+
+        public init(phraseID: PhonologicalPhrase.ID) {
+            self.phraseID = phraseID
+        }
+    }
+
     private enum CodingKeys: String, CodingKey {
-        case id, name, phonologicalForms, phonology, relations
+        case id, name, phonologicalForms, phonologicalPhrases, phonology, relations
     }
 
     public let id: String
     public let name: String
     public let phonologicalForms: [PhonologicalForm.ID: PhonologicalForm]
+    public let phonologicalPhrases: [PhonologicalPhrase.ID: PhonologicalPhrase]
     public let phonology: Phonology
     public let relations: [LanguageRelation]
 
@@ -23,6 +32,7 @@ public struct Language: Codable, Equatable, Identifiable {
         self.id = id
         self.name = name
         self.phonologicalForms = [:]
+        self.phonologicalPhrases = [:]
         self.phonology = phonology
         self.relations = relations
     }
@@ -31,13 +41,27 @@ public struct Language: Codable, Equatable, Identifiable {
         id: String, name: String, phonologicalForms: [PhonologicalForm.ID: PhonologicalForm],
         phonology: Phonology, relations: [LanguageRelation] = []
     ) throws {
+        try self.init(id: id, name: name, phonologicalForms: phonologicalForms, phonologicalPhrases: [:],
+                      phonology: phonology, relations: relations)
+    }
+
+    public init(
+        id: String, name: String, phonologicalForms: [PhonologicalForm.ID: PhonologicalForm],
+        phonologicalPhrases: [PhonologicalPhrase.ID: PhonologicalPhrase], phonology: Phonology, relations: [LanguageRelation] = []
+    ) throws {
         try phonologicalForms.forEach { key, form in
             if key != form.id { throw LanguageConfigurationError.formIDMismatch(key: key, id: form.id) }
             try form.validate(in: phonology)
         }
+        do {
+            try Self.validate(phrases: phonologicalPhrases, forms: phonologicalForms, in: phonology)
+        } catch LanguageConfigurationError.invalidField(_, let path, let reason) {
+            throw LanguageConfigurationError.invalidField(languageID: id, path: ["phonologicalPhrases"] + path, reason: reason)
+        }
         self.id = id
         self.name = name
         self.phonologicalForms = phonologicalForms
+        self.phonologicalPhrases = phonologicalPhrases
         self.phonology = phonology
         self.relations = relations
     }
@@ -62,7 +86,9 @@ public struct Language: Codable, Equatable, Identifiable {
         let usesForms: Bool
         let usesMoraTones: Bool
         let usesPhoneExceptions: Bool
+        let usesPhrases: Bool
         if let version {
+            usesPhrases = version >= 15
             usesPhoneExceptions = version >= 14
             usesForms = version >= 6
             usesMoraTones = version >= 8
@@ -70,6 +96,7 @@ public struct Language: Codable, Equatable, Identifiable {
             // Bare Codable values have no file header. Either v6 field identifies the pair.
             let inventory = try fields.nestedContainer(keyedBy: FieldName.self, forKey: .phonology)
             let toneKey = FieldName(stringValue: "toneIDs")
+            usesPhrases = inventory.contains(FieldName(stringValue: "phrasePhonology"))
             usesForms = inventory.contains(toneKey)
             usesPhoneExceptions = inventory.contains(FieldName(stringValue: "variationRules"))
             usesMoraTones = inventory.contains(FieldName(stringValue: "moraicAnalysis"))
@@ -102,6 +129,29 @@ public struct Language: Codable, Equatable, Identifiable {
             }
             phonologicalForms = [:]
         }
+        if usesPhrases {
+            do {
+                phonologicalPhrases = try fields.decode([PhonologicalPhrase.ID: PhonologicalPhrase].self, forKey: .phonologicalPhrases)
+            } catch let error as DecodingError {
+                throw error.preservingLiteralKey(at: fields.codingPath.count + 1)
+            }
+            do {
+                try Self.validate(phrases: phonologicalPhrases, forms: phonologicalForms, in: localPhonology)
+            } catch LanguageConfigurationError.invalidField(_, let path, let reason) {
+                let key = FieldName(stringValue: path[0])
+                throw DecodingError.dataCorrupted(.init(
+                    codingPath: fields.codingPath + [CodingKeys.phonologicalPhrases, key] + PhonologicalPhrase.codingPath(for: Array(path.dropFirst())),
+                    debugDescription: reason
+                ))
+            }
+        } else {
+            if fields.contains(.phonologicalPhrases) {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .phonologicalPhrases, in: fields, debugDescription: "phonologicalPhrases requires configuration schema version 15"
+                )
+            }
+            phonologicalPhrases = [:]
+        }
         relations = try fields.decodeIfPresent([LanguageRelation].self, forKey: .relations) ?? []
     }
 }
@@ -124,6 +174,7 @@ public extension Language {
             let forms = phonologicalForms.mapValues { VersionedForm(form: $0, version: version) }
             try fields.encode(forms, forKey: .phonologicalForms)
         }
+        if version >= 15 { try fields.encode(phonologicalPhrases, forKey: .phonologicalPhrases) }
         try phonology.encode(to: fields.superEncoder(forKey: .phonology), version: version)
         try fields.encode(relations, forKey: .relations)
     }
@@ -147,13 +198,32 @@ public extension Language.UnknownFormError {
     var errorDescription: String? { "unknown phonological form with id `\(formID)`" }
 }
 
+public extension Language.UnknownPhraseError {
+    var errorDescription: String? { "unknown phonological phrase with id `\(phraseID)`" }
+}
+
 extension Language {
     var minimumSchemaVersion: Int {
-        max(phonologicalForms.values.map(\.minimumSchemaVersion).max() ?? 3, phonology.minimumSchemaVersion)
+        if !phonologicalPhrases.isEmpty { return 15 }
+        return max(phonologicalForms.values.map(\.minimumSchemaVersion).max() ?? 3, phonology.minimumSchemaVersion)
     }
 }
 
 private extension Language {
+    static func validate(phrases: [PhonologicalPhrase.ID: PhonologicalPhrase], forms: [PhonologicalForm.ID: PhonologicalForm],
+                         in phonology: Phonology) throws {
+        try phrases.forEach { key, phrase in
+            if key != phrase.id {
+                throw LanguageConfigurationError.invalidField(languageID: nil, path: [key, "id"], reason: "phrase at key `\(key)` has id `\(phrase.id)`")
+            }
+            do {
+                try phrase.validate(forms: forms, profile: phonology.phrasePhonology)
+            } catch LanguageConfigurationError.invalidField(_, let path, let reason) {
+                throw LanguageConfigurationError.invalidField(languageID: nil, path: [key] + path, reason: reason)
+            }
+        }
+    }
+
     func form(withID id: PhonologicalForm.ID) throws -> PhonologicalForm {
         guard let value = phonologicalForms[id] else { throw UnknownFormError(formID: id) }
         return value
