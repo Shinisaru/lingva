@@ -4,6 +4,12 @@ extension Phonology {
         return syllables.applying(PhrasePhoneRules(rules), targets: completions, before: [.undetermined])
     }
 
+    func openRightPhoneTransform() -> ((PhoneRealization) -> PhoneRealization)? {
+        guard let rules = phrasePhonology?.segmentRules, !rules.isEmpty else { return nil }
+        let index = PhrasePhoneRules(rules)
+        return { index.output(for: $0, before: .undetermined) }
+    }
+
     func openRightTrace(_ word: EvaluatedWord) -> WordRealizationTrace {
         let trace = word.trace
         guard phrasePhonology?.segmentRules.isEmpty == false else { return trace }

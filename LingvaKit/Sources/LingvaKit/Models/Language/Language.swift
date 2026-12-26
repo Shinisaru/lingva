@@ -107,19 +107,23 @@ public struct Language: Codable, Equatable, Identifiable {
             }
         }
         if usesForms {
-            let records = try fields.decode([PhonologicalForm.ID: PhonologicalForm.Record].self, forKey: .phonologicalForms)
-            phonologicalForms = try records.reduce(into: [:]) { result, entry in
-                let (key, record) = entry
-                let form = try PhonologicalForm(
-                    record: record, phonology: localPhonology, requiresMoraTones: usesMoraTones, requiresPhoneExceptions: usesPhoneExceptions
-                )
-                if key != form.id {
-                    throw DecodingError.dataCorrupted(.init(
-                        codingPath: fields.codingPath + [CodingKeys.phonologicalForms, FieldName(stringValue: key), FieldName(stringValue: "id")],
-                        debugDescription: LanguageConfigurationError.formIDMismatch(key: key, id: form.id).message
-                    ))
+            do {
+                let records = try fields.decode([PhonologicalForm.ID: PhonologicalForm.Record].self, forKey: .phonologicalForms)
+                phonologicalForms = try records.reduce(into: [:]) { result, entry in
+                    let (key, record) = entry
+                    let form = try PhonologicalForm(
+                        record: record, phonology: localPhonology, requiresMoraTones: usesMoraTones, requiresPhoneExceptions: usesPhoneExceptions
+                    )
+                    if key != form.id {
+                        throw DecodingError.dataCorrupted(.init(
+                            codingPath: fields.codingPath + [CodingKeys.phonologicalForms, FieldName(stringValue: key), FieldName(stringValue: "id")],
+                            debugDescription: LanguageConfigurationError.formIDMismatch(key: key, id: form.id).message
+                        ))
+                    }
+                    result[key] = form
                 }
-                result[key] = form
+            } catch let error as DecodingError {
+                throw error.preservingLiteralKey(at: fields.codingPath.count + 1)
             }
         } else {
             if fields.contains(.phonologicalForms) {
@@ -204,8 +208,7 @@ public extension Language.UnknownPhraseError {
 
 extension Language {
     var minimumSchemaVersion: Int {
-        if !phonologicalPhrases.isEmpty { return 15 }
-        return max(phonologicalForms.values.map(\.minimumSchemaVersion).max() ?? 3, phonology.minimumSchemaVersion)
+        max(phonologicalPhrases.isEmpty ? 3 : 15, phonologicalForms.values.map(\.minimumSchemaVersion).max() ?? 3, phonology.minimumSchemaVersion)
     }
 }
 

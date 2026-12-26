@@ -32,6 +32,13 @@ struct FieldName: CodingKey {
     }
 }
 
+extension FieldName {
+    /// Structural fields and array indices only. Dictionary keys must retain their literal spelling.
+    static func indexedPath(_ fields: [String]) -> [Self] {
+        fields.map { field in Int(field).map(Self.init(intValue:)) ?? Self(stringValue: field) }
+    }
+}
+
 extension KeyedDecodingContainer {
     func decodeElements<Element>(
         forKey key: Key, using decode: @escaping (Decoder) throws -> Element

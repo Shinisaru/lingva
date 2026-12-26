@@ -36,6 +36,7 @@ public struct UnknownPhonemeInSequenceError: Equatable, LocalizedError {
 private struct SyllabificationChart {
     // At each starting offset store the possible end offsets that lead to a complete word.
     let coda: [ArraySlice<Int>]
+    let junctures: JunctureRestrictions?
     let nucleus: [ArraySlice<Int>]
     let onset: [ArraySlice<Int>]
 
@@ -55,6 +56,7 @@ private struct SyllabificationChart {
             })
         }
 
+        junctures = phonology.forbiddenJunctures.isEmpty ? nil : JunctureRestrictions(phonology: phonology, segments: segments)
         let codaSpans = spans(.coda)
         let nucleusSpans = spans(.nucleus)
         let onsetSpans = spans(.onset)
@@ -76,11 +78,31 @@ private struct SyllabificationChart {
     }
 
     /// An earlier legal split leaves more of the interval in the onset.
-    func hasLongerOnset(afterNucleusEndingAt left: Int, boundary: Int, beforeNucleusAt right: Int) -> Bool {
+    func hasLongerOnset(
+        afterNucleusEndingAt left: Int, boundary: Int, beforeNucleusAt right: Int, allows: (Int) -> Bool = { _ in true }
+    ) -> Bool {
         let firstSplit = coda[left].first { split in
-            split >= boundary || onset[split].contains(right)
+            split >= boundary || (onset[split].contains(right) && allows(split))
         }
         return firstSplit.map { $0 < boundary } ?? false
+    }
+}
+
+private struct JunctureRestrictions {
+    let phonology: Phonology
+    let segments: [Phoneme]
+
+    func allows(_ kind: ForbiddenJuncture.Kind, at offset: Int, initial: Bool, final: Bool) -> Bool {
+        !phonology.forbids(kind, left: segments[offset - 1], right: segments[offset], initial: initial, final: final)
+    }
+
+    /// With the two nuclei fixed, moving their boundary changes only these three contacts.
+    func allowsMedialSplit(coda: Int, boundary: Int, nucleus: Int, initial: Bool, final: Bool) -> Bool {
+        let hasCoda = coda < boundary
+        let hasOnset = boundary < nucleus
+        return (!hasCoda || allows(.nucleusCoda, at: coda, initial: initial, final: false))
+            && (!hasCoda || !hasOnset || allows(.codaOnset, at: boundary, initial: initial, final: final))
+            && (!hasOnset || allows(.onsetNucleus, at: nucleus, initial: false, final: final))
     }
 }
 
@@ -116,12 +138,33 @@ private struct ParseIterator: IteratorProtocol {
     private struct Frame {
         let constituent: Syllable.Constituent
         let start: Int
+        let suffix: Suffix?
         var ends: ArraySlice<Int>
+
+        init(constituent: Syllable.Constituent, start: Int, ends: ArraySlice<Int>, suffix: Suffix? = nil) {
+            self.constituent = constituent
+            self.start = start
+            self.suffix = suffix
+            self.ends = ends
+        }
+    }
+
+    private struct Suffix {
+        let resultCount: Int
+        let state: SuffixState
+    }
+
+    private struct SuffixState: Hashable {
+        let onset: Int
+        let previousCoda: Int
+        let previousIsInitial: Bool
     }
 
     private let chart: SyllabificationChart
     private let ids: [Phoneme.ID]
     private let preference: SyllabificationPreference
+    private var failedSuffixes: Set<SuffixState> = []
+    private var resultCount = 0
     private var stack: [Frame]
 
     init(chart: SyllabificationChart, ids: [Phoneme.ID], preference: SyllabificationPreference) {
@@ -134,11 +177,16 @@ private struct ParseIterator: IteratorProtocol {
     mutating func next() -> PhonologicalWord? {
         // Resume at the last unexplored boundary. Explicit frames bound stack use for long words.
         while var frame = stack.popLast() {
-            guard let end = frame.ends.popFirst() else { continue }
+            guard let end = frame.ends.popFirst() else {
+                if let suffix = frame.suffix, suffix.resultCount == resultCount {
+                    failedSuffixes.insert(suffix.state)
+                }
+                continue
+            }
             stack.append(frame)
             switch frame.constituent {
             case .onset:
-                if preference == .maximalOnset && stack.count > 1 {
+                if chart.junctures == nil && preference == .maximalOnset && stack.count > 1 {
                     let previousCoda = stack[stack.count - 2]
                     if chart.hasLongerOnset(afterNucleusEndingAt: previousCoda.start, boundary: frame.start, beforeNucleusAt: end) { continue }
                 }
@@ -146,11 +194,44 @@ private struct ParseIterator: IteratorProtocol {
             case .nucleus:
                 stack.append(Frame(constituent: .coda, start: end, ends: chart.coda[end]))
             case .coda:
-                if end == ids.count { return word }
-                stack.append(Frame(constituent: .onset, start: end, ends: chart.onset[end]))
+                // The right syllable's word-final status becomes known when its coda ends.
+                if let restrictions = chart.junctures, !allowsSyllable(endingAt: end, restrictions: restrictions) { continue }
+                if end == ids.count {
+                    resultCount += 1
+                    return word
+                }
+                // Future contacts and onset ranking depend on the preceding coda's
+                // span and word-initial status. A failed suffix can then be pruned
+                // for every earlier parse that reaches the same boundary.
+                let suffix = chart.junctures.map { _ in
+                    SuffixState(onset: end, previousCoda: frame.start, previousIsInitial: stack.count == 3)
+                }
+                if let suffix, failedSuffixes.contains(suffix) { continue }
+                stack.append(Frame(constituent: .onset, start: end, ends: chart.onset[end],
+                                   suffix: suffix.map { Suffix(resultCount: resultCount, state: $0) }))
             }
         }
         return nil
+    }
+
+    private func allowsSyllable(endingAt end: Int, restrictions: JunctureRestrictions) -> Bool {
+        let index = stack.count - 3
+        let start = stack[index].start
+        let nucleus = stack[index + 1].start
+        let coda = stack[index + 2].start
+        let final = end == ids.count
+        if final && coda < end && !restrictions.allows(.nucleusCoda, at: coda, initial: index == 0, final: true) { return false }
+        if index == 0 {
+            return start == nucleus || restrictions.allows(.onsetNucleus, at: nucleus, initial: true, final: final)
+        }
+
+        let previousCoda = stack[index - 1].start
+        func allows(_ boundary: Int) -> Bool {
+            restrictions.allowsMedialSplit(coda: previousCoda, boundary: boundary, nucleus: nucleus, initial: index == 3, final: final)
+        }
+        if !allows(start) { return false }
+        return preference == .unranked || !chart.hasLongerOnset(afterNucleusEndingAt: previousCoda, boundary: start,
+                                                                beforeNucleusAt: nucleus, allows: allows)
     }
 
     private var word: PhonologicalWord {

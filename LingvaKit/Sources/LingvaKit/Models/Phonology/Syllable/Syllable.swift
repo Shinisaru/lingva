@@ -12,6 +12,7 @@ public struct Syllable: Codable, Equatable {
 
     public enum ValidationError: LocalizedError, Equatable {
         case emptyNucleus
+        case noLicensedWordPosition
         case unknownPhoneme(id: Phoneme.ID, languageID: Language.ID)
     }
 
@@ -47,11 +48,11 @@ public struct Syllable: Codable, Equatable {
     /// Checks inventory membership and the complete patterns declared for each constituent.
     public func validate(in language: Language) throws {
         do {
-            try language.phonology.validate(phonologicalWord: [self])
+            try language.phonology.validate(fragment: self)
         } catch let error as PhonotacticError {
             switch error.reason {
             case let .unknownPhoneme(id): throw ValidationError.unknownPhoneme(id: id, languageID: language.id)
-            case .missingPhoneme, .unexpectedPhoneme: throw error
+            case .forbiddenJuncture, .missingPhoneme, .unexpectedPhoneme: throw error
             }
         }
     }
@@ -102,6 +103,7 @@ public extension Syllable.ValidationError {
     var errorDescription: String? {
         switch self {
         case .emptyNucleus: "a syllable nucleus must contain at least one phoneme"
+        case .noLicensedWordPosition: "this syllable has no licensed position in a complete phonological word"
         case let .unknownPhoneme(id, languageID): "unknown phoneme with id `\(id)` in language `\(languageID)`"
         }
     }

@@ -31,4 +31,4 @@ Version 11 allows a target’s allophonic rules to set or copy features. Both re
 
 ## Coverage and open work
 
-Consonants support simultaneous primary places and secondary articulations. Vowels support an ordered trajectory of qualities. A segment-level quantity of `unmarked` leaves length unspecified. The next scheduled batch covers nonlocal contexts and process interaction. Cross-constituent phonotactic restrictions remain an open modeling task.
+Consonants support simultaneous primary places and secondary articulations. Vowels support an ordered trajectory of qualities. A segment-level quantity of `unmarked` leaves length unspecified. The [implementation roadmap](phonology-roadmap.md) tracks later batches. Version 16 adds variety-specific restrictions at onset–nucleus, nucleus–coda and within-word coda–onset junctures. [Model and fixtures](swift-model-proposal.md#cross-constituent-phonotactics-in-version-16)

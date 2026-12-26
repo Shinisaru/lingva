@@ -28,7 +28,7 @@ public extension Phonology {
     }
 
     func weight(of syllable: Syllable) throws -> Syllable.Weight {
-        try validate(phonologicalWord: [syllable])
+        try validate(fragment: syllable)
         return try weight(ofValidated: syllable, at: 0)
     }
 }
