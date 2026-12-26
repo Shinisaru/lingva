@@ -2,6 +2,8 @@
 
 **Batch 10 review findings are closed. Batch 11 review fixes are verified.** [Batch 10 findings](phonology-v15-review.md) · [Batch 11 resolution](phonology-v16-review.md#resolution) · [Batch 11 scope](#11-add-cross-constituent-phonotactics)
 
+The proposed extensions are tracked on the [spoken phonology follow-up roadmap](phonology-follow-up-roadmap.md).
+
 The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tests. Given syllables with inventory IDs, the engine can already select phones using unordered individual and class rules, including local neighbours, stress, word edges and elsewhere phones. The checklist tracks the spoken phonology work for M1. Numbers indicate delivery preference. Prerequisites are stated where one batch consumes another's output. [Current model and fixtures](phonology-handoff.md) · [Project roadmap](roadmap.md)
 
 **Dependencies.** Batches 1, 2 and 5 can start from v5. Stress assignment in batch 3 can use supplied parses while batch 4 builds on batch 2. Batches 6–8 share the surface representation and occurrence identity decisions. Batch 9 can begin conflict diagnostics on the current rule engine. Its lexical exceptions need a form identity. Batch 10 brings the tone and process work together across word boundaries.
