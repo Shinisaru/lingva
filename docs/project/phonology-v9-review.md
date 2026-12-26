@@ -4,7 +4,7 @@ Reviewed the working tree against `9008454`, including the four untracked source
 
 ## P3 · Finding the second preferred parse can take quadratic time
 
-`hasLongerOnset` first finds the end of an array slice with `prefix(while:)`, then searches that slice for a legal split. Even when its first element qualifies, it has already walked the entire prefix. Iterating candidate boundaries repeats that walk on successively longer prefixes. [Phonology+Syllabification.swift, line 80](../../LingvaKit/Sources/LingvaKit/Models/Phonology/Phonology+Syllabification.swift#L80)
+`hasLongerOnset` first finds the end of an array slice with `prefix(while:)`, then searches that slice for a legal split. Even when its first element qualifies, it has already walked the entire prefix. Iterating candidate boundaries repeats that walk on successively longer prefixes. [Phonology+Syllabification.swift, line 80](../../LingvaKit/Models/Phonology/Phonotactics/Phonology+Syllabification.swift#L80)
 
 To reproduce, license only `[.id("a")]` as a nucleus, leave both margins unrestricted, and select `.maximalOnset`. Request the preferred analyses of `["a"] + Array(repeating: "k", count: n) + ["a"]`. There are exactly three preferred analyses for every positive `n`. In an optimized build, the second `next()` took approximately 0.23, 0.98, and 3.92 seconds at 32,000, 64,000, and 128,000 intervening segments. This is a long synthetic input. Its small, fixed result count isolates the cost of the boundary search.
 
