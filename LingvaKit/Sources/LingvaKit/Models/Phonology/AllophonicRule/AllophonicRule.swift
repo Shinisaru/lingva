@@ -135,6 +135,14 @@ public extension AllophonicRule.Condition {
 
 extension AllophonicRule.Condition {
     init(from decoder: Decoder, inventory: [Phoneme.ID: Phoneme]?, classes: [PhonemeClass.ID: PhonemeClass]?) throws {
+        try self.init(from: decoder) { condition, path in
+            if let reason = condition.invalidReference(in: inventory, classes: classes) {
+                throw DecodingError.dataCorrupted(.init(codingPath: path, debugDescription: reason))
+            }
+        }
+    }
+
+    init(from decoder: Decoder, onReference: (Self, [CodingKey]) throws -> Void) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
         let kind = try fields.decode(Kind.self, forKey: .kind)
         func requireOnly(_ payload: Set<CodingKeys>) throws {
@@ -174,24 +182,25 @@ extension AllophonicRule.Condition {
             try requireOnly([.stress])
             self = .stress(try fields.decode(AllophonicRule.StressLevel.self, forKey: .stress))
         }
-        if let inventory, let id = referencedPhonemeID, inventory[id] == nil {
+        if referencedPhonemeID != nil || referencedClassID != nil {
             let field: [CodingKey] = kind == .immediatelyAfterInSameOnset
                 ? [CodingKeys.phonemeID] : [CodingKeys.matches, FieldName(stringValue: "value")]
-            throw DecodingError.dataCorrupted(.init(
-                codingPath: decoder.codingPath + field,
-                debugDescription: "unknown neighbour phoneme with id `\(id)`"
-            ))
-        }
-        if let classes, let id = referencedClassID, classes[id] == nil {
-            throw DecodingError.dataCorrupted(.init(
-                codingPath: decoder.codingPath + [CodingKeys.matches, FieldName(stringValue: "value")],
-                debugDescription: "unknown neighbour phoneme class with id `\(id)`"
-            ))
+            try onReference(self, decoder.codingPath + field)
         }
     }
 }
 
 extension AllophonicRule.Condition {
+    func invalidReference(in inventory: [Phoneme.ID: Phoneme]?, classes: [PhonemeClass.ID: PhonemeClass]?) -> String? {
+        if let inventory, let id = referencedPhonemeID, inventory[id] == nil {
+            return "unknown neighbour phoneme with id `\(id)`"
+        }
+        if let classes, let id = referencedClassID, classes[id] == nil {
+            return "unknown neighbour phoneme class with id `\(id)`"
+        }
+        return nil
+    }
+
     var referencedClassID: PhonemeClass.ID? {
         switch self {
         case let .neighbour(_, matches: .memberOf(id)): id

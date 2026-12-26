@@ -1,6 +1,6 @@
 # Spoken phonology implementation roadmap
 
-**Batch 5 is implemented and awaiting review.** Inventory consonants can describe the relative timing of oral closure, nasal airflow and glottal constriction. Batch 6 covers the composition of changes during surface realization. [Batch 5 API and fixtures](swift-model-proposal.md#consonant-gesture-timing-in-version-10)
+**Batch 6 is implemented and all four review findings are resolved.** Fixed-phone rules and feature-changing targets use the existing realization entry points. The built-in renderer supports simple vowels and nasal stops, with variety-specific transcription exceptions. [Version 11 API and fixtures](swift-model-proposal.md#surface-feature-composition-in-version-11) · [Review resolution](phonology-v11-review.md#resolution)
 
 The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tests. Given syllables with inventory IDs, the engine can already select phones using unordered individual and class rules, including local neighbours, stress, word edges and elsewhere phones. The checklist tracks the spoken phonology work for M1. Numbers indicate delivery preference. Prerequisites are stated where one batch consumes another's output. [Current model and fixtures](phonology-handoff.md) · [Project roadmap](roadmap.md)
 
@@ -37,8 +37,8 @@ The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tes
 
 ### 6. Compose changes to surface features
 
-- [ ] Define a structured surface description and its relationship to the existing transcribed `Phone`. Specify the source of a target's initial features, how output transcription is obtained, and what happens if a required feature is unspecified.
-- [ ] Implement setting a feature and copying one from a selected neighbour. Specify how compatible changes combine and how incompatible writes are reported. Keep v5 fixed-phone rules and their overlap semantics available to existing configurations.
+- [x] Define a structured surface description and its relationship to the existing transcribed `Phone`. Specify the source of a target's initial features, how output transcription is obtained, and what happens if a required feature is unspecified.
+- [x] Implement setting a feature and copying one from a selected neighbour. Specify how compatible changes combine and how incompatible writes are reported. Keep v5 fixed-phone rules and their overlap semantics available to existing configurations.
 - **Acceptance.** In a synthetic profile, stress-conditioned lengthening and pre-nasal nasalization together produce [ãː]. Removing either trigger removes only its effect. A single place-copy process produces different nasal places before bilabial and velar stops and preserves unrelated target features.
 
 ### 7. Evaluate nonlocal contexts and process interaction

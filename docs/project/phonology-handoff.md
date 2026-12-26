@@ -27,6 +27,8 @@ Version 9 stores a variety’s syllabification preference. Use `syllabifications
 
 Version 10 adds exact inventory tests for the relative timing of oral closure, nasal airflow and glottal constriction. [Gesture timing contract](swift-model-proposal.md#consonant-gesture-timing-in-version-10)
 
+Version 11 allows a target’s allophonic rules to set or copy features. Both realization overloads combine the changes, then transcribe the resulting segment. [Surface feature composition](swift-model-proposal.md#surface-feature-composition-in-version-11)
+
 ## Coverage and open work
 
-Consonants support simultaneous primary places and secondary articulations. Vowels support an ordered trajectory of qualities. A segment-level quantity of `unmarked` leaves length unspecified. The next scheduled batch covers changes to surface features during realization. Cross-constituent phonotactic restrictions remain an open modeling task.
+Consonants support simultaneous primary places and secondary articulations. Vowels support an ordered trajectory of qualities. A segment-level quantity of `unmarked` leaves length unspecified. The next scheduled batch covers nonlocal contexts and process interaction. Cross-constituent phonotactic restrictions remain an open modeling task.
