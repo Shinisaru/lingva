@@ -370,10 +370,20 @@ extension Phonology {
     }
 
     var minimumSchemaVersion: Int {
+        let inventoryUsesTimingSchema = phonemes.values.contains { phoneme in
+            if phoneme.nasality == .unspecified || phoneme.phonation == .unspecified { return true }
+            switch phoneme.kind {
+            case let .consonant(consonant): return !consonant.gestureTiming.isEmpty
+            case .vowel: return false
+            }
+        }
+        if inventoryUsesTimingSchema
+            || phonemeClasses.values.contains(where: { $0.predicates.contains(where: \.requiresTimingSchema) })
+            || syllablePatterns.values.joined().joined().contains(where: \.requiresTimingSchema)
+            || containsRuleCondition(where: \.requiresTimingSchema) { return 10 }
         if syllabificationPreference != .unranked { return 9 }
         if moraicAnalysis != nil || primaryStressRule != nil || weightCriterion != nil { return 8 }
-        if phonemeRules.values.joined().contains(where: { $0.conditions.contains(where: \.testsExactStress) })
-            || classRules.values.joined().contains(where: { $0.conditions.contains(where: \.testsExactStress) }) { return 8 }
+        if containsRuleCondition(where: \.testsExactStress) { return 8 }
         if !syllablePatterns.isEmpty { return 7 }
         if !toneIDs.isEmpty { return 6 }
         if !phonemeClasses.isEmpty || phonemeRules.values.contains(where: { $0.contains(where: \.requiresClassSchema) }) { return 5 }
@@ -413,6 +423,11 @@ private extension Phonology {
         let extra = Set(table.keys).subtracting(members).sorted()
         if missing.isEmpty && extra.isEmpty { return nil }
         return .classOutputMismatch(classID: classID, missing: missing, extra: extra)
+    }
+
+    func containsRuleCondition(where predicate: (AllophonicRule.Condition) -> Bool) -> Bool {
+        phonemeRules.values.joined().contains { $0.conditions.contains(where: predicate) }
+            || classRules.values.joined().contains { $0.conditions.contains(where: predicate) }
     }
 
     func coversEveryContext(_ rules: [AllophonicRule], occurrences: [LicensedSyllableContexts.Occurrence]?) -> Bool {
@@ -690,6 +705,22 @@ private extension AllophonicRule.Condition {
         case .inStressedSyllable: stress != .unstressed
         case let .stress(level): stress == level
         default: true
+        }
+    }
+
+    var requiresTimingSchema: Bool {
+        switch self {
+        case let .neighbour(_, match): match.requiresTimingSchema
+        default: false
+        }
+    }
+}
+
+private extension Phoneme.Match {
+    var requiresTimingSchema: Bool {
+        switch self {
+        case let .feature(test): test.requiresTimingSchema
+        case .id, .memberOf: false
         }
     }
 }

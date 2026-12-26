@@ -293,6 +293,13 @@ final class PhonologyTests: XCTestCase {
             .init(id: "lateral", kind: .consonant(lateral), phonation: .modal, nasality: .oral, quantity: .unmarked)
         ]
         let outputs = ["plain": "p", "aspirated": "pʰ", "vowel": "ɑ", "lateral": "l"]
+        func stops(with aspiration: Consonant.Aspiration) -> Set<Phoneme.ID> {
+            let stopClass = PhonemeClass(id: "stops", predicates: [.consonant(.manner(.stop)), .consonant(.aspiration(aspiration))])
+            return Set(phonemes.filter(stopClass.contains).map(\.id))
+        }
+        XCTAssertEqual(stops(with: .unaspirated), ["plain"])
+        XCTAssertEqual(stops(with: .postaspirated), ["aspirated"])
+        XCTAssertTrue(stops(with: .unspecified).isEmpty)
         let phonology = try Phonology(
             allophonicRules: outputs.mapValues { try AllophonicRuleSet(rules: [.init(conditions: [], output: Phone($0))]) },
             phonemes: Dictionary(uniqueKeysWithValues: phonemes.map { ($0.id, $0) })

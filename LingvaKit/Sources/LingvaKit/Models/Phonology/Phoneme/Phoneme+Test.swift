@@ -7,13 +7,14 @@ public extension Phoneme.Test {
             try fields.decode(Value.self, forKey: .value)
         }
 
-        func position() throws -> Vowel.Test.QualityPosition {
-            try fields.decode(Vowel.Test.QualityPosition.self, forKey: .at)
+        func position<Position: Decodable>() throws -> Position {
+            try fields.decode(Position.self, forKey: .at)
         }
 
         switch kind {
         case .consonantAirstream: self = try .consonant(.airstream(value()))
         case .consonantAspiration: self = try .consonant(.aspiration(value()))
+        case .consonantGestureTiming: self = try .consonant(.gestureTiming(value(), position()))
         case .consonantManner: self = try .consonant(.manner(value()))
         case .consonantPrimaryPlace: self = try .consonant(.primaryPlace(value()))
         case .consonantSecondaryArticulation: self = try .consonant(.secondaryArticulation(value()))
@@ -28,6 +29,11 @@ public extension Phoneme.Test {
         case .vowelTongueRoot: self = try .vowel(.tongueRoot(value(), at: position()))
         }
 
+        if let key = timingSchemaKey, let version = decoder.userInfo[.languageConfigurationVersion] as? Int, version < 10 {
+            throw DecodingError.dataCorruptedError(
+                forKey: key, in: fields, debugDescription: "this feature test requires configuration schema version 10 or later"
+            )
+        }
         let payload = encodedFields
         if payload.value == nil && fields.contains(.value) {
             throw DecodingError.dataCorruptedError(forKey: .value, in: fields, debugDescription: "unexpected value for \(kind.rawValue)")
@@ -49,6 +55,7 @@ public extension Phoneme.Test {
         switch self {
         case let .consonant(.airstream(value)): phoneme.kind.consonantDescription?.airstream == value
         case let .consonant(.aspiration(value)): phoneme.kind.consonantDescription?.aspiration == value
+        case let .consonant(.gestureTiming(gesture, timing)): phoneme.kind.consonantDescription?.gestureTiming[gesture] == timing
         case let .consonant(.manner(value)): phoneme.kind.consonantDescription?.manner == value
         case let .consonant(.primaryPlace(value)): phoneme.kind.consonantDescription?.primaryPlaces.contains(value) == true
         case let .consonant(.secondaryArticulation(value)): phoneme.kind.consonantDescription?.secondaryArticulations.contains(value) == true
@@ -66,9 +73,11 @@ public extension Phoneme.Test {
 }
 
 extension Phoneme.Test {
+    var requiresTimingSchema: Bool { timingSchemaKey != nil }
+
     var sortKey: (String, String, String) {
         let payload = encodedFields
-        return (payload.kind.rawValue, payload.value ?? "", payload.position?.rawValue ?? "")
+        return (payload.kind.rawValue, payload.value ?? "", payload.position ?? "")
     }
 }
 
@@ -78,14 +87,15 @@ private extension Phoneme.Test {
     }
 
     enum Kind: String, Codable {
-        case consonantAirstream, consonantAspiration, consonantManner, consonantPrimaryPlace, consonantSecondaryArticulation
+        case consonantAirstream, consonantAspiration, consonantGestureTiming, consonantManner, consonantPrimaryPlace, consonantSecondaryArticulation
         case isConsonant, isVowel, nasality, phonation, quantity, vowelBackness, vowelHeight, vowelRounding, vowelTongueRoot
     }
 
-    var encodedFields: (kind: Kind, value: String?, position: Vowel.Test.QualityPosition?) {
+    var encodedFields: (kind: Kind, value: String?, position: String?) {
         switch self {
         case let .consonant(.airstream(value)): (.consonantAirstream, value.rawValue, nil)
         case let .consonant(.aspiration(value)): (.consonantAspiration, value.rawValue, nil)
+        case let .consonant(.gestureTiming(gesture, timing)): (.consonantGestureTiming, gesture.rawValue, timing.rawValue)
         case let .consonant(.manner(value)): (.consonantManner, value.rawValue, nil)
         case let .consonant(.primaryPlace(value)): (.consonantPrimaryPlace, value.rawValue, nil)
         case let .consonant(.secondaryArticulation(value)): (.consonantSecondaryArticulation, value.rawValue, nil)
@@ -94,10 +104,18 @@ private extension Phoneme.Test {
         case let .nasality(value): (.nasality, value.rawValue, nil)
         case let .phonation(value): (.phonation, value.rawValue, nil)
         case let .quantity(value): (.quantity, value.rawValue, nil)
-        case let .vowel(.backness(value, at: position)): (.vowelBackness, value.rawValue, position)
-        case let .vowel(.height(value, at: position)): (.vowelHeight, value.rawValue, position)
-        case let .vowel(.rounding(value, at: position)): (.vowelRounding, value.rawValue, position)
-        case let .vowel(.tongueRoot(value, at: position)): (.vowelTongueRoot, value.rawValue, position)
+        case let .vowel(.backness(value, at: position)): (.vowelBackness, value.rawValue, position.rawValue)
+        case let .vowel(.height(value, at: position)): (.vowelHeight, value.rawValue, position.rawValue)
+        case let .vowel(.rounding(value, at: position)): (.vowelRounding, value.rawValue, position.rawValue)
+        case let .vowel(.tongueRoot(value, at: position)): (.vowelTongueRoot, value.rawValue, position.rawValue)
+        }
+    }
+
+    var timingSchemaKey: CodingKeys? {
+        switch self {
+        case .consonant(.gestureTiming): .kind
+        case .nasality(.unspecified), .phonation(.unspecified): .value
+        default: nil
         }
     }
 }

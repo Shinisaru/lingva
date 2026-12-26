@@ -9,6 +9,11 @@ public struct Consonant: Codable, Equatable, Sendable {
         case unaspirated, preaspirated, postaspirated, preAndPostaspirated
     }
 
+    /// An articulatory event whose timing can be specified within this segment.
+    public enum Gesture: String, Codable, CodingKey, Hashable, Sendable {
+        case glottalConstriction, nasalAirflow, oralClosure
+    }
+
     public enum MannerOfArticulation: String, Codable, Sendable {
         /// Full closure. A nasal stop also has nasal airflow on the enclosing phoneme.
         case stop
@@ -28,13 +33,21 @@ public struct Consonant: Codable, Equatable, Sendable {
     public enum Test: Codable, Hashable, Sendable {
         case airstream(AirstreamMechanism)
         case aspiration(Aspiration)
+        case gestureTiming(Gesture, Timing)
         case manner(MannerOfArticulation)
         case primaryPlace(PlaceOfArticulation)
         case secondaryArticulation(SecondaryArticulation)
     }
 
+    /// Initial and final describe intervals confined to the respective edge of the segment.
+    public enum Timing: String, Codable, Sendable {
+        case initial, final, throughout
+    }
+
     public let airstream: AirstreamMechanism
     public let aspiration: Aspiration
+    /// Each entry is an independent timing assertion. Omitted gestures have unknown timing.
+    public let gestureTiming: [Gesture: Timing]
     public let manner: MannerOfArticulation
     /// Places at which the primary constrictions occur simultaneously.
     public let primaryPlaces: Set<PlaceOfArticulation>
@@ -48,11 +61,27 @@ public struct Consonant: Codable, Equatable, Sendable {
         airstream: AirstreamMechanism,
         aspiration: Aspiration
     ) {
+        self.init(
+            manner: manner, primaryPlace: primaryPlace, additionalPrimaryPlaces: additionalPrimaryPlaces,
+            secondaryArticulations: secondaryArticulations, airstream: airstream, aspiration: aspiration, gestureTiming: [:]
+        )
+    }
+
+    public init(
+        manner: MannerOfArticulation,
+        primaryPlace: PlaceOfArticulation,
+        additionalPrimaryPlaces: Set<PlaceOfArticulation> = [],
+        secondaryArticulations: Set<SecondaryArticulation> = [],
+        airstream: AirstreamMechanism,
+        aspiration: Aspiration,
+        gestureTiming: [Gesture: Timing]
+    ) {
         self.manner = manner
         self.primaryPlaces = additionalPrimaryPlaces.union([primaryPlace])
         self.secondaryArticulations = secondaryArticulations
         self.airstream = airstream
         self.aspiration = aspiration
+        self.gestureTiming = gestureTiming
     }
 
     public init(from decoder: Decoder) throws {
@@ -72,6 +101,24 @@ public struct Consonant: Codable, Equatable, Sendable {
                 forKey: .aspiration, in: fields, debugDescription: "unspecified aspiration requires configuration schema version 4 or later"
             )
         }
+        if fields.contains(.gestureTiming) {
+            if let version = decoder.userInfo[.languageConfigurationVersion] as? Int, version < 10 {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .gestureTiming, in: fields, debugDescription: "gestureTiming requires configuration schema version 10 or later"
+                )
+            }
+            let gestures = try fields.superDecoder(forKey: .gestureTiming).strictContainer(keyedBy: Gesture.self)
+            if gestures.allKeys.isEmpty {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .gestureTiming, in: fields, debugDescription: "gestureTiming must contain at least one gesture"
+                )
+            }
+            gestureTiming = try gestures.allKeys.reduce(into: [:]) { timing, gesture in
+                timing[gesture] = try gestures.decode(Timing.self, forKey: gesture)
+            }
+        } else {
+            gestureTiming = [:]
+        }
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -81,11 +128,17 @@ public struct Consonant: Codable, Equatable, Sendable {
         try fields.encode(secondaryArticulations.sorted { $0.rawValue < $1.rawValue }, forKey: .secondaryArticulations)
         try fields.encode(airstream, forKey: .airstream)
         try fields.encode(aspiration, forKey: .aspiration)
+        if !gestureTiming.isEmpty {
+            var gestures = fields.nestedContainer(keyedBy: Gesture.self, forKey: .gestureTiming)
+            try gestureTiming.forEach { gesture, timing in
+                try gestures.encode(timing, forKey: gesture)
+            }
+        }
     }
 }
 
 private extension Consonant {
     enum CodingKeys: String, CodingKey {
-        case manner, primaryPlaces, secondaryArticulations, airstream, aspiration
+        case airstream, aspiration, gestureTiming, manner, primaryPlaces, secondaryArticulations
     }
 }

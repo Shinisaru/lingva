@@ -1,6 +1,6 @@
 # Spoken phonology implementation roadmap
 
-**Batch 4 is implemented and verified.** Syllabification now enumerates legal analyses from inventory IDs and can apply a variety’s medial onset preference. Batch 5 covers timing within complex segments. [Batch 4 API and fixtures](swift-model-proposal.md#syllabification-and-preference-in-version-9)
+**Batch 5 is implemented and awaiting review.** Inventory consonants can describe the relative timing of oral closure, nasal airflow and glottal constriction. Batch 6 covers the composition of changes during surface realization. [Batch 5 API and fixtures](swift-model-proposal.md#consonant-gesture-timing-in-version-10)
 
 The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tests. Given syllables with inventory IDs, the engine can already select phones using unordered individual and class rules, including local neighbours, stress, word edges and elsewhere phones. The checklist tracks the spoken phonology work for M1. Numbers indicate delivery preference. Prerequisites are stated where one batch consumes another's output. [Current model and fixtures](phonology-handoff.md) · [Project roadmap](roadmap.md)
 
@@ -31,8 +31,8 @@ The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tes
 
 ### 5. Represent timing within complex segments
 
-- [ ] Describe the timing of nasal airflow, oral closure and laryngeal gestures within one inventory segment. Preserve simultaneous primary places and the existing ordered vowel qualities. Define feature tests for the timed distinctions the fixtures require.
-- [ ] Review which inventory features need an explicit unspecified value. Specify how those values participate in class tests, starting from the existing English and Hindi aspiration fixtures.
+- [x] Describe the timing of nasal airflow, oral closure and laryngeal gestures within one inventory segment. Preserve simultaneous primary places and the existing ordered vowel qualities. Define feature tests for the timed distinctions the fixtures require.
+- [x] Review which inventory features need an explicit unspecified value. Specify how those values participate in class tests, starting from the existing English and Hindi aspiration fixtures.
 - **Acceptance.** In a synthetic comparison, a single prenasalized stop /ⁿd/ and a two-phoneme sequence /nd/ retain different occurrence counts after loading. A timed feature test distinguishes early nasal airflow from a fully nasal stop. A second fixture distinguishes glottalization timing while retaining oral place and manner.
 
 ### 6. Compose changes to surface features

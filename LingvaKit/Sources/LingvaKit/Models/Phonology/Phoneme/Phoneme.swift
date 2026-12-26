@@ -15,10 +15,14 @@ public struct Phoneme: Codable, Hashable, Identifiable, Sendable {
 
     public enum Nasality: String, Codable, Sendable {
         case oral, nasal
+        /// The inventory leaves the segment's overall nasality unspecified.
+        case unspecified
     }
 
     public enum Phonation: String, Codable, Sendable {
         case voiceless, modal, breathy, creaky
+        /// The inventory leaves the segment's overall phonation unspecified.
+        case unspecified
     }
 
     public enum SegmentalQuantity: String, Codable, Sendable {
@@ -44,8 +48,8 @@ public struct Phoneme: Codable, Hashable, Identifiable, Sendable {
 
     public let id: String
     public let kind: Kind
-    public let phonation: Phonation
     public let nasality: Nasality
+    public let phonation: Phonation
     public let quantity: SegmentalQuantity
 
     public init(id: String, kind: Kind, phonation: Phonation, nasality: Nasality, quantity: SegmentalQuantity) {
@@ -65,6 +69,18 @@ public struct Phoneme: Codable, Hashable, Identifiable, Sendable {
             nasality: try fields.decode(Nasality.self, forKey: .nasality),
             quantity: try fields.decode(SegmentalQuantity.self, forKey: .quantity)
         )
+        if let version = decoder.userInfo[.languageConfigurationVersion] as? Int, version < 10 {
+            if nasality == .unspecified {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .nasality, in: fields, debugDescription: "unspecified nasality requires configuration schema version 10 or later"
+                )
+            }
+            if phonation == .unspecified {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .phonation, in: fields, debugDescription: "unspecified phonation requires configuration schema version 10 or later"
+                )
+            }
+        }
     }
 
     public static func == (lhs: Phoneme, rhs: Phoneme) -> Bool {
