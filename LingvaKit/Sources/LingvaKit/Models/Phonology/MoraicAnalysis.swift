@@ -42,6 +42,21 @@ public struct MoraicAnalysis: Codable, Equatable {
         try fields.encode(nucleusMoras, forKey: .nucleusMoras)
     }
 
+    /// Counts a single occurrence, addressed in nucleus-then-coda order.
+    func contribution(
+        in syllable: Syllable, at syllableIndex: Int, rimeOffset: Int
+    ) throws(ProsodyError) -> (constituent: Syllable.Constituent, position: Int, count: Int) {
+        if rimeOffset < syllable.nucleus.count {
+            let id = syllable.nucleus[rimeOffset]
+            guard let count = nucleusMoras[id] else {
+                throw .missingMoraCount(phonemeID: id, syllableIndex: syllableIndex, position: rimeOffset)
+            }
+            return (.nucleus, rimeOffset, count.rawValue)
+        }
+        let position = rimeOffset - syllable.nucleus.count
+        return (.coda, position, moraicCodas.contains(syllable.coda[position]) ? 1 : 0)
+    }
+
     func validate(in inventory: [Phoneme.ID: Phoneme]) throws {
         if let id = moraicCodas.union(nucleusMoras.keys).sorted().first(where: { inventory[$0] == nil }) {
             throw ProsodyError.unknownMoraicPhoneme(id: id)

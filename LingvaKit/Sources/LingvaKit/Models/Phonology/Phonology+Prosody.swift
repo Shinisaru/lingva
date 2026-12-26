@@ -38,18 +38,12 @@ extension Phonology {
     func moras(in syllable: Syllable, at syllableIndex: Int) throws -> [Mora] {
         guard let analysis = moraicAnalysis else { throw ProsodyError.missingMoraicAnalysis }
         var result: [Mora] = []
-        func append(_ constituent: Syllable.Constituent, at position: Int) {
-            let address = MoraAddress(syllableIndex: syllableIndex, moraIndex: result.count)
-            result.append(Mora(address: address, constituent: constituent, position: position))
-        }
-        try syllable.nucleus.enumerated().forEach { position, id in
-            guard let count = analysis.nucleusMoras[id] else {
-                throw ProsodyError.missingMoraCount(phonemeID: id, syllableIndex: syllableIndex, position: position)
+        try (0..<(syllable.nucleus.count + syllable.coda.count)).forEach { offset in
+            let bearer = try analysis.contribution(in: syllable, at: syllableIndex, rimeOffset: offset)
+            (0..<bearer.count).forEach { _ in
+                let address = MoraAddress(syllableIndex: syllableIndex, moraIndex: result.count)
+                result.append(Mora(address: address, constituent: bearer.constituent, position: bearer.position))
             }
-            (0..<count.rawValue).forEach { _ in append(.nucleus, at: position) }
-        }
-        syllable.coda.enumerated().forEach { position, id in
-            if analysis.moraicCodas.contains(id) { append(.coda, at: position) }
         }
         return result
     }

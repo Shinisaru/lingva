@@ -403,6 +403,49 @@ Rules without a stage assignment run together in the initial underlying pass. Ex
 | Synthetic feeding | Stage 1 nasalizes a stressed donor. Stage 2 copies its nasality across /t/. Reading the preceding stage yields [ã] on the target. Reading the underlying form yields [a] on the target and retains the donor’s stage 1 nasalization. Moving both rules into one stage also prevents feeding. |
 | Paraguayan Guaraní *kytĩ* ‘cut’ | Check the earlier vowel’s regressive nasalization across /t/ from the stressed nasal vowel. In this analysis unstressed vowel nasality is underlyingly unspecified. An explicit transcription can render [ɨ̃] outside the built-in table. The synthetic blocker belongs to a different profile. Reserve the ‘hit’ example with transparent /p/ for independent review. [Russell, examples 9a–b](https://www.cambridge.org/core/journals/phonology/article/corpusbased-study-of-variation-in-and-extension-of-two-paraguayan-guarani-nasalisation-patterns/383155A8CDAD934993D2BF80B41E69A6) |
 
+## Sequence correspondence in version 13
+
+A variety can declare `Phonology.sequenceRules` for word-level insertion, deletion, coalescence, splitting and reordering. Segmental correspondence relates **occurrences**. The first and third /a/ in a word have separate input indices. A transcribed output can list both as sources, and a single input can contribute to multiple outputs.
+
+```swift
+let finalMP = try SequenceRule(
+    id: "final-mp", pattern: [.id("m"), .id("p")], atEnd: true,
+    output: [.init(material: .input(0), placement: .input(0), moras: .inherit(0))]
+)
+let trace = try phonology.trace(form: form)
+let outputsOfFinalP = trace.alignment.inputOutputs[3]
+```
+
+**Application.** Rules match nonempty contiguous patterns against inventory occurrences in the complete input word. Optional word-edge anchors restrict where a match may begin or end. Matches use the same original input across all rules. Each disjoint span is rewritten once. Overlapping matches report a conflict. An unmatched occurrence keeps its ordinary allophonic realization. Reusing an input carries the result of its fixed-phone rules or feature stages. An explicit phone supplies the output transcription directly. Earlier feature changes are traced in input coordinates, including writes on superseded occurrences. Only retained input material needs an input phone transcription. Sequence outputs never feed back into feature stages or other sequence rules in this batch.
+
+**Output and trace.** Every output chooses its material, its place in the surface syllables, and its mora correspondence. Source offsets in a rule are relative to its matched span. Copying an input retains its occurrence identity. An explicit phone supplies a list of zero or more sources. An empty replacement deletes its matched inputs. An output can take an existing slot, select a constituent in an existing syllable, or join a locally named new syllable. Output order determines surface order. A surviving syllable must have a nucleus and contiguous, ordered constituents. The complete word may have no output after deletion. An input without realization rules still has an aligned `.unmapped` output when it is retained.
+
+`realize(phonologicalWord:)` returns the surface syllables. `trace(phonologicalWord:)` also reports bidirectional links, applied rule spans and the source syllable of each surface syllable. Feature-change target and donor indices still address the input word. A sequence application identifies its range in both words. Both ranges use zero-based segment offsets and exclude their upper bounds. An isolated syllable is insufficient for a variety with sequence rules.
+
+**Prosody.** A sequence-aware word trace exposes surface stress and mora links. Passing an authored form to `trace(form:)` also projects its lexical tones. A surviving syllable carries its original stress and syllable tone. A new syllable starts unannotated. Segment ancestry alone cannot tell whether a mora survived fusion or splitting. A rule can inherit a source segment’s moras or explicitly list an ordered mixture of new and source moras. A source mora reference identifies its segment and ordinal on that segment. An annotation with no unique destination remains available under its original address. When a moved mora would acquire a tone inside an already tone-annotated surface syllable, the syllable keeps its annotation and the mora tone remains unresolved. Reordering can move a tone-bearing mora independently of syllable stress. The input form retains its lexical analysis.
+
+Phone-only realization checks explicit source-mora references on applied outputs. A missing count on an unrelated retained segment does not prevent returning its phone. A trace also resolves inherited mora links and can require that count. For a form with lexical tone, the known prefix of a syllable establishes each source mora up to the first missing count. In /ai/, if /a/ has one mora and final /i/ is deleted, H on source mora 0 follows /a/ to surface mora 0 even when /i/ has no declared count.
+
+The authoring diagnostic `unreachableSequenceSlot(ruleID:index:)` identifies a pattern slot that no underlying inventory member can fill. Its index is zero-based. The rule remains available for a later inventory change.
+
+**Configuration.** Schema 13 adds a required `sequenceRules` array to each phonology. Earlier configurations keep their existing minimum writable version. The Central Catalan fixture uses word-final /mp/ in *camp* ‘field’ and medial /mp/ in *campet*. The final /p/ in *camp* has no output, while /m/ remains in its coda. The separate final /nt/ reduction in *punt* ‘point’ is reserved for independent review. This fixture covers the cited cluster and variety. [Mascaró, §6, examples 25–26](https://pure.mpg.de/rest/items/item_401169_4/component/file_401168/content#page=77)
+
+For the *camp* rule, the JSON offsets below refer to the two positions of the matched /mp/. Offset 0 keeps /m/ and its slot. Offset 1 has no output.
+
+```json
+{
+  "id": "final-mp",
+  "atStart": false,
+  "atEnd": true,
+  "pattern": [{"kind": "id", "value": "m"}, {"kind": "id", "value": "p"}],
+  "output": [{
+    "material": {"kind": "input", "segment": 0},
+    "placement": {"kind": "input", "segment": 0},
+    "moras": {"kind": "inherit", "segment": 0}
+  }]
+}
+```
+
 ## Earlier sketch for later review
 
 These snippets were exploratory. In particular, the shared `LinguisticUnit` collection and the identifiers proposed below are open for review and are not part of the implemented root.
