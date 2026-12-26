@@ -65,7 +65,7 @@ For an inventory with ID `42` representing /p/, the following `allophonicRules` 
 }
 ```
 
-Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving selects the highest schema required by any language in the file. A maximal-onset syllabification preference uses version 9. Prosodic profiles, exact stress conditions and mora tone associations use version 8. Syllable patterns require version 7, syllable-level lexical tones or embedded forms require version 6, named phoneme classes or new feature tests require version 5, and unspecified aspiration requires version 4. Other configurations save as version 3.
+Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving selects the highest schema required by any language in the file. Consonant gesture timing, explicitly unspecified nasality or phonation, and predicates testing these additions use version 10. A maximal-onset syllabification preference uses version 9. Prosodic profiles, exact stress conditions and mora tone associations use version 8. Syllable patterns require version 7, syllable-level lexical tones or embedded forms require version 6, named phoneme classes or new feature tests require version 5, and unspecified aspiration requires version 4. Other configurations save as version 3.
 
 Language IDs must be unique within a configuration. When a later entry repeats an earlier ID, the error points to the later entry’s `id`. Distinct varieties may share local phoneme and form IDs. The file loader checks for repeated JSON keys before migration in every supported version. A duplicate phoneme error identifies the owning variety and the inventory key, or the later record’s `id` in a v1 array.
 
@@ -266,6 +266,28 @@ The English teaching fixture treats /eɪ/ as one diphthong phoneme. It licenses 
 The maximal-onset operation compares divisions with the same nucleus spans in the original sequence. In each gap it favors the longest onset that leaves a licensed preceding coda. Different choices of nucleus remain available, including different occurrences of the same inventory ID. Both operations enumerate results on demand in a repeatable order. Open patterns can license exponentially many analyses. Use `prefix(_:)` to inspect a bounded sample.
 
 **Configuration.** The new field in a v9 phonology is `"syllabificationPreference": "maximalOnset"` or `"unranked"`. Every variety in a v9 collection must supply it. Versions 1–8 load with `.unranked`. Saving uses v9 when at least one variety selects `.maximalOnset`; the exhaustive operation is available to every profile, including earlier files. Generated parses stay transient until the caller selects one for an authored form.
+
+## Consonant gesture timing in version 10
+
+A consonant can specify when oral closure, nasal airflow and glottal constriction occur within one segment. Each gesture has at most one interval. `.initial` and `.final` describe intervals confined to the respective edge. `.throughout` spans the segment. Two gestures can overlap. The analysis assigns no duration in milliseconds or fraction of the segment.
+
+```swift
+let stop = Consonant(
+    manner: .stop, primaryPlace: .alveolar, airstream: .pulmonicEgressive,
+    aspiration: .unspecified, gestureTiming: [.nasalAirflow: .initial, .oralClosure: .throughout]
+)
+let earlyNasal = Phoneme.Test.consonant(.gestureTiming(.nasalAirflow, .initial))
+```
+
+The consonant payload stores this description as `"gestureTiming": {"nasalAirflow":"initial","oralClosure":"throughout"}`. The predicate encodes as `{"kind":"consonantGestureTiming","value":"nasalAirflow","at":"initial"}`. It selects only consonants with that exact assertion. A nasal stop with airflow throughout and a consonant with no nasal timing annotation both fail the predicate. The same predicate works in phoneme classes, rule neighbour conditions and syllable-pattern slots.
+
+**Segmentation.** Riehl gives Fijian [vuⁿdi] ‘banana’ with one medial prenasalized stop. The inventory assigns one ID to that stop. In a separate synthetic comparison, a form with onset IDs for /n/ and /d/ has two positions. A timing entry supplies no additional position for stress, tone, syllabification or neighbour selection. The initial interval in the Swift example is a qualitative fixture choice. [Riehl, example 1.2](https://conf.ling.cornell.edu/pdfs/Riehl-2008.pdf#page=25)
+
+**Glottal timing.** Bird and colleagues document preglottalized resonants in Nuu-chah-nulth and postglottalized resonants in Nɬeʔkepmxcin. A synthetic pair holds oral place and manner fixed and moves glottal constriction from the initial to the final interval. The study also reports position-dependent timing in St’át’imcets. That case is reserved for review of the boundary between a fixed inventory description and a context-conditioned realization. Repeated gestures and medial-only intervals fall outside the three supported timings. [Bird et al., *Oral–laryngeal timing in glottalised resonants*](https://www.sciencedirect.com/science/article/pii/S009544700700037X)
+
+**Underspecification.** The required `nasality` and `phonation` fields accept `"unspecified"` when the analysis supplies no overall category. An author can then specify a local interval independently. A scalar predicate such as `.nasality(.unspecified)` tests the authored category exactly. Existing English unspecified aspiration, Hindi specified aspiration and unmarked quantity retain their exact matches. Omitted gestures provide no timing evidence, including on an inventory member classified as nasal. Simultaneous primary places and ordered vowel qualities retain their existing representations.
+
+**Persistence and Swift clients.** Omit `gestureTiming` when no intervals are known. A supplied object must have at least one entry with a recognized gesture and timing. Loading reports the source field for unknown, null or repeated entries. Saving selects v10 when any language authors a timing or uses a new scalar value, including in predicates alone. Files with earlier headers reject the new fields and values. The previous consonant initializer supplies an empty timing dictionary. Clients with exhaustive switches over `Consonant.Test`, `Phoneme.Nasality` or `Phoneme.Phonation` need to handle the added cases.
 
 ## Earlier sketch for later review
 

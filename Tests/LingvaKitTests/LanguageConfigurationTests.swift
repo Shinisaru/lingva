@@ -128,7 +128,7 @@ final class LanguageConfigurationTests: XCTestCase {
     func testDuplicateLanguageIDsAreRejectedInEverySupportedSchema() throws {
         let phoneme = try JSONSerialization.jsonObject(with: JSONEncoder().encode(PhonemeFixture.consonant(id: "p")))
         try withConfigurationURL { url in
-            try (1...9).forEach { version in
+            try (1...10).forEach { version in
                 let entries = ["North", "South"].map { name in
                     var entry: [String: Any] = ["id": "x", "name": name]
                     var phonology: [String: Any] = ["phonemes": ["p": phoneme]]
@@ -422,6 +422,61 @@ final class LanguageConfigurationTests: XCTestCase {
                 XCTAssertEqual($0 as? LanguageConfigurationError, .invalidField(
                     languageID: "two", path: ["data", "1", "phonemes", "1", "id"], reason: "duplicate phoneme with id `p`"
                 ))
+            }
+        }
+    }
+
+    func testVersionTenIsSelectedByEachAuthoredUseOfANewPredicate() throws {
+        let inventory = ["v": PhonemeFixture.vowel(id: "v")]
+        let earlyAirflow = Phoneme.Test.consonant(.gestureTiming(.nasalAirflow, .initial))
+        let emptyTarget = PhonemeClass(id: "C", predicates: [.isConsonant])
+        let selector = AllophonicRule.Neighbour(direction: .next, domain: .sameSyllable)
+        let neighbour = AllophonicRule.Condition.neighbour(selector, matches: .feature(earlyAirflow))
+        let legacy = Language(id: "legacy", name: "Legacy", phonology: try Phonology(phonemes: inventory))
+        let profiles = try [
+            Phonology(phonemeClasses: ["early": .init(id: "early", predicates: [earlyAirflow])], phonemes: inventory),
+            Phonology(phonemeRules: ["v": [.init(conditions: [neighbour], output: Phone("a"))]], phonemes: inventory),
+            // This rule has no effective target, but still persists its condition.
+            Phonology(classRules: ["C": [.init(conditions: [neighbour], output: .fixed(Phone("a")))]],
+                      phonemeClasses: ["C": emptyTarget], phonemes: inventory),
+            Phonology(phonemes: inventory, syllablePatterns: [.onset: [[.feature(earlyAirflow)]]]),
+            Phonology(phonemeClasses: ["N": .init(id: "N", predicates: [.nasality(.unspecified)])], phonemes: inventory),
+            Phonology(phonemeClasses: ["P": .init(id: "P", predicates: [.phonation(.unspecified)])], phonemes: inventory)
+        ]
+        try withConfigurationURL { url in
+            try profiles.forEach { profile in
+                let language = Language(id: "timing", name: "Timing", phonology: profile)
+                let configuration = try LanguageConfiguration(languages: [legacy, language])
+                try configuration.save(to: url)
+                let data = try Data(contentsOf: url)
+                let file = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+                XCTAssertEqual(file["schemaVersion"] as? Int, 10)
+                let reopened = try LanguageConfiguration.load(from: url)
+                XCTAssertEqual(reopened.entries, configuration.entries)
+                try reopened.save(to: url)
+                XCTAssertEqual(try Data(contentsOf: url), data)
+            }
+        }
+    }
+
+    func testVersionTenIsSelectedByEachNewInventoryValueAlone() throws {
+        let stop = Consonant(
+            manner: .stop, primaryPlace: .bilabial, additionalPrimaryPlaces: [.velar],
+            airstream: .pulmonicEgressive, aspiration: .unaspirated, gestureTiming: [.oralClosure: .throughout]
+        )
+        let vowel = PhonemeFixture.vowel(id: "x").kind
+        let variants = [
+            Phoneme(id: "x", kind: .consonant(stop), phonation: .modal, nasality: .oral, quantity: .unmarked),
+            Phoneme(id: "x", kind: vowel, phonation: .unspecified, nasality: .oral, quantity: .long),
+            Phoneme(id: "x", kind: vowel, phonation: .modal, nasality: .unspecified, quantity: .long)
+        ]
+        try withConfigurationURL { url in
+            try variants.forEach { variant in
+                let language = Language(id: "test", name: "Test", phonology: try Phonology(phonemes: [variant.id: variant]))
+                try language.save(to: url)
+                let file = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+                XCTAssertEqual(file["schemaVersion"] as? Int, 10)
+                XCTAssertEqual(try Language.load(from: url), language)
             }
         }
     }
