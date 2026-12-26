@@ -21,12 +21,14 @@ public struct SyllableRealization: Equatable {
 }
 
 public enum PhoneRealization: Equatable {
-    /// Two or more distinct phones are licensed in every completion of the supplied context.
-    /// Intentional variation and conflicting authored rules can both produce this result.
+    /// Matching declarations conflict. Fixed-phone rules retain the phones guaranteed across completions.
     case ambiguous([Phone])
     case realized(Phone)
     case undetermined
     case unmapped
+    /// Matching declarations explicitly license the same unordered alternatives in every compatible context.
+    /// The array is sorted by phone ID for reproducibility.
+    case variants([Phone])
 }
 
 public extension SyllableRealization.ValidationError {

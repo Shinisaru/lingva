@@ -1,6 +1,14 @@
 import Foundation
 
 public struct Language: Codable, Equatable, Identifiable {
+    public struct UnknownFormError: LocalizedError, Equatable {
+        public let formID: PhonologicalForm.ID
+
+        public init(formID: PhonologicalForm.ID) {
+            self.formID = formID
+        }
+    }
+
     private enum CodingKeys: String, CodingKey {
         case id, name, phonologicalForms, phonology, relations
     }
@@ -53,7 +61,9 @@ public struct Language: Codable, Equatable, Identifiable {
         let version = decoder.userInfo[.languageConfigurationVersion] as? Int
         let usesForms: Bool
         let usesMoraTones: Bool
+        let usesPhoneExceptions: Bool
         if let version {
+            usesPhoneExceptions = version >= 14
             usesForms = version >= 6
             usesMoraTones = version >= 8
         } else {
@@ -61,6 +71,7 @@ public struct Language: Codable, Equatable, Identifiable {
             let inventory = try fields.nestedContainer(keyedBy: FieldName.self, forKey: .phonology)
             let toneKey = FieldName(stringValue: "toneIDs")
             usesForms = inventory.contains(toneKey)
+            usesPhoneExceptions = inventory.contains(FieldName(stringValue: "variationRules"))
             usesMoraTones = inventory.contains(FieldName(stringValue: "moraicAnalysis"))
             if fields.contains(.phonologicalForms) && !usesForms {
                 throw DecodingError.keyNotFound(toneKey, .init(
@@ -69,18 +80,19 @@ public struct Language: Codable, Equatable, Identifiable {
             }
         }
         if usesForms {
-            let forms = try fields.nestedContainer(keyedBy: FieldName.self, forKey: .phonologicalForms)
-            phonologicalForms = try forms.allKeys.reduce(into: [:]) { result, key in
+            let records = try fields.decode([PhonologicalForm.ID: PhonologicalForm.Record].self, forKey: .phonologicalForms)
+            phonologicalForms = try records.reduce(into: [:]) { result, entry in
+                let (key, record) = entry
                 let form = try PhonologicalForm(
-                    from: forms.superDecoder(forKey: key), phonology: localPhonology, requiresMoraTones: usesMoraTones
+                    record: record, phonology: localPhonology, requiresMoraTones: usesMoraTones, requiresPhoneExceptions: usesPhoneExceptions
                 )
-                if key.stringValue != form.id {
+                if key != form.id {
                     throw DecodingError.dataCorrupted(.init(
-                        codingPath: forms.codingPath + [key, FieldName(stringValue: "id")],
-                        debugDescription: LanguageConfigurationError.formIDMismatch(key: key.stringValue, id: form.id).message
+                        codingPath: fields.codingPath + [CodingKeys.phonologicalForms, FieldName(stringValue: key), FieldName(stringValue: "id")],
+                        debugDescription: LanguageConfigurationError.formIDMismatch(key: key, id: form.id).message
                     ))
                 }
-                result[key.stringValue] = form
+                result[key] = form
             }
         } else {
             if fields.contains(.phonologicalForms) {
@@ -116,14 +128,35 @@ public extension Language {
         try fields.encode(relations, forKey: .relations)
     }
 
+    /// Looks up a stored form and realizes its phones, including occurrence-specific exceptions.
+    func realize(formID: PhonologicalForm.ID) throws -> [SyllableRealization] {
+        try phonology.realize(form: form(withID: formID))
+    }
+
     func save(to url: URL) throws {
         try LanguageConfiguration(languages: [self]).save(to: url)
     }
+
+    /// The form ID is scoped to this language and is the reference a lexicon entry can store.
+    func trace(formID: PhonologicalForm.ID) throws -> WordRealizationTrace {
+        try phonology.trace(form: form(withID: formID))
+    }
+}
+
+public extension Language.UnknownFormError {
+    var errorDescription: String? { "unknown phonological form with id `\(formID)`" }
 }
 
 extension Language {
     var minimumSchemaVersion: Int {
-        max(phonologicalForms.isEmpty ? 3 : 6, phonology.minimumSchemaVersion)
+        max(phonologicalForms.values.map(\.minimumSchemaVersion).max() ?? 3, phonology.minimumSchemaVersion)
+    }
+}
+
+private extension Language {
+    func form(withID id: PhonologicalForm.ID) throws -> PhonologicalForm {
+        guard let value = phonologicalForms[id] else { throw UnknownFormError(formID: id) }
+        return value
     }
 }
 

@@ -1,8 +1,12 @@
 public extension Phonology {
-    /// Includes the form's stress and lexical tones and identifies their surface bearers.
+    /// Realizes the form's phones, including its lexical exceptions, without projecting prosody.
+    func realize(form: PhonologicalForm) throws -> [SyllableRealization] {
+        try alignedRealization(phonologicalWord: form.syllables, form: form, includingProsody: false).syllables
+    }
+
+    /// Includes lexical phone exceptions and projects the form's stress and tones onto their surface bearers.
     func trace(form: PhonologicalForm) throws -> WordRealizationTrace {
-        try form.validate(in: self)
-        return try alignedRealization(phonologicalWord: form.syllables, form: form)
+        try alignedRealization(phonologicalWord: form.syllables, form: form)
     }
 
     /// Feature changes address input occurrences. The alignment locates their surface correspondents.
@@ -18,15 +22,18 @@ extension Phonology {
     func alignedRealization(
         phonologicalWord word: PhonologicalWord, form: PhonologicalForm? = nil, includingProsody: Bool = true
     ) throws -> WordRealizationTrace {
+        try form?.validate(in: self)
         let derivation = try sequenceDerivation(for: word)
         let processWord = ProcessWord(phonology: self, segments: derivation.inputSegments, syllables: word)
+        let prosody: AlignedProsody?
         if includingProsody {
-            let prosody = try sequenceProsody(for: word, syllableTones: form?.syllableTones ?? [:],
-                                              moraTones: form?.moraTones ?? [:], derivation: derivation)
-            return try processWord.trace(derivation: derivation, prosody: prosody)
+            prosody = try sequenceProsody(for: word, syllableTones: form?.syllableTones ?? [:],
+                                          moraTones: form?.moraTones ?? [:], derivation: derivation)
+        } else {
+            try processWord.validateExplicitMoras(in: derivation)
+            prosody = nil
         }
-        try processWord.validateExplicitMoras(in: derivation)
-        return try processWord.trace(derivation: derivation)
+        return try processWord.trace(derivation: derivation, prosody: prosody, phoneExceptions: form?.phoneExceptions ?? [:])
     }
 }
 
@@ -97,7 +104,10 @@ private struct ProcessWord {
         }
     }
 
-    func trace(derivation: SequenceDerivation? = nil, prosody: AlignedProsody? = nil) throws -> WordRealizationTrace {
+    func trace(
+        derivation: SequenceDerivation? = nil, prosody: AlignedProsody? = nil,
+        phoneExceptions: [Int: PhonologicalForm.PhoneException] = [:]
+    ) throws -> WordRealizationTrace {
         let retained = derivation.map { plan in
             Set(plan.outputs.compactMap { output -> Int? in
                 switch output.material {
@@ -111,7 +121,9 @@ private struct ProcessWord {
         var possible: Set<WordRealizationTrace.Change> = []
         let phones = try segments.indices.map { index -> PhoneRealization in
             let id = segments[index].id
+            let exception = phoneExceptions[index]?.phone
             guard let profile = phonology.surfaceProfiles[id] else {
+                if let exception { return .realized(exception) }
                 guard let fixed = phonology.allophonicRules[id] else { return .unmapped }
                 let occurrence = occurrences[index]
                 return RealizationContext(
@@ -121,7 +133,8 @@ private struct ProcessWord {
                 ).realize(fixed)
             }
             var summary = StressOutcomes()
-            try evaluation.visitOutcomes(at: index, profile: profile, transcribe: retained?.contains(index) ?? true, summary: &summary)
+            try evaluation.visitOutcomes(at: index, profile: profile, transcribe: retained?.contains(index) ?? true,
+                                         exception: exception, summary: &summary)
             guaranteed.formUnion(summary.commonChanges)
             possible.formUnion(summary.allChanges.subtracting(summary.commonChanges))
             return try summary.realization()
@@ -383,19 +396,21 @@ private final class StageEvaluation {
         return result
     }
 
-    func visitOutcomes(at index: Int, profile: SurfaceProfile, transcribe: Bool, summary: inout StressOutcomes) throws {
+    func visitOutcomes(at index: Int, profile: SurfaceProfile, transcribe: Bool, exception: Phone?, summary: inout StressOutcomes) throws {
         do {
             let state = try state(at: index, after: word.stages.count - 1)
             let phone = state.segment.flatMap { segment in
                 Result { () throws(SurfaceRealizationError.Reason) -> Phone? in
-                    transcribe ? try segment.transcribe(using: profile) : nil
+                    guard transcribe else { return nil }
+                    if let exception { return exception }
+                    return try segment.transcribe(using: profile)
                 }
                     .mapError { SurfaceRealizationError(target: word.segments[index].id, index: index, reason: $0) }
             }
             summary.record(phone, changes: state.changes)
         } catch let missing as MissingStress {
             try word.stressLevels[missing.syllable].forEach { level in
-                try withStress(level, at: missing.syllable).visitOutcomes(at: index, profile: profile, transcribe: transcribe, summary: &summary)
+                try withStress(level, at: missing.syllable).visitOutcomes(at: index, profile: profile, transcribe: transcribe, exception: exception, summary: &summary)
             }
         }
     }

@@ -1,17 +1,20 @@
 /// The inventory and allophonic rules of one language variety.
 public struct Phonology: Codable, Equatable {
     public enum Diagnostic: Equatable {
+        case conflictingOutputs(target: Phoneme.ID, first: RuleDeclaration, second: RuleDeclaration)
         case emptyTargetClass(id: PhonemeClass.ID)
         case unlicensedTarget(target: Phoneme.ID)
         case unreachableElsewhere(target: Phoneme.ID)
         case unreachableFeatureChange(target: Phoneme.ID, rule: AllophonicRule.FeatureChange, reason: String)
         case unreachableRule(target: Phoneme.ID, rule: AllophonicRule, reason: String)
         case unreachableSequenceSlot(ruleID: SequenceRule.ID, index: Int)
+        case unreachableVariation(target: Phoneme.ID, rule: AllophonicVariation, reason: String)
     }
 
     private enum CodingKeys: String, CodingKey {
         case classRules, elsewherePhones, moraicAnalysis, phonemeClasses, phonemeRules, phonemes
-        case primaryStressRule, processStages, sequenceRules, surfaceProfiles, syllabificationPreference, syllablePatterns, toneIDs, weightCriterion
+        case primaryStressRule, processStages, sequenceRules, surfaceProfiles, syllabificationPreference, syllablePatterns, toneIDs
+        case variationRules, weightCriterion
     }
 
     private enum LegacyKeys: String, CodingKey {
@@ -34,6 +37,7 @@ public struct Phonology: Codable, Equatable {
     /// Each declared constituent must match one complete alternative in its set.
     public let syllablePatterns: [Syllable.Constituent: Set<[Phoneme.Match]>]
     public let toneIDs: Set<String>
+    public let variationRules: [Phoneme.ID: Set<AllophonicVariation>]
     public let weightCriterion: SyllableWeightCriterion?
     let requiresCompleteWord: Bool
 
@@ -47,7 +51,8 @@ public struct Phonology: Codable, Equatable {
     ) throws {
         try self.init(
             elsewherePhones: allophonicRules.compactMapValues(\.elsewhere), phonemeClasses: phonemeClasses,
-            phonemeRules: allophonicRules.mapValues(\.rules), phonemes: phonemes
+            phonemeRules: allophonicRules.mapValues(\.rules).filter { !$0.value.isEmpty }, phonemes: phonemes,
+            variationRules: allophonicRules.mapValues(\.variations).filter { !$0.value.isEmpty }
         )
     }
 
@@ -157,6 +162,23 @@ public struct Phonology: Codable, Equatable {
         weightCriterion: SyllableWeightCriterion? = nil, syllabificationPreference: SyllabificationPreference = .unranked,
         surfaceProfiles: [Phoneme.ID: SurfaceProfile] = [:], processStages: [ProcessStage] = [], sequenceRules: [SequenceRule]
     ) throws {
+        try self.init(
+            classRules: classRules, elsewherePhones: elsewherePhones, phonemeClasses: phonemeClasses, phonemeRules: phonemeRules,
+            phonemes: phonemes, syllablePatterns: syllablePatterns, toneIDs: toneIDs, moraicAnalysis: moraicAnalysis,
+            primaryStressRule: primaryStressRule, weightCriterion: weightCriterion, syllabificationPreference: syllabificationPreference,
+            surfaceProfiles: surfaceProfiles, processStages: processStages, sequenceRules: sequenceRules, variationRules: [:]
+        )
+    }
+
+    public init(
+        classRules: [PhonemeClass.ID: Set<ClassAllophonicRule>] = [:], elsewherePhones: [Phoneme.ID: Phone] = [:],
+        phonemeClasses: [PhonemeClass.ID: PhonemeClass] = [:], phonemeRules: [Phoneme.ID: Set<AllophonicRule>] = [:],
+        phonemes: [Phoneme.ID: Phoneme], syllablePatterns: [Syllable.Constituent: Set<[Phoneme.Match]>] = [:],
+        toneIDs: Set<String> = [], moraicAnalysis: MoraicAnalysis? = nil, primaryStressRule: PrimaryStressRule? = nil,
+        weightCriterion: SyllableWeightCriterion? = nil, syllabificationPreference: SyllabificationPreference = .unranked,
+        surfaceProfiles: [Phoneme.ID: SurfaceProfile] = [:], processStages: [ProcessStage] = [], sequenceRules: [SequenceRule] = [],
+        variationRules: [Phoneme.ID: Set<AllophonicVariation>]
+    ) throws {
         if phonemes.isEmpty { throw LanguageConfigurationError.emptyPhonemeInventory }
         if let (key, phoneme) = phonemes.first(where: { $0.key != $0.value.id }) {
             throw LanguageConfigurationError.phonemeIDMismatch(key: key, id: phoneme.id)
@@ -195,6 +217,18 @@ public struct Phonology: Codable, Equatable {
             if rules.isEmpty { throw LanguageConfigurationError.emptyAllophonicRuleSet }
             try rules.forEach { try validate($0.conditions) }
         }
+        try variationRules.sorted { $0.key < $1.key }.forEach { id, rules in
+            if phonemes[id] == nil { throw LanguageConfigurationError.unknownRulePhoneme(id: id) }
+            if rules.isEmpty { throw LanguageConfigurationError.emptyAllophonicRuleSet }
+            try rules.sorted { $0.precedesForEncoding($1) }.enumerated().forEach { ruleIndex, rule in
+                try rule.conditions.sortedForEncoding.enumerated().forEach { conditionIndex, condition in
+                    if let reason = condition.invalidReference(in: phonemes, classes: phonemeClasses) {
+                        let path = ["variationRules", id, String(ruleIndex), "conditions", String(conditionIndex), "matches", "value"]
+                        throw LanguageConfigurationError.invalidField(languageID: nil, path: path, reason: reason)
+                    }
+                }
+            }
+        }
         var expanded = phonemeRules
         try classRules.forEach { id, rules in
             guard let definition = phonemeClasses[id] else { throw LanguageConfigurationError.unknownPhonemeClass(id: id) }
@@ -215,6 +249,7 @@ public struct Phonology: Codable, Equatable {
                 }
             }
         }
+        let phoneTargets = Set(expanded.keys).union(variationRules.keys)
         var stageIDs: Set<ProcessStage.ID> = []
         try processStages.enumerated().forEach { index, stage in
             if let reason = stage.register(in: &stageIDs) {
@@ -226,8 +261,8 @@ public struct Phonology: Codable, Equatable {
                 .invalidField(languageID: nil, path: ["surfaceProfiles", id], reason: reason)
             }
             guard let target = phonemes[id] else { throw invalidTarget("unknown surface target `\(id)`") }
-            if expanded[id] != nil || elsewherePhones[id] != nil {
-                throw invalidTarget("surface target `\(id)` also has fixed-phone rules or an elsewhere phone")
+            if phoneTargets.contains(id) || elsewherePhones[id] != nil {
+                throw invalidTarget("surface target `\(id)` also has phone-output rules or an elsewhere phone")
             }
             switch target.kind {
             case .vowel where profile.features.contains(.primaryPlaces):
@@ -247,10 +282,10 @@ public struct Phonology: Codable, Equatable {
         }
         try elsewherePhones.keys.forEach { id in
             if phonemes[id] == nil { throw LanguageConfigurationError.unknownRulePhoneme(id: id) }
-            if expanded[id] == nil { throw LanguageConfigurationError.elsewhereWithoutRules(id: id) }
+            if !phoneTargets.contains(id) { throw LanguageConfigurationError.elsewhereWithoutRules(id: id) }
         }
-        allophonicRules = try expanded.reduce(into: [:]) { result, group in
-            result[group.key] = try AllophonicRuleSet(elsewhere: elsewherePhones[group.key], rules: group.value)
+        allophonicRules = try phoneTargets.reduce(into: [:]) { result, id in
+            result[id] = try AllophonicRuleSet(elsewhere: elsewherePhones[id], rules: expanded[id] ?? [], variations: variationRules[id] ?? [])
         }
         self.classRules = classRules
         self.elsewherePhones = elsewherePhones
@@ -266,6 +301,7 @@ public struct Phonology: Codable, Equatable {
         self.syllabificationPreference = syllabificationPreference
         self.syllablePatterns = syllablePatterns
         self.toneIDs = toneIDs
+        self.variationRules = variationRules
         self.weightCriterion = weightCriterion
     }
 
@@ -289,7 +325,13 @@ public struct Phonology: Codable, Equatable {
         }
 
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
-        let usesSequences = version.map { $0 >= 13 } ?? fields.contains(.sequenceRules)
+        let usesVariations = version.map { $0 >= 14 } ?? fields.contains(.variationRules)
+        if !usesVariations && fields.contains(.variationRules) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .variationRules, in: fields, debugDescription: "variationRules requires configuration schema version 14"
+            )
+        }
+        let usesSequences = version.map { $0 >= 13 } ?? (usesVariations || fields.contains(.sequenceRules))
         if !usesSequences && fields.contains(.sequenceRules) {
             throw DecodingError.dataCorruptedError(
                 forKey: .sequenceRules, in: fields, debugDescription: "sequenceRules requires configuration schema version 13"
@@ -392,12 +434,14 @@ public struct Phonology: Codable, Equatable {
         } else {
             profiles = [:]
         }
+        let variations = usesVariations ? try fields.decodeVariations(forKey: .variationRules, inventory: inventory, classes: classes) : [:]
         let elsewhere = try fields.decode([Phoneme.ID: Phone].self, forKey: .elsewherePhones)
         do {
             try self.init(classRules: classRules, elsewherePhones: elsewhere, phonemeClasses: classes,
                           phonemeRules: phonemeRules, phonemes: inventory, syllablePatterns: patterns, toneIDs: tones,
                           moraicAnalysis: moraicAnalysis, primaryStressRule: primaryStressRule, weightCriterion: weightCriterion,
-                          syllabificationPreference: preference, surfaceProfiles: profiles, processStages: stages, sequenceRules: sequences)
+                          syllabificationPreference: preference, surfaceProfiles: profiles, processStages: stages, sequenceRules: sequences,
+                          variationRules: variations)
         } catch let error as LanguageConfigurationError {
             let path: [CodingKey]
             switch error {
@@ -424,7 +468,7 @@ public extension Phonology {
             && lhs.weightCriterion == rhs.weightCriterion && lhs.primaryStressRule == rhs.primaryStressRule && lhs.moraicAnalysis == rhs.moraicAnalysis
             && lhs.syllablePatterns == rhs.syllablePatterns && lhs.toneIDs == rhs.toneIDs
             && lhs.processStages == rhs.processStages && lhs.sequenceRules == rhs.sequenceRules && lhs.surfaceProfiles == rhs.surfaceProfiles
-            && lhs.syllabificationPreference == rhs.syllabificationPreference
+            && lhs.syllabificationPreference == rhs.syllabificationPreference && lhs.variationRules == rhs.variationRules
             && lhs.phonemeClasses == rhs.phonemeClasses && lhs.phonemes.count == rhs.phonemes.count
             && lhs.phonemes.allSatisfy { id, phoneme in
                 guard let other = rhs.phonemes[id] else { return false }
@@ -432,7 +476,7 @@ public extension Phonology {
             }
     }
 
-    /// Reports rule contradictions, unlicensed targets, exhausted elsewhere phones and sequence slots with no inventory member.
+    /// Identifies unreachable declarations and conflicting outputs in contexts licensed by this variety.
     var authoringDiagnostics: [Diagnostic] {
         let emptyTargets = phonemeClasses.values.filter { definition in
             classRules[definition.id] != nil && !phonemes.values.contains(where: definition.contains)
@@ -454,8 +498,23 @@ public extension Phonology {
                 diagnostics = rules.compactMap { rule in
                     unreachableReason(for: rule.conditions).map { .unreachableRule(target: target, rule: rule, reason: $0) }
                 }
-                if ruleSet.elsewhere != nil, !isUnlicensed, coversEveryContext(rules, occurrences: occurrences) {
-                    diagnostics.append(.unreachableElsewhere(target: target))
+                let variations = ruleSet.variations.sorted { $0.precedesForEncoding($1) }
+                diagnostics += variations.compactMap { rule in
+                    if let reason = unreachableReason(for: rule.conditions) {
+                        return .unreachableVariation(target: target, rule: rule, reason: reason)
+                    }
+                    if !isUnlicensed && !hasMatchingContext(for: rule.conditions, occurrences: occurrences) {
+                        return .unreachableVariation(target: target, rule: rule, reason: "no licensed occurrence of the target satisfies all conditions")
+                    }
+                    return nil
+                }
+                if !isUnlicensed {
+                    if ruleSet.elsewhere != nil, coversEveryContext(rules.map(\.conditions) + variations.map(\.conditions), occurrences: occurrences) {
+                        diagnostics.append(.unreachableElsewhere(target: target))
+                    }
+                    if let phoneme = phonemes[target], ruleSet.rules.count + variations.count > 1 {
+                        diagnostics += conflictingOutputs(for: phoneme, occurrences: occurrences)
+                    }
                 }
             } else if let profile = surfaceProfiles[target] {
                 diagnostics = profile.rules.sorted { $0.precedesForEncoding($1) }.compactMap { rule in
@@ -522,6 +581,9 @@ extension Phonology {
             try fields.encode(phonemeClasses, forKey: .phonemeClasses)
             try fields.encode(phonemeRules.mapValues { $0.sorted { $0.precedesForEncoding($1) } }, forKey: .phonemeRules)
             try fields.encode(phonemes, forKey: .phonemes)
+            if version >= 14 {
+                try fields.encode(variationRules.mapValues { $0.sorted { $0.precedesForEncoding($1) } }, forKey: .variationRules)
+            }
             if version >= 13 { try fields.encode(sequenceRules, forKey: .sequenceRules) }
             if version >= 12 { try fields.encode(processStages, forKey: .processStages) }
             if version >= 11 { try fields.encode(surfaceProfiles, forKey: .surfaceProfiles) }
@@ -537,6 +599,7 @@ extension Phonology {
     }
 
     var minimumSchemaVersion: Int {
+        if !variationRules.isEmpty { return 14 }
         if !sequenceRules.isEmpty { return 13 }
         if requiresCompleteWord { return 12 }
         if !surfaceProfiles.isEmpty { return 11 }
@@ -608,41 +671,6 @@ private extension Phonology {
     func containsRuleCondition(where predicate: (AllophonicRule.Condition) -> Bool) -> Bool {
         phonemeRules.values.joined().contains { $0.conditions.contains(where: predicate) }
             || classRules.values.joined().contains { $0.conditions.contains(where: predicate) }
-    }
-
-    func coversEveryContext(_ rules: [AllophonicRule], occurrences: [LicensedSyllableContexts.Occurrence]?) -> Bool {
-        if rules.contains(where: { $0.conditions.isEmpty }) { return true }
-        let conditions = Set(rules.flatMap(\.conditions))
-        let previousTests = conditions.neighbourTests(.previous)
-        let nextTests = conditions.neighbourTests(.next)
-        let stressLevels = conditions.representativeStressLevels
-
-        func covered(_ position: SegmentPosition, previous: [Phoneme], next: [Phoneme]) -> Bool {
-            let left: [Phoneme?] = position.previousDomain == .samePhonologicalWord ? [nil] + previous : previous
-            let right: [Phoneme?] = position.nextDomain == .samePhonologicalWord ? [nil] + next : next
-            return left.allSatisfy { before in
-                right.allSatisfy { after in
-                    stressLevels.allSatisfy { stress in
-                        rules.contains { position.matches($0.conditions, previous: before, next: after, stress: stress, classes: phonemeClasses) }
-                    }
-                }
-            }
-        }
-
-        if let occurrences {
-            return occurrences.allSatisfy { occurrence in
-                let position = SegmentPosition(
-                    constituent: occurrence.constituent, nextDomain: occurrence.next.domain, previousDomain: occurrence.previous.domain
-                )
-                return covered(
-                    position, previous: occurrence.previous.phonemes.representatives(for: previousTests, classes: phonemeClasses),
-                    next: occurrence.next.phonemes.representatives(for: nextTests, classes: phonemeClasses)
-                )
-            }
-        }
-        let previous = phonemes.values.representatives(for: previousTests, classes: phonemeClasses)
-        let next = phonemes.values.representatives(for: nextTests, classes: phonemeClasses)
-        return SegmentPosition.all.allSatisfy { covered($0, previous: previous, next: next) }
     }
 
     var licensedSyllableContexts: LicensedSyllableContexts? {
@@ -846,24 +874,30 @@ extension Collection where Element == Phoneme {
 
 extension RealizationContext {
     func realize(_ ruleSet: AllophonicRuleSet) -> PhoneRealization {
-        let conditions = Set(ruleSet.rules.flatMap(\.conditions))
-        var guaranteed: Set<Phone>?
-        var outcomesAgree = true
-        _ = allCompletions(of: conditions) { position, previous, next, stress in
-            let phones = phones(in: ruleSet, at: position, previous: previous, next: next, stress: stress)
-            if let common = guaranteed {
-                if common != phones { outcomesAgree = false }
-                guaranteed = common.intersection(phones)
-            } else {
-                guaranteed = phones
+        let conditions = Set(ruleSet.rules.flatMap(\.conditions)).union(ruleSet.variations.flatMap(\.conditions))
+        var kind: SelectionKind?
+        var shared: Set<Phone> = []
+        let agree = allCompletions(of: conditions) { position, previous, next, stress in
+            let match = selection(in: ruleSet, at: position, previous: previous, next: next, stress: stress)
+            guard let firstKind = kind else {
+                kind = match.kind
+                shared = match.phones
+                return true
             }
-            return outcomesAgree || guaranteed?.isEmpty == false
+            if match.kind != firstKind { return false }
+            if firstKind == .conflict {
+                shared.formIntersection(match.phones)
+                return shared.count >= 2
+            }
+            return shared == match.phones
         }
 
-        let common = guaranteed ?? []
-        if common.count > 1 { return .ambiguous(common.sorted { $0.id < $1.id }) }
-        if !outcomesAgree { return .undetermined }
-        return common.first.map(PhoneRealization.realized) ?? .unmapped
+        if !agree { return .undetermined }
+        switch kind {
+        case .conflict: return .ambiguous(shared.sorted { $0.id < $1.id })
+        case .licensedVariation: return .variants(shared.sorted { $0.id < $1.id })
+        case .singleOrUnmapped, nil: return shared.first.map(PhoneRealization.realized) ?? .unmapped
+        }
     }
 }
 
@@ -876,6 +910,10 @@ extension Set where Element == AllophonicRule.Condition {
 }
 
 private extension RealizationContext {
+    enum SelectionKind {
+        case conflict, licensedVariation, singleOrUnmapped
+    }
+
     func allCompletions(
         of conditions: Set<AllophonicRule.Condition>, externalCopies: [AllophonicRule.Neighbour.Direction: Set<ExternalDonorRead>] = [:],
         satisfy: (SegmentPosition, Phoneme?, Phoneme?, AllophonicRule.StressLevel) -> Bool
@@ -922,17 +960,6 @@ private extension RealizationContext {
         return [nil] + inventory.values.representatives(for: tests, copying: reads, classes: classes)
     }
 
-    func phones(
-        in ruleSet: AllophonicRuleSet, at position: SegmentPosition, previous: Phoneme?, next: Phoneme?, stress: AllophonicRule.StressLevel
-    ) -> Set<Phone> {
-        let phones = Set(ruleSet.rules.compactMap { rule in
-            let applies = position.matches(rule.conditions, previous: previous, next: next, stress: stress, classes: classes)
-            return applies ? rule.output : nil
-        })
-        if phones.isEmpty, let elsewhere = ruleSet.elsewhere { return [elsewhere] }
-        return phones
-    }
-
     func realize(_ profile: SurfaceProfile) throws -> PhoneRealization {
         let conditions = Set(profile.rules.flatMap(\.conditions))
         let externalCopies = profile.rules.reduce(into: [AllophonicRule.Neighbour.Direction: Set<ExternalDonorRead>]()) { copies, rule in
@@ -969,6 +996,22 @@ private extension RealizationContext {
         }
         guard agree, let first else { return .undetermined }
         return .realized(try first.get())
+    }
+
+    func selection(
+        in ruleSet: AllophonicRuleSet, at position: SegmentPosition, previous: Phoneme?, next: Phoneme?, stress: AllophonicRule.StressLevel
+    ) -> (phones: Set<Phone>, kind: SelectionKind) {
+        func matches(_ conditions: Set<AllophonicRule.Condition>) -> Bool {
+            position.matches(conditions, previous: previous, next: next, stress: stress, classes: classes)
+        }
+        let fixed = Set(ruleSet.rules.compactMap { matches($0.conditions) ? $0.output : nil })
+        let variations = ruleSet.variations.compactMap { matches($0.conditions) ? $0.outputs : nil }
+        guard let first = variations.first else {
+            if fixed.isEmpty, let elsewhere = ruleSet.elsewhere { return ([elsewhere], .singleOrUnmapped) }
+            return (fixed, fixed.count > 1 ? .conflict : .singleOrUnmapped)
+        }
+        if fixed.isEmpty && variations.dropFirst().allSatisfy({ $0 == first }) { return (first, .licensedVariation) }
+        return (variations.reduce(into: fixed) { $0.formUnion($1) }, .conflict)
     }
 }
 
@@ -1043,7 +1086,7 @@ private extension Phoneme.Match {
     }
 }
 
-private extension Set where Element == AllophonicRule.Condition {
+extension Set where Element == AllophonicRule.Condition {
     func neighbourTests(
         _ direction: AllophonicRule.Neighbour.Direction, restrictedTo domain: AllophonicRule.Neighbour.Domain? = nil
     ) -> Set<AllophonicRule.NeighbourMatch> {

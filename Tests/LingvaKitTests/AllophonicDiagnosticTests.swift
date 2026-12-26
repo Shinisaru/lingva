@@ -49,7 +49,8 @@ final class AllophonicDiagnosticTests: XCTestCase {
             .unreachableRule(target: "a", rule: overlappingRoles, reason: "the target would have to belong to multiple constituents (coda, onset)"),
             .unreachableRule(target: "a", rule: beyondStart, reason: "a word-initial segment cannot have a preceding neighbour in the word"),
             .unreachableRule(target: "a", rule: contradictoryTests, reason: "no inventory phoneme satisfies all tests on the previous neighbour"),
-            .unreachableElsewhere(target: "a")
+            .unreachableElsewhere(target: "a"),
+            .conflictingOutputs(target: "a", first: .phoneme(unconditional), second: .phoneme(independent))
         ])
         XCTAssertEqual(phonology.allophonicRules["a"]?.rules.count, 5)
     }

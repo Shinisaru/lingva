@@ -1,8 +1,6 @@
 # Spoken phonology implementation roadmap
 
-**Batch 8 is implemented and its four review findings are closed.** Word traces expose segment and prosodic correspondence through all five sequence changes. [Version 13 model](swift-model-proposal.md#sequence-correspondence-in-version-13) · [Verification](status.md)
-
-
+**Batch 9 is verified and its four review findings are closed.** It introduces licensed phone variants, diagnostics for conflicting rule outputs and form-local pronunciation exceptions. [Review and maintainer response](phonology-v14-review.md#maintainer-response) · [Version 14 model](swift-model-proposal.md#variation-and-lexical-exceptions-in-version-14)
 
 The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tests. Given syllables with inventory IDs, the engine can already select phones using unordered individual and class rules, including local neighbours, stress, word edges and elsewhere phones. The checklist tracks the spoken phonology work for M1. Numbers indicate delivery preference. Prerequisites are stated where one batch consumes another's output. [Current model and fixtures](phonology-handoff.md) · [Project roadmap](roadmap.md)
 
@@ -58,8 +56,8 @@ The [version 12 model](swift-model-proposal.md#nonlocal-selection-and-ordered-st
 
 ### 9. Distinguish variation, conflicts and lexical exceptions
 
-- [ ] Represent explicitly licensed alternatives. Give editors a diagnostic for conflicting authored outputs, with the rules and targets involved. Keep uncertainty caused by missing context distinguishable from either outcome.
-- [ ] Specify an exception lookup using a stable form or lexical-entry identity. Coordinate that interface with the future lexicon. Use two fixture form IDs to exercise it independently of dictionary implementation.
+- [x] Represent explicitly licensed alternatives. Give editors a diagnostic for conflicting authored outputs, with the rules and targets involved. Keep uncertainty caused by missing context distinguishable from either outcome.
+- [x] Specify an exception lookup using a stable form or lexical-entry identity. Coordinate that interface with the future lexicon. Use two fixture form IDs to exercise it independently of dictionary implementation.
 - **Acceptance.** Two forms with identical phoneme IDs can differ because one has an exception. For one fully specified occurrence, show separately an intentional pair of variants and an accidental conflict. Loading a v5 overlap preserves its existing ambiguous result.
 
 ### 10. Add phrase-level phonology
