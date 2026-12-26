@@ -135,11 +135,12 @@ public struct PhonologicalForm: Codable, Equatable, Identifiable {
                     forKey: .syllableIndex, in: annotation, debugDescription: "duplicate tone annotation for syllable at index \(index)"
                 )
             }
-            let tone = try Self.decodeTone(from: annotation)
+            let toneKey = try Self.toneKey(in: annotation, decoder: item)
+            let tone = try Self.decodeTone(from: annotation, key: toneKey)
             switch tone {
             case let .specified(toneID) where phonology?.toneIDs.contains(toneID) == false:
                 throw DecodingError.dataCorruptedError(
-                    forKey: .toneID, in: annotation,
+                    forKey: toneKey, in: annotation,
                     debugDescription: LanguageConfigurationError.unknownToneAtSyllable(formID: formID, syllableIndex: index, id: toneID).message
                 )
             case .specified, .toneless: break
@@ -250,6 +251,7 @@ fileprivate extension PhonologicalForm {
 private extension PhonologicalForm {
     enum AnnotationKeys: String, CodingKey {
         case kind, moraIndex, syllableIndex, toneID
+        case convertedToneID = "toneId"
     }
 
     enum AnnotationKind: String, Codable {
@@ -291,7 +293,8 @@ private extension PhonologicalForm {
                     forKey: .moraIndex, in: annotation, debugDescription: "duplicate tone annotation at syllable \(address.syllableIndex), mora \(address.moraIndex)"
                 )
             }
-            let tone = try Self.decodeTone(from: annotation)
+            let toneKey = try Self.toneKey(in: annotation, decoder: item)
+            let tone = try Self.decodeTone(from: annotation, key: toneKey)
             if let issue = validator.issue(at: address, tone: tone) {
                 let path: [CodingKey]
                 switch issue {
@@ -301,7 +304,7 @@ private extension PhonologicalForm {
                     ]
                 case .analysis, .moraIndexOutOfRange: path = item.codingPath + [AnnotationKeys.moraIndex]
                 case .overlapsSyllableTone, .syllableIndexOutOfRange: path = item.codingPath + [AnnotationKeys.syllableIndex]
-                case .unknownTone: path = item.codingPath + [AnnotationKeys.toneID]
+                case .unknownTone: path = item.codingPath + [toneKey]
                 }
                 throw DecodingError.dataCorrupted(.init(
                     codingPath: path, debugDescription: LanguageConfigurationError.invalidMoraTone(formID: formID, address: address, reason: issue).message
@@ -312,13 +315,13 @@ private extension PhonologicalForm {
         return Dictionary(uniqueKeysWithValues: entries)
     }
 
-    static func decodeTone(from annotation: KeyedDecodingContainer<AnnotationKeys>) throws -> Tone {
+    static func decodeTone(from annotation: KeyedDecodingContainer<AnnotationKeys>, key: AnnotationKeys) throws -> Tone {
         switch try annotation.decode(AnnotationKind.self, forKey: .kind) {
         case .specified:
-            return .specified(try annotation.decode(String.self, forKey: .toneID))
+            return .specified(try annotation.decode(String.self, forKey: key))
         case .toneless:
-            if annotation.contains(.toneID) {
-                throw DecodingError.dataCorruptedError(forKey: .toneID, in: annotation, debugDescription: "unexpected toneID for toneless annotation")
+            if annotation.contains(key) {
+                throw DecodingError.dataCorruptedError(forKey: key, in: annotation, debugDescription: "unexpected toneID for toneless annotation")
             }
             return .toneless
         }
@@ -332,6 +335,15 @@ private extension PhonologicalForm {
         case .toneless:
             try annotation.encode(AnnotationKind.toneless, forKey: .kind)
         }
+    }
+
+    /// Foundation's snake-case decoder maps tone_id to toneId. Versioned files use the exact schema key.
+    static func toneKey(in annotation: KeyedDecodingContainer<AnnotationKeys>, decoder: Decoder) throws -> AnnotationKeys {
+        guard annotation.contains(.convertedToneID) else { return .toneID }
+        if decoder.userInfo[.languageConfigurationVersion] != nil || annotation.contains(.toneID) {
+            throw DecodingError.dataCorruptedError(forKey: .convertedToneID, in: annotation, debugDescription: "unexpected toneId field")
+        }
+        return .convertedToneID
     }
 }
 

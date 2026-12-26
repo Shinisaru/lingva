@@ -4,7 +4,7 @@ The Product Manager set the sequence below. Detailed model boundaries, milestone
 
 | Order | Milestone | Outcome |
 | --- | --- | --- |
-| M1 | General linguistic modeling framework | Design and build Swift representations capable of describing linguistic structure across languages. Use documented analyses of diverse languages to drive the model and its tests. |
+| M1 | General linguistic modeling framework | Design and build Swift representations capable of describing linguistic structure across spoken languages and their written forms. Use documented analyses of diverse languages to drive the model and its tests. |
 | M2 | Grammatical model | Build the grammar model on the framework. Define how it represents and relates grammatical units, patterns, features, and exceptions. |
 | M3 | Common-word dictionary | Compile a dictionary of common words to supply lexical data for later generation. Decide coverage and sourcing before data collection. |
 | M4 | Language inheritance and dialects | Extend the framework with transformations that model inherited changes and variation across related languages and dialects. |
@@ -23,7 +23,7 @@ The planned authoring integration connects a predefined questionnaire to LingvaK
 
 ## Current design work
 
-The [spoken phonology implementation roadmap](phonology-roadmap.md) sequences the remaining M1 phonology tasks, beginning with lexical tone and phonotactic validation. Each batch has an acceptance example and identifies the model or engine capabilities it needs.
+The next planned M1 phonology batch covers cross-constituent phonotactics. It follows resolution of the phrase-phonology review. [Spoken phonology roadmap, batch 11](phonology-roadmap.md#11-add-cross-constituent-phonotactics)
 
 - Map the phenomena the framework must be able to represent and their relationships across linguistic domains. Use the resulting coverage map to choose an initial set of attested examples with documented analyses. Include cases that would expose assumptions inherited from one language.
 - Identify what belongs in shared Swift abstractions, what belongs in a language-specific description, and what belongs in the later grammar model. Review the existing phonology and orthography types as candidates for reuse. Review public API compatibility before implementation.

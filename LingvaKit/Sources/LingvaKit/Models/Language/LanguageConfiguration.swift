@@ -98,7 +98,7 @@ private struct ConfigurationFile: Codable {
         case language, languages
     }
 
-    static let currentVersion = 14
+    static let currentVersion = 15
     let entries: [LanguageConfiguration.Entry]
 
     init(entries: [LanguageConfiguration.Entry]) {
@@ -169,13 +169,18 @@ private struct ConfigurationHeader: Decodable {
 /// Version 1 placed an optional array of full phoneme descriptions on the language itself.
 private struct VersionOneEntry: Decodable {
     private enum CodingKeys: String, CodingKey {
-        case familyName, id, name, phonemes, phonologicalForms, phonology, relations
+        case familyName, id, name, phonemes, phonologicalForms, phonologicalPhrases, phonology, relations
     }
 
     let entry: LanguageConfiguration.Entry
 
     init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
+        if fields.contains(.phonologicalPhrases) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .phonologicalPhrases, in: fields, debugDescription: "phonologicalPhrases requires configuration schema version 15"
+            )
+        }
         if fields.contains(.phonologicalForms) {
             throw DecodingError.dataCorruptedError(
                 forKey: .phonologicalForms, in: fields, debugDescription: "phonologicalForms requires configuration schema version 6 or later"

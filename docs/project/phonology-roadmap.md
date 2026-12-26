@@ -1,6 +1,6 @@
 # Spoken phonology implementation roadmap
 
-**Batch 9 is verified and its four review findings are closed.** It introduces licensed phone variants, diagnostics for conflicting rule outputs and form-local pronunciation exceptions. [Review and maintainer response](phonology-v14-review.md#maintainer-response) · [Version 14 model](swift-model-proposal.md#variation-and-lexical-exceptions-in-version-14)
+**Batch 10 review findings are closed. Batch 11 is next.** [Batch 10 findings](phonology-v15-review.md) · [Batch 11 scope](#11-add-cross-constituent-phonotactics)
 
 The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tests. Given syllables with inventory IDs, the engine can already select phones using unordered individual and class rules, including local neighbours, stress, word edges and elsewhere phones. The checklist tracks the spoken phonology work for M1. Numbers indicate delivery preference. Prerequisites are stated where one batch consumes another's output. [Current model and fixtures](phonology-handoff.md) · [Project roadmap](roadmap.md)
 
@@ -62,18 +62,21 @@ The [version 12 model](swift-model-proposal.md#nonlocal-selection-and-ordered-st
 
 ### 10. Add phrase-level phonology
 
-- [ ] Represent an ordered phrase with explicit phonological-word boundaries. Implement a profile-defined cross-word process using the context and alignment work above. Specify how an isolated word behaves when the necessary external context is missing.
-- [ ] Associate intonational events with occurrences and phrase boundaries. Extend lexical tone processing to a sourced case of spreading or tone sandhi, retaining the underlying associations alongside derived forms.
+- [x] Represent an ordered phrase with explicit phonological-word boundaries. Implement a profile-defined cross-word process using the context and alignment work above. Specify how an isolated word behaves when the necessary external context is missing.
+- [x] Associate intonational events with occurrences and phrase boundaries. Extend lexical tone processing to a sourced case of spreading or tone sandhi, retaining the underlying associations alongside derived forms.
 - **Acceptance.** A synthetic cross-word assimilation operates inside its phrase and stops at a specified boundary. The same word presented alone reports uncertainty where the following context matters. Two intonational readings of the same words preserve their lexical tone associations.
 
-### Further phonotactic constraints
+### 11. Add cross-constituent phonotactics
 
-- [ ] Design constraints that depend on adjacent constituents, syllable contact, or word-edge position. For a synthetic acceptance case, license /s/ as a coda and /t/ as an onset separately, then forbid the contact /s.t/ in one variety. Review how such a declaration participates in validation, enumeration and preference. The batch 2–4 model currently licenses complete constituent alternatives independently.
+- [ ] Let a variety forbid a pair of underlying phoneme occurrences at a named juncture within one phonological word. Within a syllable, check onset–nucleus or nucleus–coda. Between consecutive syllables, check coda–onset. Match the last phoneme on the left and the first on the right, using the existing inventory ID, feature or class matchers. An empty constituent supplies no match. A word boundary ends the check.
+- [ ] Specify how a declaration can be restricted to a word edge. Distinguish the position of a syllable in its word from the position of a segment inside its constituent. Test the same juncture at an edge and word-internally. A complete one-syllable word is both initial and final. An isolated fragment leaves its word position open.
+- [ ] Apply the same restrictions to supplied parses, stored forms and syllabification candidates after checking the individual constituent patterns. Maximal-onset preference must retain a shorter legal onset when a longer one would violate a constraint. Use only jointly licensed contexts when checking rule reachability, conflicts and possible neighbours of an isolated syllable.
+- [ ] Identify the violated declaration and both offending occurrences by syllable, constituent and position. Round-trip the declarations, locate invalid inventory or class references in configuration errors, and preserve earlier profiles with no cross-constituent restrictions.
+- **Synthetic acceptance.** License coda /s/ and onset /t/ separately, then forbid /s.t/ across a syllable boundary. Reject /as.ta/ and accept /as.ka/ and /an.ta/. For the same input /asta/, retain /a.sta/ when /st/ is a licensed onset. With only /as.ta/ licensed by the individual patterns, the contact restriction leaves zero parses. The two words /as/ and /ta/ remain legal next to each other.
+- **Documented nucleus–coda example.** For a profile of the published Cantonese finals chart, accept the Jyutping finals `yun` and `im`. Both constituent choices are independently available, but the chart has no `yum` entry. Use that combination as the synthetic negative control for this profile. [Linguistic Society of Hong Kong, Jyutping finals chart](https://lshk.org/jyutping-scheme/)
 
 ### Delivery and review
 
 For each batch, the linguist specifies the analysis, a positive example and a counterexample. The Swift engineer proposes the affected public entry points, configuration shape and migration behavior before implementation. For later batches illustrated with synthetic examples, select a documented variety example with the linguist before declaring linguistic coverage. Reserve a second example outside the design fixtures for independent review.
 
 Each persisted feature needs a round trip, malformed-input diagnostics with source paths, and compatibility checks for previously supported configuration versions. Run the LingvaKit suite for implementation acceptance and record the result in project status. The Product Manager reviews consequential API and schema decisions, particularly tone ownership, surface-feature composition and the alignment result for sequence changes.
-
-This plan covers spoken phonology. The broader M1 signed-language requirement needs a separate design for signed articulations and their timing. Revisit shared occurrence and association APIs against that evidence. [Foundation scope](framework-design.md)

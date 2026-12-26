@@ -474,6 +474,39 @@ Both multi-phone results use deterministic phone-ID order. When every compatible
 
 **Configuration.** Schema 14 adds a required `variationRules` dictionary on every phonology and a required `phoneExceptions` array on every stored form. Each exception row contains `inputIndex`, `phoneme` (the underlying ID) and `phone` (its exceptional realization). Earlier configurations keep their minimum writable version. In particular, a v5 file with competing class and phoneme rules still returns `.ambiguous` after reopening. The Mojeño Trinitario pair *vich’o* and *wich’o*, which share underlying /ˈwitʃʔo/ and differ in initial /w/ realization, is reserved for independent review. [Rose, “The labio-velar approximant /w/”](https://www.cambridge.org/core/journals/journal-of-the-international-phonetic-association/article/mojeno-trinitario/8BD8F413069BDC73EE0906A27BF755D8)
 
+## Phrase phonology in version 15
+
+A `PhonologicalPhrase` stores an ordered list of language-local form IDs and one juncture for each adjacent pair. Repeating an ID creates another occurrence of the same form. A `.word` juncture permits cross-word rules. A `.prosodicBreak` blocks them. `Language.phonologicalPhrases` stores named readings, so a client can reopen a reading or provide a phrase directly.
+
+```swift
+let connected = try PhonologicalPhrase(
+    id: "greeting", forms: ["ni", "hao"], boundaries: [.word],
+    intonation: [.init(label: "fall", anchor: .boundary(2))]
+)
+let trace = try language.trace(phrase: connected)
+let lexical = trace.wordTraces.map { $0.prosody?.syllableTones[0] }
+let derived = trace.prosody.tones
+```
+
+**Word boundaries and phones.** `PhrasePhonology.SegmentRule(target:following:output:)` compares exact surface phones. Every juncture reads the word-level results before any phrase changes, including lexical exceptions and inserted segments. In the synthetic fixture, final [n] becomes [m] before the next word's initial [p]. A break retains [n]. A fully deleted word keeps its occurrence and blocks the process at its empty edge. The phrase output preserves the word and segment indices, so each resulting phone can be located with the corresponding word trace's alignment.
+
+| Input for an eligible final [n] | Surface result |
+| --- | --- |
+| Complete one-word phrase | [n] |
+| Same word with the following context open | `.undetermined` |
+| Next word begins with [p] across a word juncture | [m] |
+| Next word begins with [p] after a prosodic break | [n] |
+
+`Language.realize(phrase:)` and `realize(phraseID:)` return phones without requesting mora projection. Their trace counterparts additionally return the word-local traces, phrase tones and projected intonational events. Phrase calls default to a known right boundary. Passing `openRight: true` leaves the right context unknown and rules out an intonational event anchored to that unconfirmed boundary. Standalone word realization keeps the following phrase context open. A complete singleton phrase supplies a citation boundary. Profiles without phrase rules retain their earlier word results.
+
+**Tone and intonation.** A `PhrasePhonology.ToneRule` matches the final surface syllable's projected lexical tone and the first syllable's tone in the next word. Each juncture reads the same lexical snapshot. All three rule categories are validated against the variety's tone inventory. A missing trigger annotation leaves a consequential tone change undetermined. An explicitly toneless syllable supplies a known nontrigger. Word traces preserve the lexical associations, including existing mora-tone evidence.
+
+For the Mandarin teaching fixture, both words in *nǐ hǎo* have lexical T3. The connected reading derives T2 on the first word and retains T3 on the second. The fixture establishes the two-syllable categorical alternation. Longer T3 strings can depend on prosodic and morphosyntactic grouping, and the surface categories do not specify an acoustic pitch contour. The independent review fixture is *mǎi mǎ* ‘buy a horse’. [Mandarin third-tone sandhi, §2](https://par.nsf.gov/servlets/purl/10334134#page=5) · [Féry, example 37b](https://caroline-fery.de/papers/2017/Fery_Prosody%20and%20%20Intonation2015.pdf#page=155)
+
+Each intonational event uses a variety-declared label. An accent addresses a word occurrence and one of its input syllables. A boundary event addresses the left edge (0), the right edge (the word count), or an internal prosodic break. Projection carries a surviving syllable's event to its surface index and retains a displaced event with a nil surface anchor. Two synthetic boundary labels on the same Mandarin words exercise independent readings while preserving the same lexical and derived tones. [Intonational associations](https://www.phon.ox.ac.uk/jcoleman/intonation.htm)
+
+**Configuration.** Schema 15 requires a `phonologicalPhrases` dictionary on each language and a nullable `phrasePhonology` field on its phonology. A profile stores ordered segment and tone rule arrays, plus accent and boundary label sets. Each target and following value can have only one output on its tier. Both an explicitly empty profile and a stored phrase require version 15. A variety without either can still save at its previous minimum version.
+
 ## Earlier sketch for later review
 
 These snippets were exploratory. In particular, the shared `LinguisticUnit` collection and the identifiers proposed below are open for review and are not part of the implemented root.

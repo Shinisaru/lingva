@@ -12,7 +12,7 @@ public struct Phonology: Codable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case classRules, elsewherePhones, moraicAnalysis, phonemeClasses, phonemeRules, phonemes
+        case classRules, elsewherePhones, moraicAnalysis, phonemeClasses, phonemeRules, phonemes, phrasePhonology
         case primaryStressRule, processStages, sequenceRules, surfaceProfiles, syllabificationPreference, syllablePatterns, toneIDs
         case variationRules, weightCriterion
     }
@@ -29,6 +29,7 @@ public struct Phonology: Codable, Equatable {
     public let phonemeClasses: [PhonemeClass.ID: PhonemeClass]
     public let phonemeRules: [Phoneme.ID: Set<AllophonicRule>]
     public let phonemes: [Phoneme.ID: Phoneme]
+    public let phrasePhonology: PhrasePhonology?
     public let primaryStressRule: PrimaryStressRule?
     public let processStages: [ProcessStage]
     public let sequenceRules: [SequenceRule]
@@ -179,12 +180,35 @@ public struct Phonology: Codable, Equatable {
         surfaceProfiles: [Phoneme.ID: SurfaceProfile] = [:], processStages: [ProcessStage] = [], sequenceRules: [SequenceRule] = [],
         variationRules: [Phoneme.ID: Set<AllophonicVariation>]
     ) throws {
+        try self.init(
+            classRules: classRules, elsewherePhones: elsewherePhones, phonemeClasses: phonemeClasses, phonemeRules: phonemeRules,
+            phonemes: phonemes, syllablePatterns: syllablePatterns, toneIDs: toneIDs, moraicAnalysis: moraicAnalysis,
+            primaryStressRule: primaryStressRule, weightCriterion: weightCriterion, syllabificationPreference: syllabificationPreference,
+            surfaceProfiles: surfaceProfiles, processStages: processStages, sequenceRules: sequenceRules, variationRules: variationRules,
+            phrasePhonology: nil
+        )
+    }
+
+    public init(
+        classRules: [PhonemeClass.ID: Set<ClassAllophonicRule>] = [:], elsewherePhones: [Phoneme.ID: Phone] = [:],
+        phonemeClasses: [PhonemeClass.ID: PhonemeClass] = [:], phonemeRules: [Phoneme.ID: Set<AllophonicRule>] = [:],
+        phonemes: [Phoneme.ID: Phoneme], syllablePatterns: [Syllable.Constituent: Set<[Phoneme.Match]>] = [:],
+        toneIDs: Set<String> = [], moraicAnalysis: MoraicAnalysis? = nil, primaryStressRule: PrimaryStressRule? = nil,
+        weightCriterion: SyllableWeightCriterion? = nil, syllabificationPreference: SyllabificationPreference = .unranked,
+        surfaceProfiles: [Phoneme.ID: SurfaceProfile] = [:], processStages: [ProcessStage] = [], sequenceRules: [SequenceRule] = [],
+        variationRules: [Phoneme.ID: Set<AllophonicVariation>] = [:], phrasePhonology: PhrasePhonology?
+    ) throws {
         if phonemes.isEmpty { throw LanguageConfigurationError.emptyPhonemeInventory }
         if let (key, phoneme) = phonemes.first(where: { $0.key != $0.value.id }) {
             throw LanguageConfigurationError.phonemeIDMismatch(key: key, id: phoneme.id)
         }
         if let (key, value) = phonemeClasses.first(where: { $0.key != $0.value.id }) {
             throw LanguageConfigurationError.phonemeClassIDMismatch(key: key, id: value.id)
+        }
+
+        if let issue = phrasePhonology?.invalidToneReference(in: toneIDs) {
+            let path = [CodingKeys.phrasePhonology.rawValue] + issue.path.map { $0.intValue.map(String.init) ?? $0.stringValue }
+            throw LanguageConfigurationError.invalidField(languageID: nil, path: path, reason: issue.reason)
         }
 
         var sequenceIDs: Set<SequenceRule.ID> = []
@@ -293,6 +317,7 @@ public struct Phonology: Codable, Equatable {
         self.phonemeClasses = phonemeClasses
         self.phonemeRules = phonemeRules
         self.phonemes = phonemes
+        self.phrasePhonology = phrasePhonology
         self.primaryStressRule = primaryStressRule
         self.processStages = processStages
         self.requiresCompleteWord = !sequenceRules.isEmpty || !processStages.isEmpty || surfaceProfiles.values.contains { $0.rules.contains { $0.trigger != nil } }
@@ -325,7 +350,14 @@ public struct Phonology: Codable, Equatable {
         }
 
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
-        let usesVariations = version.map { $0 >= 14 } ?? fields.contains(.variationRules)
+        let usesPhrasePhonology = version.map { $0 >= 15 } ?? fields.contains(.phrasePhonology)
+        if !usesPhrasePhonology && fields.contains(.phrasePhonology) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .phrasePhonology, in: fields, debugDescription: "phrasePhonology requires configuration schema version 15"
+            )
+        }
+        let phraseProfile = usesPhrasePhonology ? try fields.decode(PhrasePhonology?.self, forKey: .phrasePhonology) : nil
+        let usesVariations = version.map { $0 >= 14 } ?? (usesPhrasePhonology || fields.contains(.variationRules))
         if !usesVariations && fields.contains(.variationRules) {
             throw DecodingError.dataCorruptedError(
                 forKey: .variationRules, in: fields, debugDescription: "variationRules requires configuration schema version 14"
@@ -434,6 +466,10 @@ public struct Phonology: Codable, Equatable {
         } else {
             profiles = [:]
         }
+        if let issue = phraseProfile?.invalidToneReference(in: tones) {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath + [CodingKeys.phrasePhonology] + issue.path,
+                                                    debugDescription: issue.reason))
+        }
         let variations = usesVariations ? try fields.decodeVariations(forKey: .variationRules, inventory: inventory, classes: classes) : [:]
         let elsewhere = try fields.decode([Phoneme.ID: Phone].self, forKey: .elsewherePhones)
         do {
@@ -441,7 +477,7 @@ public struct Phonology: Codable, Equatable {
                           phonemeRules: phonemeRules, phonemes: inventory, syllablePatterns: patterns, toneIDs: tones,
                           moraicAnalysis: moraicAnalysis, primaryStressRule: primaryStressRule, weightCriterion: weightCriterion,
                           syllabificationPreference: preference, surfaceProfiles: profiles, processStages: stages, sequenceRules: sequences,
-                          variationRules: variations)
+                          variationRules: variations, phrasePhonology: phraseProfile)
         } catch let error as LanguageConfigurationError {
             let path: [CodingKey]
             switch error {
@@ -465,6 +501,7 @@ public extension Phonology {
     /// Compares the authored rules and the full description of each inventory member.
     static func == (lhs: Phonology, rhs: Phonology) -> Bool {
         lhs.phonemeRules == rhs.phonemeRules && lhs.classRules == rhs.classRules && lhs.elsewherePhones == rhs.elsewherePhones
+            && lhs.phrasePhonology == rhs.phrasePhonology
             && lhs.weightCriterion == rhs.weightCriterion && lhs.primaryStressRule == rhs.primaryStressRule && lhs.moraicAnalysis == rhs.moraicAnalysis
             && lhs.syllablePatterns == rhs.syllablePatterns && lhs.toneIDs == rhs.toneIDs
             && lhs.processStages == rhs.processStages && lhs.sequenceRules == rhs.sequenceRules && lhs.surfaceProfiles == rhs.surfaceProfiles
@@ -539,21 +576,17 @@ public extension Phonology {
     func realize(_ syllable: Syllable) throws -> SyllableRealization {
         let segments = try resolveSegments(in: [syllable])
         if requiresCompleteWord { throw CompletePhonologicalWordRequiredError() }
-        return try realize(syllable, startingAt: 0, in: segments, wordEdgesKnown: false, contexts: licensedSyllableContexts)
+        let local = try realize(syllable, startingAt: 0, in: segments, wordEdgesKnown: false, contexts: licensedSyllableContexts)
+        return openRightPhones([local])[0]
     }
 
     /// Realizes a complete, nonempty word in surface syllable order, including any sequence changes.
     func realize(phonologicalWord syllables: PhonologicalWord) throws -> [SyllableRealization] {
-        if syllables.isEmpty { throw EmptyPhonologicalWordError() }
-        if !sequenceRules.isEmpty { return try alignedRealization(phonologicalWord: syllables, includingProsody: false).syllables }
-        if requiresCompleteWord { return try trace(phonologicalWord: syllables).syllables }
-        let segments = try resolveSegments(in: syllables)
-        var start = 0
-        return try syllables.map { syllable in
-            let result = try realize(syllable, startingAt: start, in: segments, wordEdgesKnown: true)
-            start += syllable.onset.count + syllable.nucleus.count + syllable.coda.count
-            return result
+        if phrasePhonology?.segmentRules.isEmpty == false {
+            let word = try alignedRealization(phonologicalWord: syllables, includingProsody: false)
+            return openRightPhones(word.trace.syllables, completions: word.finalCompletions)
         }
+        return try wordLocalPhones(phonologicalWord: syllables)
     }
 
     /// Validates inventory references throughout the word before testing its declared patterns.
@@ -581,6 +614,7 @@ extension Phonology {
             try fields.encode(phonemeClasses, forKey: .phonemeClasses)
             try fields.encode(phonemeRules.mapValues { $0.sorted { $0.precedesForEncoding($1) } }, forKey: .phonemeRules)
             try fields.encode(phonemes, forKey: .phonemes)
+            if version >= 15 { try fields.encode(phrasePhonology, forKey: .phrasePhonology) }
             if version >= 14 {
                 try fields.encode(variationRules.mapValues { $0.sorted { $0.precedesForEncoding($1) } }, forKey: .variationRules)
             }
@@ -599,6 +633,7 @@ extension Phonology {
     }
 
     var minimumSchemaVersion: Int {
+        if phrasePhonology != nil { return 15 }
         if !variationRules.isEmpty { return 14 }
         if !sequenceRules.isEmpty { return 13 }
         if requiresCompleteWord { return 12 }
@@ -797,6 +832,19 @@ private extension Phonology {
         }
         return predicates.subtracting(unresolved).allSatisfy { $0.matches(candidate) } ? unresolved : nil
     }
+
+    func wordLocalPhones(phonologicalWord syllables: PhonologicalWord) throws -> [SyllableRealization] {
+        if syllables.isEmpty { throw EmptyPhonologicalWordError() }
+        if !sequenceRules.isEmpty { return try alignedRealization(phonologicalWord: syllables, includingProsody: false).trace.syllables }
+        if requiresCompleteWord { return try wordLocalTrace(phonologicalWord: syllables).trace.syllables }
+        let segments = try resolveSegments(in: syllables)
+        var start = 0
+        return try syllables.map { syllable in
+            let result = try realize(syllable, startingAt: start, in: segments, wordEdgesKnown: true)
+            start += syllable.onset.count + syllable.nucleus.count + syllable.coda.count
+            return result
+        }
+    }
 }
 
 /// Retain the original reference paths while the string-keyed dictionary decodes its literal target IDs.
@@ -873,6 +921,23 @@ extension Collection where Element == Phoneme {
 }
 
 extension RealizationContext {
+    /// Each distinct word-local outcome remains available until the phrase has read this edge.
+    func completions(of ruleSet: AllophonicRuleSet) -> [PhoneRealization] {
+        let conditions = Set(ruleSet.rules.flatMap(\.conditions)).union(ruleSet.variations.flatMap(\.conditions))
+        var outcomes: [PhoneRealization] = []
+        _ = allCompletions(of: conditions) { position, previous, next, stress in
+            let match = selection(in: ruleSet, at: position, previous: previous, next: next, stress: stress)
+            let outcome: PhoneRealization = switch match.kind {
+            case .conflict: .ambiguous(match.phones.sorted { $0.id < $1.id })
+            case .licensedVariation: .variants(match.phones.sorted { $0.id < $1.id })
+            case .singleOrUnmapped: match.phones.first.map(PhoneRealization.realized) ?? .unmapped
+            }
+            if !outcomes.contains(outcome) { outcomes.append(outcome) }
+            return true
+        }
+        return outcomes
+    }
+
     func realize(_ ruleSet: AllophonicRuleSet) -> PhoneRealization {
         let conditions = Set(ruleSet.rules.flatMap(\.conditions)).union(ruleSet.variations.flatMap(\.conditions))
         var kind: SelectionKind?

@@ -112,6 +112,23 @@ extension DecodingError {
         return .dataCorrupted(.init(codingPath: detail.codingPath, debugDescription: "target `\(target)`: \(detail.debugDescription)"))
     }
 
+    /// Foundation can give a numeric-looking dictionary key an intValue, including IDs such as "007".
+    func preservingLiteralKey(at index: Int) -> DecodingError {
+        func corrected(_ context: Context) -> Context {
+            var path = context.codingPath
+            guard path.indices.contains(index), path[index].intValue != nil else { return context }
+            path[index] = FieldName(stringValue: path[index].stringValue)
+            return Context(codingPath: path, debugDescription: context.debugDescription, underlyingError: context.underlyingError)
+        }
+        switch self {
+        case let .dataCorrupted(context): return .dataCorrupted(corrected(context))
+        case let .keyNotFound(key, context): return .keyNotFound(key, corrected(context))
+        case let .typeMismatch(type, context): return .typeMismatch(type, corrected(context))
+        case let .valueNotFound(type, context): return .valueNotFound(type, corrected(context))
+        @unknown default: return self
+        }
+    }
+
     fileprivate var fieldContext: Context {
         switch self {
         case let .keyNotFound(key, detail):
