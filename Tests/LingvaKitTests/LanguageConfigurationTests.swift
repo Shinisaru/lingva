@@ -128,7 +128,7 @@ final class LanguageConfigurationTests: XCTestCase {
     func testDuplicateLanguageIDsAreRejectedInEverySupportedSchema() throws {
         let phoneme = try JSONSerialization.jsonObject(with: JSONEncoder().encode(PhonemeFixture.consonant(id: "p")))
         try withConfigurationURL { url in
-            try (1...10).forEach { version in
+            try (1...11).forEach { version in
                 let entries = ["North", "South"].map { name in
                     var entry: [String: Any] = ["id": "x", "name": name]
                     var phonology: [String: Any] = ["phonemes": ["p": phoneme]]
@@ -151,6 +151,7 @@ final class LanguageConfigurationTests: XCTestCase {
                             ["moraicAnalysis", "primaryStressRule", "weightCriterion"].forEach { phonology[$0] = NSNull() }
                         }
                         if version >= 9 { phonology["syllabificationPreference"] = "unranked" }
+                        if version >= 11 { phonology["surfaceProfiles"] = [:] as [String: Any] }
                         entry["phonology"] = phonology
                     }
                     return entry

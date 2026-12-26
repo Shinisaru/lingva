@@ -65,7 +65,7 @@ For an inventory with ID `42` representing /p/, the following `allophonicRules` 
 }
 ```
 
-Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving selects the highest schema required by any language in the file. Consonant gesture timing, explicitly unspecified nasality or phonation, and predicates testing these additions use version 10. A maximal-onset syllabification preference uses version 9. Prosodic profiles, exact stress conditions and mora tone associations use version 8. Syllable patterns require version 7, syllable-level lexical tones or embedded forms require version 6, named phoneme classes or new feature tests require version 5, and unspecified aspiration requires version 4. Other configurations save as version 3.
+Loading version 2 groups the flat rule array by target ID, collapses exact copies, and leaves each group’s elsewhere phone absent. A rule with empty conditions still applies unconditionally. Version 3 rejects duplicate rules within a group and saves the set in a deterministic order. Loading version 1 converts its required nonempty inventory into a dictionary and starts with an empty rule dictionary. Saving selects the highest schema required by any language in the file. A feature-changing allophonic profile uses version 11. Consonant gesture timing, explicitly unspecified nasality or phonation, and predicates testing these additions use version 10. A maximal-onset syllabification preference uses version 9. Prosodic profiles, exact stress conditions and mora tone associations use version 8. Syllable patterns require version 7, syllable-level lexical tones or embedded forms require version 6, named phoneme classes or new feature tests require version 5, and unspecified aspiration requires version 4. Other configurations save as version 3.
 
 Language IDs must be unique within a configuration. When a later entry repeats an earlier ID, the error points to the later entry’s `id`. Distinct varieties may share local phoneme and form IDs. The file loader checks for repeated JSON keys before migration in every supported version. A duplicate phoneme error identifies the owning variety and the inventory key, or the later record’s `id` in a v1 array.
 
@@ -288,6 +288,62 @@ The consonant payload stores this description as `"gestureTiming": {"nasalAirflo
 **Underspecification.** The required `nasality` and `phonation` fields accept `"unspecified"` when the analysis supplies no overall category. An author can then specify a local interval independently. A scalar predicate such as `.nasality(.unspecified)` tests the authored category exactly. Existing English unspecified aspiration, Hindi specified aspiration and unmarked quantity retain their exact matches. Omitted gestures provide no timing evidence, including on an inventory member classified as nasal. Simultaneous primary places and ordered vowel qualities retain their existing representations.
 
 **Persistence and Swift clients.** Omit `gestureTiming` when no intervals are known. A supplied object must have at least one entry with a recognized gesture and timing. Loading reports the source field for unknown, null or repeated entries. Saving selects v10 when any language authors a timing or uses a new scalar value, including in predicates alone. Files with earlier headers reject the new fields and values. The previous consonant initializer supplies an empty timing dictionary. Clients with exhaustive switches over `Consonant.Test`, `Phoneme.Nasality` or `Phoneme.Phonation` need to handle the added cases.
+
+## Surface feature composition in version 11
+
+Both `Phonology.realize` overloads accept feature-changing allophonic profiles. Each participating phoneme ID has one `SurfaceProfile`. Its rules reuse `AllophonicRule.Condition`. An internal `SurfaceSegment` starts with the inventory description of each occurrence. All matching rules read the original input. Assignments of the same value coalesce, and assignments to different features combine. Repeated occurrences of the same phoneme each start from the inventory.
+
+```swift
+let next = AllophonicRule.Neighbour(direction: .next, domain: .sameSyllable)
+let profile = try SurfaceProfile(rules: [
+    .init(conditions: [.inStressedSyllable], operation: .set(.quantity(.long))),
+    .init(conditions: [.neighbour(next, matches: .feature(.nasality(.nasal)))],
+          operation: .set(.nasality(.nasal)))
+])
+let phonology = try Phonology(phonemes: inventory, surfaceProfiles: ["vowel-id": profile])
+```
+
+A change can set a concrete value or copy a value from the adjacent underlying segment in its declared domain. Supported features are nasality, quantity and the full set of consonant primary places. Copying place preserves the target’s manner, phonation, secondary articulations and gesture timing.
+
+**Transcription.** LingvaKit uses the composed features to render the supported cases below. Each requires modal phonation and explicit short or long quantity. A long segment takes `ː`. An opaque phoneme ID such as `vowel-id` works throughout.
+
+| Segment | Requirements | Rendering |
+| --- | --- | --- |
+| Simple vowel | A single vowel quality with unmarked tongue root. The supported qualities are open front unrounded, close front unrounded and close back rounded. Nasality is explicitly oral or nasal. | The bases are a, i and u respectively. A nasal vowel takes a tilde before any length mark, yielding forms such as [ãː]. |
+| Nasal stop | Nasal, unaspirated, pulmonic egressive, with one primary place, no secondary articulation and no gesture timing. | Bilabial [m], labiodental [ɱ], alveolar [n] or velar [ŋ]. |
+
+An optional transcription exception matches the final values of **all** features the target’s rules can write. A matching exception supplies the phone directly, including for a shape outside the built-in table. One source of lengthening and another of nasalization can therefore produce four transcriptions without any exception rows.
+
+**File format.** Each v11 phonology has a `surfaceProfiles` dictionary. Each declared target requires a nonempty `rules` array and an `overrides` array. This excerpt lengthens a stressed open-mid vowel. The author supplies its long transcription because the built-in table covers three other vowel qualities. A short transcription can be added as another row.
+
+```json
+{
+  "surfaceProfiles": {
+    "open-mid-vowel": {
+      "rules": [{
+        "conditions": [{"kind":"inStressedSyllable"}],
+        "operation": {"kind":"set","value":{"kind":"quantity","value":"long"}}
+      }],
+      "overrides": [{"values":[{"kind":"quantity","value":"long"}],"phone":{"id":"ɛː"}}]
+    }
+  }
+}
+```
+
+A copy operation uses `{"kind":"copy","feature":"primaryPlaces","from":{"direction":"next","domain":"samePhonologicalWord"}}`. Individual and class-based fixed-phone rules continue to use their existing `Phone` outputs. The loader rejects a target that has both a surface profile and an effective fixed rule or elsewhere phone. An empty profile dictionary permits earlier varieties to share a v11 configuration. Saving uses v11 when at least one variety declares a surface profile.
+
+**Authoring diagnostics.** A neighbour reference error identifies the surface target, rule, condition and offending value. File errors use the rule and condition indices as written. In-memory errors use the order in which the sets would be saved. A rule with contradictory conditions can load successfully and appear in `authoringDiagnostics` as `.unreachableFeatureChange(target:rule:reason:)`. A target with no slot in any licensed syllable receives `.unlicensedTarget(target:)`. Swift clients with exhaustive switches over `Phonology.Diagnostic` need to handle the new feature-change case.
+
+**Outcomes.** An isolated syllable can leave a donor outside the supplied input. The evaluator considers the licensed completions, including different feature values on neighbours that satisfy identical conditions. If the results disagree it returns `.undetermined`. A definite conflict, missing donor, incompatible feature, unspecified required donor value or transcription failure throws `SurfaceRealizationError` with the target ID and zero-based segment index. For a transcription failure the error also retains the composed features and identifies what the renderer lacked. A phoneme without any fixed rules or surface profile yields `.unmapped`.
+
+| Acceptance fixture | Expected observation |
+| --- | --- |
+| Synthetic short oral /a/ with independent stress lengthening and pre-nasal nasalization | Neither trigger gives [a], stress alone [aː], a following nasal alone [ã], and both together [ãː]. |
+| Central Castilian *banco* and *envuelto* | One coda nasal rule reads the following stop across a syllable boundary and copies its primary place. The nasal surfaces as [ŋ] before /k/ and [m] before /b/. |
+| Synthetic doubly articulated donor | Copying a bilabial–velar donor preserves both places. The recipient retains its own manner and other features. |
+| Synthetic conflicting length writes | Equal assignments give one result. Incompatible assignments identify quantity as the disputed feature. |
+
+The Castilian fixture checks the coda nasal of each word. *Ánfora* before /f/ is reserved for independent review with a broader trigger class. [Martínez-Celdrán, Fernández-Planas and Carrera-Sabaté, pp. 258–259](https://doi.org/10.1017/S0025100303001373)
 
 ## Earlier sketch for later review
 
