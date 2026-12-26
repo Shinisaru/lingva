@@ -1,6 +1,7 @@
 # Spoken phonology implementation roadmap
 
-**Batch 6 is implemented and all four review findings are resolved.** Fixed-phone rules and feature-changing targets use the existing realization entry points. The built-in renderer supports simple vowels and nasal stops, with variety-specific transcription exceptions. [Version 11 API and fixtures](swift-model-proposal.md#surface-feature-composition-in-version-11) · [Review resolution](phonology-v11-review.md#resolution)
+**Batch 7 is implemented and all four review findings are resolved.** Ordered processes can inspect an earlier result and search across intervening segments within a complete word. [Version 12 model](swift-model-proposal.md#nonlocal-selection-and-ordered-stages-in-version-12) · [Review and measurements](phonology-v12-review.md#resolution)
+
 
 The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tests. Given syllables with inventory IDs, the engine can already select phones using unordered individual and class rules, including local neighbours, stress, word edges and elsewhere phones. The checklist tracks the spoken phonology work for M1. Numbers indicate delivery preference. Prerequisites are stated where one batch consumes another's output. [Current model and fixtures](phonology-handoff.md) · [Project roadmap](roadmap.md)
 
@@ -43,8 +44,10 @@ The baseline is `a39247c`, configuration schema v5, and 82 passing LingvaKit tes
 
 ### 7. Evaluate nonlocal contexts and process interaction
 
-- [ ] Extend context selection to an eligible segment beyond the adjacent position, with a direction, domain, transparent material and blockers. Use batch 6 for feature spreading. Specify which occurrence supplies a value when several qualify.
-- [ ] For derived inputs, define explicit process stages and whether each stage reads the original form or the preceding result. Specify termination and expose the contributing rule and trigger occurrence. Preserve unordered evaluation for existing rule sets.
+The [version 12 model](swift-model-proposal.md#nonlocal-selection-and-ordered-stages-in-version-12) specifies search, stage inputs, and the complete-word requirement for varieties with these processes.
+
+- [x] Extend context selection to an eligible segment beyond the adjacent position, with a direction, domain, transparent material and blockers. Use batch 6 for feature spreading. Specify which occurrence supplies a value when several qualify.
+- [x] For derived inputs, define explicit process stages and whether each stage reads the original form or the preceding result. Specify termination and expose the contributing rule and trigger occurrence. Preserve unordered evaluation for existing rule sets.
 - **Acceptance.** A synthetic harmony fixture copies a vowel feature across a transparent consonant, stops at a blocker, and respects a word edge. A feeding fixture produces a second change only when the second stage can inspect the first stage's output.
 
 ### 8. Align inputs and outputs for sequence changes

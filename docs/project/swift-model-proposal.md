@@ -345,6 +345,64 @@ A copy operation uses `{"kind":"copy","feature":"primaryPlaces","from":{"directi
 
 The Castilian fixture checks the coda nasal of each word. *Ánfora* before /f/ is reserved for independent review with a broader trigger class. [Martínez-Celdrán, Fernández-Planas and Carrera-Sabaté, pp. 258–259](https://doi.org/10.1017/S0025100303001373)
 
+## Nonlocal selection and ordered stages in version 12
+
+Batch 7 addresses two questions. Which occurrence supplies a feature when a trigger is several segments away? When can a rule see a change made by another rule?
+
+**Search.** A `SegmentSearch` uses an existing neighbour direction and domain. It carries an eligible-donor matcher, a set of transparent matchers and a set of blocker matchers, all using `Phoneme.Match`. Start one occurrence away from the target and scan in the declared direction. An explicit blocker ends the search. Otherwise select the first eligible occurrence, pass a transparent occurrence, or stop at any unclassified occurrence. A domain edge ends the search. An unsuccessful search suppresses the rule. A selected donor whose required value is unspecified produces a located error.
+
+Attach the search to the feature-changing rule so the same selected occurrence can condition a set operation or supply the value for a copy. Existing adjacent copies retain their current missing-donor errors. The following Swift example copies nasality from the selected occurrence.
+
+```swift
+let followingVowel = SegmentSearch(
+    direction: .next, domain: .samePhonologicalWord,
+    eligible: .feature(.isVowel), transparent: [.id("t")], blockers: [.id("k")]
+)
+let harmony = AllophonicRule.FeatureChange(
+    conditions: [], stageID: "harmony", trigger: followingVowel,
+    operation: .copyFromTrigger(.nasality)
+)
+```
+
+**Stages.** Declare stage order once for a variety so a change on one target can feed a rule on another. `Phonology.processStages: [ProcessStage]` entries have a unique ID and an input policy. Each stage runs once over the entire word. Its rules and targets all see the same read-only snapshot. Matching changes combine as in batch 6, including conflicts. Each stage updates the accumulated surface description and preserves features it leaves untouched. The last stage completes before transcription.
+
+```swift
+let stages = [
+    ProcessStage(id: "nasalize", input: .underlying),
+    ProcessStage(id: "harmony", input: .previousStage)
+]
+```
+
+An underlying read uses the original phoneme descriptions for predicates and copies. A previous-stage read uses the preceding surface features for eligibility, transparency, blocking, feature tests, class predicates and donor values. Inventory IDs, target ownership, syllable structure and occurrence indices remain stable. Fixed-phone outputs keep their existing interpretation. Only the underlying feature description is available when a fixed-phone target serves as a donor.
+
+**File format.** Schema 12 adds the ordered `processStages` array to the phonology. A feature change may name a stage, declare a trigger search, or do both. The following excerpt shows the additional fields on the harmony rule above.
+
+```json
+{
+  "conditions": [],
+  "stage": "harmony",
+  "trigger": {
+    "direction": "next", "domain": "samePhonologicalWord",
+    "eligible": {"kind":"feature","value":{"kind":"isVowel"}},
+    "transparent": [{"kind":"id","value":"t"}],
+    "blockers": [{"kind":"id","value":"k"}]
+  },
+  "operation": {"kind":"copyFromTrigger","feature":"nasality"}
+}
+```
+
+Rules without a stage assignment run together in the initial underlying pass. Existing schema 1–11 configurations preserve their results and minimum writable version. Every v12 variety declares `processStages`, using an empty array when it has no named stages. The loader retains literal IDs, rejects duplicate stage IDs and unknown stage or matcher references, and identifies the rule when a copy-from-trigger operation lacks a search. A mixed-variety file uses the latest version required by any of its entries.
+
+**Observing a derivation.** Use the existing complete-word realization call for final phones. `trace(phonologicalWord:)` also identifies the stage, authored rule value and zero-based target index for each applied change. Each change carries the selected trigger index and the value donor’s index when applicable. This distinguishes repeated occurrences of the same ID. Within a stage, trace display order confers no rule priority. Unannotated stress must have a consistent value for all occurrences of the same syllable in each possible derivation. When the phones agree across stress assignments, the trace returns the agreed realization. Its `guaranteedChanges` set contains changes shared by every assignment and `possibleChanges` contains the additional changes seen in some assignments.
+
+**Word boundaries.** For a variety with process stages or nonlocal triggers, pass a complete word to `realize(phonologicalWord:)`. For a one-syllable word, pass `[syllable]`. Passing only a fragment through `realize(_:)` throws `CompletePhonologicalWordRequiredError` because both a donor and the evidence for its earlier change can be outside the fragment. Existing varieties retain both realization overloads.
+
+| Fixture | Expected result |
+| --- | --- |
+| Synthetic short oral /a/ followed by /t/ and nasal /ĩ/ | The search selects occurrence 2 across transparent /t/. Target 0 surfaces as [ã]. A closer eligible oral vowel takes precedence over a farther nasal one. An intervening blocker or a word edge leaves the target oral. |
+| Synthetic feeding | Stage 1 nasalizes a stressed donor. Stage 2 copies its nasality across /t/. Reading the preceding stage yields [ã] on the target. Reading the underlying form yields [a] on the target and retains the donor’s stage 1 nasalization. Moving both rules into one stage also prevents feeding. |
+| Paraguayan Guaraní *kytĩ* ‘cut’ | Check the earlier vowel’s regressive nasalization across /t/ from the stressed nasal vowel. In this analysis unstressed vowel nasality is underlyingly unspecified. An explicit transcription can render [ɨ̃] outside the built-in table. The synthetic blocker belongs to a different profile. Reserve the ‘hit’ example with transparent /p/ for independent review. [Russell, examples 9a–b](https://www.cambridge.org/core/journals/phonology/article/corpusbased-study-of-variation-in-and-extension-of-two-paraguayan-guarani-nasalisation-patterns/383155A8CDAD934993D2BF80B41E69A6) |
+
 ## Earlier sketch for later review
 
 These snippets were exploratory. In particular, the shared `LinguisticUnit` collection and the identifiers proposed below are open for review and are not part of the implemented root.

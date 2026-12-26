@@ -21,25 +21,34 @@ struct SurfaceSegment {
         do throws(SurfaceRealizationError.Reason) {
             // Order only chooses which failure to report if several reads are impossible.
             let ordered = operations.sorted { $0.sortKey.lexicographicallyPrecedes($1.sortKey) }
-            let values = try ordered.map { operation throws(SurfaceRealizationError.Reason) in
+            let values = try ordered.map { operation throws(SurfaceRealizationError.Reason) -> SurfaceFeatureValue? in
                 switch operation {
                 case let .set(value): return value
                 case let .copy(feature, selector):
                     guard let source = donor(selector) else { throw .missingDonor(feature: feature, selector: selector) }
-                    guard let value = SurfaceSegment(source).value(for: feature) else {
-                        throw .inapplicableFeature(feature: feature, id: source.id)
-                    }
-                    if !value.isConcrete { throw .unspecifiedDonor(feature: feature, id: source.id) }
-                    return value
+                    return try SurfaceSegment(source).copiedValue(for: feature, from: source.id)
+                case .copyFromTrigger:
+                    // Triggered rules use the complete-word evaluator and cannot apply in isolation.
+                    return nil
                 }
             }
 
             var segment = SurfaceSegment(target)
-            try segment.apply(Set(values), to: target.id)
+            try segment.apply(Set(values.compactMap { $0 }), to: target.id)
             return try segment.transcribe(using: profile)
         } catch {
             throw SurfaceRealizationError(target: target.id, index: index, reason: error)
         }
+    }
+
+    func copiedValue(for feature: SurfaceFeature, from id: Phoneme.ID) throws(SurfaceRealizationError.Reason) -> SurfaceFeatureValue {
+        guard let value = value(for: feature) else { throw .inapplicableFeature(feature: feature, id: id) }
+        if !value.isConcrete { throw .unspecifiedDonor(feature: feature, id: id) }
+        return value
+    }
+
+    func phoneme(id: Phoneme.ID) -> Phoneme {
+        Phoneme(id: id, kind: kind, phonation: phonation, nasality: nasality, quantity: quantity)
     }
 
     func value(for feature: SurfaceFeature) -> SurfaceFeatureValue? {
@@ -55,7 +64,7 @@ struct SurfaceSegment {
     }
 }
 
-private extension SurfaceSegment {
+extension SurfaceSegment {
     mutating func apply(_ writes: Set<SurfaceFeatureValue>, to target: Phoneme.ID) throws(SurfaceRealizationError.Reason) {
         let groups = Dictionary(grouping: writes, by: \.feature)
         if let conflict = groups.filter({ $0.value.count > 1 }).min(by: { $0.key.rawValue < $1.key.rawValue }) {
@@ -81,19 +90,6 @@ private extension SurfaceSegment {
                 aspiration: consonant.aspiration, gestureTiming: consonant.gestureTiming
             ))
         default: break
-        }
-    }
-
-    func nasalBase(_ consonant: Consonant) -> String? {
-        guard nasality == .nasal, consonant.manner == .stop, consonant.airstream == .pulmonicEgressive,
-              consonant.aspiration == .unaspirated, consonant.gestureTiming.isEmpty,
-              consonant.secondaryArticulations.isEmpty, consonant.primaryPlaces.count == 1 else { return nil }
-        switch consonant.primaryPlaces.first {
-        case .alveolar: return "n"
-        case .bilabial: return "m"
-        case .labiodental: return "ɱ"
-        case .velar: return "ŋ"
-        default: return nil
         }
     }
 
@@ -125,6 +121,21 @@ private extension SurfaceSegment {
 
         let transcription = quantity == .long ? stem + "ː" : stem
         return Phone(transcription.precomposedStringWithCanonicalMapping)
+    }
+}
+
+private extension SurfaceSegment {
+    func nasalBase(_ consonant: Consonant) -> String? {
+        guard nasality == .nasal, consonant.manner == .stop, consonant.airstream == .pulmonicEgressive,
+              consonant.aspiration == .unaspirated, consonant.gestureTiming.isEmpty,
+              consonant.secondaryArticulations.isEmpty, consonant.primaryPlaces.count == 1 else { return nil }
+        switch consonant.primaryPlaces.first {
+        case .alveolar: return "n"
+        case .bilabial: return "m"
+        case .labiodental: return "ɱ"
+        case .velar: return "ŋ"
+        default: return nil
+        }
     }
 
     func vowelBase(_ vowel: Vowel) -> String? {
