@@ -62,11 +62,9 @@ private extension Phonology {
         let nextTests = conditions.neighbourTests(.next)
         let stressLevels = conditions.representativeStressLevels
 
-        func covered(_ position: SegmentPosition, previous: [Phoneme], next: [Phoneme]) -> Bool {
-            let left: [Phoneme?] = position.previousDomain == .samePhonologicalWord ? [nil] + previous : previous
-            let right: [Phoneme?] = position.nextDomain == .samePhonologicalWord ? [nil] + next : next
-            return left.allSatisfy { before in
-                right.allSatisfy { after in
+        func covered(_ position: SegmentPosition, previous: [Phoneme?], next: [Phoneme?]) -> Bool {
+            previous.allSatisfy { before in
+                next.allSatisfy { after in
                     stressLevels.allSatisfy { stress in
                         satisfy(position, before, after, stress)
                     }
@@ -80,14 +78,17 @@ private extension Phonology {
                     constituent: occurrence.constituent, nextDomain: occurrence.next.domain, previousDomain: occurrence.previous.domain
                 )
                 return covered(
-                    position, previous: occurrence.previous.phonemes.representatives(for: previousTests, classes: phonemeClasses),
-                    next: occurrence.next.phonemes.representatives(for: nextTests, classes: phonemeClasses)
+                    position, previous: occurrence.previous.choices(for: previousTests, classes: phonemeClasses),
+                    next: occurrence.next.choices(for: nextTests, classes: phonemeClasses)
                 )
             }
         }
         let previous = phonemes.values.representatives(for: previousTests, classes: phonemeClasses)
         let next = phonemes.values.representatives(for: nextTests, classes: phonemeClasses)
-        return SegmentPosition.all.allSatisfy { covered($0, previous: previous, next: next) }
+        return SegmentPosition.all.allSatisfy { position in
+            covered(position, previous: position.previousDomain == .samePhonologicalWord ? [nil] + previous : previous,
+                    next: position.nextDomain == .samePhonologicalWord ? [nil] + next : next)
+        }
     }
 
     func outputDeclarations(for target: Phoneme) -> [OutputDeclaration] {

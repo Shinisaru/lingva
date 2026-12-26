@@ -1,9 +1,21 @@
 /// The inventory members that can fill each slot of a viable constituent alternative.
 /// Neighbour choices remain paired with their target slot until coverage is checked.
 struct LicensedSyllableContexts {
+    struct Margins {
+        let next: Neighbours
+        let previous: Neighbours
+    }
+
     struct Neighbours {
         let domain: AllophonicRule.Neighbour.Domain
         let phonemes: Set<Phoneme>
+        let wordEdge: Bool
+
+        init(domain: AllophonicRule.Neighbour.Domain, phonemes: Set<Phoneme>, wordEdge: Bool = false) {
+            self.domain = domain
+            self.phonemes = phonemes
+            self.wordEdge = wordEdge
+        }
     }
 
     struct Occurrence {
@@ -67,8 +79,8 @@ struct LicensedSyllableContexts {
 
     func occurrences(of target: Phoneme) -> [Occurrence] {
         if first.isEmpty { return [] }
-        let precedingSyllable = Neighbours(domain: .samePhonologicalWord, phonemes: last)
-        let followingSyllable = Neighbours(domain: .samePhonologicalWord, phonemes: first)
+        let precedingSyllable = Neighbours(domain: .samePhonologicalWord, phonemes: last, wordEdge: true)
+        let followingSyllable = Neighbours(domain: .samePhonologicalWord, phonemes: first, wordEdge: true)
 
         func occurrences(
             in constituent: Syllable.Constituent, patterns: ConstituentPatterns,
@@ -94,5 +106,15 @@ struct LicensedSyllableContexts {
         return occurrences(in: .onset, patterns: onset, before: [precedingSyllable], after: sameSyllable(nucleus.first))
             + occurrences(in: .nucleus, patterns: nucleus, before: beforeNucleus, after: afterNucleus)
             + occurrences(in: .coda, patterns: coda, before: sameSyllable(nucleus.last), after: [followingSyllable])
+    }
+}
+
+extension LicensedSyllableContexts.Neighbours {
+    func choices(
+        for tests: Set<AllophonicRule.NeighbourMatch>, copying reads: Set<ExternalDonorRead> = [],
+        classes: [PhonemeClass.ID: PhonemeClass]
+    ) -> [Phoneme?] {
+        let members = phonemes.representatives(for: tests, copying: reads, classes: classes)
+        return wordEdge ? [nil] + members : members
     }
 }

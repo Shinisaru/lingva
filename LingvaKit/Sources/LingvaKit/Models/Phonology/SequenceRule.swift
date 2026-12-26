@@ -66,17 +66,12 @@ public struct SequenceRule: Codable, Equatable, Identifiable, Sendable {
                           atStart: fields.decode(Bool.self, forKey: .atStart), atEnd: fields.decode(Bool.self, forKey: .atEnd),
                           output: fields.decode([Output].self, forKey: .output))
         } catch let LanguageConfigurationError.invalidField(_, path, reason) {
-            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath + Self.codingPath(for: path), debugDescription: reason))
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath + FieldName.indexedPath(path), debugDescription: reason))
         }
     }
 }
 
 extension SequenceRule {
-    /// The sequence rule schema contains only fixed field names and array offsets.
-    static func codingPath(for fields: [String]) -> [FieldName] {
-        fields.map { field in Int(field).map(FieldName.init(intValue:)) ?? FieldName(stringValue: field) }
-    }
-
     func validateReferences(
         in phonemes: [Phoneme.ID: Phoneme], classes: [PhonemeClass.ID: PhonemeClass], moraicAnalysis: MoraicAnalysis?, path: [String]
     ) throws {

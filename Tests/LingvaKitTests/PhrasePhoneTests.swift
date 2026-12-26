@@ -123,6 +123,48 @@ final class PhrasePhoneTests: XCTestCase {
         XCTAssertEqual(trace.wordTraces[0].possibleChanges.count, 1)
     }
 
+    func testIsolatedFragmentOnlyReceivesPhraseRulesAtALicensedWordEnd() throws {
+        let fragment = try Syllable(coda: ["n"], nucleus: ["i"], stress: .unstressed)
+        let pi = try Syllable(nucleus: ["i"], onset: ["p"], stress: .unstressed)
+        let ban = ForbiddenJuncture(kind: .nucleusCoda, left: .id("i"), right: .id("n"), scope: .wordFinal)
+        let rule = PhrasePhonology.SegmentRule(target: Phone("n"), following: Phone("p"), output: Phone("m"))
+        let constrained = try fragmentPhonology(bans: [ban], phraseRules: [rule])
+        let internalWord = [fragment, pi]
+        try constrained.validate(phonologicalWord: internalWord)
+        XCTAssertEqual(try constrained.realize(phonologicalWord: internalWord)[0].coda, [.realized(Phone("n"))])
+        XCTAssertEqual(try constrained.realize(fragment).coda, [.realized(Phone("n"))])
+
+        let open = try fragmentPhonology(bans: [], phraseRules: [rule])
+        let forms = try [PhonologicalForm(id: "in", syllables: [fragment]), PhonologicalForm(id: "pi", syllables: [pi])]
+        let language = try Language(id: "test", name: "Test", phonologicalForms: Dictionary(uniqueKeysWithValues: forms.map { ($0.id, $0) }),
+                                    phonology: open)
+        XCTAssertEqual(try language.realize(phrase: phrase(["in"]))[0][0].coda, [.realized(Phone("n"))])
+        XCTAssertEqual(try language.realize(phrase: phrase(["in", "pi"]))[0][0].coda, [.realized(Phone("m"))])
+        XCTAssertEqual(try open.realize(fragment).coda, [.undetermined])
+    }
+
+    func testFragmentKeepsWordFinalStressCompletionsUntilAfterPhraseProcessing() throws {
+        let end: AllophonicRule.Condition = .atWordEdge(.end)
+        let local = fixed("a", "b").union([
+            .init(conditions: [end, .stress(.primary)], output: Phone("x")),
+            .init(conditions: [end, .stress(.secondary)], output: Phone("j")),
+            .init(conditions: [end, .stress(.unstressed)], output: Phone("j"))
+        ])
+        let rules: [PhrasePhonology.SegmentRule] = [
+            .init(target: Phone("a"), following: Phone("p"), output: Phone("v")),
+            .init(target: Phone("x"), following: Phone("p"), output: Phone("a")),
+            .init(target: Phone("j"), following: Phone("p"), output: Phone("a"))
+        ]
+        let phonology = try fragmentPhonology(
+            bans: [.init(kind: .onsetNucleus, left: .id("p"), right: .id("i"), scope: .wordFinal)],
+            phraseRules: rules, codaRules: local
+        )
+        // [a] survives internally or at a phrase end. Before [p] at a word boundary,
+        // either [x] or [j] restores [a] in every stress completion.
+        let fragment = try Syllable(coda: ["n"], nucleus: ["i"], stress: .unannotated)
+        XCTAssertEqual(try phonology.realize(fragment).coda, [.ambiguous([Phone("a"), Phone("b")])])
+    }
+
     func testSharedTriggerConflictIsOnlyPartOfTheMissingStressEvidence() throws {
         let trigger = fixed("p", "k").union([.init(conditions: [.stress(.secondary)], output: Phone("t"))])
         let rules = ["p", "k"].map { PhrasePhonology.SegmentRule(target: Phone("n"), following: Phone($0), output: Phone("m")) }
@@ -163,6 +205,17 @@ private extension PhrasePhoneTests {
 
     func fixed(_ outputs: String...) -> Set<AllophonicRule> {
         Set(outputs.map { .init(conditions: [], output: Phone($0)) })
+    }
+
+    func fragmentPhonology(
+        bans: [ForbiddenJuncture], phraseRules: [PhrasePhonology.SegmentRule],
+        codaRules: Set<AllophonicRule> = [.init(conditions: [], output: Phone("n"))]
+    ) throws -> Phonology {
+        try Phonology(phonemeRules: ["i": fixed("i"), "n": codaRules, "p": fixed("p")],
+                      phonemes: ["i": PhonemeFixture.vowel(id: "i"), "n": PhonemeFixture.consonant(id: "n"),
+                                 "p": PhonemeFixture.consonant(id: "p")],
+                      syllablePatterns: [.onset: [[], [.id("p")]], .nucleus: [[.id("i")]], .coda: [[], [.id("n")]]],
+                      phrasePhonology: PhrasePhonology(segmentRules: phraseRules), forbiddenJunctures: bans)
     }
 
     func phrase(_ forms: [String], boundaries: [PhonologicalPhrase.Boundary]? = nil) throws -> PhonologicalPhrase {

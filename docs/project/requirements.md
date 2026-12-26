@@ -22,6 +22,7 @@
 | R16 | Align a surface word with its input occurrences through insertion, deletion, coalescence, splitting and reordering. Keep explicit deletion distinguishable from an unmapped realization. Report the fate of lexical stress and tone when their original bearers move, change or disappear. |
 | R17 | Represent explicitly licensed phone variants and identify conflicting declarations for a realizable occurrence. Preserve uncertainty when context is missing. Resolve a lexical phone exception by the stable identity of its form and the targeted input occurrence. |
 | R18 | Represent ordered phonological-word occurrences, prosodic breaks and variety-defined cross-word assimilation and syllable-tone sandhi. Keep lexical tone, derived tone and intonational events accessible in each phrase reading. Report uncertainty when the following context needed by a rule is missing. |
+| R19 | Let a variety forbid adjacent underlying phoneme pairs at onset–nucleus, nucleus–coda and within-word coda–onset junctures. Support word-edge scope, locate both offending occurrences, and use the same restrictions in form validation, syllabification and contextual analysis. |
 
 The Product Manager set the delivery order in the [roadmap](roadmap.md). The current phase is the general modeling framework. Review its design before implementation. Define the abstractions against attested linguistic variation and record their coverage limits and assumptions as they are tested.
 

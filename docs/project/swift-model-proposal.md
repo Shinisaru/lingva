@@ -507,6 +507,31 @@ Each intonational event uses a variety-declared label. An accent addresses a wor
 
 **Configuration.** Schema 15 requires a `phonologicalPhrases` dictionary on each language and a nullable `phrasePhonology` field on its phonology. A profile stores ordered segment and tone rule arrays, plus accent and boundary label sets. Each target and following value can have only one output on its tier. Both an explicitly empty profile and a stored phrase require version 15. A variety without either can still save at its previous minimum version.
 
+## Cross-constituent phonotactics in version 16
+
+`Phonology.forbiddenJunctures` contains a variety’s declarations in authored order. Each declaration forbids a pair even when the ordinary constituent patterns license each side. Both operands use `Phoneme.Match` and can select an inventory ID, feature or reusable class.
+
+```swift
+let contact = ForbiddenJuncture(kind: .codaOnset, left: .id("s"), right: .id("t"))
+let finalCoda = ForbiddenJuncture(kind: .nucleusCoda, left: .id("yu"), right: .id("m"), scope: .wordFinal)
+```
+
+| Juncture | Left occurrence | Right occurrence |
+| --- | --- | --- |
+| `onsetNucleus` | Last onset member | First nucleus member of the same syllable |
+| `nucleusCoda` | Last nucleus member | First coda member of the same syllable |
+| `codaOnset` | Last coda member | First onset member of the immediately following syllable in the same word |
+
+An empty constituent supplies no pair. The default scope is `anywhere`. A `wordInitial` restriction applies when the left syllable starts the word. A `wordFinal` restriction applies when the right syllable ends it. Thus the contact in /as.ta/ qualifies for both scopes, while the contact in /ka.as.ta.ka/ qualifies for neither. Word boundaries end the check, including when a phrase connects adjacent words for phonetic realization.
+
+**Validation and parsing.** `Phonology.validate(phonologicalWord:)` checks inventory references, then constituent patterns, then junctures. A `PhonotacticError.Reason.forbiddenJuncture` carries the declaration index and the left occurrence. The error’s syllable, constituent and position identify the right occurrence. Stored forms use the same validation, with decoding errors pointing to the right occurrence in the form. When multiple declarations forbid the same pair the first one in the array identifies the failure. An isolated syllable can occupy any licensed word position. Passing it as a complete one-syllable word fixes both edges. A fragment that fits no legal word can raise `Syllable.ValidationError.noLicensedWordPosition`.
+
+Syllabification returns only divisions that pass the juncture checks. With /n.s/ forbidden, /an.sta/ is illegal and maximal onset can select /ans.ta/. Allophonic diagnostics and isolated realization consider the possible neighbours of the same occurrence together. For an isolated syllable, phrase rules contribute only in licensed word-final completions. A sequence diagnostic with both word anchors requires one licensed match spanning the whole word. Declarations refer to underlying segments. Inserted phones and phrase-level substitutions do not re-trigger phonotactic validation.
+
+**Configuration.** Version 16 requires the `forbiddenJunctures` array in every phonology in the file. Each row has `kind`, `left`, `right` and `scope`. Duplicate declarations and unknown references fail at the offending row or field. A variety without declarations can still save at its previous minimum version. Swift clients with exhaustive switches over `PhonotacticError.Reason` or `Syllable.ValidationError` need to handle the new cases.
+
+**Cantonese fixture.** A small profile drawn from the published Jyutping finals chart admits `yun` and `im`. Both codas are independently legal. The profile forbids `yu` followed by the bilabial coda, rejecting the synthetic control `yum`. The two letters in `yu` identify one nucleus occurrence in this fixture. [Linguistic Society of Hong Kong finals chart](https://lshk.org/jyutping-scheme/)
+
 ## Earlier sketch for later review
 
 These snippets were exploratory. In particular, the shared `LinguisticUnit` collection and the identifiers proposed below are open for review and are not part of the implemented root.
