@@ -12,10 +12,10 @@ public struct LanguageConfiguration {
         }
 
         public init(from decoder: Decoder) throws {
-            try self.init(from: decoder, decodePhonology: Phonology.init(from:))
+            try self.init(from: decoder, decodePhonology: nil)
         }
 
-        fileprivate init(from decoder: Decoder, decodePhonology: (Decoder) throws -> Phonology) throws {
+        fileprivate init(from decoder: Decoder, decodePhonology: ((Decoder) throws -> Phonology)?) throws {
             language = try Language(from: decoder, allowingFamilyName: true, decodePhonology: decodePhonology)
             let fields = try decoder.container(keyedBy: FieldName.self)
             familyName = try fields.decodeIfPresent(String.self, forKey: Self.familyNameKey) ?? ""
@@ -36,6 +36,8 @@ public struct LanguageConfiguration {
                     languageID: id, path: ["data", String(index), "id"], reason: "duplicate language with id `\(id)`"
                 )
             }
+            let path = entries.count == 1 ? ["data"] : ["data", String(index)]
+            try entry.language.validateConnectedSpeechForms(at: path)
         }
         self.entries = entries
     }
@@ -98,7 +100,7 @@ private struct ConfigurationFile: Codable {
         case language, languages
     }
 
-    static let currentVersion = 22
+    static let currentVersion = 23
     let entries: [LanguageConfiguration.Entry]
 
     init(entries: [LanguageConfiguration.Entry]) {

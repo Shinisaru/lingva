@@ -19,7 +19,7 @@ public extension Phonology {
 extension Phonology {
     func alignedRealization(
         phonologicalWord word: PhonologicalWord, form: PhonologicalForm? = nil, includingProsody: Bool = true,
-        grammaticalPhones: [Int: PhoneRealization] = [:]
+        grammaticalPhones: [Int: PhoneRealization] = [:], retainingFinalPhoneCompletions: Bool = false
     ) throws -> EvaluatedWord {
         try form?.validate(in: self)
         let derivation = try sequenceDerivation(for: word)
@@ -33,7 +33,7 @@ extension Phonology {
             prosody = nil
         }
         return try processWord.evaluate(derivation: derivation, prosody: prosody, phoneExceptions: form?.phoneExceptions ?? [:],
-                                        grammaticalPhones: grammaticalPhones)
+                                        grammaticalPhones: grammaticalPhones, retainingFinalPhoneCompletions: retainingFinalPhoneCompletions)
     }
 
     func wordLocalTrace(phonologicalWord syllables: PhonologicalWord) throws -> EvaluatedWord {
@@ -113,7 +113,8 @@ private struct ProcessWord {
 
     func evaluate(
         derivation: SequenceDerivation? = nil, prosody: AlignedProsody? = nil,
-        phoneExceptions: [Int: PhonologicalForm.PhoneException] = [:], grammaticalPhones: [Int: PhoneRealization] = [:]
+        phoneExceptions: [Int: PhonologicalForm.PhoneException] = [:], grammaticalPhones: [Int: PhoneRealization] = [:],
+        retainingFinalPhoneCompletions: Bool = false
     ) throws -> EvaluatedWord {
         let retained = derivation.map { plan in
             Set(plan.outputs.compactMap { output -> Int? in
@@ -139,7 +140,9 @@ private struct ProcessWord {
         var possible: Set<WordRealizationTrace.Change> = []
         let phones = try segments.indices.map { index -> PhoneRealization in
             let id = segments[index].id
-            let atPhraseEdge = hasPhraseRules && (index == first || index == last)
+            let needsInitial = hasPhraseRules && index == first
+            let needsFinal = (hasPhraseRules || retainingFinalPhoneCompletions) && index == last
+            let retainCompletions = needsInitial || needsFinal
             // Both choices supply final transcription only. An explicit lexical phone wins.
             let phoneOverride = phoneExceptions[index].map { PhoneRealization.realized($0.phone) } ?? grammaticalPhones[index]
             guard let profile = phonology.surfaceProfiles[id] else {
@@ -151,14 +154,14 @@ private struct ProcessWord {
                     inventory: phonology.phonemes, onset: occurrence.onset, segments: segments,
                     stress: syllables[occurrence.syllableIndex].stress, syllable: occurrence.syllable, wordEdgesKnown: true
                 )
-                if atPhraseEdge && context.stress == .unannotated {
+                if retainCompletions && context.stress == .unannotated {
                     let outcomes = context.completions(of: fixed)
                     if outcomes.count > 1 { completions[index] = outcomes }
-                    return PhoneRealization.shared(outcomes)
+                    if hasPhraseRules { return PhoneRealization.shared(outcomes) }
                 }
                 return context.realize(fixed)
             }
-            var summary = StressOutcomes(completions: atPhraseEdge ? [] : nil)
+            var summary = StressOutcomes(completions: retainCompletions ? [] : nil)
             try evaluation.visitOutcomes(at: index, profile: profile, transcribe: retained?.contains(index) ?? true,
                                          phoneOverride: phoneOverride, summary: &summary)
             guaranteed.formUnion(summary.commonChanges)

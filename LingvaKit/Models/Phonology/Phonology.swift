@@ -415,6 +415,10 @@ public struct Phonology: Codable, Equatable {
     }
 
     public init(from decoder: Decoder) throws {
+        try self.init(from: decoder, onConnectedSpeechFormReference: { _, _ in })
+    }
+
+    init(from decoder: Decoder, onConnectedSpeechFormReference: @escaping (PhonologicalForm.ID, [CodingKey]) -> Void) throws {
         let version = decoder.userInfo[.languageConfigurationVersion] as? Int
         let legacy = try decoder.container(keyedBy: LegacyKeys.self)
         if version.map({ $0 < 5 }) ?? legacy.contains(.allophonicRules) {
@@ -434,10 +438,19 @@ public struct Phonology: Codable, Equatable {
         }
 
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
-        let barePhraseProfile = version == nil && fields.contains(.phrasePhonology)
-            ? try fields.decode(PhrasePhonology?.self, forKey: .phrasePhonology)
-            : nil
-        let usesNonlocalRules = version.map { $0 >= 22 } ?? fields.contains(.nonlocalRules)
+        let barePhraseProfile: PhrasePhonology?
+        let declaresConnectedSpeech: Bool
+        if version == nil, fields.contains(.phrasePhonology), try !fields.decodeNil(forKey: .phrasePhonology) {
+            let profileDecoder = try fields.superDecoder(forKey: .phrasePhonology)
+            barePhraseProfile = try PhrasePhonology(from: profileDecoder, onConnectedSpeechFormReference: onConnectedSpeechFormReference)
+            declaresConnectedSpeech = try PhrasePhonology.declaresConnectedSpeech(in: profileDecoder)
+        } else {
+            barePhraseProfile = nil
+            declaresConnectedSpeech = false
+        }
+        // An empty rule array still declares the connected-speech schema on bare input.
+        let usesNonlocalRules = version.map { $0 >= 22 }
+            ?? (fields.contains(.nonlocalRules) || declaresConnectedSpeech)
         if !usesNonlocalRules && fields.contains(.nonlocalRules) {
             throw DecodingError.dataCorruptedError(
                 forKey: .nonlocalRules, in: fields, debugDescription: "nonlocalRules requires configuration schema version 22 or later"
@@ -472,10 +485,15 @@ public struct Phonology: Codable, Equatable {
                 forKey: .phrasePhonology, in: fields, debugDescription: "phrasePhonology requires configuration schema version 15"
             )
         }
-        let phraseProfile = usesPhrasePhonology
-            ? (version == nil && fields.contains(.phrasePhonology)
-                ? barePhraseProfile : try fields.decode(PhrasePhonology?.self, forKey: .phrasePhonology))
-            : nil
+        let phraseProfile: PhrasePhonology?
+        if version == nil && fields.contains(.phrasePhonology) {
+            phraseProfile = barePhraseProfile
+        } else if usesPhrasePhonology, try !fields.decodeNil(forKey: .phrasePhonology) {
+            phraseProfile = try PhrasePhonology(from: fields.superDecoder(forKey: .phrasePhonology),
+                                               onConnectedSpeechFormReference: onConnectedSpeechFormReference)
+        } else {
+            phraseProfile = nil
+        }
         let usesVariations = version.map { $0 >= 14 } ?? (usesPhrasePhonology || fields.contains(.variationRules))
         if !usesVariations && fields.contains(.variationRules) {
             throw DecodingError.dataCorruptedError(
@@ -808,8 +826,9 @@ extension Phonology {
     }
 
     var minimumSchemaVersion: Int {
-        if !nonlocalRules.isEmpty { return 22 }
-        if let version = phrasePhonology?.minimumSchemaVersion, version >= 19 { return version }
+        let phraseVersion = phrasePhonology?.minimumSchemaVersion ?? 0
+        let ruleVersion = max(phraseVersion, nonlocalRules.isEmpty ? 0 : 22)
+        if ruleVersion >= 19 { return ruleVersion }
         if alternatingSecondaryStress || primaryStressRule?.requiresExpandedSchema == true { return 18 }
         if !grammaticalRules.isEmpty { return 17 }
         if !forbiddenJunctures.isEmpty { return 16 }

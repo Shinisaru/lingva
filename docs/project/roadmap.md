@@ -13,6 +13,10 @@ The Product Manager set the sequence below. Detailed model boundaries, milestone
 
 Aldisch and English-to-Aldisch translation remain product decisions. See [requirements](requirements.md).
 
+## Pronunciation from generated forms
+
+- [ ] After the grammar model layer (M2) is complete, connect generated grammatical forms to pronunciation. Have grammar supply the selected forms and allomorphs, morpheme spans, and phonological word membership. Trace one generated form through the existing word and connected-speech processes in a reference variety.
+
 ## Agent authoring through MCP
 
 The planned authoring integration connects a predefined questionnaire to LingvaKit through MCP. Its delivery date is open. Framework work can prepare for it as each model is implemented.
@@ -25,7 +29,7 @@ The planned authoring integration connects a predefined questionnaire to LingvaK
 
 The five M1 cross-constituent phonotactics review findings are resolved. [Verification](phonology-v16-review.md#resolution) · [Spoken phonology roadmap, batch 11](phonology-roadmap.md#11-add-cross-constituent-phonotactics)
 
-The proposed phonology follow-up batches cover the grammar interface, stress, phrasing, feature rules, tone, and longer-range phonotactics. [Follow-up roadmap](phonology-follow-up-roadmap.md)
+The first 17 spoken phonology batches are verified. Batch 18 covers cross-word segment and syllable changes in connected speech. Richer prosody and broader phonotactics are postponed at low priority. [Follow-up roadmap](phonology-follow-up-roadmap.md)
 
 - Map the phenomena the framework must be able to represent and their relationships across linguistic domains. Use the resulting coverage map to choose an initial set of attested examples with documented analyses. Include cases that would expose assumptions inherited from one language.
 - Identify what belongs in shared Swift abstractions, what belongs in a language-specific description, and what belongs in the later grammar model. Review the existing phonology and orthography types as candidates for reuse. Review public API compatibility before implementation.

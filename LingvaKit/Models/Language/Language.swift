@@ -57,17 +57,18 @@ public struct Language: Codable, Equatable, Identifiable {
                 throw LanguageConfigurationError.invalidField(languageID: id, path: path, reason: reason)
             }
         }
-        do {
-            try Self.validate(phrases: phonologicalPhrases, forms: phonologicalForms, in: phonology)
-        } catch LanguageConfigurationError.invalidField(_, let path, let reason) {
-            throw LanguageConfigurationError.invalidField(languageID: id, path: ["phonologicalPhrases"] + path, reason: reason)
-        }
         self.id = id
         self.name = name
         self.phonologicalForms = phonologicalForms
         self.phonologicalPhrases = phonologicalPhrases
         self.phonology = phonology
         self.relations = relations
+        try validateConnectedSpeechForms()
+        do {
+            try Self.validate(phrases: phonologicalPhrases, forms: phonologicalForms, in: phonology)
+        } catch LanguageConfigurationError.invalidField(_, let path, let reason) {
+            throw LanguageConfigurationError.invalidField(languageID: id, path: ["phonologicalPhrases"] + path, reason: reason)
+        }
     }
 
     public init(from decoder: Decoder) throws {
@@ -77,14 +78,20 @@ public struct Language: Codable, Equatable, Identifiable {
     init(
         from decoder: Decoder,
         allowingFamilyName: Bool,
-        decodePhonology: (Decoder) throws -> Phonology = Phonology.init(from:)
+        decodePhonology: ((Decoder) throws -> Phonology)? = nil
     ) throws {
         let fields = try decoder.strictContainer(
             keyedBy: CodingKeys.self, allowingAdditionalKeys: allowingFamilyName ? ["familyName"] : []
         )
         id = try fields.decode(String.self, forKey: .id)
         name = try fields.decode(String.self, forKey: .name)
-        let localPhonology = try decodePhonology(fields.superDecoder(forKey: .phonology))
+        var connectedSpeechReferences: [(formID: PhonologicalForm.ID, path: [CodingKey])] = []
+        let phonologyDecoder = try fields.superDecoder(forKey: .phonology)
+        let localPhonology = if let decodePhonology {
+            try decodePhonology(phonologyDecoder)
+        } else {
+            try Phonology(from: phonologyDecoder) { id, path in connectedSpeechReferences.append((id, path)) }
+        }
         phonology = localPhonology
         let version = decoder.userInfo[.languageConfigurationVersion] as? Int
         let usesForms: Bool
@@ -137,6 +144,12 @@ public struct Language: Codable, Equatable, Identifiable {
             }
             phonologicalForms = [:]
         }
+        let decodedForms = phonologicalForms
+        if let reference = connectedSpeechReferences.first(where: { decodedForms[$0.formID] == nil }) {
+            throw DecodingError.dataCorrupted(.init(
+                codingPath: reference.path, debugDescription: "unknown phonological form with id `\(reference.formID)`"
+            ))
+        }
         if usesPhrases {
             do {
                 phonologicalPhrases = try fields.decode([PhonologicalPhrase.ID: PhonologicalPhrase].self, forKey: .phonologicalPhrases)
@@ -183,6 +196,12 @@ public extension Language {
     }
 
     func encode(to encoder: Encoder) throws {
+        if let issue = phonology.phrasePhonology?.invalidConnectedSpeechForm(in: phonologicalForms) {
+            throw EncodingError.invalidValue(self, .init(
+                codingPath: encoder.codingPath + [CodingKeys.phonology, FieldName(stringValue: "phrasePhonology")] + issue.path,
+                debugDescription: issue.reason
+            ))
+        }
         let version = encoder.userInfo[.languageConfigurationVersion] as? Int ?? minimumSchemaVersion
         var fields = encoder.container(keyedBy: CodingKeys.self)
         try fields.encode(id, forKey: .id)
@@ -198,7 +217,8 @@ public extension Language {
 
     /// Looks up a stored form and realizes its phones, including occurrence-specific exceptions.
     func realize(formID: PhonologicalForm.ID) throws -> [SyllableRealization] {
-        try phonology.realize(form: form(withID: formID))
+        let word = try openFormEvaluation(form(withID: formID), includingProsody: false)
+        return phonology.openRightPhones(word.trace.syllables, completions: word.finalCompletions)
     }
 
     func save(to url: URL) throws {
@@ -207,7 +227,7 @@ public extension Language {
 
     /// The form ID is scoped to this language and is the reference a lexicon entry can store.
     func trace(formID: PhonologicalForm.ID) throws -> WordRealizationTrace {
-        try phonology.trace(form: form(withID: formID))
+        try phonology.openRightTrace(openFormEvaluation(form(withID: formID), includingProsody: true))
     }
 }
 
@@ -223,6 +243,16 @@ extension Language {
     var minimumSchemaVersion: Int {
         max(phonologicalPhrases.values.map(\.minimumSchemaVersion).max() ?? 3,
             phonologicalForms.values.map(\.minimumSchemaVersion).max() ?? 3, phonology.minimumSchemaVersion)
+    }
+
+    func validateConnectedSpeechForms(at path: [String] = []) throws {
+        if let issue = phonology.phrasePhonology?.invalidConnectedSpeechForm(in: phonologicalForms) {
+            throw LanguageConfigurationError.invalidField(
+                languageID: id, path: path + ["phonology", "phrasePhonology"] + issue.path.map {
+                    $0.intValue.map(String.init) ?? $0.stringValue
+                }, reason: issue.reason
+            )
+        }
     }
 }
 

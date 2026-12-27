@@ -30,9 +30,11 @@ public struct PhraseProsody: Equatable, Sendable {
     }
 
     init(phrase: PhonologicalPhrase, forms: [PhonologicalForm], wordTraces: [WordRealizationTrace],
-         profile: PhrasePhonology?, openRight: Bool) {
+         profile: PhrasePhonology?, openRight: Bool, includeLexicalToneTrace: Bool = false) {
         let events = Self.project(phrase.intonation, in: wordTraces)
-        if let analysis = phrase.toneAnalysis {
+        let hasLexicalTones = includeLexicalToneTrace && forms.contains { !$0.moraTones.isEmpty || !$0.syllableTones.isEmpty }
+        let analysis = phrase.toneAnalysis ?? (hasLexicalTones ? PhraseToneAnalysis() : nil)
+        if let analysis {
             let result = PhraseToneTrace.realize(
                 analysis, in: phrase, forms: forms, traces: wordTraces, rules: profile?.toneRules ?? [], openRight: openRight
             )

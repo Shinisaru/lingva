@@ -3,7 +3,7 @@ public extension Language {
     func realize(phrase: PhonologicalPhrase, openRight: Bool = false) throws -> [[SyllableRealization]] {
         let forms = try forms(in: phrase, openRight: openRight)
         let words = try evaluatedWords(forms, includingProsody: false)
-        return phonology.phrasePhones(words, phrase: phrase, openRight: openRight)
+        return try phraseSurface(phrase, evaluated: words, openRight: openRight).syllables
     }
 
     /// Applies supplied grammatical choices before the phrase rules read the surface words.
@@ -11,7 +11,7 @@ public extension Language {
         let forms = try forms(in: analysis.phrase, openRight: openRight)
         let selections = try grammaticalSelections(for: analysis, forms: forms)
         let words = try evaluatedWords(forms, includingProsody: false, selections: selections)
-        return phonology.phrasePhones(words, phrase: analysis.phrase, openRight: openRight)
+        return try phraseSurface(analysis.phrase, evaluated: words, openRight: openRight).syllables
     }
 
     func realize(phraseID: PhonologicalPhrase.ID, openRight: Bool = false) throws -> [[SyllableRealization]] {
@@ -21,7 +21,7 @@ public extension Language {
     func trace(phrase: PhonologicalPhrase, openRight: Bool = false) throws -> PhraseRealizationTrace {
         let forms = try forms(in: phrase, openRight: openRight)
         let words = try evaluatedWords(forms, includingProsody: true)
-        return phraseTrace(phrase, forms: forms, evaluated: words, openRight: openRight)
+        return try phraseTrace(phrase, forms: forms, evaluated: words, openRight: openRight)
     }
 
     func trace(phraseID: PhonologicalPhrase.ID, openRight: Bool = false) throws -> PhraseRealizationTrace {
@@ -48,18 +48,33 @@ public extension Language {
             }
         }
         return AnalyzedPhraseRealizationTrace(analysis: analysis, applications: applications,
-            phraseTrace: phraseTrace(analysis.phrase, forms: forms, evaluated: words, openRight: openRight))
+            phraseTrace: try phraseTrace(analysis.phrase, forms: forms, evaluated: words, openRight: openRight))
     }
 
+}
+
+extension Language {
+    func openFormEvaluation(_ form: PhonologicalForm, includingProsody: Bool) throws -> EvaluatedWord {
+        let word = try phonology.alignedRealization(
+            phonologicalWord: form.syllables, form: form, includingProsody: includingProsody,
+            retainingFinalPhoneCompletions: phonology.needsConnectedSpeechPhoneEvidence
+        )
+        if let rules = phonology.phrasePhonology?.connectedSpeechRules, !rules.isEmpty {
+            try validateOpenConnectedSpeech(ConnectedSpeechRuleIndex(rules), word: word, form: form.id, boundary: 1)
+        }
+        return word
+    }
 }
 
 private extension Language {
     func evaluatedWords(
         _ forms: [PhonologicalForm], includingProsody: Bool, selections: [Int: [Int: GrammaticalSelection]] = [:]
     ) throws -> [EvaluatedWord] {
-        try forms.enumerated().map { wordIndex, form in
+        let retainingFinal = phonology.needsConnectedSpeechPhoneEvidence
+        return try forms.enumerated().map { wordIndex, form in
             try phonology.alignedRealization(phonologicalWord: form.syllables, form: form, includingProsody: includingProsody,
-                                            grammaticalPhones: selections[wordIndex, default: [:]].mapValues(\.output))
+                                            grammaticalPhones: selections[wordIndex, default: [:]].mapValues(\.output),
+                                            retainingFinalPhoneCompletions: retainingFinal)
         }
     }
 
@@ -132,13 +147,83 @@ private extension Language {
         return phrase
     }
 
+    func phraseSurface(
+        _ phrase: PhonologicalPhrase, evaluated: [EvaluatedWord], openRight: Bool
+    ) throws -> (syllables: [[SyllableRealization]], alignment: ConnectedSpeechAlignment?) {
+        guard let rules = phonology.phrasePhonology?.connectedSpeechRules, !rules.isEmpty else {
+            return (phonology.phrasePhones(evaluated, phrase: phrase, openRight: openRight), nil)
+        }
+        let index = ConnectedSpeechRuleIndex(rules)
+        let checks = index.phonesToCheck(in: evaluated, phrase: phrase)
+        let snapshot = phonology.phrasePhoneSnapshot(evaluated, phrase: phrase, openRight: openRight, checkingFinalPhones: checks)
+        let surface = try phonology.connectedSpeech(snapshot.syllables, in: phrase, index: index, evidence: snapshot.finalPhoneEvidence)
+        if openRight, let last = evaluated.indices.last {
+            let preceding = last > 0 && phrase.boundaries[last - 1] == .word ? evaluated[last - 1] : nil
+            try validateOpenConnectedSpeech(index, word: evaluated[last], form: phrase.forms[last], boundary: evaluated.count,
+                                             preceding: preceding, canCrossPreceding: { phrase.allowsJuncture(last, in: $0) })
+        }
+        return surface
+    }
+
     func phraseTrace(
         _ phrase: PhonologicalPhrase, forms: [PhonologicalForm], evaluated: [EvaluatedWord], openRight: Bool
-    ) -> PhraseRealizationTrace {
+    ) throws -> PhraseRealizationTrace {
         let words = evaluated.map(\.trace)
-        let syllables = phonology.phrasePhones(evaluated, phrase: phrase, openRight: openRight)
-        let prosody = PhraseProsody(phrase: phrase, forms: forms, wordTraces: words, profile: phonology.phrasePhonology, openRight: openRight)
-        return PhraseRealizationTrace(phrase: phrase, prosody: prosody, syllables: syllables, wordTraces: words, openRight: openRight)
+        let surface = try phraseSurface(phrase, evaluated: evaluated, openRight: openRight)
+        let prosody = PhraseProsody(phrase: phrase, forms: forms, wordTraces: words, profile: phonology.phrasePhonology, openRight: openRight,
+                                   includeLexicalToneTrace: surface.alignment != nil)
+        let projected = surface.alignment.map { prosody.projectingConnectedSpeech($0, wordTraces: words, surface: surface.syllables) }
+        return PhraseRealizationTrace(
+            connectedSpeechAlignment: surface.alignment, phrase: phrase, prosody: projected ?? prosody,
+            prosodyBeforeConnectedSpeech: surface.alignment.map { _ in prosody }, syllables: surface.syllables, wordTraces: words, openRight: openRight
+        )
+    }
+
+    func validateOpenConnectedSpeech(
+        _ index: ConnectedSpeechRuleIndex, word: EvaluatedWord, form: PhonologicalForm.ID, boundary: Int,
+        preceding: EvaluatedWord? = nil, canCrossPreceding: (String) -> Bool? = { _ in nil }
+    ) throws {
+        guard let last = word.trace.syllables.last else { return }
+        let rules = index.openRules(after: last, preceding: form)
+        if rules.isEmpty { return }
+
+        let guards = Set(rules.compactMap { $0.edit.guardPhone })
+        let continuation = guards.isEmpty ? nil : phonology.continuationPhoneEvidence(
+            guards, preceding: preceding, target: word, canCrossPreceding: canCrossPreceding
+        )
+        // Cache both successful evidence and failures. Every guard examines the same evaluated successor.
+        var candidates: [PhonologicalForm.ID: [Phone: PhrasePhoneMatchEvidence]?] = [:]
+        func evidence(for id: PhonologicalForm.ID) -> [Phone: PhrasePhoneMatchEvidence]? {
+            if let cached = candidates[id] { return cached }
+            let result: [Phone: PhrasePhoneMatchEvidence]?
+            if let form = phonologicalForms[id],
+               let following = try? phonology.alignedRealization(phonologicalWord: form.syllables, form: form, includingProsody: false),
+               following.trace.syllables.first?.onset.isEmpty == true {
+                result = continuation?(following) ?? [:]
+            } else {
+                result = nil
+            }
+            candidates.updateValue(result, forKey: id)
+            return result
+        }
+
+        let pending = rules.first { rule in
+            func licensesChange(_ id: PhonologicalForm.ID) -> Bool {
+                guard let evidence = evidence(for: id) else { return false }
+                guard let phone = rule.edit.guardPhone else { return true }
+                guard let match = evidence[phone] else { return false }
+                return match.mayMatch || match.hasMissing
+            }
+            switch rule.following {
+            case .any:
+                return phonologicalForms.keys.contains(where: licensesChange)
+            case let .excluding(excluded):
+                return phonologicalForms.keys.contains { !excluded.contains($0) && licensesChange($0) }
+            case let .only(ids):
+                return ids.contains(where: licensesChange)
+            }
+        }
+        if let pending { throw ConnectedSpeechError.unresolved(boundary: boundary, ruleID: pending.id) }
     }
 }
 

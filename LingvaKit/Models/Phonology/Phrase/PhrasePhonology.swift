@@ -40,11 +40,12 @@ public struct PhrasePhonology: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case accentLabels, boundaryLabels, scopedSegmentRules, segmentRules, toneRules, voicingAssimilation
+        case accentLabels, boundaryLabels, connectedSpeechRules, scopedSegmentRules, segmentRules, toneRules, voicingAssimilation
     }
 
     public let accentLabels: Set<String>
     public let boundaryLabels: Set<String>
+    public let connectedSpeechRules: [ConnectedSpeechRule]
     public let scopedSegmentRules: [ScopedSegmentRule]
     public let segmentRules: [SegmentRule]
     public let toneRules: [ToneRule]
@@ -63,6 +64,18 @@ public struct PhrasePhonology: Codable, Equatable, Sendable {
         segmentRules: [SegmentRule] = [], toneRules: [ToneRule] = [],
         scopedSegmentRules: [ScopedSegmentRule] = [], voicingAssimilation: VoicingAssimilation? = nil
     ) throws {
+        try self.init(
+            accentLabels: accentLabels, boundaryLabels: boundaryLabels, segmentRules: segmentRules, toneRules: toneRules,
+            scopedSegmentRules: scopedSegmentRules, voicingAssimilation: voicingAssimilation, connectedSpeechRules: []
+        )
+    }
+
+    public init(
+        accentLabels: Set<String> = [], boundaryLabels: Set<String> = [],
+        segmentRules: [SegmentRule] = [], toneRules: [ToneRule] = [],
+        scopedSegmentRules: [ScopedSegmentRule] = [], voicingAssimilation: VoicingAssimilation? = nil,
+        connectedSpeechRules: [ConnectedSpeechRule]
+    ) throws {
         let labels = [(CodingKeys.accentLabels, accentLabels), (.boundaryLabels, boundaryLabels)]
         if let (key, _) = labels.first(where: { $0.1.contains("") }) {
             throw LanguageConfigurationError.invalidField(languageID: nil, path: [key.rawValue, "0"], reason: "empty intonation label")
@@ -75,8 +88,14 @@ public struct PhrasePhonology: Codable, Equatable, Sendable {
                 languageID: nil, path: issue.path.map { $0.intValue.map(String.init) ?? $0.stringValue }, reason: issue.reason
             )
         }
+        if let issue = Self.connectedSpeechIssue(connectedSpeechRules) {
+            throw LanguageConfigurationError.invalidField(
+                languageID: nil, path: issue.path.map { $0.intValue.map(String.init) ?? $0.stringValue }, reason: issue.reason
+            )
+        }
         self.accentLabels = accentLabels
         self.boundaryLabels = boundaryLabels
+        self.connectedSpeechRules = connectedSpeechRules
         self.scopedSegmentRules = scopedSegmentRules
         self.segmentRules = segmentRules
         self.toneRules = toneRules
@@ -84,6 +103,10 @@ public struct PhrasePhonology: Codable, Equatable, Sendable {
     }
 
     public init(from decoder: Decoder) throws {
+        try self.init(from: decoder, onConnectedSpeechFormReference: { _, _ in })
+    }
+
+    init(from decoder: Decoder, onConnectedSpeechFormReference: @escaping (PhonologicalForm.ID, [CodingKey]) -> Void) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
         func labels(_ key: CodingKeys) throws -> Set<String> {
             try fields.decodeUniqueSet(of: String.self, forKey: key, duplicateDescription: "duplicate intonation label") { item in
@@ -107,6 +130,14 @@ public struct PhrasePhonology: Codable, Equatable, Sendable {
             throw DecodingError.dataCorruptedError(forKey: .voicingAssimilation, in: fields,
                                                    debugDescription: "voicingAssimilation requires configuration schema version 20")
         }
+        if let version, version < 23 && fields.contains(.connectedSpeechRules) {
+            throw DecodingError.dataCorruptedError(forKey: .connectedSpeechRules, in: fields,
+                                                   debugDescription: "connectedSpeechRules requires configuration schema version 23")
+        }
+        connectedSpeechRules = fields.contains(.connectedSpeechRules)
+            ? try fields.decodeElements(forKey: .connectedSpeechRules) {
+                try ConnectedSpeechRule(from: $0, onFormReference: onConnectedSpeechFormReference)
+            } : []
         scopedSegmentRules = fields.contains(.scopedSegmentRules) ? try fields.decode([ScopedSegmentRule].self, forKey: .scopedSegmentRules) : []
         voicingAssimilation = fields.contains(.voicingAssimilation) ? try fields.decode(VoicingAssimilation.self, forKey: .voicingAssimilation) : nil
         if let issue = Self.duplicateContext(segmentRules: segmentRules, toneRules: toneRules) {
@@ -116,12 +147,16 @@ public struct PhrasePhonology: Codable, Equatable, Sendable {
         if let issue = Self.scopedContextIssue(scopedSegmentRules) {
             throw DecodingError.dataCorrupted(.init(codingPath: fields.codingPath + issue.path, debugDescription: issue.reason))
         }
+        if let issue = Self.connectedSpeechIssue(connectedSpeechRules) {
+            throw DecodingError.dataCorrupted(.init(codingPath: fields.codingPath + issue.path, debugDescription: issue.reason))
+        }
     }
 
     public func encode(to encoder: Encoder) throws {
         var fields = encoder.container(keyedBy: CodingKeys.self)
         try fields.encode(accentLabels.sorted(), forKey: .accentLabels)
         try fields.encode(boundaryLabels.sorted(), forKey: .boundaryLabels)
+        if !connectedSpeechRules.isEmpty { try fields.encode(connectedSpeechRules, forKey: .connectedSpeechRules) }
         if !scopedSegmentRules.isEmpty { try fields.encode(scopedSegmentRules, forKey: .scopedSegmentRules) }
         try fields.encode(segmentRules, forKey: .segmentRules)
         try fields.encode(toneRules, forKey: .toneRules)
@@ -130,9 +165,26 @@ public struct PhrasePhonology: Codable, Equatable, Sendable {
 }
 
 extension PhrasePhonology {
+    static func declaresConnectedSpeech(in decoder: Decoder) throws -> Bool {
+        try decoder.container(keyedBy: CodingKeys.self).contains(.connectedSpeechRules)
+    }
+
     var minimumSchemaVersion: Int {
+        if !connectedSpeechRules.isEmpty { return 23 }
         if voicingAssimilation != nil { return 20 }
         return scopedSegmentRules.isEmpty ? 15 : 19
+    }
+
+    func invalidConnectedSpeechForm(in forms: [PhonologicalForm.ID: PhonologicalForm]) -> (path: [CodingKey], reason: String)? {
+        connectedSpeechRules.enumerated().lazy.compactMap { index, rule -> (path: [CodingKey], reason: String)? in
+            let selections = [("preceding", rule.preceding), ("following", rule.following)]
+            return selections.lazy.compactMap { field, selection -> (path: [CodingKey], reason: String)? in
+                guard let id = selection.formIDs.filter({ forms[$0] == nil }).min() else { return nil }
+                return ([CodingKeys.connectedSpeechRules, FieldName(intValue: index),
+                         FieldName(stringValue: field), FieldName(stringValue: "forms")],
+                        "unknown phonological form with id `\(id)`")
+            }.first
+        }.first
     }
 
     /// Each reference addresses the ordered rule and the specific role of the unknown tone.
@@ -151,6 +203,15 @@ private extension PhrasePhonology {
         let level: String
         let preceding: Phone
         let target: Phone
+    }
+
+    static func connectedSpeechIssue(_ rules: [ConnectedSpeechRule]) -> (path: [CodingKey], reason: String)? {
+        var ids: Set<ConnectedSpeechRule.ID> = []
+        return rules.enumerated().lazy.compactMap { index, rule -> (path: [CodingKey], reason: String)? in
+            if ids.insert(rule.id).inserted { return nil }
+            return ([CodingKeys.connectedSpeechRules, FieldName(intValue: index), FieldName(stringValue: "id")],
+                    "duplicate connected speech rule ID `\(rule.id)`")
+        }.first
     }
 
     private static func duplicateContext(
