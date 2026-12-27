@@ -8,26 +8,25 @@ Start with a short model proposal for the existing Welsh `ei cath` example. Desc
 
 Check the proposal against the Chintang example below. It must keep grammatical word membership, the segments a morpheme contributes, and its prosodic host separate. Include one synthetic case where a grammatical value is expressed without an overt segment. Explain how the grammar can represent it while the existing phonology overlay continues to require nonempty spans.
 
-Use the [batched grammar roadmap](grammar-roadmap.md) to reconcile the draft with the approved scope and prepare each branch for code review. Bring breaking API or format changes to the Product Manager. Grammar generation, pronunciation from generated forms, dictionary compilation, and the MCP questionnaire follow their own roadmap steps.
+Use the [batched grammar roadmap](grammar-roadmap.md) to reconcile the draft with the approved scope and prepare each batch for code review. Bring breaking API or format changes to the Product Manager. Grammar generation, pronunciation from generated forms, dictionary compilation, and the MCP questionnaire follow their own roadmap steps.
 
 ## Prepared-reading API
 
-**Working API draft.** The prepared-reading scope is approved. Use [Batch 0](grammar-roadmap.md#batch-0--reconcile-the-draft) to decide which parts of the draft to carry forward.
-
 `Grammar` declares a variety's morphemes, categories and values. A `PreparedGrammaticalReading` supplies grammatical word occurrences, their feature assignments, overt morpheme occurrences, and a phrase of already selected forms. Each overt occurrence keeps its grammatical membership, input segments and any asserted prosodic host separately. A value can name an overt occurrence that expresses it, state explicit zero expression, or leave its expression unasserted. Multiple values can name the same overt occurrence.
 
-`grammar.validate(reading)` checks the grammatical references and declarations on the reading by itself. A morpheme with declared realizations requires a complete licensed combination of the features the reading says it expresses. Form restrictions, when present, name the forms in which it contributes segments. Numeric segment bounds and full coverage depend on the resolved forms in the variety.
+`grammar.validate(reading)` checks grammatical references, licensed value bundles and address shape using the reading alone. A morpheme with licensed bundles requires a complete licensed combination of the values the reading links to its occurrence. Segment bounds and ownership depend on the resolved forms in the variety.
 
-Use the projection when checking the handoff to phonology.
+## Project a prepared reading
+
+Use `grammar.project(reading, in: language)` for the phonology handoff. Projection includes the grammatical validation above and resolves the form IDs and conditioning morpheme IDs for the same variety. It checks full segment ownership and reports occurrence and span errors in the order the caller supplied.
 
 ```swift
-try grammar.validate(reading)
 let projection = try grammar.project(reading, in: language)
 let trace = try language.trace(analyzedPhrase: projection.analysis)
-let targetIDs = trace.applications.map { projection.morphemeOccurrenceIDs[$0.targetOccurrence] }
+let targets = trace.applications.map { projection.morphemeOccurrenceIDs[$0.targetOccurrence] }
 ```
 
-The projection keeps the original reading. Overlay indices follow first-span order, including for discontinuous occurrences. Use `overlayIndex(for:)` to map from a local morpheme occurrence ID to an overlay index. Zero expression stays on the grammatical word. Projection checks rule conditioning IDs against the grammar vocabulary and uses the existing form and overlay validation for segment ownership. A projection error is returned to the caller.
+The projection keeps the original reading, including explicit zero expression and grammatical feature links. It orders overt occurrences and their spans as required by the existing phonology overlay. The occurrence IDs preserve the correspondence even when the reading supplies occurrences in a different order. Use `overlayIndex(for:)` for the reverse lookup.
 
 The Welsh regression supplies the base form IDs and the chosen possessive reading. It checks symbolic phonology after the grammar model has validated the reading. Ordinary written Welsh spells the resulting phrases `ei gath` and `ei chath`.
 
