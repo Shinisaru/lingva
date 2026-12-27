@@ -2,6 +2,10 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**M2 grammar handoff, 2026-12-27.** The Product Manager closed the phonology developer's assignment and identified the grammatical model as the next developer's workstream. Begin with design review. The existing package and its phonology interfaces are the baseline for M2. [Assignment and design checkpoint](grammar-developer-handoff.md)
+
+**First M2 slice approved.** The Product Manager confirmed the prepared-reading scope. The developer stopped after implementation started early and reported a successful library build. The uncommitted model and tests remain draft work, and the tests have no verified result. [M2 batches and review cadence](grammar-roadmap.md)
+
 All four guide examples compiled and ran as external Swift 6 clients against the batch 18 baseline using Apple Swift 6.4.4. The quick start also built and ran from a separate Swift package using the documented local dependency.
 
 **Phonology batch 18 review fixes verified, 2026-12-27.** All nine findings are closed and all 431 LingvaKit XCTest cases passed. The independent structural oracle found zero discrepancies across 5,488 readings, and the open-edge comparison passed all 192 scenarios. At 1,024 restricted declarations, optimized phrase realization fell from 55.913 ms to 4.702 ms and tracing from 56.103 ms to 5.076 ms. The benchmark verified insertion provenance. [Resolution and measurements](phonology-v23-review.md#resolution)
@@ -147,6 +151,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-Review the one-or-many language configuration and derived families as the first discrete package slice. Review each further model concept on its own. The earlier type sketches for units and rules remain exploratory. [Root API and JSON format](swift-model-proposal.md#implemented-root-and-file-format)
-
-Phonology design continues in its own thread. The [phonology handoff](phonology-handoff.md) records the current `Phone` implementation, inventory decisions, and model coverage.
+Resume M2 at [Batch 0](grammar-roadmap.md#batch-0--reconcile-the-draft) by reconciling the preserved draft with the approved scope. The [phonology handoff](phonology-handoff.md) remains the reference for the completed assignment.
