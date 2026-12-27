@@ -8,8 +8,8 @@ The original eleven batches are delivered. This roadmap proposes follow-up work 
 | --- | --- | --- |
 | 12 | Grammar-conditioned phonology | Implemented for supplied analyses. [Review fixes verified](phonology-v17-v18-review.md#resolution) |
 | 13 | General word stress | Implemented for supplied syllabifications. [Review fixes verified](phonology-v17-v18-review.md#resolution) |
-| 14 | Prosodic phrasing and intonation | Start with supplied phrase groupings. Coordinate automatic grouping with grammar when an acceptance case needs it. |
-| 15 | More feature-based realization | Can start independently with one documented feature change. Use batch 14 when the process distinguishes levels of phrasing. |
+| 14 | Prosodic phrasing and intonation | Implemented for supplied groupings. [Review findings and response](phonology-v19-v20-review.md#maintainer-response) |
+| 15 | More feature-based realization | Implemented for cross-word categorical voicing. [Review findings and response](phonology-v19-v20-review.md#maintainer-response) |
 | 16 | Richer tone associations and processes | Start when a tonal reference variety needs it. Use batch 12 for grammatical tone and batch 14 for grouping-sensitive sandhi. |
 | 17 | Longer-range phonotactics | Start when a reference variety needs nonlocal validation or when generation needs to rank plausible roots. Root-scoped checks need root addresses from grammar or an explicitly supplied root analysis. |
 
@@ -27,14 +27,14 @@ The original eleven batches are delivered. This roadmap proposes follow-up work 
 
 ### 14. Represent prosodic phrasing and intonation
 
-- [ ] Let a reading supply more than one level of phrasing when its analysis calls for it. Identify accents, phrase-edge events, and the domain that a rule consults. Retain the current phrase-reading and alignment behavior for earlier profiles.
-- [ ] Keep categorical intonational annotation available to tonal and non-tonal varieties. Develop automatic accent placement or phrasing only against a documented contrast that requires derivation.
+- [x] Let a reading supply more than one level of phrasing when its analysis calls for it. Identify accents, phrase-edge events, and the domain that a rule consults. Retain the current phrase-reading and alignment behavior for earlier profiles.
+- [x] Keep categorical intonational annotation available to tonal and non-tonal varieties. Develop automatic accent placement or phrasing only against a documented contrast that requires derivation.
 - **Acceptance.** Round-trip an English ToBI reading with an intermediate phrase edge inside an intonational phrase. Preserve distinct annotations at the two edge levels and keep their anchors after a controlled segmental change. Compare two supplied Seoul Korean groupings of the same words and check that post-obstruent tensing can consult the accentual phrase that contains the segments. Use a documented tensing contrast to test domain selection, with an explicit phone output if feature composition is unavailable. [ToBI phrasing guidelines](https://ocw.mit.edu/courses/6-911-transcribing-prosodic-structure-of-spoken-utterances-with-tobi-january-iap-2006/c928e56df120f4dad5060f66eb2ffde4_chap2_8.pdf#page=1) · [Jun, Korean accentual phrase, §3.1](https://linguistics.ucla.edu/people/jun/papers%20in%20pdf/Jun-Phonology1998.pdf#page=20)
 
 ### 15. Extend feature-based realization
 
-- [ ] Use a documented process to select the next writable feature and its target and donor classes. Specify the read stage, transcribe the changed feature, and preserve the other features. Define how a feature-based rule interacts with exact-phone rules and open context before adding either kind of overlap to a profile.
-- [ ] Apply class-based rules across a word edge when the process requires it. Keep categorical results and explicit transcription overrides usable. Treat measurement or synthesis of gradient timing and pitch as separate work.
+- [x] Use a documented process to select the next writable feature and its target and donor classes. Specify the read stage, transcribe the changed feature, and preserve the other features. Define how a feature-based rule interacts with exact-phone rules and open context before adding either kind of overlap to a profile.
+- [x] Apply class-based rules across a word edge when the process requires it. Keep categorical results and explicit transcription overrides usable. Treat measurement or synthesis of gradient timing and pitch as separate work.
 - **Acceptance.** Model the Catalan voicing assimilation pattern with a reusable rule across word junctures. Exercise multiple target places or manners and both voiced and voiceless environments. Use a blocked juncture as a control and verify that only the licensed feature changes. [Catalan phonology, examples 13](https://www.upf.edu/documents/2843750/248422803/Catalan/f7490f0b-fe5e-bb4e-44ed-2d42cd7bbe6c#page=16)
 
 ### 16. Extend tone association and derivation
