@@ -1,4 +1,35 @@
 extension Phonology {
+    /// Reuse the left side of a reading when looking for a compatible, concrete following form.
+    func continuationPhoneEvidence(
+        _ targets: Set<Phone>, preceding: EvaluatedWord?, target: EvaluatedWord, canCrossPreceding: (String) -> Bool?
+    ) -> (EvaluatedWord) -> [Phone: PhrasePhoneMatchEvidence] {
+        guard !targets.isEmpty, let profile = phrasePhonology, let final = PhraseEdge.final(in: target.trace.syllables) else {
+            return { _ in [:] }
+        }
+        let finalTargets = target.finalCompletions ?? [final.phone]
+        let left: Set<EdgeReading>?
+        if !profile.scopedSegmentRules.isEmpty, let preceding, let precedingEdge = PhraseEdge.final(in: preceding.trace.syllables),
+           PhraseEdge.initial(in: target.trace.syllables)?.hasSameAddress(as: final) == true {
+            let progressive = ProgressivePhraseRules(profile.scopedSegmentRules)
+            left = progressive.process(donors: preceding.finalCompletions ?? [precedingEdge.phone], targets: finalTargets,
+                                       canCross: canCrossPreceding)
+        } else {
+            left = nil
+        }
+        if !profile.hasRegressivePhoneRules {
+            let evidence = collectingPhoneEvidence(finalTargets, left: left, right: nil, required: targets).evidence
+            return { _ in evidence }
+        }
+        let regressive = RegressivePhraseRules(profile)
+        return { following in
+            let right = PhraseEdge.initial(in: following.trace.syllables).map { edge in
+                regressive.process(donors: following.initialCompletions ?? [edge.phone], targets: finalTargets,
+                                   canCopyVoice: final.constituent == .coda && edge.constituent == .onset)
+            }
+            return collectingPhoneEvidence(finalTargets, left: left, right: right, required: targets).evidence
+        }
+    }
+
     func openRightPhones(_ syllables: [SyllableRealization], completions: [PhoneRealization]? = nil) -> [SyllableRealization] {
         guard let profile = phrasePhonology, profile.hasRegressivePhoneRules,
               let edge = PhraseEdge.final(in: syllables) else { return syllables }
@@ -25,16 +56,21 @@ extension Phonology {
                                     alignment: trace.alignment, prosody: trace.prosody)
     }
 
-    /// The word outputs are a single snapshot. An empty word occupies its position and blocks the juncture.
-    func phrasePhones(_ words: [EvaluatedWord], phrase: PhonologicalPhrase, openRight: Bool) -> [[SyllableRealization]] {
-        guard let profile = phrasePhonology, profile.hasPhoneRules else { return words.map(\.trace.syllables) }
+    /// Exact structural guards read compatible phone outcomes before the public phone summary.
+    func phrasePhoneSnapshot(
+        _ words: [EvaluatedWord], phrase: PhonologicalPhrase, openRight: Bool, checkingFinalPhones: [Int: Set<Phone>]
+    ) -> PhrasePhoneSnapshot {
+        guard let profile = phrasePhonology, profile.hasPhoneRules || !checkingFinalPhones.isEmpty else {
+            return .init(finalPhoneEvidence: [:], syllables: words.map(\.trace.syllables))
+        }
         let progressive = ProgressivePhraseRules(profile.scopedSegmentRules)
         let regressive = RegressivePhraseRules(profile)
         let edges = words.map { word in
             (initial: PhraseEdge.initial(in: word.trace.syllables), final: PhraseEdge.final(in: word.trace.syllables))
         }
 
-        return words.enumerated().map { position, word in
+        var evidence: [Int: [Phone: PhrasePhoneMatchEvidence]] = [:]
+        let surface = words.enumerated().map { position, word in
             let syllables = word.trace.syllables
             guard let initial = edges[position].initial, let final = edges[position].final else { return syllables }
             let initialTargets = word.initialCompletions ?? [initial.phone]
@@ -62,13 +98,29 @@ extension Phonology {
                 right = nil
             }
 
-            if initial.hasSameAddress(as: final) {
-                guard left != nil || right != nil else { return syllables }
-                return initial.replacing(in: syllables, with: rewritten(initialTargets, left: left, right: right))
+            let commonEdge = initial.hasSameAddress(as: final)
+            let required = checkingFinalPhones[position] ?? []
+            let finalLeft = commonEdge ? left : nil
+            let changesFinal = finalLeft != nil || right != nil
+            let finalUpdate: PhoneRealization?
+            if !required.isEmpty {
+                let output = collectingPhoneEvidence(finalTargets, left: finalLeft, right: right, required: required)
+                evidence[position] = output.evidence
+                finalUpdate = changesFinal ? output.summary : nil
+            } else {
+                finalUpdate = changesFinal ? rewritten(finalTargets, left: finalLeft, right: right) : nil
             }
-            let afterInitial = left.map { initial.replacing(in: syllables, with: rewritten(initialTargets, left: $0)) } ?? syllables
-            return right.map { final.replacing(in: afterInitial, with: rewritten(finalTargets, right: $0)) } ?? afterInitial
+            let afterInitial = commonEdge ? syllables : left.map {
+                initial.replacing(in: syllables, with: rewritten(initialTargets, left: $0))
+            } ?? syllables
+            return finalUpdate.map { final.replacing(in: afterInitial, with: $0) } ?? afterInitial
         }
+        return .init(finalPhoneEvidence: evidence, syllables: surface)
+    }
+
+    /// The word outputs are a single snapshot. An empty word occupies its position and blocks the juncture.
+    func phrasePhones(_ words: [EvaluatedWord], phrase: PhonologicalPhrase, openRight: Bool) -> [[SyllableRealization]] {
+        phrasePhoneSnapshot(words, phrase: phrase, openRight: openRight, checkingFinalPhones: [:]).syllables
     }
 }
 
@@ -92,6 +144,17 @@ struct EvaluatedWord {
         self.initialCompletions = initialCompletions
         self.trace = trace
     }
+}
+
+struct PhrasePhoneMatchEvidence {
+    let hasMissing: Bool
+    let mayDiffer: Bool
+    let mayMatch: Bool
+}
+
+struct PhrasePhoneSnapshot {
+    let finalPhoneEvidence: [Int: [Phone: PhrasePhoneMatchEvidence]]
+    let syllables: [[SyllableRealization]]
 }
 
 extension PhoneRealization {
@@ -410,7 +473,27 @@ private extension PhoneRealization {
     }
 }
 
-private func rewritten(_ targets: [PhoneRealization], left: Set<EdgeReading>? = nil, right: Set<EdgeReading>? = nil) -> PhoneRealization {
+private func collectingPhoneEvidence(
+    _ targets: [PhoneRealization], left: Set<EdgeReading>?, right: Set<EdgeReading>?, required: Set<Phone>
+) -> (summary: PhoneRealization, evidence: [Phone: PhrasePhoneMatchEvidence]) {
+    var possible: Set<Phone> = []
+    var hasMissing = false
+    // Observe concrete writes inside a reading before summarizing its donor and tier alternatives.
+    let summary = rewritten(targets, left: left, right: right) { outcome in
+        if outcome.needsDonorCompletions { hasMissing = true }
+        possible.formUnion(outcome.phones)
+    }
+    let evidence = required.reduce(into: [Phone: PhrasePhoneMatchEvidence]()) { result, phone in
+        let matches = possible.contains(phone)
+        result[phone] = .init(hasMissing: hasMissing, mayDiffer: possible.count > (matches ? 1 : 0), mayMatch: matches)
+    }
+    return (summary, evidence)
+}
+
+private func rewritten(
+    _ targets: [PhoneRealization], left: Set<EdgeReading>? = nil, right: Set<EdgeReading>? = nil,
+    observing: ((PhoneRealization) -> Void)? = nil
+) -> PhoneRealization {
     let leftReadings = left ?? [.identity]
     let rightReadings = right ?? [.identity]
     var common: PhoneRealization?
@@ -421,7 +504,7 @@ private func rewritten(_ targets: [PhoneRealization], left: Set<EdgeReading>? = 
             rightReadings.lazy.map { rightReading in
                 leftReading.evaluate { leftWrites in
                     rightReading.evaluate { rightWrites in
-                        target.writing { phone in
+                        let output = target.writing { phone in
                             let leftOutputs = leftWrites[phone, default: []]
                             let rightOutputs = rightWrites[phone, default: []]
                             if left == nil { return rightOutputs }
@@ -430,13 +513,15 @@ private func rewritten(_ targets: [PhoneRealization], left: Set<EdgeReading>? = 
                             let rightChanges = rightOutputs == [phone] ? [] : rightOutputs
                             return leftChanges.union(rightChanges)
                         }
+                        observing?(output)
+                        return output
                     }
                 }
             }
         }
     }.first { result in
         common = common.map { .shared([$0, result]) } ?? result
-        return common == .undetermined
+        return common == .undetermined && observing == nil
     }
     return common ?? .undetermined
 }

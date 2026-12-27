@@ -1,6 +1,6 @@
 # Spoken phonology follow-up roadmap
 
-The original eleven batches are delivered. This roadmap proposes follow-up work for deriving pronunciations from grammatical forms and for describing varieties whose patterns exceed the current model. The order reflects likely impact on productive use. A reference variety can bring a later batch forward when its acceptance case requires it. [Delivered roadmap](phonology-roadmap.md) · [Batch 11 verification](phonology-v16-review.md#resolution)
+The original eleven batches and follow-up batches 12–17 are delivered. Batch 18 adds structural changes across word boundaries. Pronunciation from generated forms is scheduled after completion of the grammar model layer. [Delivered roadmap](phonology-roadmap.md) · [Batches 16–17 verification](phonology-v21-v22-review.md#resolution) · [Grammar dependency](roadmap.md#pronunciation-from-generated-forms)
 
 ## Proposed sequence
 
@@ -8,10 +8,11 @@ The original eleven batches are delivered. This roadmap proposes follow-up work 
 | --- | --- | --- |
 | 12 | Grammar-conditioned phonology | Implemented for supplied analyses. [Review fixes verified](phonology-v17-v18-review.md#resolution) |
 | 13 | General word stress | Implemented for supplied syllabifications. [Review fixes verified](phonology-v17-v18-review.md#resolution) |
-| 14 | Prosodic phrasing and intonation | Implemented for supplied groupings. [Review findings and response](phonology-v19-v20-review.md#maintainer-response) |
-| 15 | More feature-based realization | Implemented for cross-word categorical voicing. [Review findings and response](phonology-v19-v20-review.md#maintainer-response) |
-| 16 | Richer tone associations and processes | Start when a tonal reference variety needs it. Use batch 12 for grammatical tone and batch 14 for grouping-sensitive sandhi. |
-| 17 | Longer-range phonotactics | Start when a reference variety needs nonlocal validation or when generation needs to rank plausible roots. Root-scoped checks need root addresses from grammar or an explicitly supplied root analysis. |
+| 14 | Prosodic phrasing and intonation | Implemented for supplied groupings. [Review fixes verified](phonology-v19-v20-review.md#resolution) |
+| 15 | More feature-based realization | Implemented for cross-word categorical voicing. [Review fixes verified](phonology-v19-v20-review.md#resolution) |
+| 16 | Richer tone associations and processes | Implemented for authored associations, word-local docking and cyclic sandhi. [Review fixes verified](phonology-v21-v22-review.md#resolution) |
+| 17 | Longer-range phonotactics | Implemented for nonlocal pairs in words and supplied roots. [Review fixes verified](phonology-v21-v22-review.md#resolution) |
+| 18 | Connected speech across word boundaries | Implemented and verified. [Review resolution](phonology-v23-review.md#resolution) |
 
 ### 12. Give phonological rules grammatical context
 
@@ -48,6 +49,17 @@ The original eleven batches are delivered. This roadmap proposes follow-up work 
 - [x] Evaluate nonlocal pairs in the word or in a supplied radical sequence. Keep categorical validation, graded plausibility and pronunciation changes independent.
 - [x] Expose both source positions for matches and violations. Give future root generation a scoring API that preserves the eligibility of attested roots. [Version 22 model](swift-model-proposal.md#nonlocal-phonotactics-in-version-22)
 - **Acceptance.** Use a controlled categorical profile to compare nonadjacent segments inside a domain and across a domain boundary. Use an illustrative Arabic labial preference to rank controlled candidates and verify that the independently attested root `b-s-m` remains eligible. A broader coverage claim still requires held-out root data and calibrated weights. [Arabic root similarity and co-occurrence](https://www.phon.ox.ac.uk/jpierrehumbert/publications/similarity_OCP.pdf#page=1) · [Lane's lexicon, بسم](https://lisanulquran.net/lane/explorer/roots/0108-bsm)
+
+### 18. Realize structural changes across word boundaries
+
+- [x] Apply declared edits at adjacent word junctures. Support moving an existing final coda into the next onset, realizing a latent onset, and eliding a final single nucleus while transferring its onset. Select the eligible readings by lexical form and supplied phrasing.
+- [x] Preserve segment provenance and surviving prosodic anchors across edits. Make hard breaks, unresolved structural choices and conflicting declarations explicit. Match every edit against one snapshot of the phrase before structural changes.
+- **Acceptance.** Model the supplied French readings of `sept amis`, `les amis` and `l’ami`. Contrast each with the corresponding reading before `Hongrois`. Use `l’homme` and `le onze` as holdouts for lexical eligibility, and verify that a hard break blocks structural edits. [French liaison, enchaînement and elision](https://roa.rutgers.edu/article/view/719.html)
+
+## Postponed tasks
+
+- [ ] **Low priority · Richer prosody.** Extend stress and footing, automatic grouping or accent assignment, and productive tone association when a reference variety requires a pattern beyond the current model.
+- [ ] **Low priority · Broader phonotactics.** Extend constraints to additional domains or patterns involving more than two occurrences when a reference variety requires them. Use the existing scoring API for root ranking and calibrate any language-specific profile against held-out data.
 
 ## Review before implementation
 
