@@ -1,5 +1,7 @@
 # LingvaKit phonology handoff
 
+For the delivered package through batch 18, start with the [user guide](../lingvakit/README.md), the [Project Manager handoff](project-manager-handoff.md), and the [grammar developer handoff](grammar-developer-handoff.md).
+
 ## Start here
 
 Work as the project's Swift engineer. Read the [working agreement](../../AGENTS.md), [project status](status.md), and architecture decisions D2 and D3 in the [decision register](architecture.md#decision-register). Use the existing Lingva workspace so the Product Manager’s uncommitted source moves are visible.
