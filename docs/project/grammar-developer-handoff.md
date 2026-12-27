@@ -2,6 +2,35 @@
 
 The grammatical model can hand LingvaKit a resolved phrase reading and an analysis of which morpheme owns each underlying segment. The variety supplies the phone rules. The analyzed trace gives the caller both the resulting pronunciation and evidence linking it to the supplied occurrences. This is the contract implemented for R20 and D15. The grammatical model itself is M2. [Requirements](requirements.md#approved-scope-from-the-project-owner) · [Architecture decisions](architecture.md#decision-register) · [Product roadmap](roadmap.md)
 
+## First assignment — design a selected grammatical reading
+
+Start with a short model proposal for the existing Welsh `ei cath` example. Describe the two possessive readings over the same stored forms and show how stable morpheme identities, individual occurrences, and grammatical values relate. Include a control reading and state the expected grammatical and phonological results independently of the proposed Swift model.
+
+Check the proposal against the Chintang example below. It must keep grammatical word membership, the segments a morpheme contributes, and its prosodic host separate. Include one synthetic case where a grammatical value is expressed without an overt segment. Explain how the grammar can represent it while the existing phonology overlay continues to require nonempty spans.
+
+Use the [batched grammar roadmap](grammar-roadmap.md) to reconcile the draft with the approved scope and prepare each branch for code review. Bring breaking API or format changes to the Product Manager. Grammar generation, pronunciation from generated forms, dictionary compilation, and the MCP questionnaire follow their own roadmap steps.
+
+## Prepared-reading API
+
+**Working API draft.** The prepared-reading scope is approved. Use [Batch 0](grammar-roadmap.md#batch-0--reconcile-the-draft) to decide which parts of the draft to carry forward.
+
+`Grammar` declares a variety's morphemes, categories and values. A `PreparedGrammaticalReading` supplies grammatical word occurrences, their feature assignments, overt morpheme occurrences, and a phrase of already selected forms. Each overt occurrence keeps its grammatical membership, input segments and any asserted prosodic host separately. A value can name an overt occurrence that expresses it, state explicit zero expression, or leave its expression unasserted. Multiple values can name the same overt occurrence.
+
+`grammar.validate(reading)` checks the grammatical references and declarations on the reading by itself. A morpheme with declared realizations requires a complete licensed combination of the features the reading says it expresses. Form restrictions, when present, name the forms in which it contributes segments. Numeric segment bounds and full coverage depend on the resolved forms in the variety.
+
+Use the projection when checking the handoff to phonology.
+
+```swift
+try grammar.validate(reading)
+let projection = try grammar.project(reading, in: language)
+let trace = try language.trace(analyzedPhrase: projection.analysis)
+let targetIDs = trace.applications.map { projection.morphemeOccurrenceIDs[$0.targetOccurrence] }
+```
+
+The projection keeps the original reading. Overlay indices follow first-span order, including for discontinuous occurrences. Use `overlayIndex(for:)` to map from a local morpheme occurrence ID to an overlay index. Zero expression stays on the grammatical word. Projection checks rule conditioning IDs against the grammar vocabulary and uses the existing form and overlay validation for segment ownership. A projection error is returned to the caller.
+
+The Welsh regression supplies the base form IDs and the chosen possessive reading. It checks symbolic phonology after the grammar model has validated the reading. Ordinary written Welsh spells the resulting phrases `ei gath` and `ei chath`.
+
 ## What grammar supplies
 
 | Input | Meaning |
@@ -52,4 +81,4 @@ If grammar also supplies root membership, `Phonology.evaluatePhonotactics(of:roo
 2. Bring an already selected reading to the analyzed APIs. Exercise a repeated form ID, check exact before-and-after occurrence addresses, and test that a malformed span produces a located error rather than a guessed pronunciation. Use the existing Welsh and Chintang cases as regressions.
 3. Check that the phone-only and traced paths agree on pronunciation. Verify the rule and both occurrence addresses in the trace and check that a lexical exception retains precedence. If the variety uses sequence rules or connected speech, follow an applied phone into the final phrase and check for displacement as well as survival.
 
-M2 still needs to decide how grammar represents its own units, patterns, competing analyses and exceptions. The runtime overlay is a caller-supplied reading and the current phonology file format does not persist it. The language can persist its forms, named plain phrases and grammatical phone rules through the existing configuration API. Keep authoring policy and the planned questionnaire over MCP in their own workstream. Once the grammatical model layer is complete, the scheduled pronunciation work can connect generated forms to this contract. [M2 and generated pronunciation](roadmap.md#pronunciation-from-generated-forms) · [Agent authoring](roadmap.md#agent-authoring-through-mcp)
+Further M2 design covers productive grammatical patterns, competing analyses and exceptions. The runtime overlay and the prepared reading are in-memory inputs. The language can persist its forms, named plain phrases and grammatical phone rules through the existing configuration API. Keep authoring policy and the planned questionnaire over MCP in their own workstream. Once the grammatical model layer is complete, the scheduled pronunciation work can connect generated forms to this contract. [M2 and generated pronunciation](roadmap.md#pronunciation-from-generated-forms) · [Agent authoring](roadmap.md#agent-authoring-through-mcp)

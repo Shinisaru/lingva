@@ -27,6 +27,8 @@ The planned authoring integration connects a predefined questionnaire to LingvaK
 
 ## Current design work
 
+The first M2 slice is approved. The [batched grammar roadmap](grammar-roadmap.md) starts by reconciling the prepared-reading draft, then sequences grammar validation, the phonology regression, and milestone acceptance.
+
 The five M1 cross-constituent phonotactics review findings are resolved. [Verification](phonology-v16-review.md#resolution) · [Spoken phonology roadmap, batch 11](phonology-roadmap.md#11-add-cross-constituent-phonotactics)
 
 All 18 spoken phonology batches are verified, including cross-word segment and syllable changes in connected speech. Richer prosody and broader phonotactics are postponed at low priority. [Project Manager handoff](project-manager-handoff.md) · [Follow-up roadmap](phonology-follow-up-roadmap.md)
