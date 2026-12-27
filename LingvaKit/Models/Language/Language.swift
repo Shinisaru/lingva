@@ -51,7 +51,11 @@ public struct Language: Codable, Equatable, Identifiable {
     ) throws {
         try phonologicalForms.forEach { key, form in
             if key != form.id { throw LanguageConfigurationError.formIDMismatch(key: key, id: form.id) }
-            try form.validate(in: phonology)
+            do {
+                try form.validate(in: phonology)
+            } catch LanguageConfigurationError.invalidField(_, let path, let reason) {
+                throw LanguageConfigurationError.invalidField(languageID: id, path: path, reason: reason)
+            }
         }
         do {
             try Self.validate(phrases: phonologicalPhrases, forms: phonologicalForms, in: phonology)
@@ -139,6 +143,15 @@ public struct Language: Codable, Equatable, Identifiable {
             } catch let error as DecodingError {
                 throw error.preservingLiteralKey(at: fields.codingPath.count + 1)
             }
+            if version == nil && phonologicalPhrases.values.contains(where: { $0.toneAnalysis != nil }) {
+                let inventory = try fields.nestedContainer(keyedBy: FieldName.self, forKey: .phonology)
+                let stressKey = FieldName(stringValue: "alternatingSecondaryStress")
+                if !inventory.contains(stressKey) {
+                    throw DecodingError.keyNotFound(stressKey, .init(
+                        codingPath: inventory.codingPath, debugDescription: "phrase tone analysis requires alternatingSecondaryStress"
+                    ))
+                }
+            }
             do {
                 try Self.validate(phrases: phonologicalPhrases, forms: phonologicalForms, in: localPhonology)
             } catch LanguageConfigurationError.invalidField(_, let path, let reason) {
@@ -221,7 +234,7 @@ private extension Language {
                 throw LanguageConfigurationError.invalidField(languageID: nil, path: [key, "id"], reason: "phrase at key `\(key)` has id `\(phrase.id)`")
             }
             do {
-                try phrase.validate(forms: forms, profile: phonology.phrasePhonology)
+                try phrase.validateReading(forms: forms, phonology: phonology)
             } catch LanguageConfigurationError.invalidField(_, let path, let reason) {
                 throw LanguageConfigurationError.invalidField(languageID: nil, path: [key] + path, reason: reason)
             }

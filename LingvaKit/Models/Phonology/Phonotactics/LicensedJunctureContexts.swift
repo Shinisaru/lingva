@@ -20,6 +20,11 @@ struct LicensedJunctureContexts {
         var previous: [Arc] = []
     }
 
+    private struct ProductState: Hashable {
+        let context: HardWordPhonotactics.State
+        let node: Int
+    }
+
     private let inventory: [Phoneme]
     private let phonology: Phonology
     private var ends: Set<Int> = []
@@ -41,6 +46,11 @@ struct LicensedJunctureContexts {
         starts = Set(single.first + first.first)
         ends = Set(single.last + last.last)
         viable = reachable(from: starts, via: \.next).intersection(reachable(from: ends, via: \.previous))
+        let wordRules = phonology.hardWordRules
+        if !wordRules.isEmpty {
+            let hard = HardWordPhonotactics(rules: wordRules, inventory: self.inventory, classes: phonology.phonemeClasses)
+            if !hard.isEmpty { constrainWordPaths(with: hard) }
+        }
     }
 
     /// Keep every legal continuation of the same prefix, with both anchors
@@ -177,6 +187,43 @@ private extension LicensedJunctureContexts {
                 nodes[destination].previous.append(.init(domain: domain, node: source))
             }
         }
+    }
+
+    /// Intersect the slot graph with hard word constraints. Two choices can meet at a
+    /// node only when their prefix leaves the same hard-rule state at that occurrence.
+    private mutating func constrainWordPaths(with phonotactics: HardWordPhonotactics) {
+        var known: [ProductState: Int] = [:]
+        var pending: [(state: ProductState, index: Int)] = []
+        var product: [Node] = []
+        var productEnds: Set<Int> = []
+
+        func index(for state: ProductState) -> Int {
+            if let existing = known[state] { return existing }
+            let index = product.count
+            let member = nodes[state.node]
+            known[state] = index
+            product.append(Node(constituent: member.constituent, phoneme: member.phoneme))
+            pending.append((state, index))
+            return index
+        }
+
+        let productStarts = Set(starts.compactMap { start -> Int? in
+            guard viable.contains(start), let state = phonotactics.advancing(phonotactics.initial, through: nodes[start].phoneme) else { return nil }
+            return index(for: ProductState(context: state, node: start))
+        })
+        while let (state, source) = pending.popLast() {
+            if ends.contains(state.node) { productEnds.insert(source) }
+            nodes[state.node].next.forEach { arc in
+                guard viable.contains(arc.node), let context = phonotactics.advancing(state.context, through: nodes[arc.node].phoneme) else { return }
+                let destination = index(for: ProductState(context: context, node: arc.node))
+                product[source].next.append(Arc(domain: arc.domain, node: destination))
+                product[destination].previous.append(Arc(domain: arc.domain, node: source))
+            }
+        }
+        nodes = product
+        starts = productStarts
+        ends = productEnds
+        viable = reachable(from: ends, via: \.previous)
     }
 
     private mutating func constituent(_ constituent: Syllable.Constituent) -> Ends {

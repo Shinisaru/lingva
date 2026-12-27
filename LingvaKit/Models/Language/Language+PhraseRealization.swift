@@ -66,7 +66,7 @@ private extension Language {
     func forms(in phrase: PhonologicalPhrase, openRight: Bool) throws -> [PhonologicalForm] {
         let forms: [PhonologicalForm]
         do {
-            forms = try phrase.resolvedForms(in: phonologicalForms, profile: phonology.phrasePhonology)
+            forms = try phrase.resolvedForms(in: phonologicalForms, profile: phonology.phrasePhonology, phonology: phonology)
         } catch LanguageConfigurationError.invalidField(_, let path, let reason) {
             throw LanguageConfigurationError.invalidField(
                 languageID: id, path: ["phonologicalPhrases", phrase.id] + path, reason: reason
@@ -76,6 +76,12 @@ private extension Language {
             throw LanguageConfigurationError.invalidField(
                 languageID: id, path: ["phonologicalPhrases", phrase.id, "intonation", String(event), "anchor"],
                 reason: "a boundary event at the right edge requires a complete phrase"
+            )
+        }
+        if openRight, let analysis = phrase.toneAnalysis, !analysis.sandhiCycles.isEmpty {
+            throw LanguageConfigurationError.invalidField(
+                languageID: id, path: ["phonologicalPhrases", phrase.id, "toneAnalysis", "sandhiCycles"],
+                reason: "cyclic tone sandhi requires a complete phrase"
             )
         }
         return forms

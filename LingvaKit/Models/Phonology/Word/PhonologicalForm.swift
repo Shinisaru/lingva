@@ -114,6 +114,12 @@ public struct PhonologicalForm: Codable, Equatable, Identifiable {
                 ]
                 if error.reason != .missingPhoneme { path.append(FieldName(intValue: error.position)) }
                 throw DecodingError.dataCorrupted(.init(codingPath: path, debugDescription: error.localizedDescription))
+            } catch let error as NonlocalPhonotacticError {
+                let path: [CodingKey] = fields.codingPath + [
+                    CodingKeys.syllables, FieldName(intValue: error.right.syllableIndex),
+                    FieldName(stringValue: error.right.constituent.rawValue), FieldName(intValue: error.right.position)
+                ]
+                throw DecodingError.dataCorrupted(.init(codingPath: path, debugDescription: error.localizedDescription))
             }
         }
 
@@ -210,6 +216,10 @@ public struct PhonologicalForm: Codable, Equatable, Identifiable {
             try phonology.validate(phonologicalWord: syllables)
         } catch let error as PhonotacticError {
             throw LanguageConfigurationError.invalidFormPlacement(formID: id, violation: error)
+        } catch let error as NonlocalPhonotacticError {
+            let path = ["phonologicalForms", id, "syllables", String(error.right.syllableIndex),
+                        error.right.constituent.rawValue, String(error.right.position)]
+            throw LanguageConfigurationError.invalidField(languageID: nil, path: path, reason: error.localizedDescription)
         }
         try syllableTones.sorted { $0.key < $1.key }.forEach { index, tone in
             switch tone {
@@ -356,15 +366,10 @@ private extension PhonologicalForm.PhoneException {
 }
 
 private struct MoraToneValidator {
-    struct KnownPrefix {
-        var count = 0
-        var nextRimeOffset = 0
-    }
-
     let phonology: Phonology?
     let syllables: PhonologicalWord
     let syllableTones: [Int: PhonologicalForm.Tone]
-    var knownPrefixes: [Int: KnownPrefix] = [:]
+    var knownPrefixes: [Int: MoraicAnalysis.KnownPrefix] = [:]
 
     mutating func issue(at address: MoraAddress, tone: PhonologicalForm.Tone) -> LanguageConfigurationError.MoraToneIssue? {
         let index = address.syllableIndex
@@ -375,7 +380,7 @@ private struct MoraToneValidator {
 
         guard let analysis = phonology.moraicAnalysis else { return .analysis(.missingMoraicAnalysis) }
         do {
-            let contains = try knownPrefixes[index, default: KnownPrefix()].contains(
+            let contains = try knownPrefixes[index, default: .init()].contains(
                 address, in: syllables[index], analysis: analysis
             )
             if !contains { return .moraIndexOutOfRange }
@@ -394,18 +399,6 @@ private struct MoraToneValidator {
                 throw LanguageConfigurationError.invalidMoraTone(formID: formID, address: address, reason: reason)
             }
         }
-    }
-}
-
-private extension MoraToneValidator.KnownPrefix {
-    mutating func contains(_ address: MoraAddress, in syllable: Syllable, analysis: MoraicAnalysis) throws(ProsodyError) -> Bool {
-        let end = syllable.nucleus.count + syllable.coda.count
-        while count <= address.moraIndex && nextRimeOffset < end {
-            let bearer = try analysis.contribution(in: syllable, at: address.syllableIndex, rimeOffset: nextRimeOffset)
-            count += bearer.count
-            nextRimeOffset += 1
-        }
-        return address.moraIndex < count
     }
 }
 

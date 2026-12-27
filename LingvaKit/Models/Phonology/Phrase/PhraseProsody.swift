@@ -14,23 +14,31 @@ public struct PhraseProsody: Equatable, Sendable {
     public enum Tone: Equatable, Sendable {
         case specified(String)
         case toneless
-        /// No syllable-level lexical tone was supplied on this bearer.
+        /// No single syllable-level category is available. Authored contours and mora tones are in `toneTrace`.
         case unannotated
-        /// The target is annotated, but missing following context can change the derived category.
+        /// A tone is attested, but its complete output depends on missing lexical or following context.
         case undetermined
     }
 
     public let intonation: [Event]
+    public let toneTrace: PhraseToneTrace?
     /// Indexed first by word occurrence, then by surface syllable occurrence within that word.
     public let tones: [[Tone]]
 
     public init(intonation: [Event], tones: [[Tone]]) {
-        self.intonation = intonation
-        self.tones = tones
+        self.init(intonation: intonation, tones: tones, toneTrace: nil)
     }
 
     init(phrase: PhonologicalPhrase, forms: [PhonologicalForm], wordTraces: [WordRealizationTrace],
          profile: PhrasePhonology?, openRight: Bool) {
+        let events = Self.project(phrase.intonation, in: wordTraces)
+        if let analysis = phrase.toneAnalysis {
+            let result = PhraseToneTrace.realize(
+                analysis, in: phrase, forms: forms, traces: wordTraces, rules: profile?.toneRules ?? [], openRight: openRight
+            )
+            self.init(intonation: events, tones: result.tones, toneTrace: result.trace)
+            return
+        }
         let lexical = wordTraces.map { trace in
             trace.syllables.indices.map { index -> Tone in
                 switch trace.prosody?.syllableTones[index] {
@@ -70,8 +78,17 @@ public struct PhraseProsody: Equatable, Sendable {
             case .toneless: break
             }
         }
-        let events = Self.project(phrase.intonation, in: wordTraces)
         self.init(intonation: events, tones: surface)
+    }
+
+    private init(intonation: [Event], tones: [[Tone]], toneTrace: PhraseToneTrace?) {
+        self.intonation = intonation
+        self.toneTrace = toneTrace
+        self.tones = tones
+    }
+
+    public static func withToneTrace(intonation: [Event], tones: [[Tone]], toneTrace: PhraseToneTrace) -> Self {
+        Self(intonation: intonation, tones: tones, toneTrace: toneTrace)
     }
 }
 

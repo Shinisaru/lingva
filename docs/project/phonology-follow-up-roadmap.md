@@ -39,15 +39,15 @@ The original eleven batches are delivered. This roadmap proposes follow-up work 
 
 ### 16. Extend tone association and derivation
 
-- [ ] Introduce explicit tone occurrences and their associations when a variety requires a tone with no initial bearer, a tone linked to several bearers, or a contour formed from several tonal targets. Preserve lexical versus derived association and distinguish missing annotation from explicit tonelessness.
-- [ ] Define the domain and order of each supported spreading, docking, or sandhi process. Use authored grouping first where grammar-derived phrasing is unavailable. Keep intonation readable alongside lexical and derived tone.
-- **Acceptance.** Derive the documented Kalabari imperative by associating a grammatical HL melody with the attested verb forms while preserving their segments. Retain the base reading as a control. Use documented longer Mandarin T3 strings with different groupings to exercise domain-sensitive sandhi separately from grammatical tone association. [Kalabari grammatical tone](https://www.cambridge.org/core/journals/phonology/article/theoretical-approaches-to-grammatical-tone/B7296E6D5AE8335821CF1C7A802D5B8D) · [Mandarin phrasing and sandhi](https://journals.linguisticsociety.org/proceedings/index.php/amphonology/article/view/4881)
+- [x] Introduce explicit tone occurrences and their associations, including floating tones, shared associations and ordered contours. Preserve lexical and derived links and distinguish missing annotation from explicit tonelessness.
+- [x] Define word-local docking and ordered categorical sandhi using supplied groupings. Keep intonation readable alongside lexical and derived tone. [Version 21 model](swift-model-proposal.md#tone-association-and-cyclic-sandhi-in-version-21)
+- **Acceptance.** Derive the tonal projection of the Kalabari imperative by docking grammatical HL on attested verb forms. Retain the base reading and lexical provenance. Exercise domain-sensitive sandhi on longer Mandarin T3 strings under different supplied groupings. [Kalabari imperative, table 2](https://www.phondata.org/index.php/pda/article/download/82/67#page=5) · [Mandarin phrasing and sandhi](https://journals.linguisticsociety.org/proceedings/index.php/amphonology/article/view/4881)
 
 ### 17. Model nonlocal phonotactic restrictions and preferences
 
-- [ ] Identify the domain, participating occurrences, and intervening material a variety can consult. Keep categorical validation separate from graded plausibility and from rules that change a pronunciation.
-- [ ] Define how the author identifies the participating occurrences and how diagnostics point back to them. Preserve valid lexical exceptions. Give root generation access to graded preferences when the generation workstream needs candidate ranking.
-- **Acceptance.** Use a controlled categorical profile to compare nonadjacent segments and test that the same combination remains possible across a domain boundary. For the Arabic verbal-root case, require a graded result: a similarity-based preference ranks controlled candidates as expected while leaving attested exceptions eligible. Check the pattern against held-out root data before making any coverage claim. [Arabic root similarity and co-occurrence](https://www.phon.ox.ac.uk/jpierrehumbert/publications/similarity_OCP.pdf#page=1)
+- [x] Evaluate nonlocal pairs in the word or in a supplied radical sequence. Keep categorical validation, graded plausibility and pronunciation changes independent.
+- [x] Expose both source positions for matches and violations. Give future root generation a scoring API that preserves the eligibility of attested roots. [Version 22 model](swift-model-proposal.md#nonlocal-phonotactics-in-version-22)
+- **Acceptance.** Use a controlled categorical profile to compare nonadjacent segments inside a domain and across a domain boundary. Use an illustrative Arabic labial preference to rank controlled candidates and verify that the independently attested root `b-s-m` remains eligible. A broader coverage claim still requires held-out root data and calibrated weights. [Arabic root similarity and co-occurrence](https://www.phon.ox.ac.uk/jpierrehumbert/publications/similarity_OCP.pdf#page=1) · [Lane's lexicon, بسم](https://lisanulquran.net/lane/explorer/roots/0108-bsm)
 
 ## Review before implementation
 

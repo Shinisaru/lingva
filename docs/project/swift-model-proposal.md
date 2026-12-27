@@ -568,6 +568,24 @@ An applicable exact rule takes precedence for its concrete pair, including a rul
 
 The optional `voicingAssimilation` declaration requires schema 20 when present. Its phone pairs and donor classifications are persisted as variety data. The loader rejects overlapping classifications and competing counterpart assignments.
 
+## Tone association and cyclic sandhi in version 21
+
+An authored phrase reading can supply a `PhraseToneAnalysis` in schema 21. Each tone occurrence has a reading-local identity and may begin associated with syllable or mora occurrences, or float without an initial bearer. Several tone occurrences on one bearer form an ordered sequence of tonal targets. One occurrence can also associate with several bearers. Explicit tonelessness and absence of an annotation carry different information. `PhraseProsody.toneTrace` preserves the authored associations, projects through syllable and mora alignment, and exposes the derived associations alongside intonation. At the same bearer, authored targets take precedence over a legacy categorical value. Explicit pitched and toneless assertions at the same lexical bearer conflict.
+
+Word-local docking can append tones or replace the associations on the final surviving source syllable of the selected word. A lexically toneless bearer can gain a grammatical tone. Appending to an unannotated bearer records the known grammatical targets and marks the full contour incomplete. When consecutive targets fuse, the realized target keeps both source identities. The Kalabari fixtures retain the shared lexical L on the first bearer of `lẹ̀gị̀` and preserve both H sources on the final bearer of `ḍùkó`. Both imperative fixtures expose the tonal projection L.HL. The attested imperative also lengthens the final vowel. Duration is outside this tone derivation. [Rolle and Harry, table 2](https://www.phondata.org/index.php/pda/article/download/82/67#page=5)
+
+Categorical sandhi can run once per supplied phrasing level in fine-to-broad order. Each cycle reads a snapshot and writes its changes together in the named groups. Later cycles read the preceding cycle's output. A hard prosodic break stops adjacency. The cycle plan applies to a closed phrase reading. The Mandarin fixtures distinguish the authored domains of `zǎo diǎn zǒu` and alternative groupings of `xiǎng mǎi hǎo jiǔ`. They represent the derived sandhi category separately from lexical Tone 2. [Chen, examples 10–12](https://journals.linguisticsociety.org/proceedings/index.php/amphonology/article/download/4881/4662/9215#page=3)
+
+Use `PhonologicalPhrase.validateReading(forms:phonology:)` for tone IDs and input mora coordinates against an owning phonology. Use `PhraseProsody.withToneTrace(intonation:tones:toneTrace:)` when constructing a prosody value with an explicit trace. `reading.validate` and `PhraseProsody.init` still refer to the original public entry points.
+
+## Nonlocal phonotactics in version 22
+
+Schema 22 persists `Phonology.nonlocalRules`. Each `NonlocalPhonotacticRule` uses two existing `Phoneme.Match` selectors, an order and bounds on the number of intervening occurrences. A word-scoped rule counts the complete underlying word sequence. A root-scoped rule counts an explicitly supplied ordered list of radical positions in that sequence. A gap of zero means adjacent in the selected domain. A discontinuous root can therefore span vowels or other material without counting those segments as radicals.
+
+`Phonology.evaluatePhonotactics(of:roots:)` reports hard violations and finite penalties separately. Each hit identifies its declaration, domain occurrence, two underlying indices, and distance. An absent root analysis leaves root checks unevaluated. Ordinary validation and syllabification enforce categorical word rules. Validation raises `NonlocalPhonotacticError` with both syllable locations. Parsing returns no syllabifications for a forbidden underlying sequence. A fragment and its neighboring choices must share a legal word for realization or a rule diagnostic. Use the evaluation result to compare scores among structurally legal candidates.
+
+The Arabic fixture gives adjacent labials a stronger illustrative penalty than a pair with one intervening radical. The independently attested root `b-s-m` remains eligible and receives the weaker score. The corpus frequencies motivate the direction of the preference. The weights serve as test values. [Frisch et al., table I](https://www.phon.ox.ac.uk/jpierrehumbert/publications/similarity_OCP.pdf#page=8) · [Lane's lexicon, بسم](https://lisanulquran.net/lane/explorer/roots/0108-bsm)
+
 ## Earlier sketch for later review
 
 These snippets were exploratory. In particular, the shared `LinguisticUnit` collection and the identifiers proposed below are open for review and are not part of the implemented root.

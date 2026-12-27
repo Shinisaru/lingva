@@ -23,6 +23,44 @@ final class PartialMoraToneTests: XCTestCase {
         XCTAssertTrue(prosody.unresolvedMoraTones.isEmpty)
     }
 
+    func testPhraseMoraAddressNeedsOnlyTheKnownPrefix() throws {
+        let form = try PhonologicalForm(id: "ai", syllables: [.init(nucleus: ["a", "i"], stress: .primary)])
+        let forms = [form.id: form]
+        let phonology = try profile()
+        func reading(at mora: Int) throws -> PhonologicalPhrase {
+            try .init(id: "03", forms: [form.id], boundaries: [], toneAnalysis: .init(occurrences: [
+                .init(id: "lexical", toneID: "H", source: .lexical, bearers: [.mora(word: 0, syllable: 0, mora: mora)])
+            ]))
+        }
+
+        let known = try reading(at: 0)
+        let language = try Language(
+            id: "example", name: "Example", phonologicalForms: forms, phonologicalPhrases: [known.id: known], phonology: phonology
+        )
+        let trace = try language.trace(phraseID: known.id)
+        XCTAssertEqual(trace.wordTraces[0].alignment.outputSources, [[0]])
+        XCTAssertEqual(trace.prosody.toneTrace?.realized, [
+            .init(bearer: .mora(word: 0, syllable: 0, mora: 0), targets: [.init(toneID: "H", occurrenceIDs: ["lexical"])])
+        ])
+
+        let unknown = try reading(at: 1)
+        let checks: [() throws -> Void] = [
+            { _ = try Language(
+                id: language.id, name: language.name, phonologicalForms: forms,
+                phonologicalPhrases: [unknown.id: unknown], phonology: phonology
+            ) },
+            { _ = try language.trace(phrase: unknown) }
+        ]
+        try checks.forEach { check in
+            XCTAssertThrowsError(try check()) { error in
+                guard case let .invalidField(id, path, reason) = error as? LanguageConfigurationError else { return XCTFail("\(error)") }
+                XCTAssertEqual(id, language.id)
+                XCTAssertEqual(path, ["phonologicalPhrases", "03", "toneAnalysis", "occurrences", "0", "bearers", "0", "mora"])
+                XCTAssertTrue(reason.contains(String(describing: ProsodyError.missingMoraCount(phonemeID: "i", syllableIndex: 0, position: 1))))
+            }
+        }
+    }
+
     func testUnresolvedAddressAndInvalidToneRemainDistinct() throws {
         let first = MoraAddress(syllableIndex: 0, moraIndex: 0)
         let second = MoraAddress(syllableIndex: 0, moraIndex: 1)

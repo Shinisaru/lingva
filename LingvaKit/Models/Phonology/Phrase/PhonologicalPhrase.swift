@@ -37,7 +37,7 @@ public struct PhonologicalPhrase: Codable, Equatable, Identifiable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case boundaries, forms, id, intonation, phrasing
+        case boundaries, forms, id, intonation, phrasing, toneAnalysis
     }
 
     public let boundaries: [Boundary]
@@ -46,6 +46,7 @@ public struct PhonologicalPhrase: Codable, Equatable, Identifiable, Sendable {
     public let intonation: [Event]
     /// Ordered from the most finely divided level to the broadest.
     public let phrasing: [ProsodicTier]
+    public let toneAnalysis: PhraseToneAnalysis?
 
     public init(id: String, forms: [PhonologicalForm.ID], boundaries: [Boundary], intonation: [Event] = []) throws {
         try self.init(id: id, forms: forms, boundaries: boundaries, intonation: intonation, phrasing: [])
@@ -55,7 +56,15 @@ public struct PhonologicalPhrase: Codable, Equatable, Identifiable, Sendable {
         id: String, forms: [PhonologicalForm.ID], boundaries: [Boundary], intonation: [Event] = [],
         phrasing: [ProsodicTier]
     ) throws {
-        try self.init(id: id, forms: forms, boundaries: boundaries, intonation: intonation, phrasing: phrasing, breakOrder: nil)
+        try self.init(id: id, forms: forms, boundaries: boundaries, intonation: intonation, phrasing: phrasing, toneAnalysis: nil)
+    }
+
+    public init(
+        id: String, forms: [PhonologicalForm.ID], boundaries: [Boundary], intonation: [Event] = [],
+        phrasing: [ProsodicTier] = [], toneAnalysis: PhraseToneAnalysis?
+    ) throws {
+        try self.init(id: id, forms: forms, boundaries: boundaries, intonation: intonation,
+                      phrasing: phrasing, breakOrder: nil, toneAnalysis: toneAnalysis)
     }
 
     public init(from decoder: Decoder) throws {
@@ -63,6 +72,11 @@ public struct PhonologicalPhrase: Codable, Equatable, Identifiable, Sendable {
         if fields.contains(.phrasing), let version = decoder.userInfo[.languageConfigurationVersion] as? Int, version < 19 {
             throw DecodingError.dataCorruptedError(
                 forKey: .phrasing, in: fields, debugDescription: "phrasing requires configuration schema version 19"
+            )
+        }
+        if fields.contains(.toneAnalysis), let version = decoder.userInfo[.languageConfigurationVersion] as? Int, version < 21 {
+            throw DecodingError.dataCorruptedError(
+                forKey: .toneAnalysis, in: fields, debugDescription: "toneAnalysis requires configuration schema version 21"
             )
         }
         do {
@@ -73,7 +87,8 @@ public struct PhonologicalPhrase: Codable, Equatable, Identifiable, Sendable {
                           forms: fields.decode([PhonologicalForm.ID].self, forKey: .forms),
                           boundaries: fields.decode([Boundary].self, forKey: .boundaries),
                           intonation: fields.decode([Event].self, forKey: .intonation),
-                          phrasing: tiers.map(\.tier), breakOrder: tiers.map(\.breaks))
+                          phrasing: tiers.map(\.tier), breakOrder: tiers.map(\.breaks),
+                          toneAnalysis: fields.contains(.toneAnalysis) ? fields.decode(PhraseToneAnalysis.self, forKey: .toneAnalysis) : nil)
         } catch LanguageConfigurationError.invalidField(_, let path, let reason) {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath + Self.codingPath(for: path), debugDescription: reason))
         }
@@ -81,13 +96,14 @@ public struct PhonologicalPhrase: Codable, Equatable, Identifiable, Sendable {
 
     private init(
         id: String, forms: [PhonologicalForm.ID], boundaries: [Boundary], intonation: [Event],
-        phrasing: [ProsodicTier], breakOrder: [[Int]]?
+        phrasing: [ProsodicTier], breakOrder: [[Int]]?, toneAnalysis: PhraseToneAnalysis?
     ) throws {
         if forms.isEmpty { throw Self.invalid(["forms"], "a phrase must contain at least one word") }
         if boundaries.count != forms.count - 1 {
             throw Self.invalid(["boundaries"], "a phrase needs one boundary between each pair of adjacent words")
         }
         let tiers = try Self.validatedTiers(phrasing, wordCount: forms.count, breakOrder: breakOrder)
+        try toneAnalysis?.validate(phrasing: phrasing, wordCount: forms.count)
         var events: Set<Event> = []
         try intonation.enumerated().forEach { index, event in
             let row = ["intonation", String(index)]
@@ -118,6 +134,7 @@ public struct PhonologicalPhrase: Codable, Equatable, Identifiable, Sendable {
         self.id = id
         self.intonation = intonation
         self.phrasing = phrasing
+        self.toneAnalysis = toneAnalysis
     }
 }
 
@@ -129,11 +146,17 @@ public extension PhonologicalPhrase {
         try fields.encode(id, forKey: .id)
         try fields.encode(intonation, forKey: .intonation)
         if !phrasing.isEmpty { try fields.encode(phrasing, forKey: .phrasing) }
+        try fields.encodeIfPresent(toneAnalysis, forKey: .toneAnalysis)
     }
 
     /// Validates each occurrence and its accent or boundary label in the owning variety.
     func validate(forms inventory: [PhonologicalForm.ID: PhonologicalForm], profile: PhrasePhonology?) throws {
         _ = try resolvedForms(in: inventory, profile: profile)
+    }
+
+    /// Also validates tone IDs and input mora coordinates against the owning variety.
+    func validateReading(forms inventory: [PhonologicalForm.ID: PhonologicalForm], phonology: Phonology) throws {
+        _ = try resolvedForms(in: inventory, profile: phonology.phrasePhonology, phonology: phonology)
     }
 }
 
@@ -144,7 +167,10 @@ extension PhonologicalPhrase {
     }
 
     /// The schema version needed by this phrase when embedded in a language.
-    var minimumSchemaVersion: Int { phrasing.isEmpty ? 15 : 19 }
+    var minimumSchemaVersion: Int {
+        if toneAnalysis != nil { return 21 }
+        return phrasing.isEmpty ? 15 : 19
+    }
 
     /// True for a juncture within one group, false at a group edge, or nil when the level is unsupplied.
     func allowsJuncture(_ boundary: Int, in level: String) -> Bool? {
@@ -152,7 +178,9 @@ extension PhonologicalPhrase {
         return phrasing.first { $0.id == level }.map { !$0.breaks.contains(boundary) }
     }
 
-    func resolvedForms(in inventory: [PhonologicalForm.ID: PhonologicalForm], profile: PhrasePhonology?) throws -> [PhonologicalForm] {
+    func resolvedForms(
+        in inventory: [PhonologicalForm.ID: PhonologicalForm], profile: PhrasePhonology?, phonology: Phonology? = nil
+    ) throws -> [PhonologicalForm] {
         let words = try forms.enumerated().map { index, id in
             guard let form = inventory[id] else { throw Self.invalid(["forms", String(index)], "unknown phonological form with id `\(id)`") }
             return form
@@ -173,6 +201,7 @@ extension PhonologicalPhrase {
                 }
             }
         }
+        try toneAnalysis?.validate(forms: words, phonology: phonology)
         return words
     }
 }
