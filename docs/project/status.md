@@ -2,9 +2,11 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**M2 Batch 1 review findings addressed, 2026-12-27.** The `m2/batch-1` worktree adds variety-scoped categories, values and morphemes, plus prepared readings with grammar-only reference validation. Independent review found no implementation defects. Its Swift 6 client found zero discrepancies across 128 readings. The review identified two coverage gaps. The tests now distinguish reading IDs from a shared phrase ID and check the remaining Chintang span and host assertions. After these changes, 10 focused XCTest cases and all 441 package tests passed. The branch awaits integration. [Batch 1 scope](grammar-roadmap.md#batch-1--describe-units-and-occurrences)
+
 **M2 grammar handoff, 2026-12-27.** The Product Manager closed the phonology developer's assignment and identified the grammatical model as the next developer's workstream. Begin with design review. The existing package and its phonology interfaces are the baseline for M2. [Assignment and design checkpoint](grammar-developer-handoff.md)
 
-**First M2 slice approved.** The Product Manager confirmed the prepared-reading scope. The developer stopped after implementation started early and reported a successful library build. The uncommitted model and tests remain draft work, and the tests have no verified result. [M2 batches and review cadence](grammar-roadmap.md)
+**First M2 slice approved.** The Product Manager confirmed the prepared-reading scope. The developer stopped after implementation started early and reported a successful library build. That initial draft remains in the original `develop` worktree. Its tests had no verified result at the handoff. [M2 batches and review cadence](grammar-roadmap.md)
 
 All four guide examples compiled and ran as external Swift 6 clients against the batch 18 baseline using Apple Swift 6.4.4. The quick start also built and ran from a separate Swift package using the documented local dependency.
 
