@@ -1,5 +1,10 @@
 /// The number of moras each nucleus occurrence contributes and the coda IDs that contribute one each.
 public struct MoraicAnalysis: Codable, Equatable {
+    struct KnownPrefix {
+        var count = 0
+        var nextRimeOffset = 0
+    }
+
     private enum CodingKeys: String, CodingKey {
         case moraicCodas, nucleusMoras
     }
@@ -90,4 +95,17 @@ public struct MoraAddress: Hashable, Sendable {
 
 public enum MoraCount: Int, Codable {
     case one = 1, two, three
+}
+
+extension MoraicAnalysis.KnownPrefix {
+    /// Resolve only the material needed to establish this occurrence.
+    mutating func contains(_ address: MoraAddress, in syllable: Syllable, analysis: MoraicAnalysis) throws(ProsodyError) -> Bool {
+        let end = syllable.nucleus.count + syllable.coda.count
+        while count <= address.moraIndex && nextRimeOffset < end {
+            let bearer = try analysis.contribution(in: syllable, at: address.syllableIndex, rimeOffset: nextRimeOffset)
+            count += bearer.count
+            nextRimeOffset += 1
+        }
+        return address.moraIndex < count
+    }
 }

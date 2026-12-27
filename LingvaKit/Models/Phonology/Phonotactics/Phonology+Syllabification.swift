@@ -10,11 +10,8 @@ public extension Phonology {
 
 extension Phonology {
     func syllabifications(of ids: [Phoneme.ID], preference: SyllabificationPreference) throws -> AnySequence<PhonologicalWord> {
-        if ids.isEmpty { throw EmptyPhonologicalWordError() }
-        let segments = try ids.enumerated().map { index, id in
-            guard let phoneme = phonemes[id] else { throw UnknownPhonemeInSequenceError(id: id, index: index) }
-            return phoneme
-        }
+        let segments = try resolveUnsyllabifiedSegments(ids)
+        if firstNonlocalViolation(in: segments) != nil { return AnySequence([]) }
         let chart = SyllabificationChart(segments: segments, phonology: self)
         return AnySequence { ParseIterator(chart: chart, ids: ids, preference: preference) }
     }

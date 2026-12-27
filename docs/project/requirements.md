@@ -27,6 +27,8 @@
 | R21 | Assign regular primary stress from either word edge or within a weight-sensitive window. Support a bounded alternating secondary-stress pattern with explicit feet and preserve the lexical-stress policies. |
 | R22 | Accept authored nested groups over word occurrences. Preserve level-specific boundary events and syllable accents, and let an adjacent segment rule consult a named level. |
 | R23 | Support categorical voicing assimilation across a word juncture using observed surface phones, reusable donor classes, and authored voiced and voiceless counterparts for eligible codas. Preserve exact rule overrides and report consequential uncertainty about a donor. |
+| R24 | Support ordered floating and associated tone occurrences in supplied phrase readings. Preserve lexical and derived links and the distinction between unannotated and explicitly toneless bearers. Support word-local docking and ordered categorical sandhi in authored domains. |
+| R25 | Evaluate nonlocal phoneme pairs in the phonological word or in an explicitly supplied root occurrence. Locate both underlying segments and keep categorical violations separate from graded preferences so weighted matches remain eligible. |
 
 The Product Manager set the delivery order in the [roadmap](roadmap.md). The current phase is the general modeling framework. Review its design before implementation. Define the abstractions against attested linguistic variation and record their coverage limits and assumptions as they are tested.
 

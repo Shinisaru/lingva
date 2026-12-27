@@ -34,6 +34,7 @@ extension Phonology {
     func licensedMargins(for fragment: Syllable) -> [LicensedSyllableContexts.Margins] {
         let matches = Set(syllablePatterns.values.joined().joined())
             .union(forbiddenJunctures.flatMap { [$0.left, $0.right] })
+            .union(hardWordRules.flatMap { [$0.left, $0.right] })
         let exactIDs = Set(fragment.onset + fragment.nucleus + fragment.coda).union(matches.compactMap { match -> Phoneme.ID? in
             switch match {
             case let .id(id): id
@@ -69,6 +70,7 @@ extension Phonology {
             ?? firstJunctureViolation(in: [fragment], edgesKnown: false) {
             throw error
         }
+        try validateNonlocalWord([fragment])
         // A legal one-syllable word already witnesses a position for this fragment.
         if firstJunctureViolation(in: [fragment], edgesKnown: true) != nil
             && licensedMargins(for: fragment).isEmpty {
