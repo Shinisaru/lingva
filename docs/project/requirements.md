@@ -25,6 +25,8 @@
 | R19 | Let a variety forbid adjacent underlying phoneme pairs at onset–nucleus, nucleus–coda and within-word coda–onset junctures. Support word-edge scope, locate both offending occurrences, and use the same restrictions in form validation, syllabification and contextual analysis. |
 | R20 | Accept a supplied morpheme analysis for phrase realization. Distinguish grammatical membership, segment spans and prosodic hosting. Allow a preceding morpheme identity to condition an initial phone and identify the contributing occurrences in the trace. |
 | R21 | Assign regular primary stress from either word edge or within a weight-sensitive window. Support a bounded alternating secondary-stress pattern with explicit feet and preserve the lexical-stress policies. |
+| R22 | Accept authored nested groups over word occurrences. Preserve level-specific boundary events and syllable accents, and let an adjacent segment rule consult a named level. |
+| R23 | Support categorical voicing assimilation across a word juncture using observed surface phones, reusable donor classes, and authored voiced and voiceless counterparts for eligible codas. Preserve exact rule overrides and report consequential uncertainty about a donor. |
 
 The Product Manager set the delivery order in the [roadmap](roadmap.md). The current phase is the general modeling framework. Review its design before implementation. Define the abstractions against attested linguistic variation and record their coverage limits and assumptions as they are tested.
 

@@ -208,7 +208,8 @@ public extension Language.UnknownPhraseError {
 
 extension Language {
     var minimumSchemaVersion: Int {
-        max(phonologicalPhrases.isEmpty ? 3 : 15, phonologicalForms.values.map(\.minimumSchemaVersion).max() ?? 3, phonology.minimumSchemaVersion)
+        max(phonologicalPhrases.values.map(\.minimumSchemaVersion).max() ?? 3,
+            phonologicalForms.values.map(\.minimumSchemaVersion).max() ?? 3, phonology.minimumSchemaVersion)
     }
 }
 

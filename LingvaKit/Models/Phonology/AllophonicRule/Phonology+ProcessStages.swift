@@ -132,7 +132,7 @@ private struct ProcessWord {
         }
         let first = derivation == nil ? segments.indices.first : retainedInput(derivation?.outputs.first?.material)
         let last = derivation == nil ? segments.indices.last : retainedInput(derivation?.outputs.last?.material)
-        let hasPhraseRules = phonology.phrasePhonology?.segmentRules.isEmpty == false
+        let hasPhraseRules = phonology.phrasePhonology?.hasPhoneRules == true
         var completions: [Int: [PhoneRealization]] = [:]
         let evaluation = StageEvaluation(word: self)
         var guaranteed: Set<WordRealizationTrace.Change> = []

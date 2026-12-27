@@ -81,7 +81,7 @@ private extension PhraseProsody {
         return events.map { event in
             let anchor: PhonologicalPhrase.Anchor?
             switch event.anchor {
-            case .boundary:
+            case .boundary, .prosodicEdge:
                 anchor = event.anchor
             case let .syllable(word, syllable):
                 if syllableMaps[word] == nil {

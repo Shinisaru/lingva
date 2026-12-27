@@ -550,6 +550,24 @@ The existing initial and Hopi strategies retain their rules and file representat
 
 Configuration version 18 adds the required Boolean `alternatingSecondaryStress` and accepts the expanded primary stress cases. Coda weight declares a nonempty `codas` list of inventory matchers. Duplicate selectors and dangling references fail at the offending array item. Earlier files keep their minimum writable version when they use the older strategies. Swift clients with exhaustive switches over `PrimaryStressRule` must handle its two new cases. Polish tests fixed penultimate placement, Inga tests different contributions from sonorant and obstruent codas, and Warao tests right-to-left alternation on words of different lengths. [Polish and Inga cases](phonology-follow-up-roadmap.md#13-extend-regular-word-stress-assignment) · [Warao, Kager Appendix A.2](https://roa.rutgers.edu/files/514-0402/514-0402-KAGER-0-0.PDF#page=15)
 
+## Prosodic phrasing and intonation in version 19
+
+A `PhonologicalPhrase` can carry authored `phrasing` tiers named by the variety's description. A tier lists the interior word junctures that divide it into groups. The outer edges are implicit. Arrange the tiers from most finely divided to broadest. Every broader tier's break must also occur in each narrower tier. Several tiers can mark the same edge.
+
+`Anchor.prosodicEdge(level:index:)` marks the edge of a specific authored level. An existing unqualified interior boundary event still requires a legacy prosodic break. Syllable accents keep their original address and project through the existing syllable alignment. Grouping and categorical intonation are authored. They need no lexical tones. Open readings cannot anchor a boundary event at an unconfirmed right edge.
+
+A `PhrasePhonology.ScopedSegmentRule` uses exact phones and reads the preceding final phone to select the following word's first phone within its named level. It uses the pre-phrase snapshot. A declared prosodic break blocks this process. An omitted level leaves its membership unknown, so a consequential rule can make the output undetermined. If changes from opposite directions prescribe different phones for a single segment, both outputs contribute to the conflict. In Jun's Korean example (15), the preceding final [k] triggers [p͈] in one accentual phrase. In the split reading, both words stay in the same intonational phrase and the onset remains [p]. [Jun, figures 5–6](https://linguistics.ucla.edu/people/jun/papers%20in%20pdf/Jun-Phonology1998.pdf#page=21)
+
+The grouped reading or a profile with scoped rules requires schema 19. Existing configurations with flat phrases keep their minimum writable version. Swift switches over `PhonologicalPhrase.Anchor` must handle `.prosodicEdge`.
+
+## Cross-word voicing assimilation in version 20
+
+`PhrasePhonology.VoicingAssimilation` groups observed initial phones into voiced, voiceless and explicitly unspecified donors, and pairs eligible final phones that differ only in categorical voicing. These authored pairs supply the transcription for either feature value and allow an analysis to preserve place and manner without interpreting IPA strings. The rule reads the actual surface phones after word-level processing, including lexical exceptions. The initial onset supplies voice to the final segment of a preceding coda across an ordinary juncture. A following word with no initial onset supplies no donor, and an empty word or a prosodic break blocks the juncture.
+
+An applicable exact rule takes precedence for its concrete pair, including a rule that writes the original phone. An explicitly unspecified or unknown donor is handled by checking compatible results. The engine retains agreement and reports uncertainty when the outcomes differ. This is a categorical two-edge process covering cases such as Catalan `cap de colla` and `barret girat`. Prevocalic voicing and propagation through whole clusters require separate rules. [Alsina, example 13a](https://www.upf.edu/documents/2843750/248422803/Catalan/f7490f0b-fe5e-bb4e-44ed-2d42cd7bbe6c#page=16)
+
+The optional `voicingAssimilation` declaration requires schema 20 when present. Its phone pairs and donor classifications are persisted as variety data. The loader rejects overlapping classifications and competing counterpart assignments.
+
 ## Earlier sketch for later review
 
 These snippets were exploratory. In particular, the shared `LinguisticUnit` collection and the identifiers proposed below are open for review and are not part of the implemented root.

@@ -3,7 +3,7 @@ public extension Language {
     func realize(phrase: PhonologicalPhrase, openRight: Bool = false) throws -> [[SyllableRealization]] {
         let forms = try forms(in: phrase, openRight: openRight)
         let words = try evaluatedWords(forms, includingProsody: false)
-        return phonology.phrasePhones(words, boundaries: phrase.boundaries, openRight: openRight)
+        return phonology.phrasePhones(words, phrase: phrase, openRight: openRight)
     }
 
     /// Applies supplied grammatical choices before the phrase rules read the surface words.
@@ -11,7 +11,7 @@ public extension Language {
         let forms = try forms(in: analysis.phrase, openRight: openRight)
         let selections = try grammaticalSelections(for: analysis, forms: forms)
         let words = try evaluatedWords(forms, includingProsody: false, selections: selections)
-        return phonology.phrasePhones(words, boundaries: analysis.phrase.boundaries, openRight: openRight)
+        return phonology.phrasePhones(words, phrase: analysis.phrase, openRight: openRight)
     }
 
     func realize(phraseID: PhonologicalPhrase.ID, openRight: Bool = false) throws -> [[SyllableRealization]] {
@@ -72,7 +72,7 @@ private extension Language {
                 languageID: id, path: ["phonologicalPhrases", phrase.id] + path, reason: reason
             )
         }
-        if openRight, let event = phrase.intonation.firstIndex(where: { $0.anchor == .boundary(phrase.forms.count) }) {
+        if openRight, let event = phrase.intonation.firstIndex(where: { $0.anchor.boundaryIndex == phrase.forms.count }) {
             throw LanguageConfigurationError.invalidField(
                 languageID: id, path: ["phonologicalPhrases", phrase.id, "intonation", String(event), "anchor"],
                 reason: "a boundary event at the right edge requires a complete phrase"
@@ -130,7 +130,7 @@ private extension Language {
         _ phrase: PhonologicalPhrase, forms: [PhonologicalForm], evaluated: [EvaluatedWord], openRight: Bool
     ) -> PhraseRealizationTrace {
         let words = evaluated.map(\.trace)
-        let syllables = phonology.phrasePhones(evaluated, boundaries: phrase.boundaries, openRight: openRight)
+        let syllables = phonology.phrasePhones(evaluated, phrase: phrase, openRight: openRight)
         let prosody = PhraseProsody(phrase: phrase, forms: forms, wordTraces: words, profile: phonology.phrasePhonology, openRight: openRight)
         return PhraseRealizationTrace(phrase: phrase, prosody: prosody, syllables: syllables, wordTraces: words, openRight: openRight)
     }

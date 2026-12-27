@@ -410,7 +410,11 @@ public struct Phonology: Codable, Equatable {
         }
 
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
-        let usesExpandedStress = version.map { $0 >= 18 } ?? fields.contains(.alternatingSecondaryStress)
+        let barePhraseProfile = version == nil && fields.contains(.phrasePhonology)
+            ? try fields.decode(PhrasePhonology?.self, forKey: .phrasePhonology)
+            : nil
+        let usesExpandedStress = version.map { $0 >= 18 }
+            ?? (fields.contains(.alternatingSecondaryStress) || (barePhraseProfile?.minimumSchemaVersion ?? 0) >= 18)
         if !usesExpandedStress && fields.contains(.alternatingSecondaryStress) {
             throw DecodingError.dataCorruptedError(
                 forKey: .alternatingSecondaryStress, in: fields, debugDescription: "alternatingSecondaryStress requires configuration schema version 18"
@@ -437,7 +441,10 @@ public struct Phonology: Codable, Equatable {
                 forKey: .phrasePhonology, in: fields, debugDescription: "phrasePhonology requires configuration schema version 15"
             )
         }
-        let phraseProfile = usesPhrasePhonology ? try fields.decode(PhrasePhonology?.self, forKey: .phrasePhonology) : nil
+        let phraseProfile = usesPhrasePhonology
+            ? (version == nil && fields.contains(.phrasePhonology)
+                ? barePhraseProfile : try fields.decode(PhrasePhonology?.self, forKey: .phrasePhonology))
+            : nil
         let usesVariations = version.map { $0 >= 14 } ?? (usesPhrasePhonology || fields.contains(.variationRules))
         if !usesVariations && fields.contains(.variationRules) {
             throw DecodingError.dataCorruptedError(
@@ -703,14 +710,14 @@ public extension Phonology {
             contexts = nil
         }
         let canEndWord = contexts?.contains { $0.next.wordEdge } ?? true
-        let transform = canEndWord ? openRightPhoneTransform() : nil
+        let transform = canEndWord ? openRightPhoneTransform(isCoda: !syllable.coda.isEmpty) : nil
         return try realize(syllable, startingAt: 0, in: segments, wordEdgesKnown: false,
                            contexts: contexts, atWordEnd: transform)
     }
 
     /// Realizes a complete, nonempty word in surface syllable order, including any sequence changes.
     func realize(phonologicalWord syllables: PhonologicalWord) throws -> [SyllableRealization] {
-        if phrasePhonology?.segmentRules.isEmpty == false {
+        if phrasePhonology?.hasRegressivePhoneRules == true {
             let word = try alignedRealization(phonologicalWord: syllables, includingProsody: false)
             return openRightPhones(word.trace.syllables, completions: word.finalCompletions)
         }
@@ -765,6 +772,7 @@ extension Phonology {
     }
 
     var minimumSchemaVersion: Int {
+        if let version = phrasePhonology?.minimumSchemaVersion, version >= 19 { return version }
         if alternatingSecondaryStress || primaryStressRule?.requiresExpandedSchema == true { return 18 }
         if !grammaticalRules.isEmpty { return 17 }
         if !forbiddenJunctures.isEmpty { return 16 }
