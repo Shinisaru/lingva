@@ -12,7 +12,8 @@ public struct Phonology: Codable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case classRules, elsewherePhones, forbiddenJunctures, moraicAnalysis, phonemeClasses, phonemeRules, phonemes, phrasePhonology
+        case alternatingSecondaryStress, classRules, elsewherePhones, forbiddenJunctures, grammaticalRules, moraicAnalysis
+        case phonemeClasses, phonemeRules, phonemes, phrasePhonology
         case primaryStressRule, processStages, sequenceRules, surfaceProfiles, syllabificationPreference, syllablePatterns, toneIDs
         case variationRules, weightCriterion
     }
@@ -23,9 +24,12 @@ public struct Phonology: Codable, Equatable {
 
     /// Effective rules after expanding class targets against this inventory.
     public let allophonicRules: [Phoneme.ID: AllophonicRuleSet]
+    /// Assigns secondary stress to every other syllable before the selected primary.
+    public let alternatingSecondaryStress: Bool
     public let classRules: [PhonemeClass.ID: Set<ClassAllophonicRule>]
     public let elsewherePhones: [Phoneme.ID: Phone]
     public let forbiddenJunctures: [ForbiddenJuncture]
+    public let grammaticalRules: [GrammaticalPhoneRule]
     public let moraicAnalysis: MoraicAnalysis?
     public let phonemeClasses: [PhonemeClass.ID: PhonemeClass]
     public let phonemeRules: [Phoneme.ID: Set<AllophonicRule>]
@@ -216,7 +220,27 @@ public struct Phonology: Codable, Equatable {
         weightCriterion: SyllableWeightCriterion? = nil, syllabificationPreference: SyllabificationPreference = .unranked,
         surfaceProfiles: [Phoneme.ID: SurfaceProfile] = [:], processStages: [ProcessStage] = [], sequenceRules: [SequenceRule] = [],
         variationRules: [Phoneme.ID: Set<AllophonicVariation>] = [:], phrasePhonology: PhrasePhonology? = nil,
-        forbiddenJunctures: [ForbiddenJuncture] = []
+        forbiddenJunctures: [ForbiddenJuncture]
+    ) throws {
+        try self.init(
+            classRules: classRules, elsewherePhones: elsewherePhones, phonemeClasses: phonemeClasses, phonemeRules: phonemeRules,
+            phonemes: phonemes, syllablePatterns: syllablePatterns, toneIDs: toneIDs, moraicAnalysis: moraicAnalysis,
+            primaryStressRule: primaryStressRule, weightCriterion: weightCriterion, syllabificationPreference: syllabificationPreference,
+            surfaceProfiles: surfaceProfiles, processStages: processStages, sequenceRules: sequenceRules, variationRules: variationRules,
+            phrasePhonology: phrasePhonology, forbiddenJunctures: forbiddenJunctures, grammaticalRules: []
+        )
+    }
+
+    public init(
+        classRules: [PhonemeClass.ID: Set<ClassAllophonicRule>] = [:], elsewherePhones: [Phoneme.ID: Phone] = [:],
+        phonemeClasses: [PhonemeClass.ID: PhonemeClass] = [:], phonemeRules: [Phoneme.ID: Set<AllophonicRule>] = [:],
+        phonemes: [Phoneme.ID: Phoneme], syllablePatterns: [Syllable.Constituent: Set<[Phoneme.Match]>] = [:],
+        toneIDs: Set<String> = [], moraicAnalysis: MoraicAnalysis? = nil, primaryStressRule: PrimaryStressRule? = nil,
+        weightCriterion: SyllableWeightCriterion? = nil, syllabificationPreference: SyllabificationPreference = .unranked,
+        surfaceProfiles: [Phoneme.ID: SurfaceProfile] = [:], processStages: [ProcessStage] = [], sequenceRules: [SequenceRule] = [],
+        variationRules: [Phoneme.ID: Set<AllophonicVariation>] = [:], phrasePhonology: PhrasePhonology? = nil,
+        forbiddenJunctures: [ForbiddenJuncture] = [], grammaticalRules: [GrammaticalPhoneRule] = [],
+        alternatingSecondaryStress: Bool = false
     ) throws {
         if phonemes.isEmpty { throw LanguageConfigurationError.emptyPhonemeInventory }
         if let (key, phoneme) = phonemes.first(where: { $0.key != $0.value.id }) {
@@ -240,8 +264,20 @@ public struct Phonology: Codable, Equatable {
             try rule.validateReferences(in: phonemes, classes: phonemeClasses, moraicAnalysis: moraicAnalysis, path: path)
         }
         try forbiddenJunctures.validateDeclarations(phonemes: phonemes, classes: phonemeClasses)
+        try grammaticalRules.validateDeclarations(phonemes: phonemes, classes: phonemeClasses)
         try syllablePatterns.validateDeclarations(phonemes: phonemes, classes: phonemeClasses)
         try moraicAnalysis?.validate(in: phonemes)
+        try primaryStressRule?.validate(inventory: phonemes, classes: phonemeClasses)
+        if primaryStressRule?.weight != nil && weightCriterion != nil {
+            throw LanguageConfigurationError.invalidField(
+                languageID: nil, path: ["weightCriterion"], reason: "the primary stress rule already declares syllable weight"
+            )
+        }
+        if alternatingSecondaryStress && primaryStressRule == nil {
+            throw LanguageConfigurationError.invalidField(
+                languageID: nil, path: ["alternatingSecondaryStress"], reason: "alternating secondary stress requires a primary stress rule"
+            )
+        }
         switch primaryStressRule {
         case .initialIfHeavyOtherwiseSecond where weightCriterion == nil:
             throw LanguageConfigurationError.missingWeightCriterion
@@ -332,9 +368,11 @@ public struct Phonology: Codable, Equatable {
         allophonicRules = try phoneTargets.reduce(into: [:]) { result, id in
             result[id] = try AllophonicRuleSet(elsewhere: elsewherePhones[id], rules: expanded[id] ?? [], variations: variationRules[id] ?? [])
         }
+        self.alternatingSecondaryStress = alternatingSecondaryStress
         self.classRules = classRules
         self.elsewherePhones = elsewherePhones
         self.forbiddenJunctures = forbiddenJunctures
+        self.grammaticalRules = grammaticalRules
         self.moraicAnalysis = moraicAnalysis
         self.phonemeClasses = phonemeClasses
         self.phonemeRules = phonemeRules
@@ -372,7 +410,21 @@ public struct Phonology: Codable, Equatable {
         }
 
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
-        let usesJunctures = version.map { $0 >= 16 } ?? fields.contains(.forbiddenJunctures)
+        let usesExpandedStress = version.map { $0 >= 18 } ?? fields.contains(.alternatingSecondaryStress)
+        if !usesExpandedStress && fields.contains(.alternatingSecondaryStress) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .alternatingSecondaryStress, in: fields, debugDescription: "alternatingSecondaryStress requires configuration schema version 18"
+            )
+        }
+        let alternating = usesExpandedStress ? try fields.decode(Bool.self, forKey: .alternatingSecondaryStress) : false
+        let usesGrammar = version.map { $0 >= 17 } ?? (usesExpandedStress || fields.contains(.grammaticalRules))
+        if !usesGrammar && fields.contains(.grammaticalRules) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .grammaticalRules, in: fields, debugDescription: "grammaticalRules requires configuration schema version 17 or later"
+            )
+        }
+        let grammar = usesGrammar ? try fields.decode([GrammaticalPhoneRule].self, forKey: .grammaticalRules) : []
+        let usesJunctures = version.map { $0 >= 16 } ?? (usesGrammar || fields.contains(.forbiddenJunctures))
         if !usesJunctures && fields.contains(.forbiddenJunctures) {
             throw DecodingError.dataCorruptedError(
                 forKey: .forbiddenJunctures, in: fields, debugDescription: "forbiddenJunctures requires configuration schema version 16 or later"
@@ -451,13 +503,23 @@ public struct Phonology: Codable, Equatable {
         } else {
             moraicAnalysis = nil
         }
-        let primaryStressRule = usesProsody ? try fields.decode(PrimaryStressRule?.self, forKey: .primaryStressRule) : nil
         let weightCriterion = usesProsody ? try fields.decode(SyllableWeightCriterion?.self, forKey: .weightCriterion) : nil
         let classes = try fields.decode([PhonemeClass.ID: PhonemeClass].self, forKey: .phonemeClasses)
         if let (key, value) = classes.first(where: { $0.key != $0.value.id }) {
             throw DecodingError.dataCorrupted(.init(
                 codingPath: decoder.codingPath + [CodingKeys.phonemeClasses, FieldName(stringValue: key), FieldName(stringValue: "id")],
                 debugDescription: LanguageConfigurationError.phonemeClassIDMismatch(key: key, id: value.id).message
+            ))
+        }
+        let primaryStressRule: PrimaryStressRule?
+        if usesProsody, try !fields.decodeNil(forKey: .primaryStressRule) {
+            primaryStressRule = try PrimaryStressRule(from: fields.superDecoder(forKey: .primaryStressRule), inventory: inventory, classes: classes)
+        } else {
+            primaryStressRule = nil
+        }
+        if version == nil && primaryStressRule?.requiresExpandedSchema == true && !usesExpandedStress {
+            throw DecodingError.keyNotFound(CodingKeys.alternatingSecondaryStress, .init(
+                codingPath: fields.codingPath, debugDescription: "expanded stress rules require alternatingSecondaryStress"
             ))
         }
 
@@ -506,14 +568,16 @@ public struct Phonology: Codable, Equatable {
                           phonemeRules: phonemeRules, phonemes: inventory, syllablePatterns: patterns, toneIDs: tones,
                           moraicAnalysis: moraicAnalysis, primaryStressRule: primaryStressRule, weightCriterion: weightCriterion,
                           syllabificationPreference: preference, surfaceProfiles: profiles, processStages: stages, sequenceRules: sequences,
-                          variationRules: variations, phrasePhonology: phraseProfile, forbiddenJunctures: junctures)
+                          variationRules: variations, phrasePhonology: phraseProfile, forbiddenJunctures: junctures,
+                          grammaticalRules: grammar, alternatingSecondaryStress: alternating)
         } catch let error as LanguageConfigurationError {
             let path: [CodingKey]
             switch error {
             case let .invalidField(_, relativePath, reason):
                 let keys: [FieldName]
                 switch relativePath.first {
-                case CodingKeys.forbiddenJunctures.rawValue, CodingKeys.sequenceRules.rawValue:
+                case CodingKeys.forbiddenJunctures.rawValue, CodingKeys.grammaticalRules.rawValue,
+                     CodingKeys.primaryStressRule.rawValue, CodingKeys.sequenceRules.rawValue:
                     keys = FieldName.indexedPath(relativePath)
                 default: keys = relativePath.map(FieldName.init(stringValue:))
                 }
@@ -534,6 +598,7 @@ public extension Phonology {
     /// Compares the authored rules and the full description of each inventory member.
     static func == (lhs: Phonology, rhs: Phonology) -> Bool {
         lhs.phonemeRules == rhs.phonemeRules && lhs.classRules == rhs.classRules && lhs.elsewherePhones == rhs.elsewherePhones
+            && lhs.alternatingSecondaryStress == rhs.alternatingSecondaryStress && lhs.grammaticalRules == rhs.grammaticalRules
             && lhs.forbiddenJunctures == rhs.forbiddenJunctures && lhs.phrasePhonology == rhs.phrasePhonology
             && lhs.weightCriterion == rhs.weightCriterion && lhs.primaryStressRule == rhs.primaryStressRule && lhs.moraicAnalysis == rhs.moraicAnalysis
             && lhs.syllablePatterns == rhs.syllablePatterns && lhs.toneIDs == rhs.toneIDs
@@ -678,6 +743,8 @@ extension Phonology {
             try fields.encode(phonemeClasses, forKey: .phonemeClasses)
             try fields.encode(phonemeRules.mapValues { $0.sorted { $0.precedesForEncoding($1) } }, forKey: .phonemeRules)
             try fields.encode(phonemes, forKey: .phonemes)
+            if version >= 18 { try fields.encode(alternatingSecondaryStress, forKey: .alternatingSecondaryStress) }
+            if version >= 17 { try fields.encode(grammaticalRules, forKey: .grammaticalRules) }
             if version >= 16 { try fields.encode(forbiddenJunctures, forKey: .forbiddenJunctures) }
             if version >= 15 { try fields.encode(phrasePhonology, forKey: .phrasePhonology) }
             if version >= 14 {
@@ -698,6 +765,8 @@ extension Phonology {
     }
 
     var minimumSchemaVersion: Int {
+        if alternatingSecondaryStress || primaryStressRule?.requiresExpandedSchema == true { return 18 }
+        if !grammaticalRules.isEmpty { return 17 }
         if !forbiddenJunctures.isEmpty { return 16 }
         if phrasePhonology != nil { return 15 }
         if !variationRules.isEmpty { return 14 }
