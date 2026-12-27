@@ -1,0 +1,127 @@
+# Using LingvaKit
+
+LingvaKit describes one spoken-language variety at a time. Supply the variety’s sound inventory, the analyses of the forms you want to pronounce, and any rules you want to apply. Use the same Swift models to validate, realize, and save that description.
+
+| What you want to do | Where to start |
+| --- | --- |
+| Build a variety and pronounce a stored form | [Quick start](#quick-start) |
+| Save languages, families, and variety relations | [Configuration files](#configuration-files) |
+| Find legal syllabifications, assign stress and tone, or apply word rules | [Word phonology](word-phonology.md) |
+| Apply phrasing, sandhi, intonation, or connected speech | [Phrase phonology](phrase-phonology.md) |
+| Supply a morpheme analysis for phrase realization | [Grammar developer handoff](../project/grammar-developer-handoff.md) |
+| Review implemented boundaries and project priorities | [Project Manager handoff](../project/project-manager-handoff.md) |
+
+## Run the examples
+
+Use the Swift 6.4 toolchain and a macOS environment that meets the package’s deployment minimum of macOS 14. Run these commands from the repository root.
+
+```sh
+swift build
+module_dir="$(swift build --show-bin-path)"
+mkdir -p .build/guide-examples
+
+example=QuickStart
+swiftc -swift-version 6 -parse-as-library \
+  -I "$module_dir" -L "$module_dir" -lLingvaKit \
+  "docs/lingvakit/examples/$example.swift" -o ".build/guide-examples/$example"
+".build/guide-examples/$example"
+```
+
+Set `example` to `WordPhonology`, `PhrasePhonology`, or `AnalyzedPhrase` to run a different example. Each is a standalone Swift program that imports the public library.
+
+In another Swift package, add LingvaKit as a package dependency and include its `LingvaKit` library product in the consuming target. For a local checkout, for example, add `.package(name: "LingvaKit", path: "../lingva")` to your package dependencies and `.product(name: "LingvaKit", package: "LingvaKit")` to the target’s dependencies. Then `import LingvaKit`.
+
+## Quick start
+
+[QuickStart.swift](examples/QuickStart.swift) uses an English aspiration example. In the example, `p` is the ID of one **phoneme**. The phones `pʰ` and `p` are possible phonetic realizations of that phoneme. In prose, write the phoneme as /p/ and its phones as [pʰ] or [p]. In Swift, use `Phone("pʰ")` for the aspirated phone.
+
+Inventory IDs are local to a variety and can be opaque strings. The example uses familiar phonemic symbols for readability. Each inventory key must equal its value’s `Phoneme.id`. A `Phoneme` compares and hashes by ID. Comparison of two `Phonology` or `Language` values also detects edits to inventory features.
+
+The inventory contains two kinds of segments.
+
+| Kind | Description |
+| --- | --- |
+| `Phoneme.Kind.consonant(Consonant)` | Manner, primary place or simultaneous primary places, secondary articulations, airstream mechanism, aspiration, and relative gesture timing where supplied. Use `.unspecified` for the aspiration value when the description leaves it to context. |
+| `Phoneme.Kind.vowel(Vowel)` | An initial quality with height, backness, lip rounding, and tongue-root position. Add subsequent qualities in articulation order for a vowel with a trajectory. |
+
+Both kinds carry phonation, nasality, and segmental quantity on `Phoneme`. Tone and stress have their own units and annotations. For phone text from a caller, use `try Phone(validating: text)`. The validator checks for empty text, whitespace, and transcription delimiters. Use `Phone(_:)` only with a string that satisfies those requirements.
+
+After defining an inventory, create a rule and two annotated syllables. `p` is the same inventory member in both syllables.
+
+```swift
+let aspiration = AllophonicRule(
+    conditions: [.firstInOnset, .inStressedSyllable],
+    output: Phone("pʰ")
+)
+let pRules = try AllophonicRuleSet(elsewhere: Phone("p"), rules: [aspiration])
+let phonology = try Phonology(allophonicRules: ["p": pRules], phonemes: inventoryByID)
+
+let pin = try Syllable(coda: ["n"], nucleus: ["ɪ"], onset: ["p"], stress: .primary)
+let spin = try Syllable(coda: ["n"], nucleus: ["ɪ"], onset: ["s", "p"], stress: .primary)
+let first = try phonology.realize(phonologicalWord: [pin])
+let second = try phonology.realize(phonologicalWord: [spin])
+// first[0].onset  == [.realized(Phone("pʰ"))]
+// second[0].onset == [.unmapped, .realized(Phone("p"))]
+```
+
+The arrays in `Syllable` contain **occurrences** of inventory IDs. Order and repeated IDs matter. The nucleus has at least one member and can include a consonant. Either margin may be empty. Stress is required and can be primary, secondary, unstressed, or unannotated. `PhonologicalWord` is an alias for an array of syllables. Pass a nonempty array when the input is a complete word. Use `Syllable.validate(in:)` to check a fragment and `Phonology.validate(phonologicalWord:)` when the word boundaries are known.
+
+The example supplies a phone rule only for /p/. An `.unmapped` result for /s/ means the engine has no applicable realization for that occurrence. To realize the rest of the word, supply the remaining phone mappings. See the [word guide](word-phonology.md) for missing context, declared variants, conflicting rules, and complete-word requirements.
+
+Save a reusable analysis by creating a `PhonologicalForm` and embedding it in the language. The language validates the form against the owning variety. Other records can reference the form by its stable, language-local ID. A form can also carry lexical tone and occurrence-specific phone exceptions.
+
+```swift
+let form = try PhonologicalForm(id: "pin", syllables: [pin])
+let language = try Language(
+    id: "example-english",
+    name: "English aspiration example",
+    phonologicalForms: [form.id: form],
+    phonology: phonology
+)
+let phones = try language.realize(formID: form.id)
+let trace = try language.trace(formID: form.id)
+```
+
+Ask for a trace when you need prosody or correspondence with the input. For several words with cross-word context, make a `PhonologicalPhrase` and use the [phrase APIs](phrase-phonology.md).
+
+## Configuration files
+
+Use `Language.save(to:)` and `Language.load(from:)` for a file with exactly one variety. For a family label or a collection, use `LanguageConfiguration`. Its entries pair a `Language` with an optional family label expressed as a string, where an empty string means no family. Its `families` view groups entries by the exact nonempty label. `LanguageFamily` contains the derived family ID and its member languages.
+
+```swift
+let related = Language(
+    id: "related-variety",
+    name: "Related example variety",
+    phonology: phonology,
+    relations: [.init(kind: .dialectOf, targetLanguageID: language.id)]
+)
+let configuration = try LanguageConfiguration(entries: [
+    .init(language: language, familyName: "Example family"),
+    .init(language: related, familyName: "Example family")
+])
+try configuration.save(to: url)
+let reopened = try LanguageConfiguration.load(from: url)
+let memberIDs = reopened.families.first?.members.map(\.id)
+```
+
+`LanguageRelation` stores a `.dialectOf` or `.descendsFrom` link to a language ID. The target can be external to the file. The link is metadata. Provide each variety’s phonology explicitly. When changing a saved configuration, round-trip it through `LanguageConfiguration` to retain the entry metadata, even if it contains only one language.
+
+The configuration loader understands schema versions 1 through 23. The saver writes an integer `schemaVersion`, the file kind, and the data, selecting the newest version required by any entry. It writes one entry as a `language` object and multiple entries as a `languages` array. Files use JSON with sorted object keys and atomic replacement. Use the configuration APIs for persistence so version selection, entry metadata, and validation are applied together.
+
+Treat the file as a serialized Swift model. The planned authoring workflow uses an agent and a predefined questionnaire over MCP. Today you can construct the model with Swift and use the loader to check existing files. The [schema history](../project/swift-model-proposal.md#implemented-root-and-file-format) is available when you need to inspect stored data or maintain a reader.
+
+## Work with diagnostics
+
+Validation failures throw. Configuration errors can supply the variety ID, the source path, and a reason. Array indices in that path count from zero. Keep the array of path components for field selection and use the localized description for display. Other typed errors cover invalid phone input, word or phrase lookup, phonotactic violations, prosody, and rule evaluation.
+
+```swift
+do {
+    let configuration = try LanguageConfiguration.load(from: url)
+    print(configuration.languages.map(\.name))
+} catch let LanguageConfigurationError.invalidField(languageID, path, reason) {
+    let variety = languageID ?? "(file)"
+    print("\(variety) \(path.joined(separator: ".")) — \(reason)")
+}
+```
+
+For authors building a valid phonology, `phonology.authoringDiagnostics` reports issues such as an unreachable rule or conflicting outputs in a licensed context. Surface alignment and the interpretation of uncertainty are described in the [word guide](word-phonology.md) and [phrase guide](phrase-phonology.md).

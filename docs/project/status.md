@@ -1,5 +1,9 @@
 # Lingva onboarding report and project status
 
+Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
+
+All four guide examples compiled and ran as external Swift 6 clients against the batch 18 baseline using Apple Swift 6.4.4. The quick start also built and ran from a separate Swift package using the documented local dependency.
+
 **Phonology batch 18 review fixes verified, 2026-12-27.** All nine findings are closed and all 431 LingvaKit XCTest cases passed. The independent structural oracle found zero discrepancies across 5,488 readings, and the open-edge comparison passed all 192 scenarios. At 1,024 restricted declarations, optimized phrase realization fell from 55.913 ms to 4.702 ms and tracing from 56.103 ms to 5.076 ms. The benchmark verified insertion provenance. [Resolution and measurements](phonology-v23-review.md#resolution)
 
 **Phonology batch 18 reviewed, 2026-12-27.** All 416 macOS XCTest cases passed and the Release build succeeded. Independent checks found four P2 issues in structural eligibility, open edges, lexical mora projection and bare decoding, plus five P3 findings. Of 1,372 readings with missing stress, 390 raised unnecessary structural errors and 18 missed ambiguity. [Findings and verification](phonology-v23-review.md)
@@ -107,7 +111,7 @@ The segmental phoneme model in [D2](architecture.md#decision-register) is implem
 
 LingvaKit is intended as a general-purpose Swift framework for linguistic modeling. Fictional language generation and agent-led configuration authoring build on it. Historical Aldisch and translation proposals remain open. [Approved requirements and open questions](requirements.md)
 
-The working project is a prototype. LingvaKit contains partial sound models, an orthographic reverse lookup, and regression tests for the initializer and lookup and for phoneme equality. It has no word or sentence generator or approved language profile. The working models diverge from historical proposals around phoneme identity, transcription, and public orthography details. [Architecture, discrepancies, and decision register](architecture.md)
+At onboarding, the LingvaKit prototype contained partial sound models, an orthographic reverse lookup, and regression tests for the initializer, lookup, and phoneme equality. The onboarding audit recorded differences from earlier proposals around phoneme identity, transcription, and the orthography API. [Architecture, discrepancies, and decision register](architecture.md)
 
 Linguistics, Swift, and independent acceptance reviews produced the representational foundation and compared external models and runtimes. The lead and linguistics specialist then fixed the core conceptual contract before seeing the reviewer’s independently selected Chintang example. The example exposed a missing prosodic hosting relationship. With that refinement, six checks on an in-memory representation passed, and all six corresponding mutations were detected. No Swift types or package code changed. [Foundation review](framework-design.md) · [Core contract and independent test](core-linguistic-model.md)
 

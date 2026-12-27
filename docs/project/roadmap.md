@@ -29,7 +29,7 @@ The planned authoring integration connects a predefined questionnaire to LingvaK
 
 The five M1 cross-constituent phonotactics review findings are resolved. [Verification](phonology-v16-review.md#resolution) · [Spoken phonology roadmap, batch 11](phonology-roadmap.md#11-add-cross-constituent-phonotactics)
 
-The first 17 spoken phonology batches are verified. Batch 18 covers cross-word segment and syllable changes in connected speech. Richer prosody and broader phonotactics are postponed at low priority. [Follow-up roadmap](phonology-follow-up-roadmap.md)
+All 18 spoken phonology batches are verified, including cross-word segment and syllable changes in connected speech. Richer prosody and broader phonotactics are postponed at low priority. [Project Manager handoff](project-manager-handoff.md) · [Follow-up roadmap](phonology-follow-up-roadmap.md)
 
 - Map the phenomena the framework must be able to represent and their relationships across linguistic domains. Use the resulting coverage map to choose an initial set of attested examples with documented analyses. Include cases that would expose assumptions inherited from one language.
 - Identify what belongs in shared Swift abstractions, what belongs in a language-specific description, and what belongs in the later grammar model. Review the existing phonology and orthography types as candidates for reuse. Review public API compatibility before implementation.
