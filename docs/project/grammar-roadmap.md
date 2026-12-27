@@ -2,7 +2,7 @@
 
 The Product Manager approved the first M2 slice. It models and validates a grammatical reading the caller has already selected. The Welsh pronunciation contrast checks compatibility with the delivered phonology. The milestone’s primary evidence comes from grammar validation before pronunciation. [Approved scope, R27](requirements.md#approved-scope-from-the-project-owner) · [Developer handoff](grammar-developer-handoff.md)
 
-The developer stopped after starting implementation prematurely. The local drafts under `LingvaKit/Models/Grammar/` and `Tests/LingvaKitTests/PreparedGrammaticalReadingTests.swift` are material to review and reuse by batch. The developer reported a successful library build. The draft tests have no verified result. The previous 431-test pass belongs to the phonology baseline. [Project status](status.md)
+The first implementation attempt left uncommitted drafts under `LingvaKit/Models/Grammar/` and `Tests/LingvaKitTests/PreparedGrammaticalReadingTests.swift` in the original `develop` worktree. The developer reported a successful library build at that handoff. Those draft tests had no verified result. The previous 431-test pass belongs to the phonology baseline. Each batch records its own verification in [project status](status.md).
 
 ## Review cadence
 
