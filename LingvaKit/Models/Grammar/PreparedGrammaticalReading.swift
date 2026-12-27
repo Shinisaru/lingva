@@ -1,6 +1,29 @@
 /// An already selected grammatical reading with references to its supplied phonological forms.
 /// Use distinct reading IDs for readings whose word addresses may be used together.
 public struct PreparedGrammaticalReading: Equatable, Identifiable, Sendable {
+    public struct Feature: Equatable, Sendable {
+        public enum Realization: Equatable, Sendable {
+            /// The reading-local ID of the overt occurrence expressing this value on the same grammatical word.
+            case morpheme(String)
+            case unasserted
+            case zero
+        }
+
+        public enum Value: Equatable, Sendable {
+            case inapplicable
+            case specified(String)
+            case unknown
+        }
+
+        public let realization: Realization
+        public let value: Value
+
+        public init(value: Value, realization: Realization = .unasserted) {
+            self.realization = realization
+            self.value = value
+        }
+    }
+
     public struct MorphemeOccurrence: Equatable, Identifiable, Sendable {
         public let grammaticalWordID: String
         public let id: String
@@ -30,9 +53,16 @@ public struct PreparedGrammaticalReading: Equatable, Identifiable, Sendable {
     }
 
     public struct Word: Equatable, Identifiable, Sendable {
+        /// Category IDs and their assignments on this word. Omission leaves a category unasserted.
+        public let features: [String: Feature]
         public let id: String
 
         public init(id: String) {
+            self.init(id: id, features: [:])
+        }
+
+        private init(id: String, features: [String: Feature]) {
+            self.features = features
             self.id = id
         }
     }
@@ -60,5 +90,11 @@ public struct PreparedGrammaticalReading: Equatable, Identifiable, Sendable {
         self.morphemes = morphemes
         self.phrase = phrase
         self.words = words
+    }
+}
+
+public extension PreparedGrammaticalReading.Word {
+    static func withFeatures(id: String, features: [String: PreparedGrammaticalReading.Feature]) -> Self {
+        Self(id: id, features: features)
     }
 }

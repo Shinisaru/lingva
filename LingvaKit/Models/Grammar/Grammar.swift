@@ -4,9 +4,17 @@ import Foundation
 public struct Grammar: Equatable, Sendable {
     public struct Morpheme: Equatable, Identifiable, Sendable {
         public let id: String
+        /// Exact combinations of category and value IDs this morpheme may express.
+        /// An empty array leaves compatibility unspecified. An empty bundle permits no linked values.
+        public let licensedBundles: [[String: String]]
 
         public init(id: String) {
+            self.init(id: id, licensedBundles: [])
+        }
+
+        private init(id: String, licensedBundles: [[String: String]]) {
             self.id = id
+            self.licensedBundles = licensedBundles
         }
     }
 
@@ -33,6 +41,7 @@ public struct Grammar: Equatable, Sendable {
             }
         }
         _ = try Self.checkedIDs(morphemes.map(\.id), path: "morphemes")
+        try Self.validateBundles(in: morphemes, categories: categories)
         self.categories = categories
         self.languageID = languageID
         self.morphemes = Dictionary(uniqueKeysWithValues: morphemes.map { ($0.id, $0) })
@@ -40,7 +49,7 @@ public struct Grammar: Equatable, Sendable {
 }
 
 public extension Grammar {
-    /// Checks local identities, references and address shape using the supplied reading.
+    /// Checks local identities, references, address shape and grammatical expression in the supplied reading.
     /// Resolved forms are needed to check segment bounds and complete ownership.
     func validate(_ reading: PreparedGrammaticalReading) throws {
         if reading.languageID != languageID {
@@ -63,6 +72,13 @@ public extension Grammar {
             }
             try Self.validateAddresses(of: occurrence, in: reading, path: path)
         }
+        try validateExpressions(in: reading)
+    }
+}
+
+public extension Grammar.Morpheme {
+    static func withLicensedBundles(id: String, licensedBundles: [[String: String]]) -> Self {
+        Self(id: id, licensedBundles: licensedBundles)
     }
 }
 
