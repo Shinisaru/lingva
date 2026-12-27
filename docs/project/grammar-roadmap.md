@@ -2,11 +2,11 @@
 
 The Product Manager approved the first M2 slice. It models and validates a grammatical reading the caller has already selected. The Welsh pronunciation contrast checks compatibility with the delivered phonology. The milestone’s primary evidence comes from grammar validation before pronunciation. [Approved scope, R27](requirements.md#approved-scope-from-the-project-owner) · [Developer handoff](grammar-developer-handoff.md)
 
-The first implementation attempt left uncommitted drafts under `LingvaKit/Models/Grammar/` and `Tests/LingvaKitTests/PreparedGrammaticalReadingTests.swift` in the original `develop` worktree. The developer reported a successful library build at that handoff. Those draft tests had no verified result. The previous 431-test pass belongs to the phonology baseline. Each batch records its own verification in [project status](status.md).
+The first implementation attempt left uncommitted drafts that are now preserved locally under `.build/m2-draft-archive/`. The developer reported a successful library build at that handoff. Those draft tests had no verified result. The previous 431-test pass belongs to the phonology baseline. Each batch records its own verification in [project status](status.md).
 
 ## Review cadence
 
-The independent code reviewer reviews each completed implementation branch and its verification before integration. If a batch spans several branches, each gets its own code review. The linguistics specialist reviews the integrated slice and its fixture results after implementation and branch reviews are complete. The Product Manager accepts the milestone after that final review.
+Work proceeds directly on `develop`. The independent code reviewer reviews each batch's diff and verification before it is committed. The linguistics specialist reviews the integrated slice and its fixture results after implementation and code review are complete. The Product Manager accepts the milestone after that final review.
 
 ## Batch 0 — Reconcile the draft
 
@@ -15,9 +15,9 @@ This batch prepares the draft for implementation under the approved scope.
 - Map the draft against R27 and the acceptance checks in Batches 1–3.
 - Review the design for the two P2 findings. Decide where a morpheme’s licensed combinations of grammatical values are declared and how one overt morpheme can express several values while owning its segments once. Record the approved design in D22. Keep the optional restriction on which stored forms express a morpheme open until the first examples justify it.
 - Include the reviewer’s P3 checks in Batch 3. Check how a phone rule’s conditioning morpheme is resolved when paired with grammar and how the trace maps an application back to its input occurrence.
-- Preserve the uncommitted files. Identify draft material that fits each batch and carry it forward on the appropriate branch. The current type names, diagnostics, and implementation details remain candidates.
+- Preserve the draft files. Identify the material that fits each batch and carry it forward in that batch. The current type names, diagnostics, and implementation details remain candidates.
 
-**Exit:** The lead records the design decisions and identifies the work and verification expected on each implementation branch.
+**Exit:** The lead records the design decisions and identifies the work and verification expected in each batch.
 
 ## Batch 1 — Describe units and occurrences
 
@@ -51,7 +51,7 @@ This batch prepares the draft for implementation under the approved scope.
 
 ## Batch 4 — Review and accept the slice
 
-**Depends on Batch 3 and completion of the branch code reviews.** The linguistics specialist checks the integrated model against the Chintang and Welsh examples and reviews the distinction between overt, zero and unknown expression. The lead verifies the integrated package, resolves review findings, and records the branch reviews, linguistic findings, fixture results, and coverage limits in project status. The Product Manager accepts the prepared-reading slice.
+**Depends on Batch 3 and completion of the code reviews.** The linguistics specialist checks the integrated model against the Chintang and Welsh examples and reviews the distinction between overt, zero and unknown expression. The lead verifies the integrated package, resolves review findings, and records the code reviews, linguistic findings, fixture results, and coverage limits in project status. The Product Manager accepts the prepared-reading slice.
 
 Carry work forward within the approved milestone. Bring breaking API or format changes and new product requirements to the Product Manager.
 

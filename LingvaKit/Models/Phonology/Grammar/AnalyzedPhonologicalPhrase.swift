@@ -71,11 +71,8 @@ public struct AnalyzedPhonologicalPhrase: Equatable, Sendable {
 }
 
 extension AnalyzedPhonologicalPhrase {
-    /// The morpheme occurrence index for each underlying segment of each resolved word.
-    func segmentOwners(in forms: [PhonologicalForm]) throws -> [[Int]] {
-        if forms.map(\.id) != phrase.forms {
-            throw ValidationError(path: ["forms"], reason: "resolved forms do not match the phrase's form references")
-        }
+    /// Checks ownership in the supplied order. The caller validates span shape and word indices first.
+    static func segmentOwners(in forms: [PhonologicalForm], morphemes: [MorphemeOccurrence]) throws -> [[Int]] {
         var owners = forms.map { form in
             Array<Int?>(repeating: nil, count: form.syllables.reduce(0) { count, syllable in
                 count + syllable.onset.count + syllable.nucleus.count + syllable.coda.count
@@ -103,6 +100,14 @@ extension AnalyzedPhonologicalPhrase {
                 return owner
             }
         }
+    }
+
+    /// The morpheme occurrence index for each underlying segment of each resolved word.
+    func segmentOwners(in forms: [PhonologicalForm]) throws -> [[Int]] {
+        if forms.map(\.id) != phrase.forms {
+            throw ValidationError(path: ["forms"], reason: "resolved forms do not match the phrase's form references")
+        }
+        return try Self.segmentOwners(in: forms, morphemes: morphemes)
     }
 }
 
