@@ -18,7 +18,8 @@ public extension Phonology {
 
 extension Phonology {
     func alignedRealization(
-        phonologicalWord word: PhonologicalWord, form: PhonologicalForm? = nil, includingProsody: Bool = true
+        phonologicalWord word: PhonologicalWord, form: PhonologicalForm? = nil, includingProsody: Bool = true,
+        grammaticalPhones: [Int: PhoneRealization] = [:]
     ) throws -> EvaluatedWord {
         try form?.validate(in: self)
         let derivation = try sequenceDerivation(for: word)
@@ -31,7 +32,8 @@ extension Phonology {
             try processWord.validateExplicitMoras(in: derivation)
             prosody = nil
         }
-        return try processWord.evaluate(derivation: derivation, prosody: prosody, phoneExceptions: form?.phoneExceptions ?? [:])
+        return try processWord.evaluate(derivation: derivation, prosody: prosody, phoneExceptions: form?.phoneExceptions ?? [:],
+                                        grammaticalPhones: grammaticalPhones)
     }
 
     func wordLocalTrace(phonologicalWord syllables: PhonologicalWord) throws -> EvaluatedWord {
@@ -111,7 +113,7 @@ private struct ProcessWord {
 
     func evaluate(
         derivation: SequenceDerivation? = nil, prosody: AlignedProsody? = nil,
-        phoneExceptions: [Int: PhonologicalForm.PhoneException] = [:]
+        phoneExceptions: [Int: PhonologicalForm.PhoneException] = [:], grammaticalPhones: [Int: PhoneRealization] = [:]
     ) throws -> EvaluatedWord {
         let retained = derivation.map { plan in
             Set(plan.outputs.compactMap { output -> Int? in
@@ -138,9 +140,10 @@ private struct ProcessWord {
         let phones = try segments.indices.map { index -> PhoneRealization in
             let id = segments[index].id
             let atPhraseEdge = hasPhraseRules && (index == first || index == last)
-            let exception = phoneExceptions[index]?.phone
+            // Both choices supply final transcription only. An explicit lexical phone wins.
+            let phoneOverride = phoneExceptions[index].map { PhoneRealization.realized($0.phone) } ?? grammaticalPhones[index]
             guard let profile = phonology.surfaceProfiles[id] else {
-                if let exception { return .realized(exception) }
+                if let phoneOverride { return phoneOverride }
                 guard let fixed = phonology.allophonicRules[id] else { return .unmapped }
                 let occurrence = occurrences[index]
                 let context = RealizationContext(
@@ -157,7 +160,7 @@ private struct ProcessWord {
             }
             var summary = StressOutcomes(completions: atPhraseEdge ? [] : nil)
             try evaluation.visitOutcomes(at: index, profile: profile, transcribe: retained?.contains(index) ?? true,
-                                         exception: exception, summary: &summary)
+                                         phoneOverride: phoneOverride, summary: &summary)
             guaranteed.formUnion(summary.commonChanges)
             possible.formUnion(summary.allChanges.subtracting(summary.commonChanges))
             if let outcomes = summary.completions, outcomes.count > 1 { completions[index] = outcomes }
@@ -167,7 +170,13 @@ private struct ProcessWord {
             let surface = derivation.realizedSyllables(using: phones)
             let trace = WordRealizationTrace(syllables: surface, guaranteedChanges: guaranteed, possibleChanges: possible,
                                              alignment: SequenceAlignment(derivation: derivation, inputCount: segments.count), prosody: prosody)
-            return EvaluatedWord(finalCompletions: last.flatMap { completions[$0] }, initialCompletions: first.flatMap { completions[$0] }, trace: trace)
+            let applied: [Int: [Int]] = grammaticalPhones.isEmpty ? [:] : derivation.outputs.enumerated().reduce(into: [:]) { outputs, row in
+                guard case let .input(index) = row.element.material, phoneExceptions[index] == nil,
+                      let selected = grammaticalPhones[index], phones[index] == selected else { return }
+                outputs[index, default: []].append(row.offset)
+            }
+            return EvaluatedWord(finalCompletions: last.flatMap { completions[$0] }, grammaticalOutputs: applied,
+                                 initialCompletions: first.flatMap { completions[$0] }, trace: trace)
         }
         var start = 0
         let realized = syllables.map { syllable in
@@ -422,21 +431,23 @@ private final class StageEvaluation {
         return result
     }
 
-    func visitOutcomes(at index: Int, profile: SurfaceProfile, transcribe: Bool, exception: Phone?, summary: inout StressOutcomes) throws {
+    func visitOutcomes(at index: Int, profile: SurfaceProfile, transcribe: Bool, phoneOverride: PhoneRealization?,
+                       summary: inout StressOutcomes) throws {
         do {
             let state = try state(at: index, after: word.stages.count - 1)
             let phone = state.segment.flatMap { segment in
-                Result { () throws(SurfaceRealizationError.Reason) -> Phone? in
-                    guard transcribe else { return nil }
-                    if let exception { return exception }
-                    return try segment.transcribe(using: profile)
+                Result { () throws(SurfaceRealizationError.Reason) -> PhoneRealization in
+                    guard transcribe else { return .unmapped }
+                    if let phoneOverride { return phoneOverride }
+                    return .realized(try segment.transcribe(using: profile))
                 }
                     .mapError { SurfaceRealizationError(target: word.segments[index].id, index: index, reason: $0) }
             }
             summary.record(phone, changes: state.changes)
         } catch let missing as MissingStress {
             try word.stressLevels[missing.syllable].forEach { level in
-                try withStress(level, at: missing.syllable).visitOutcomes(at: index, profile: profile, transcribe: transcribe, exception: exception, summary: &summary)
+                try withStress(level, at: missing.syllable).visitOutcomes(at: index, profile: profile, transcribe: transcribe,
+                                                                         phoneOverride: phoneOverride, summary: &summary)
             }
         }
     }
@@ -475,18 +486,18 @@ private struct StressOutcomes {
     var allChanges: Set<WordRealizationTrace.Change> = []
     var commonChanges: Set<WordRealizationTrace.Change> = []
     var completions: [PhoneRealization]?
-    var first: Result<Phone?, SurfaceRealizationError>?
+    var first: Result<PhoneRealization, SurfaceRealizationError>?
     var outcomesAgree = true
 
     func realization() throws -> PhoneRealization {
         guard outcomesAgree, let first else { return .undetermined }
-        return try first.get().map(PhoneRealization.realized) ?? .unmapped
+        return try first.get()
     }
 
-    mutating func record(_ phone: Result<Phone?, SurfaceRealizationError>, changes: Set<WordRealizationTrace.Change>) {
+    mutating func record(_ phone: Result<PhoneRealization, SurfaceRealizationError>, changes: Set<WordRealizationTrace.Change>) {
         if completions != nil {
             let outcome: PhoneRealization = switch phone {
-            case let .success(value): value.map(PhoneRealization.realized) ?? .unmapped
+            case let .success(value): value
             case .failure: .undetermined
             }
             if completions?.contains(outcome) == false { completions?.append(outcome) }

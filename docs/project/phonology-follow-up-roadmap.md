@@ -6,8 +6,8 @@ The original eleven batches are delivered. This roadmap proposes follow-up work 
 
 | Batch | Scope | When to start |
 | --- | --- | --- |
-| 12 | Grammar-conditioned phonology | Design alongside the grammatical model, once it can identify the relevant units and occurrences. |
-| 13 | General word stress | Can start independently on supplied syllabifications. |
+| 12 | Grammar-conditioned phonology | Implemented for supplied analyses. [Review fixes verified](phonology-v17-v18-review.md#resolution) |
+| 13 | General word stress | Implemented for supplied syllabifications. [Review fixes verified](phonology-v17-v18-review.md#resolution) |
 | 14 | Prosodic phrasing and intonation | Start with supplied phrase groupings. Coordinate automatic grouping with grammar when an acceptance case needs it. |
 | 15 | More feature-based realization | Can start independently with one documented feature change. Use batch 14 when the process distinguishes levels of phrasing. |
 | 16 | Richer tone associations and processes | Start when a tonal reference variety needs it. Use batch 12 for grammatical tone and batch 14 for grouping-sensitive sandhi. |
@@ -15,15 +15,15 @@ The original eleven batches are delivered. This roadmap proposes follow-up work 
 
 ### 12. Give phonological rules grammatical context
 
-- [ ] Keep morpheme identity, boundary, and prosodic hosting addressable as pronunciation is derived. Keep grammatical membership distinct from the phonological word that hosts a form. Reuse existing form IDs where they identify the intended pronunciation.
-- [ ] Define how the phonology receives an already analyzed form, selects the applicable rule, and reports what it used. Specify the behavior when grammatical context is unavailable. Use the same rule across eligible forms. Leave parsing and selecting grammatical analyses to the grammar workstream.
+- [x] Keep morpheme identity, boundary, and prosodic hosting addressable as pronunciation is derived. Keep grammatical membership distinct from the phonological word that hosts a form. Reuse existing form IDs where they identify the intended pronunciation.
+- [x] Define how the phonology receives an already analyzed form, selects the applicable rule, and reports what it used. Specify the behavior when grammatical context is unavailable. Use the same rule across eligible forms. Leave parsing and selecting grammatical analyses to the grammar workstream.
 - **Acceptance.** Given the same phonological form of Welsh `ei`, preserve the supplied possessor distinction and derive `ei gath` and `ei chath` from the same noun. Preserve `cath` in the citation control and keep the initial consonant of `beic` in `ei beic` ‘her bike’. Use the two published Chintang parses to check that a prefix can have a different phonological host while remaining in the same grammatical word. [Welsh mutation](https://api.pageplace.de/preview/DT0400.9781134969333_A24758916/preview-9781134969333_A24758916.pdf#page=16) · [Welsh non-alternating control](https://www.cambridge.org/core/books/abs/syntax-of-welsh/syntax-and-mutation/B574BA4A16E49E9F3776B2AB40C95AA7) · [Chintang foundation example](core-linguistic-model.md#independent-check-on-chintang)
 
 ### 13. Extend regular word-stress assignment
 
-- [ ] Define how varieties specify primary stress from either word edge and within a bounded window. Keep weight and lexical overrides explicit. Preserve the existing initial and weight-sensitive Hopi strategies.
-- [ ] Add metrical feet and regular secondary stress when the reference analysis requires them. Keep authored secondary stress and rules for deriving it independently testable.
-- **Acceptance.** Derive regular Polish penultimate stress on supplied words of two, three, and four syllables. Use an explicitly authored exception to check preservation and replacement. In Inga, derive final stress for `yaˈwar` and penultimate stress for `ˈkančis`, where the two final codas differ in weight. Test a separate documented rhythmic system before accepting automatic secondary stress. [WALS fixed stress, table 2](https://wals.info/chapter/14) · [Inga coda weight, example 7](https://wals.info/chapter/16#4.3) · [Rhythm types](https://wals.info/chapter/17)
+- [x] Define how varieties specify primary stress from either word edge and within a bounded window. Keep weight and lexical overrides explicit. Preserve the existing initial and weight-sensitive Hopi strategies.
+- [x] Add metrical feet and regular secondary stress when the reference analysis requires them. Keep authored secondary stress and rules for deriving it independently testable.
+- **Acceptance.** Derive regular Polish penultimate stress on supplied words of two, three, and four syllables. Use an explicitly authored exception to check preservation and replacement. In Inga, derive final stress for `yaˈwar` and penultimate stress for `ˈkančis`, where the two final codas differ in weight. Use Warao words of different lengths to check the direction and parity of alternating secondary stress. [WALS fixed stress, table 2](https://wals.info/chapter/14) · [Inga coda weight, example 7](https://wals.info/chapter/16#4.3) · [Warao rhythm, Kager Appendix A.2](https://roa.rutgers.edu/files/514-0402/514-0402-KAGER-0-0.PDF#page=15)
 
 ### 14. Represent prosodic phrasing and intonation
 

@@ -38,8 +38,17 @@ extension Phonology {
 /// Word-local summaries stay in the trace. An edge also retains its distinct stress completions when they disagree.
 struct EvaluatedWord {
     let finalCompletions: [PhoneRealization]?
+    let grammaticalOutputs: [Int: [Int]]
     let initialCompletions: [PhoneRealization]?
     let trace: WordRealizationTrace
+
+    init(finalCompletions: [PhoneRealization]?, grammaticalOutputs: [Int: [Int]] = [:],
+         initialCompletions: [PhoneRealization]?, trace: WordRealizationTrace) {
+        self.finalCompletions = finalCompletions
+        self.grammaticalOutputs = grammaticalOutputs
+        self.initialCompletions = initialCompletions
+        self.trace = trace
+    }
 }
 
 private struct PhrasePhoneRules {
