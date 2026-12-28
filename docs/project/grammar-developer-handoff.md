@@ -16,6 +16,16 @@ Use the [batched grammar roadmap](grammar-roadmap.md) to reconcile the draft wit
 
 `grammar.validate(reading)` checks grammatical references, licensed value bundles and address shape using the reading alone. A morpheme with licensed bundles requires a complete licensed combination of the values the reading links to its occurrence. Segment bounds and ownership depend on the resolved forms in the variety.
 
+## Describe word structure
+
+`WordStructure` joins a variety's existing `Grammar` to authored word entries, patterns and exceptions. Each `WordEntry` has local sense and form IDs. A `WordForm` can record values, its overt morphemes, the order of their contributions and the phonological forms those contributions occupy. Repeat a local morpheme ID in the order to describe a discontinuous contribution. Omission leaves that information unrecorded.
+
+`check(entryID:formID:patternID:)` checks one stated order pattern within its entry and feature scope. A pattern can require that all parts of one morpheme precede the other, or allow either order. The check distinguishes a fit, a conflict, missing information and a pattern that does not apply. This check is separate from looking up or storing a known form.
+
+An exception identifies the entry, form and pattern it affects. Its value scope comes from the exact declared values of its form. An additional exception makes its named form available alongside the ordinary options. A replacement excludes unlisted peers only when both forms have resolved value scopes and those values match. An unresolved replacement returns insufficient information for its named form and leaves the peer's check unchanged. Multiple explicitly excepted forms in a resolved scope remain available. A check retains the ordinary pattern result and the IDs of exceptions that affected it.
+
+Use `PreparedGrammaticalReading.Word.withLexicalReference` to link a grammatical word to its entry and, when selected, a sense and known form. `WordStructure.validate` checks whether the evidence from the form and the reading can hold together in a licensed bundle. Form membership and phonological form references can be omitted. When both are specified, they must agree on whether the form has overt material. `WordStructure.project` retains the lexical references in the original reading while using the existing phonology overlay. Decisions about how to choose or generate forms follow toolkit acceptance under R29.
+
 ## Project a prepared reading
 
 Use `grammar.project(reading, in: language)` for the phonology handoff. Projection includes the grammatical validation above and resolves the form IDs and conditioning morpheme IDs for the same variety. It checks full segment ownership and reports occurrence and span errors in the order the caller supplied.

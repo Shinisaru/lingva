@@ -3,7 +3,7 @@
 public struct PreparedGrammaticalReading: Equatable, Identifiable, Sendable {
     public struct Feature: Equatable, Sendable {
         public enum Realization: Equatable, Sendable {
-            /// The reading-local ID of the overt occurrence expressing this value on the same grammatical word.
+            /// The local ID of the overt occurrence expressing this value on the same grammatical word or form.
             case morpheme(String)
             case unasserted
             case zero
@@ -53,17 +53,31 @@ public struct PreparedGrammaticalReading: Equatable, Identifiable, Sendable {
     }
 
     public struct Word: Equatable, Identifiable, Sendable {
+        public struct LexicalReference: Equatable, Sendable {
+            public let entryID: String
+            public let formID: String?
+            public let senseID: String?
+
+            public init(entryID: String, formID: String? = nil, senseID: String? = nil) {
+                self.entryID = entryID
+                self.formID = formID
+                self.senseID = senseID
+            }
+        }
+
         /// Category IDs and their assignments on this word. Omission leaves a category unasserted.
         public let features: [String: Feature]
         public let id: String
+        public let lexicalReference: LexicalReference?
 
         public init(id: String) {
             self.init(id: id, features: [:])
         }
 
-        private init(id: String, features: [String: Feature]) {
+        private init(id: String, features: [String: Feature], lexicalReference: LexicalReference? = nil) {
             self.features = features
             self.id = id
+            self.lexicalReference = lexicalReference
         }
     }
 
@@ -96,5 +110,11 @@ public struct PreparedGrammaticalReading: Equatable, Identifiable, Sendable {
 public extension PreparedGrammaticalReading.Word {
     static func withFeatures(id: String, features: [String: PreparedGrammaticalReading.Feature]) -> Self {
         Self(id: id, features: features)
+    }
+
+    static func withLexicalReference(
+        id: String, reference: LexicalReference, features: [String: PreparedGrammaticalReading.Feature] = [:]
+    ) -> Self {
+        Self(id: id, features: features, lexicalReference: reference)
     }
 }

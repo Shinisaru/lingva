@@ -1,0 +1,269 @@
+extension WordStructure {
+    func validateDeclarations() throws {
+        let entryIDs = try Self.checkedIDs(entries.map(\.id), path: ["entries"])
+        _ = try Self.checkedIDs(patterns.map(\.id), path: ["patterns"])
+        _ = try Self.checkedIDs(exceptions.map(\.id), path: ["exceptions"])
+        try entries.enumerated().forEach { index, entry in
+            let path = ["entries", String(index)]
+            _ = try Self.checkedIDs(entry.senses.map(\.id), path: path + ["senses"])
+            try entry.senses.enumerated().forEach { senseIndex, sense in
+                if sense.gloss.isEmpty {
+                    throw Grammar.ValidationError(path: path + ["senses", String(senseIndex), "gloss"], reason: "empty sense gloss")
+                }
+            }
+            _ = try Self.checkedIDs(entry.forms.map(\.id), path: path + ["forms"])
+            try entry.forms.enumerated().forEach { formIndex, form in
+                try validateForm(form, path: path + ["forms", String(formIndex)])
+            }
+        }
+        try patterns.enumerated().forEach { index, pattern in
+            let path = ["patterns", String(index)]
+            if let unknown = pattern.entryIDs?.subtracting(entryIDs).min() {
+                throw Grammar.ValidationError(path: path + ["entryIDs"], reason: "unknown entry `\(unknown)`")
+            }
+            let (first, second) = pattern.order.morphemeIDs
+            if first == second {
+                throw Grammar.ValidationError(path: path + ["order"], reason: "an order requires two distinct morphemes")
+            }
+            if let unknown = [first, second].first(where: { grammar.morphemes[$0] == nil }) {
+                throw Grammar.ValidationError(path: path + ["order"], reason: "unknown morpheme `\(unknown)`")
+            }
+            try pattern.when.sorted(by: { $0.key < $1.key }).forEach { category, value in
+                try validateValue(.specified(value), for: category, path: path + ["when", category])
+            }
+        }
+        let entriesByID = Dictionary(uniqueKeysWithValues: entries.map { ($0.id, $0) })
+        let patternsByID = Dictionary(uniqueKeysWithValues: patterns.map { ($0.id, $0) })
+        try exceptions.enumerated().forEach { index, exception in
+            let path = ["exceptions", String(index)]
+            guard let entry = entriesByID[exception.entryID] else {
+                throw Grammar.ValidationError(path: path + ["entryID"], reason: "unknown exception entry")
+            }
+            guard let form = entry.forms.first(where: { $0.id == exception.formID }) else {
+                throw Grammar.ValidationError(path: path + ["formID"], reason: "unknown exception form on its entry")
+            }
+            guard let pattern = patternsByID[exception.patternID] else {
+                throw Grammar.ValidationError(path: path + ["patternID"], reason: "unknown exception pattern")
+            }
+            if form.features.values.contains(where: { $0.value == .unknown }) {
+                throw Grammar.ValidationError(path: path + ["formID"], reason: "an exception requires a known grammatical value scope")
+            }
+            if Self.applicability(of: pattern, to: form, on: entry) != .fits {
+                throw Grammar.ValidationError(path: path + ["patternID"], reason: "pattern scope must include the exception form")
+            }
+        }
+    }
+
+    func validateReferences(in reading: PreparedGrammaticalReading) throws {
+        if !reading.words.contains(where: { $0.lexicalReference != nil }) { return }
+        let entriesByID = Dictionary(uniqueKeysWithValues: entries.map { ($0.id, $0) })
+        let morphemesByWord = Dictionary(grouping: reading.morphemes, by: \.grammaticalWordID)
+        try reading.words.enumerated().forEach { index, word in
+            guard let reference = word.lexicalReference else { return }
+            let path = ["words", String(index)]
+            let lexicalPath = path + ["lexicalReference"]
+            guard let entry = entriesByID[reference.entryID] else {
+                throw Grammar.ValidationError(path: lexicalPath + ["entryID"], reason: "unknown entry `\(reference.entryID)`")
+            }
+            if let senseID = reference.senseID, !entry.senses.contains(where: { $0.id == senseID }) {
+                throw Grammar.ValidationError(path: lexicalPath + ["senseID"], reason: "sense does not belong to the selected entry")
+            }
+            guard let formID = reference.formID else { return }
+            guard let form = entry.forms.first(where: { $0.id == formID }) else {
+                throw Grammar.ValidationError(path: lexicalPath + ["formID"], reason: "form does not belong to the selected entry")
+            }
+            let occurrences = morphemesByWord[word.id, default: []]
+            try validateReference(form, on: word, occurrences: occurrences, phrase: reading.phrase, path: path)
+        }
+    }
+}
+
+private extension WordStructure {
+    static func checkedIDs(_ ids: [String], path: [String]) throws -> Set<String> {
+        try ids.enumerated().reduce(into: Set<String>()) { seen, row in
+            let field = path + [String(row.offset), "id"]
+            if row.element.isEmpty { throw Grammar.ValidationError(path: field, reason: "empty ID") }
+            if !seen.insert(row.element).inserted {
+                throw Grammar.ValidationError(path: field, reason: "duplicate ID `\(row.element)`")
+            }
+        }
+    }
+
+    static func counts(_ ids: [String]) -> [String: Int] {
+        ids.reduce(into: [:]) { $0[$1, default: 0] += 1 }
+    }
+
+    static func distinctRuns(_ ids: [String]) -> [String] {
+        ids.reduce(into: []) { ordered, id in
+            if ordered.last != id { ordered.append(id) }
+        }
+    }
+
+    func validateReference(
+        _ form: WordForm, on word: PreparedGrammaticalReading.Word, occurrences: [PreparedGrammaticalReading.MorphemeOccurrence],
+        phrase: PhonologicalPhrase, path: [String]
+    ) throws {
+        let expectedIDs = Dictionary(uniqueKeysWithValues: (form.morphemes ?? []).map { ($0.id, $0.morphemeID) })
+        let suppliedIDs = Dictionary(uniqueKeysWithValues: occurrences.map { ($0.id, $0.morphemeID) })
+        let formPath = path + ["lexicalReference", "formID"]
+        var matches: [String: String] = [:]
+        var reverseMatches: [String: String] = [:]
+
+        func match(_ expected: String, _ supplied: String) -> Bool {
+            if expectedIDs[expected] != suppliedIDs[supplied] { return false }
+            if let previous = matches[expected], previous != supplied { return false }
+            if let previous = reverseMatches[supplied], previous != expected { return false }
+            matches[expected] = supplied
+            reverseMatches[supplied] = expected
+            return true
+        }
+
+        if let morphemes = form.morphemes {
+            if Self.counts(morphemes.map(\.morphemeID)) != Self.counts(occurrences.map(\.morphemeID)) {
+                throw Grammar.ValidationError(path: formPath, reason: "morpheme membership conflicts with the selected form")
+            }
+            if let order = form.order {
+                let contributions = occurrences.flatMap { occurrence in
+                    occurrence.spans.map { (id: occurrence.id, word: $0.wordIndex, offset: $0.segments.lowerBound) }
+                }.sorted { ($0.word, $0.offset) < ($1.word, $1.offset) }
+                let expected = Self.distinctRuns(order)
+                let supplied = Self.distinctRuns(contributions.map(\.id))
+                if expected.count != supplied.count || !zip(expected, supplied).allSatisfy({ match($0, $1) }) {
+                    throw Grammar.ValidationError(path: formPath, reason: "morpheme order conflicts with the selected form")
+                }
+            }
+        }
+        try form.features.sorted(by: { $0.key < $1.key }).forEach { category, expected in
+            guard let supplied = word.features[category] else { return }
+            let field = path + ["features", category]
+            if expected.value != .unknown && supplied.value != .unknown && expected.value != supplied.value {
+                throw Grammar.ValidationError(path: field + ["value"], reason: "value conflicts with the selected form")
+            }
+            switch (expected.realization, supplied.realization) {
+            case let (.morpheme(formID), .morpheme(readingID)) where !match(formID, readingID):
+                throw Grammar.ValidationError(path: field + ["realization"], reason: "expressing morpheme conflicts with the selected form")
+            case (.zero, .morpheme), (.morpheme, .zero):
+                throw Grammar.ValidationError(path: field + ["realization"], reason: "expression conflicts with the selected form")
+            default:
+                break
+            }
+        }
+        if let expected = form.phonologicalFormIDs {
+            let indices = Set(occurrences.flatMap(\.spans).map(\.wordIndex))
+            if expected != indices.sorted().map({ phrase.forms[$0] }) {
+                throw Grammar.ValidationError(path: formPath, reason: "phonological forms conflict with the selected form")
+            }
+        }
+        try validateCombinedExpressions(form, word: word, expectedIDs: expectedIDs, suppliedIDs: suppliedIDs,
+                                        matches: matches, path: path + ["features"])
+    }
+
+    func validateCombinedExpressions(
+        _ form: WordForm, word: PreparedGrammaticalReading.Word, expectedIDs: [String: String], suppliedIDs: [String: String],
+        matches: [String: String], path: [String]
+    ) throws {
+        if form.features.isEmpty { return }
+        typealias Feature = PreparedGrammaticalReading.Feature
+        var features = word.features
+        var additionalLinks: [String: String] = [:]
+        form.features.forEach { category, expected in
+            let supplied = features[category]
+            let value: Feature.Value
+            switch supplied?.value {
+            case .none, .unknown: value = expected.value
+            case let .some(known): value = known
+            }
+            let realization: Feature.Realization
+            switch (supplied?.realization ?? .unasserted, expected.realization) {
+            case let (.unasserted, .morpheme(id)):
+                additionalLinks[category] = id
+                realization = .unasserted
+            case (.unasserted, .zero): realization = .zero
+            case let (specified, _): realization = specified
+            }
+            features[category] = Feature(value: value, realization: realization)
+        }
+
+        let morphemes = suppliedIDs.keys.sorted().compactMap { id in suppliedIDs[id].map { WordForm.Morpheme(id: id, morphemeID: $0) } }
+        let pending = Set(additionalLinks.values).subtracting(matches.keys).sorted()
+        var conflict: Grammar.ValidationError?
+
+        func admitsCompletion(using paired: [String: String]) throws -> Bool {
+            var combined = features
+            additionalLinks.forEach { category, localID in
+                if let id = paired[localID], let feature = combined[category] {
+                    combined[category] = Feature(value: feature.value, realization: .morpheme(id))
+                }
+            }
+            do {
+                try grammar.validateExpressions(in: WordForm(id: word.id, features: combined, morphemes: morphemes), path: path)
+                return true
+            } catch let error as Grammar.ValidationError {
+                if conflict == nil { conflict = error }
+                return false
+            }
+        }
+
+        // Adding a link restricts the available bundles. Stop as soon as the partial pairing cannot be completed.
+        func admitsPairing(_ index: Int, using paired: [String: String]) throws -> Bool {
+            guard try admitsCompletion(using: paired) else { return false }
+            if index == pending.count { return true }
+            let localID = pending[index]
+            let used = Set(paired.values)
+            return try morphemes.contains { occurrence in
+                guard occurrence.morphemeID == expectedIDs[localID], !used.contains(occurrence.id) else { return false }
+                var next = paired
+                next[localID] = occurrence.id
+                return try admitsPairing(index + 1, using: next)
+            }
+        }
+
+        if try !admitsPairing(0, using: matches) {
+            throw conflict ?? Grammar.ValidationError(path: path, reason: "no compatible links for the selected form's expressions")
+        }
+    }
+
+    func validateForm(_ form: WordForm, path: [String]) throws {
+        let morphemeIDs = try Self.checkedIDs(form.morphemes?.map(\.id) ?? [], path: path + ["morphemes"])
+        try form.morphemes?.enumerated().forEach { index, morpheme in
+            if grammar.morphemes[morpheme.morphemeID] == nil {
+                throw Grammar.ValidationError(path: path + ["morphemes", String(index), "morphemeID"], reason: "unknown morpheme `\(morpheme.morphemeID)`")
+            }
+        }
+        if let order = form.order {
+            if form.morphemes == nil {
+                throw Grammar.ValidationError(path: path + ["order"], reason: "ordering requires declared morphemes")
+            }
+            if let unknown = order.enumerated().first(where: { !morphemeIDs.contains($0.element) }) {
+                throw Grammar.ValidationError(path: path + ["order", String(unknown.offset)], reason: "unknown form-local morpheme")
+            }
+            if Set(order) != morphemeIDs {
+                throw Grammar.ValidationError(path: path + ["order"], reason: "ordering must account for each declared morpheme")
+            }
+        }
+        try form.phonologicalFormIDs?.enumerated().forEach { index, id in
+            if id.isEmpty {
+                throw Grammar.ValidationError(path: path + ["phonologicalFormIDs", String(index)], reason: "empty phonological form ID")
+            }
+        }
+        if let morphemes = form.morphemes, let phonologicalForms = form.phonologicalFormIDs,
+           morphemes.isEmpty != phonologicalForms.isEmpty {
+            throw Grammar.ValidationError(path: path + ["phonologicalFormIDs"],
+                                          reason: "overt morphemes and phonological forms disagree about whether the form has overt material")
+        }
+        try grammar.validateExpressions(in: form, path: path + ["features"])
+    }
+
+    func validateValue(_ value: PreparedGrammaticalReading.Feature.Value, for category: String, path: [String]) throws {
+        guard let values = grammar.categories[category] else {
+            throw Grammar.ValidationError(path: path, reason: "unknown category `\(category)`")
+        }
+        switch value {
+        case let .specified(id):
+            if !values.contains(id) {
+                throw Grammar.ValidationError(path: path + ["value"], reason: "unknown value `\(id)` for category `\(category)`")
+            }
+        case .unknown, .inapplicable: break
+        }
+    }
+}
