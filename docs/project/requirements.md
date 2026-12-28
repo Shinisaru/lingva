@@ -31,8 +31,10 @@
 | R25 | Evaluate nonlocal phoneme pairs in the phonological word or in an explicitly supplied root occurrence. Locate both underlying segments and keep categorical violations separate from graded preferences so weighted matches remain eligible. |
 | R26 | Support authored connected-speech edits at adjacent word boundaries, including coda movement, onset realization and elision with onset transfer. Keep lexical licensing and phrasing explicit. Trace segment origins and displaced prosody. Report conflicts and consequential unresolved structural context. |
 | R27 | Represent and validate an in-memory grammatical reading supplied by a caller. Preserve occurrence identity, grammatical values, membership, segment material, prosodic hosts and explicit zero expression. Report unresolved required information, contradictory assignments and broken references. Use the existing Welsh phonology example as a handoff regression. |
+| R28 | Postponed under R29. The M3 assignment was to curate a shared list of concepts useful in recurring everyday situations. [M3 checkpoint](roadmap.md#m3-common-concepts) |
+| R29 | Complete a comprehensive toolkit for modeling spoken languages and their written forms before taking up any generation work. Decide how to use the toolkit for generation after the Product Manager accepts the modeling toolkit. |
 
-The Product Manager set the delivery order in the [roadmap](roadmap.md). The current workstream is the grammatical model (M2). Review its design before implementation. Define the abstractions against attested linguistic variation and record their coverage limits and assumptions as they are tested.
+The Product Manager set the delivery order in the [roadmap](roadmap.md). Define linguistic abstractions against attested variation and record their coverage limits and assumptions as they are tested.
 
 ## Historical product intent to ratify
 
@@ -47,5 +49,4 @@ Historical Aldisch discussions describe a fictional language for game dialogue w
 | Q3 | Which questions and model operations should the first MCP authoring session cover? | Before the first end-to-end questionnaire implementation. |
 | Q4 | Which platforms and deployment targets must LingvaKit support? | When a package platform change is proposed. |
 | Q5 | Which phoneme identity, transcription, feature ownership, orthography variants, and compatibility semantics should be public contracts? What subset of allophony is required? | Before consequential model changes. See [architecture decisions](architecture.md). |
-| Q6 | What language coverage, source material, and criteria for commonness define the first dictionary? | Before lexicon compilation. |
-| Q7 | What criteria govern actual generation, and which choices should the questionnaire expose? | After the modeling, grammar, lexicon, and transformation foundations. |
+| Q7 | How should generation use the modeling toolkit, and which generation choices should authoring expose? | After acceptance of the modeling toolkit under R29. |
