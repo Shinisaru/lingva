@@ -26,5 +26,5 @@ Two phonology extensions are postponed at low priority. Richer prosody covers ad
 ## Product decisions to carry forward
 
 - The authoring plan is for the user to answer a predefined questionnaire and for an agent to apply the answers through MCP. The native macOS app milestone was cancelled, and direct JSON editing is exceptional. The questionnaire and MCP adapter are separate implementation work. The library already supplies versioned persistence and location-aware diagnostics for the adapter. [Authoring roadmap](roadmap.md#agent-authoring-through-mcp)
-- Aldisch as the first reference language and the priority of English-to-Aldisch translation are open. Settle them before committing to language-specific content or a translation deliverable. [Product questions](requirements.md#product-questions)
+- Aldisch as the first reference language remains open. Future translation takes English as input and uses a selected LingvaKit language as the target. [Product questions](requirements.md#product-questions) · [Translation roadmap](roadmap.md#english-to-lingvakit-translation)
 - The modeling toolkit takes priority. The M3 checkpoint is preserved, and all generation work is postponed pending toolkit acceptance. Typed language relations already provide references between descriptions. [Product roadmap](roadmap.md)
