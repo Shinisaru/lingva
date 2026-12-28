@@ -26,6 +26,18 @@ An exception identifies the entry, form and pattern it affects. Its value scope 
 
 Use `PreparedGrammaticalReading.Word.withLexicalReference` to link a grammatical word to its entry and, when selected, a sense and known form. `WordStructure.validate` checks whether the evidence from the form and the reading can hold together in a licensed bundle. Form membership and phonological form references can be omitted. When both are specified, they must agree on whether the form has overt material. `WordStructure.project` retains the lexical references in the original reading while using the existing phonology overlay. Decisions about how to choose or generate forms follow toolkit acceptance under R29.
 
+## Describe clauses and events
+
+`ClauseStructure` uses the variety's `WordStructure` and declares grammatical relations, semantic roles and agreement constructions. A `ClauseReading` keeps the supplied grammatical reading and adds nested phrase membership, clauses with selected predicates and arguments, and an optional overt word order. An event links participants to semantic roles and can identify the corresponding argument in its clause. The same participant can take part in several events through different arguments.
+
+An unexpressed argument can retain its grammatical relation and a supplied participant link without adding a word. An unknown expression leaves its realization unresolved. Use `ClauseStructure.validate` for reference and evidence checks. A supplied overt order accounts for all overt words and respects their relative order when all material from one word clearly precedes the other. The order and phrase membership are recorded separately.
+
+`checkAgreement(in:clauseID:)` checks the selected construction against the supplied features. A construction can examine controller relations in priority order, test conditions such as case, and compare the selected argument's values with the predicate. The check reconciles known values from the selected lexical form, the word occurrence and every direct argument reference to that same word. Phrase arguments use values declared for the phrase as a whole. When a construction names controller candidates, the author must mark the argument list complete for the check to resolve. Missing evidence about a higher-priority candidate also leaves the result unresolved. Once the source is selected, explicit inapplicability of a required category on the controller or predicate conflicts with the rule. The result identifies the controller or fixed default. A default becomes available once all candidates are known to be ineligible.
+
+The Hindi fixtures use Bhatt's three agreement outcomes. The Japanese fixture keeps the overt argument of arrest and the unexpressed argument of escape separate while linking them to the same participant. [Hindi example 43](https://people.umass.edu/bhatt/papers/mit-nov2007-handout.pdf#page=14) · [Japanese Figure 1](https://aclanthology.org/P17-1146.pdf#page=1)
+
+This slice checks supplied clause evidence and authored agreement rules. The underlying grammatical reading continues to use the existing phonology interface. Choosing a clause or resolving a reference automatically belongs to later work.
+
 ## Project a prepared reading
 
 Use `grammar.project(reading, in: language)` for the phonology handoff. Projection includes the grammatical validation above and resolves the form IDs and conditioning morpheme IDs for the same variety. It checks full segment ownership and reports occurrence and span errors in the order the caller supplied.
