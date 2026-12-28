@@ -165,4 +165,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-Review the remaining language-modeling needs with the linguistics specialist and update the [roadmap](roadmap.md).
+Resume M2 with the approved design task for reusable word descriptions and word-form patterns. The first deliverable is a sketch and expected results for the supplied examples. [Modeling toolkit roadmap](roadmap.md#modeling-toolkit-roadmap)
