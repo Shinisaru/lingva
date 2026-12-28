@@ -1,3 +1,4 @@
+import Foundation
 import LingvaKit
 import XCTest
 
@@ -27,6 +28,138 @@ final class WritingArabicTests: XCTestCase {
             let relatedSpellingIDs = ["unmarked", spellingID]
             XCTAssertEqual(description.links(toSpokenForms: [spoken]).map(\.spellingID).sorted(), relatedSpellingIDs)
             XCTAssertEqual(description.links(toReadingID: readingID).map(\.spellingID).sorted(), relatedSpellingIDs)
+        }
+    }
+
+    func testArabicConfigurationReopensOneReadingAcrossAllModels() throws {
+        let entry = try integratedArabicEntry()
+        try withArabicConfiguration(entry) { url in
+            let saved = try Data(contentsOf: url)
+            let file = try XCTUnwrap(JSONSerialization.jsonObject(with: saved) as? [String: Any])
+            let data = try XCTUnwrap(file["data"] as? [String: Any])
+            let description = try XCTUnwrap(data["description"] as? [String: Any])
+            let clauseRows = try XCTUnwrap(description["clauseReadings"] as? [[String: Any]])
+            let writingRecord = try XCTUnwrap(description["writing"] as? [String: Any])
+            XCTAssertEqual(file["schemaVersion"] as? Int, 24)
+            XCTAssertEqual(clauseRows.first?["readingID"] as? String, "analysis-kataba")
+            XCTAssertNil(clauseRows.first?["grammarReading"])
+            XCTAssertEqual(writingRecord["readingIDs"] as? [String], ["analysis-kataba", "analysis-kutiba", "analysis-kutubun"])
+            XCTAssertNil(writingRecord["readings"])
+
+            let reopened = try LanguageConfiguration.load(from: url)
+            XCTAssertEqual(reopened.entries, [entry])
+            XCTAssertEqual(try Language.load(from: url), entry.language)
+            let reopenedDescription = try XCTUnwrap(reopened.entries.first?.description)
+            let words = try XCTUnwrap(reopenedDescription.words)
+            let clauses = try XCTUnwrap(reopenedDescription.clauses)
+            let reading = try XCTUnwrap(reopenedDescription.clauseReadings.first)
+            let writing = try XCTUnwrap(reopenedDescription.writing)
+            XCTAssertEqual(reading.grammarReading, reopenedDescription.readings.first)
+            XCTAssertEqual(reading.grammarReading.words.first?.lexicalReference,
+                           .init(entryID: "write", formID: "perfect-active", senseID: "sense"))
+            let reopenedLanguage = try XCTUnwrap(reopened.entries.first?.language)
+            let projection = try words.project(reading.grammarReading, in: reopenedLanguage)
+            XCTAssertEqual(projection.morphemeOccurrenceIDs, ["root-token", "vowels-token"])
+            XCTAssertEqual(projection.analysis.morphemes.first?.spans.map(\.segments), [0..<1, 2..<3, 4..<5])
+            XCTAssertEqual(try reopenedLanguage.trace(analyzedPhrase: projection.analysis),
+                           try entry.language.trace(analyzedPhrase: projection.analysis))
+            XCTAssertEqual(try clauses.checkAgreement(in: reading, clauseID: "write-clause").outcome, .insufficientInformation)
+            XCTAssertEqual(reading.clauses.first?.arguments.first?.realization, .unexpressed)
+            XCTAssertEqual(reading.events.first?.roles.first?.participantID, "writer")
+            XCTAssertEqual(writing.links(for: "unmarked", in: "arabic").compactMap(\.grammaticalReadingID),
+                           ["analysis-kataba", "analysis-kutiba", "analysis-kutubun"])
+            let spelling = try XCTUnwrap(writing.spellings(matching: "كَتَبَ", in: "arabic").first)
+            XCTAssertEqual(spelling.text.unicodeScalars.map(\.value), [0x0643, 0x064E, 0x062A, 0x064E, 0x0628, 0x064E])
+            try reopened.save(to: url)
+            XCTAssertEqual(try Data(contentsOf: url), saved)
+        }
+    }
+
+    func testArabicConfigurationRejectsBrokenReferencesAtTheirFilePaths() throws {
+        let entry = try integratedArabicEntry()
+        try withArabicConfiguration(entry) { url in
+            let saved = try Data(contentsOf: url)
+            let original = try XCTUnwrap(String(data: saved, encoding: .utf8))
+            let cases = [
+                ("\"readingID\" : \"analysis-kataba\"", "\"readingID\" : \"missing\"", ["clauseReadings", "0", "readingID"]),
+                ("\"readingIDs\" : [", "\"readingIDs\" : [\"missing\",", ["writing", "readingIDs", "0"]),
+                ("\"readingIDs\" : [", "\"readingIDs\" : [\"analysis-kataba\",", ["writing", "readingIDs", "1"]),
+                ("\"wordOrder\" : [", "\"extraOrder\" : [", ["clauseReadings", "0", "extraOrder"]),
+                ("\"segments\" : [", "\"segments\" : [2, 1,", ["readings", "0", "morphemes", "0", "spans", "0", "segments"]),
+                ("\"predicateWordID\" : \"token\"", "\"predicateWordID\" : \"missing\"",
+                 ["clauseReadings", "0", "clauses", "0", "predicateWordID"]),
+                ("\"grammaticalReadingID\" : \"analysis-kataba\"", "\"grammaticalReadingID\" : \"analysis-kutiba\"",
+                 ["writing", "links", "0", "spokenFormIDs"]),
+                ("\"wordIndex\" : 0", #""wordIndex" : 0, "word\u0049ndex" : 0"#,
+                 ["readings", "0", "morphemes", "0", "spans", "0", "wordIndex"])
+            ]
+            try cases.forEach { needle, replacement, path in
+                let range = try XCTUnwrap(original.range(of: needle))
+                try Data(original.replacingCharacters(in: range, with: replacement).utf8).write(to: url)
+                assertConfigurationError(at: ["data", "description"] + path) { try LanguageConfiguration.load(from: url) }
+            }
+
+            var file = try XCTUnwrap(JSONSerialization.jsonObject(with: saved) as? [String: Any])
+            var data = try XCTUnwrap(file["data"] as? [String: Any])
+            var description = try XCTUnwrap(data["description"] as? [String: Any])
+            var readings = try XCTUnwrap(description["readings"] as? [[String: Any]])
+            var morphemes = try XCTUnwrap(readings[0]["morphemes"] as? [[String: Any]])
+            let spans = try XCTUnwrap(morphemes[0]["spans"] as? [[String: Any]])
+            morphemes[0]["spans"] = Array(spans.dropFirst())
+            readings[0]["morphemes"] = morphemes
+            description["readings"] = readings
+            data["description"] = description
+            file["data"] = data
+            try JSONSerialization.data(withJSONObject: file).write(to: url)
+            assertConfigurationError(at: ["data", "description", "readings", "0", "phrase", "forms", "0"]) {
+                try LanguageConfiguration.load(from: url)
+            }
+        }
+    }
+
+    func testWritingOnlyConfigurationAndBareEntryRoundTrip() throws {
+        let language = try arabicLanguage()
+        let system = WritingSystem(id: "arabic", spellings: [.init(id: "unsegmented", text: "كَتَبَ")])
+        let writing = try WritingDescription(language: language, systems: [system], links: [
+            .init(id: "spoken", systemID: system.id, spellingID: "unsegmented", spokenFormIDs: ["kataba"], context: "citation")
+        ])
+        let entry = try LanguageConfiguration.Entry(language: language, description: LanguageDescription(language: language, writing: writing))
+        let encoded = try JSONEncoder().encode(entry)
+        XCTAssertEqual(try JSONDecoder().decode(LanguageConfiguration.Entry.self, from: encoded), entry)
+        try withArabicConfiguration(entry) { url in
+            XCTAssertEqual(try LanguageConfiguration.load(from: url).entries, [entry])
+            let saved = try Data(contentsOf: url)
+            var file = try XCTUnwrap(JSONSerialization.jsonObject(with: saved) as? [String: Any])
+            var item = try XCTUnwrap(file["data"] as? [String: Any])
+            item["description"] = NSNull()
+            file["data"] = item
+            try JSONSerialization.data(withJSONObject: file).write(to: url)
+            assertConfigurationError(at: ["data", "description"]) { try LanguageConfiguration.load(from: url) }
+        }
+    }
+
+    func testArabicConfigurationRejectsOlderHeadersAndDuplicateReadingIDs() throws {
+        let entry = try integratedArabicEntry()
+        let description = try XCTUnwrap(entry.description)
+        let reading = try XCTUnwrap(description.readings.first)
+        assertConfigurationError(at: ["description", "readings", "1", "id"]) {
+            try LanguageDescription(language: entry.language, words: description.words, readings: [reading, reading])
+        }
+        let conflicting = PreparedGrammaticalReading(id: reading.id, languageID: reading.languageID, phrase: reading.phrase,
+                                                   words: [.init(id: "token")], morphemes: reading.morphemes)
+        let clause = ClauseReading(grammarReading: conflicting, clauses: [])
+        assertConfigurationError(at: ["description", "clauseReadings", "0", "readingID"]) {
+            try LanguageDescription(language: entry.language, clauses: description.clauses, readings: description.readings,
+                                    clauseReadings: [clause])
+        }
+        try withArabicConfiguration(entry) { url in
+            let saved = try Data(contentsOf: url)
+            var file = try XCTUnwrap(JSONSerialization.jsonObject(with: saved) as? [String: Any])
+            try [1, 2, 23].forEach { version in
+                file["schemaVersion"] = version
+                try JSONSerialization.data(withJSONObject: file).write(to: url)
+                assertConfigurationError(at: ["data", "description"]) { try LanguageConfiguration.load(from: url) }
+            }
         }
     }
 
@@ -114,6 +247,10 @@ private extension WritingArabicTests {
     }
 
     func arabicWriting(in language: Language) throws -> WritingDescription {
+        try arabicModel(in: language).writing
+    }
+
+    func arabicModel(in language: Language) throws -> (words: WordStructure, writing: WritingDescription) {
         // Béland and Mimouni (2001), Table 1, p. 83.
         // https://eoa.umontreal.ca/wp-content/uploads/sites/32/publicationsBelandR_dyslexiaArabicMimouni.pdf#page=7
         let fixtures = [
@@ -152,7 +289,46 @@ private extension WritingArabicTests {
             .init(id: "vocalized-kutiba", text: "كُتِبَ", unitIDs: ["kaf", "damma", "ta", "kasra", "ba", "fatha"]),
             .init(id: "vocalized-kutubun", text: "كُتُبٌ", unitIDs: ["kaf", "damma", "ta", "damma", "ba", "dammatan"])
         ])
-        return try WritingDescription(language: language, words: words, systems: [system], readings: readings, links: links)
+        return (words, try WritingDescription(language: language, words: words, systems: [system], readings: readings, links: links))
+    }
+
+    func assertConfigurationError<T>(at expected: [String], _ operation: () throws -> T,
+                                     file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertThrowsError(try operation(), file: file, line: line) { error in
+            guard case let .invalidField(languageID, path, _) = error as? LanguageConfigurationError else {
+                return XCTFail("Expected a configuration field error, received \(error)", file: file, line: line)
+            }
+            XCTAssertEqual(languageID, "ar", file: file, line: line)
+            XCTAssertEqual(path, expected, file: file, line: line)
+        }
+    }
+
+    func integratedArabicEntry() throws -> LanguageConfiguration.Entry {
+        let language = try arabicLanguage()
+        let model = try arabicModel(in: language)
+        let active = try XCTUnwrap(model.writing.readings.first)
+        // Authored interpretation of the 'he wrote' gloss. Table 1 does not specify event structure.
+        let clause = ClauseReading.Clause(id: "write-clause", predicateWordID: "token", constructionID: "finite", arguments: [
+            .init(id: "subject", relationID: "subject", realization: .unexpressed)
+        ])
+        let event = ClauseReading.Event(id: "writing-event", clauseID: clause.id, roles: [
+            .init(roleID: "agent", participantID: "writer", argumentID: "subject")
+        ])
+        let clauses = try ClauseStructure(words: model.words, relationIDs: ["subject"], roleIDs: ["agent"], constructions: [
+            .init(id: "finite", agreement: .init(categories: ["number"], controllers: [.init(relationID: "subject")]))
+        ])
+        let reading = ClauseReading(grammarReading: active, clauses: [clause], events: [event],
+                                   participants: [.init(id: "writer")], wordOrder: ["token"])
+        let description = try LanguageDescription(language: language, clauses: clauses, readings: model.writing.readings,
+                                                  clauseReadings: [reading], writing: model.writing)
+        return try .init(language: language, description: description)
+    }
+
+    func withArabicConfiguration(_ entry: LanguageConfiguration.Entry, check: (URL) throws -> Void) throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try LanguageConfiguration(entries: [entry]).save(to: url)
+        try check(url)
     }
 }
 

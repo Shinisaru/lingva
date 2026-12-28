@@ -78,10 +78,13 @@ public struct Language: Codable, Equatable, Identifiable {
     init(
         from decoder: Decoder,
         allowingFamilyName: Bool,
+        allowingDescription: Bool = false,
         decodePhonology: ((Decoder) throws -> Phonology)? = nil
     ) throws {
+        var entryFields: Set<String> = allowingFamilyName ? ["familyName"] : []
+        if allowingDescription { entryFields.insert("description") }
         let fields = try decoder.strictContainer(
-            keyedBy: CodingKeys.self, allowingAdditionalKeys: allowingFamilyName ? ["familyName"] : []
+            keyedBy: CodingKeys.self, allowingAdditionalKeys: entryFields
         )
         id = try fields.decode(String.self, forKey: .id)
         name = try fields.decode(String.self, forKey: .name)
@@ -187,6 +190,7 @@ public struct Language: Codable, Equatable, Identifiable {
 }
 
 public extension Language {
+    /// Loads the language and its phonology. Use `LanguageConfiguration.load(from:)` to retain the complete entry.
     static func load(from url: URL) throws -> Language {
         let entries = try LanguageConfiguration.load(from: url).entries
         guard entries.count == 1, let entry = entries.first else {

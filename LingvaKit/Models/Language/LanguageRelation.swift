@@ -4,6 +4,7 @@ public struct LanguageRelation: Codable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
+        case convertedTargetLanguageID = "targetLanguageId"
         case kind, targetLanguageID
     }
 
@@ -17,7 +18,23 @@ public struct LanguageRelation: Codable, Equatable {
 
     public init(from decoder: Decoder) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+        let targetKey: CodingKeys
+        if fields.contains(.convertedTargetLanguageID) {
+            if decoder.userInfo[.languageConfigurationVersion] != nil || fields.contains(.targetLanguageID) {
+                throw DecodingError.dataCorruptedError(forKey: .convertedTargetLanguageID, in: fields,
+                                                       debugDescription: "unexpected targetLanguageId field")
+            }
+            targetKey = .convertedTargetLanguageID
+        } else {
+            targetKey = .targetLanguageID
+        }
         kind = try fields.decode(Kind.self, forKey: .kind)
-        targetLanguageID = try fields.decode(String.self, forKey: .targetLanguageID)
+        targetLanguageID = try fields.decode(String.self, forKey: targetKey)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        try fields.encode(kind, forKey: .kind)
+        try fields.encode(targetLanguageID, forKey: .targetLanguageID)
     }
 }

@@ -92,11 +92,11 @@ Ask for a trace when you need prosody or correspondence with the input. For seve
 
 `spellings(matching:in:)` and `links(for:in:)` retrieve the supplied records. `links(toReadingID:)` and `links(toSpokenForms:)` retrieve authored correspondences in the other direction. The Arabic fixture associates unvowelled `كتب` with three readings and associates each vowelled spelling with one reading. [Béland and Mimouni, Table 1](https://eoa.umontreal.ca/wp-content/uploads/sites/32/publicationsBelandR_dyslexiaArabicMimouni.pdf#page=7)
 
-This in-memory slice preserves authored descriptions. Automatic segmentation, choosing a reading or spelling, bidirectional display, and persistence belong to later work.
+Save authored writing with the variety using a `LanguageDescription`. Automatic segmentation, choosing a reading or spelling, and bidirectional display belong to later work.
 
 ## Configuration files
 
-Use `Language.save(to:)` and `Language.load(from:)` for a file with exactly one variety. For a family label or a collection, use `LanguageConfiguration`. Its entries pair a `Language` with an optional family label expressed as a string, where an empty string means no family. Its `families` view groups entries by the exact nonempty label. `LanguageFamily` contains the derived family ID and its member languages.
+Use `Language.save(to:)` and `Language.load(from:)` when you only need one variety's phonological model and its relation links. Use `LanguageConfiguration` to retain the complete entries, including authored descriptions and family labels. Its `families` view groups entries by the exact nonempty label. `LanguageFamily` contains the derived family ID and its member languages.
 
 ```swift
 let related = Language(
@@ -116,9 +116,25 @@ let memberIDs = reopened.families.first?.members.map(\.id)
 
 `LanguageRelation` stores a `.dialectOf` or `.descendsFrom` link to a language ID. The target can be external to the file. The link is metadata. Provide each variety’s phonology explicitly. When changing a saved configuration, round-trip it through `LanguageConfiguration` to retain the entry metadata, even if it contains only one language.
 
-The configuration loader understands schema versions 1 through 23. The saver writes an integer `schemaVersion`, the file kind, and the data, selecting the newest version required by any entry. It writes one entry as a `language` object and multiple entries as a `languages` array. Files use JSON with sorted object keys and atomic replacement. Use the configuration APIs for persistence so version selection, entry metadata, and validation are applied together.
+The configuration loader understands schema versions 1 through 24. The saver writes an integer `schemaVersion`, the file kind, and the data, selecting the newest version required by any entry. It writes one entry as a `language` object and multiple entries as a `languages` array. Files use JSON with sorted object keys and atomic replacement. Use the configuration APIs for persistence so version selection, entry metadata, and validation are applied together.
 
 Treat the file as a serialized Swift model. The planned authoring workflow uses an agent and a predefined questionnaire over MCP. Today you can construct the model with Swift and use the loader to check existing files. The [schema history](../project/swift-model-proposal.md#implemented-root-and-file-format) is available when you need to inspect stored data or maintain a reader.
+
+### Save an integrated description
+
+Put each prepared reading in the entry's `readings` list. A clause reading and a writing description that use it must supply the same prepared reading. The stored file keeps one copy, and both refer to it by ID. A writing description can use a subset of the list. When you supply `clauses`, its word structure also supplies `words`.
+
+```swift
+let description = try LanguageDescription(
+    language: language, clauses: clauseStructure, readings: preparedReadings,
+    clauseReadings: clauseReadings, writing: writing
+)
+let entry = try LanguageConfiguration.Entry(language: language, description: description)
+try LanguageConfiguration(entries: [entry]).save(to: url)
+let restored = try LanguageConfiguration.load(from: url).entries.first?.description
+```
+
+Word structure, clause structure, and writing are optional. A writing-only description can link a spelling directly to speech or leave it unlinked. Reopening validates the supplied references, including unused lexical forms linked to speech and the morphemes named by grammatical phone rules when grammar is present. Use the reopened models to inspect agreement, project a reading into phonology, or look up authored spellings. [Version 24 file format](../project/swift-model-proposal.md#integrated-language-descriptions-in-version-24)
 
 ## Work with diagnostics
 

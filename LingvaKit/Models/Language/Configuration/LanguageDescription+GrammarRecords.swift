@@ -1,0 +1,529 @@
+struct DescriptionWordsRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case entries, exceptions, grammar, patterns
+    }
+
+    private let entries: [StrictConfigurationRecord<DescriptionWordEntryRecord>]
+    private let exceptions: [StrictConfigurationRecord<DescriptionWordExceptionRecord>]
+    private let grammar: StrictConfigurationRecord<DescriptionGrammarRecord>
+    private let patterns: [StrictConfigurationRecord<DescriptionWordPatternRecord>]
+
+    init(_ words: WordStructure) {
+        self.entries = words.entries.map { StrictConfigurationRecord(DescriptionWordEntryRecord($0)) }
+        self.exceptions = words.exceptions.map { StrictConfigurationRecord(DescriptionWordExceptionRecord($0)) }
+        self.grammar = StrictConfigurationRecord(DescriptionGrammarRecord(words.grammar))
+        self.patterns = words.patterns.map { StrictConfigurationRecord(DescriptionWordPatternRecord($0)) }
+    }
+}
+
+extension DescriptionWordsRecord {
+    func makeWords(languageID: String) throws -> WordStructure {
+        let grammar: Grammar
+        do {
+            grammar = try self.grammar.value.makeGrammar(languageID: languageID)
+        } catch let error as Grammar.ValidationError {
+            throw Grammar.ValidationError(path: ["grammar"] + error.path, reason: error.reason)
+        }
+        let patterns = try self.patterns.enumerated().map { index, record in
+            try record.value.makePattern(path: ["patterns", String(index)])
+        }
+        return try WordStructure(grammar: grammar, entries: entries.map { $0.value.makeEntry() },
+                                 patterns: patterns, exceptions: exceptions.map { $0.value.makeException() })
+    }
+}
+
+struct DescriptionReadingRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case id, morphemes, phrase, words
+    }
+
+    private let id: String
+    private let morphemes: [StrictConfigurationRecord<DescriptionMorphemeOccurrenceRecord>]
+    private let phrase: PhonologicalPhrase
+    private let words: [StrictConfigurationRecord<DescriptionReadingWordRecord>]
+
+    init(_ reading: PreparedGrammaticalReading) {
+        self.id = reading.id
+        self.morphemes = reading.morphemes.map { StrictConfigurationRecord(DescriptionMorphemeOccurrenceRecord($0)) }
+        self.phrase = reading.phrase
+        self.words = reading.words.map { StrictConfigurationRecord(DescriptionReadingWordRecord($0)) }
+    }
+}
+
+extension DescriptionReadingRecord {
+    func makeReading(languageID: String) -> PreparedGrammaticalReading {
+        PreparedGrammaticalReading(id: id, languageID: languageID, phrase: phrase, words: words.map { $0.value.makeWord() },
+                                   morphemes: morphemes.map { $0.value.makeOccurrence() })
+    }
+}
+
+struct DescriptionFeatureValueRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case kind, value
+    }
+
+    private enum Kind: String, Codable {
+        case inapplicable, specified, unknown
+    }
+
+    private let value: PreparedGrammaticalReading.Feature.Value
+
+    init(_ value: PreparedGrammaticalReading.Feature.Value) {
+        self.value = value
+    }
+
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+        let kind = try fields.decode(Kind.self, forKey: .kind)
+        switch kind {
+        case .specified:
+            self.value = .specified(try fields.decode(String.self, forKey: .value))
+        case .inapplicable, .unknown:
+            if fields.contains(.value) {
+                throw DecodingError.dataCorruptedError(forKey: .value, in: fields, debugDescription: "only a specified feature has a value")
+            }
+            self.value = kind == .inapplicable ? .inapplicable : .unknown
+        }
+    }
+}
+
+extension DescriptionFeatureValueRecord {
+    func encode(to encoder: Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        switch value {
+        case .inapplicable:
+            try fields.encode(Kind.inapplicable, forKey: .kind)
+        case let .specified(id):
+            try fields.encode(Kind.specified, forKey: .kind)
+            try fields.encode(id, forKey: .value)
+        case .unknown:
+            try fields.encode(Kind.unknown, forKey: .kind)
+        }
+    }
+
+    func makeValue() -> PreparedGrammaticalReading.Feature.Value {
+        value
+    }
+}
+
+private struct DescriptionFeatureRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case realization, value
+    }
+
+    let realization: StrictConfigurationRecord<DescriptionRealizationRecord>
+    let value: StrictConfigurationRecord<DescriptionFeatureValueRecord>
+
+    init(_ feature: PreparedGrammaticalReading.Feature) {
+        self.realization = StrictConfigurationRecord(DescriptionRealizationRecord(feature.realization))
+        self.value = StrictConfigurationRecord(DescriptionFeatureValueRecord(feature.value))
+    }
+
+    func makeFeature() -> PreparedGrammaticalReading.Feature {
+        .init(value: value.value.makeValue(), realization: realization.value.makeRealization())
+    }
+}
+
+private struct DescriptionFormMorphemeRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case id, morphemeID
+    }
+
+    let id: String
+    let morphemeID: String
+
+    init(_ morpheme: WordForm.Morpheme) {
+        self.id = morpheme.id
+        self.morphemeID = morpheme.morphemeID
+    }
+
+    func makeMorpheme() -> WordForm.Morpheme {
+        .init(id: id, morphemeID: morphemeID)
+    }
+}
+
+private struct DescriptionGrammarRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case categories, morphemes
+    }
+
+    let categories: DescriptionLiteralMap<[String]>
+    let morphemes: [StrictConfigurationRecord<DescriptionReusableMorphemeRecord>]
+
+    init(_ grammar: Grammar) {
+        self.categories = DescriptionLiteralMap(grammar.categories.mapValues { $0.sorted() })
+        self.morphemes = grammar.morphemes.values.sorted { $0.id < $1.id }.map {
+            StrictConfigurationRecord(DescriptionReusableMorphemeRecord($0))
+        }
+    }
+
+    func makeGrammar(languageID: String) throws -> Grammar {
+        let categories = try categories.value.sorted { $0.key < $1.key }.reduce(into: [String: Set<String>]()) { result, category in
+            result[category.key] = try descriptionUniqueIDs(category.value, path: ["categories", category.key])
+        }
+        return try Grammar(languageID: languageID, categories: categories, morphemes: morphemes.map { $0.value.makeMorpheme() })
+    }
+}
+
+private struct DescriptionLexicalReferenceRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case entryID, formID, senseID
+    }
+
+    let entryID: String
+    let formID: String?
+    let senseID: String?
+
+    init(_ reference: PreparedGrammaticalReading.Word.LexicalReference) {
+        self.entryID = reference.entryID
+        self.formID = reference.formID
+        self.senseID = reference.senseID
+    }
+
+    func makeReference() -> PreparedGrammaticalReading.Word.LexicalReference {
+        .init(entryID: entryID, formID: formID, senseID: senseID)
+    }
+}
+
+/// Dynamic keys identify authored categories, including IDs that look like array indices.
+private struct DescriptionLiteralMap<Value: Codable>: Codable {
+    let value: [String: Value]
+
+    init(_ value: [String: Value]) {
+        self.value = value
+    }
+
+    init(from decoder: Decoder) throws {
+        do {
+            self.value = try decoder.singleValueContainer().decode([String: Value].self)
+        } catch let error as DecodingError {
+            throw error.preservingLiteralKey(at: decoder.codingPath.count)
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var fields = encoder.singleValueContainer()
+        try fields.encode(value)
+    }
+}
+
+private struct DescriptionMorphemeOccurrenceRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case grammaticalWordID, id, morphemeID, prosodicHost, spans
+    }
+
+    let grammaticalWordID: String
+    let id: String
+    let morphemeID: String
+    let prosodicHost: StrictConfigurationRecord<DescriptionWordAddressRecord>?
+    let spans: [StrictConfigurationRecord<DescriptionSpanRecord>]
+
+    init(_ occurrence: PreparedGrammaticalReading.MorphemeOccurrence) {
+        self.grammaticalWordID = occurrence.grammaticalWordID
+        self.id = occurrence.id
+        self.morphemeID = occurrence.morphemeID
+        self.prosodicHost = occurrence.prosodicHost.map { StrictConfigurationRecord(DescriptionWordAddressRecord($0)) }
+        self.spans = occurrence.spans.map { StrictConfigurationRecord(DescriptionSpanRecord($0)) }
+    }
+
+    func makeOccurrence() -> PreparedGrammaticalReading.MorphemeOccurrence {
+        .init(id: id, morphemeID: morphemeID, grammaticalWordID: grammaticalWordID,
+              spans: spans.map { $0.value.makeSpan() }, prosodicHost: prosodicHost?.value.makeAddress())
+    }
+}
+
+private struct DescriptionReadingWordRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case features, id, lexicalReference
+    }
+
+    let features: DescriptionLiteralMap<StrictConfigurationRecord<DescriptionFeatureRecord>>
+    let id: String
+    let lexicalReference: StrictConfigurationRecord<DescriptionLexicalReferenceRecord>?
+
+    init(_ word: PreparedGrammaticalReading.Word) {
+        self.features = DescriptionLiteralMap(word.features.mapValues { StrictConfigurationRecord(DescriptionFeatureRecord($0)) })
+        self.id = word.id
+        self.lexicalReference = word.lexicalReference.map { StrictConfigurationRecord(DescriptionLexicalReferenceRecord($0)) }
+    }
+
+    func makeWord() -> PreparedGrammaticalReading.Word {
+        let features = features.value.mapValues { $0.value.makeFeature() }
+        if let lexicalReference {
+            return .withLexicalReference(id: id, reference: lexicalReference.value.makeReference(), features: features)
+        }
+        return .withFeatures(id: id, features: features)
+    }
+}
+
+private struct DescriptionRealizationRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case kind, morphemeID
+    }
+
+    private enum Kind: String, Codable {
+        case morpheme, unasserted, zero
+    }
+
+    private let realization: PreparedGrammaticalReading.Feature.Realization
+
+    init(_ realization: PreparedGrammaticalReading.Feature.Realization) {
+        self.realization = realization
+    }
+
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+        let kind = try fields.decode(Kind.self, forKey: .kind)
+        switch kind {
+        case .morpheme:
+            self.realization = .morpheme(try fields.decode(String.self, forKey: .morphemeID))
+        case .unasserted, .zero:
+            if fields.contains(.morphemeID) {
+                throw DecodingError.dataCorruptedError(forKey: .morphemeID, in: fields, debugDescription: "an overt realization is required")
+            }
+            self.realization = kind == .zero ? .zero : .unasserted
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        switch realization {
+        case let .morpheme(id):
+            try fields.encode(Kind.morpheme, forKey: .kind)
+            try fields.encode(id, forKey: .morphemeID)
+        case .unasserted:
+            try fields.encode(Kind.unasserted, forKey: .kind)
+        case .zero:
+            try fields.encode(Kind.zero, forKey: .kind)
+        }
+    }
+
+    func makeRealization() -> PreparedGrammaticalReading.Feature.Realization {
+        realization
+    }
+}
+
+private struct DescriptionReusableMorphemeRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case id, licensedBundles
+    }
+
+    let id: String
+    let licensedBundles: [DescriptionLiteralMap<String>]
+
+    init(_ morpheme: Grammar.Morpheme) {
+        self.id = morpheme.id
+        self.licensedBundles = morpheme.licensedBundles.map { DescriptionLiteralMap($0) }
+    }
+
+    func makeMorpheme() -> Grammar.Morpheme {
+        .withLicensedBundles(id: id, licensedBundles: licensedBundles.map(\.value))
+    }
+}
+
+private struct DescriptionSenseRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case gloss, id
+    }
+
+    let gloss: String
+    let id: String
+
+    init(_ sense: WordEntry.Sense) {
+        self.gloss = sense.gloss
+        self.id = sense.id
+    }
+
+    func makeSense() -> WordEntry.Sense {
+        .init(id: id, gloss: gloss)
+    }
+}
+
+private struct DescriptionSpanRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case segments, wordIndex
+    }
+
+    let segments: [Int]
+    let wordIndex: Int
+
+    init(_ span: PreparedGrammaticalReading.Span) {
+        self.segments = [span.segments.lowerBound, span.segments.upperBound]
+        self.wordIndex = span.wordIndex
+    }
+
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+        let segments = try fields.decode([Int].self, forKey: .segments)
+        if segments.count != 2 || segments[0] > segments[1] {
+            throw DecodingError.dataCorruptedError(forKey: .segments, in: fields,
+                                                  debugDescription: "a span needs two offsets in nondecreasing order")
+        }
+        self.segments = segments
+        self.wordIndex = try fields.decode(Int.self, forKey: .wordIndex)
+    }
+
+    func makeSpan() -> PreparedGrammaticalReading.Span {
+        .init(wordIndex: wordIndex, segments: segments[0]..<segments[1])
+    }
+}
+
+private struct DescriptionWordAddressRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case readingID, wordIndex
+    }
+
+    let readingID: String
+    let wordIndex: Int
+
+    init(_ address: PreparedGrammaticalReading.WordAddress) {
+        self.readingID = address.readingID
+        self.wordIndex = address.wordIndex
+    }
+
+    func makeAddress() -> PreparedGrammaticalReading.WordAddress {
+        .init(readingID: readingID, wordIndex: wordIndex)
+    }
+}
+
+private struct DescriptionWordEntryRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case forms, id, senses
+    }
+
+    let forms: [StrictConfigurationRecord<DescriptionWordFormRecord>]
+    let id: String
+    let senses: [StrictConfigurationRecord<DescriptionSenseRecord>]
+
+    init(_ entry: WordEntry) {
+        self.forms = entry.forms.map { StrictConfigurationRecord(DescriptionWordFormRecord($0)) }
+        self.id = entry.id
+        self.senses = entry.senses.map { StrictConfigurationRecord(DescriptionSenseRecord($0)) }
+    }
+
+    func makeEntry() -> WordEntry {
+        .init(id: id, senses: senses.map { $0.value.makeSense() }, forms: forms.map { $0.value.makeForm() })
+    }
+}
+
+private struct DescriptionWordExceptionRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case effect, entryID, formID, id, patternID
+    }
+
+    private enum Effect: String, Codable {
+        case additional, replacement
+    }
+
+    let entryID: String
+    let formID: String
+    let id: String
+    let patternID: String
+    private let effect: Effect
+
+    init(_ exception: WordStructure.Exception) {
+        switch exception.effect {
+        case .additional: self.effect = .additional
+        case .replacement: self.effect = .replacement
+        }
+        self.entryID = exception.entryID
+        self.formID = exception.formID
+        self.id = exception.id
+        self.patternID = exception.patternID
+    }
+
+    func makeException() -> WordStructure.Exception {
+        .init(id: id, entryID: entryID, formID: formID, patternID: patternID,
+              effect: effect == .additional ? .additional : .replacement)
+    }
+}
+
+private struct DescriptionWordFormRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case features, id, morphemes, order, phonologicalFormIDs
+    }
+
+    let features: DescriptionLiteralMap<StrictConfigurationRecord<DescriptionFeatureRecord>>
+    let id: String
+    let morphemes: [StrictConfigurationRecord<DescriptionFormMorphemeRecord>]?
+    let order: [String]?
+    let phonologicalFormIDs: [String]?
+
+    init(_ form: WordForm) {
+        self.features = DescriptionLiteralMap(form.features.mapValues { StrictConfigurationRecord(DescriptionFeatureRecord($0)) })
+        self.id = form.id
+        self.morphemes = form.morphemes?.map { StrictConfigurationRecord(DescriptionFormMorphemeRecord($0)) }
+        self.order = form.order
+        self.phonologicalFormIDs = form.phonologicalFormIDs
+    }
+
+    func makeForm() -> WordForm {
+        .init(id: id, features: features.value.mapValues { $0.value.makeFeature() },
+              morphemes: morphemes?.map { $0.value.makeMorpheme() }, order: order, phonologicalFormIDs: phonologicalFormIDs)
+    }
+}
+
+private struct DescriptionWordOrderRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case first, kind, second
+    }
+
+    private enum Kind: String, Codable {
+        case before, eitherOrder
+    }
+
+    let first: String
+    let second: String
+    private let kind: Kind
+
+    init(_ order: WordStructure.Pattern.Order) {
+        switch order {
+        case let .before(first, second):
+            self.first = first
+            self.second = second
+            self.kind = .before
+        case let .eitherOrder(first, second):
+            self.first = first
+            self.second = second
+            self.kind = .eitherOrder
+        }
+    }
+
+    func makeOrder() -> WordStructure.Pattern.Order {
+        switch kind {
+        case .before: .before(first, second)
+        case .eitherOrder: .eitherOrder(first, second)
+        }
+    }
+}
+
+private struct DescriptionWordPatternRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case entryIDs, id, order, when
+    }
+
+    let entryIDs: [String]?
+    let id: String
+    let order: StrictConfigurationRecord<DescriptionWordOrderRecord>
+    let when: DescriptionLiteralMap<String>
+
+    init(_ pattern: WordStructure.Pattern) {
+        self.entryIDs = pattern.entryIDs?.sorted()
+        self.id = pattern.id
+        self.order = StrictConfigurationRecord(DescriptionWordOrderRecord(pattern.order))
+        self.when = DescriptionLiteralMap(pattern.when)
+    }
+
+    func makePattern(path: [String]) throws -> WordStructure.Pattern {
+        let entryIDs = try entryIDs.map { try descriptionUniqueIDs($0, path: path + ["entryIDs"]) }
+        return .init(id: id, order: order.value.makeOrder(), entryIDs: entryIDs, when: when.value)
+    }
+}
+
+private func descriptionUniqueIDs(_ ids: [String], path: [String]) throws -> Set<String> {
+    try ids.enumerated().reduce(into: Set<String>()) { seen, row in
+        if !seen.insert(row.element).inserted {
+            throw Grammar.ValidationError(path: path + [String(row.offset)], reason: "duplicate ID `\(row.element)`")
+        }
+    }
+}
