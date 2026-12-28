@@ -84,6 +84,16 @@ let trace = try language.trace(formID: form.id)
 
 Ask for a trace when you need prosody or correspondence with the input. For several words with cross-word context, make a `PhonologicalPhrase` and use the [phrase APIs](phrase-phonology.md).
 
+## Describe writing alongside speech
+
+`WritingSystem` describes authored units and spellings. A spelling keeps its supplied text and can list unit IDs in logical order. A unit can be a letter, a mark, or a sequence such as a multigraph. Repeated IDs mark distinct positions within a spelling. Display direction is recorded separately from order. Text comparison uses Swift's canonical Unicode equality and preserves distinctions such as present and absent vowel marks.
+
+`WritingDescription` validates the systems for a variety. A spelling can remain unlinked, or it can have any number of authored links to spoken form sequences or prepared grammatical readings. Each link keeps its targets together. If it supplies both targets, the spoken sequence must match the one in the selected reading. Registered grammatical readings use the existing word-structure and projection checks.
+
+`spellings(matching:in:)` and `links(for:in:)` retrieve the supplied records. `links(toReadingID:)` and `links(toSpokenForms:)` retrieve authored correspondences in the other direction. The Arabic fixture associates unvowelled `كتب` with three readings and associates each vowelled spelling with one reading. [Béland and Mimouni, Table 1](https://eoa.umontreal.ca/wp-content/uploads/sites/32/publicationsBelandR_dyslexiaArabicMimouni.pdf#page=7)
+
+This in-memory slice preserves authored descriptions. Automatic segmentation, choosing a reading or spelling, bidirectional display, and persistence belong to later work.
+
 ## Configuration files
 
 Use `Language.save(to:)` and `Language.load(from:)` for a file with exactly one variety. For a family label or a collection, use `LanguageConfiguration`. Its entries pair a `Language` with an optional family label expressed as a string, where an empty string means no family. Its `families` view groups entries by the exact nonempty label. `LanguageFamily` contains the derived family ID and its member languages.

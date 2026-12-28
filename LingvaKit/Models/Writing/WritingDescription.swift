@@ -1,0 +1,72 @@
+import Foundation
+
+/// A variety's writing and its authored correspondences to speech and grammatical readings.
+public struct WritingDescription: Equatable, Sendable {
+    public struct Link: Equatable, Identifiable, Sendable {
+        /// Optional evidence about the contexts in which this spelling is used.
+        public let context: String?
+        public let grammaticalReadingID: String?
+        public let id: String
+        public let spellingID: String
+        public let spokenFormIDs: [PhonologicalForm.ID]?
+        public let systemID: String
+
+        public init(id: String, systemID: String, spellingID: String, spokenFormIDs: [PhonologicalForm.ID]? = nil,
+                    grammaticalReadingID: String? = nil, context: String? = nil) {
+            self.context = context
+            self.grammaticalReadingID = grammaticalReadingID
+            self.id = id
+            self.spellingID = spellingID
+            self.spokenFormIDs = spokenFormIDs
+            self.systemID = systemID
+        }
+    }
+
+    public struct ValidationError: Equatable, LocalizedError {
+        public let path: [String]
+        public let reason: String
+
+        public init(path: [String], reason: String) {
+            self.path = path
+            self.reason = reason
+        }
+    }
+
+    public let languageID: String
+    public let links: [Link]
+    public let readings: [PreparedGrammaticalReading]
+    public let systems: [WritingSystem]
+
+    public init(language: Language, words: WordStructure? = nil, systems: [WritingSystem],
+                readings: [PreparedGrammaticalReading] = [], links: [Link] = []) throws {
+        self.languageID = language.id
+        self.links = links
+        self.readings = readings
+        self.systems = systems
+        try validate(in: language, words: words)
+    }
+}
+
+public extension WritingDescription {
+    /// Returns every authored association for this spelling. Entries are in declaration order.
+    func links(for spellingID: String, in systemID: String) -> [Link] {
+        links.filter { $0.systemID == systemID && $0.spellingID == spellingID }
+    }
+
+    func links(toReadingID readingID: String) -> [Link] {
+        links.filter { $0.grammaticalReadingID == readingID }
+    }
+
+    func links(toSpokenForms formIDs: [PhonologicalForm.ID]) -> [Link] {
+        links.filter { $0.spokenFormIDs == formIDs }
+    }
+
+    /// Uses canonical Unicode equality and returns all matching spellings without removing marks.
+    func spellings(matching text: String, in systemID: String) -> [WritingSystem.Spelling] {
+        systems.first(where: { $0.id == systemID })?.spellings.filter { $0.text == text } ?? []
+    }
+}
+
+public extension WritingDescription.ValidationError {
+    var errorDescription: String? { "\(path.joined(separator: "/")): \(reason)" }
+}
