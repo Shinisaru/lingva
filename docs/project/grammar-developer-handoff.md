@@ -1,5 +1,7 @@
 # Grammatical model developer handoff
 
+For current usage and runnable Swift examples, start with [Grammatical descriptions](../lingvakit/grammar.md).
+
 The grammatical model can hand LingvaKit a resolved phrase reading and an analysis of which morpheme owns each underlying segment. The variety supplies the phone rules. The analyzed trace gives the caller both the resulting pronunciation and evidence linking it to the supplied occurrences. This is the contract implemented for R20 and D15. The grammatical model itself is M2. [Requirements](requirements.md#approved-scope-from-the-project-owner) · [Architecture decisions](architecture.md#decision-register) · [Product roadmap](roadmap.md)
 
 ## First assignment — design a selected grammatical reading

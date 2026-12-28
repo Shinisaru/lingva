@@ -1,0 +1,139 @@
+# Grammatical descriptions
+
+Use LingvaKit to describe a variety’s word forms, check a selected reading, attach clause and event information, and save those records with phonology and writing. A *prepared reading* is an interpretation you supply, including the words and forms you have selected. These APIs validate and use that interpretation. You supply any alternative readings you want to compare.
+
+| If you want to | Start with |
+| --- | --- |
+| Validate a supplied reading and inspect how it affects pronunciation | [GrammaticalReading.swift](examples/GrammaticalReading.swift) |
+| Declare a word pattern and exception, check agreement, and save the result | [GrammarConfiguration.swift](examples/GrammarConfiguration.swift) |
+
+Both examples are standalone Swift programs. [Build and run an example](README.md#run-the-examples)
+
+## Describe a selected reading
+
+`Grammar` declares a variety’s categories, permitted values, and reusable morpheme IDs. `PreparedGrammaticalReading` uses those declarations for one example. It supplies the grammatical words, the morphemes that occur in those words, and a `PhonologicalPhrase` containing the stored sound forms in order.
+
+The Welsh example supplies two readings of the same stored base forms, `ei` and `cath`. The possessor is third-person singular in both readings. The gender of the possessor differs. Each reading links all three values to its single overt occurrence of *ei*. The variety’s phone rules use the preceding morpheme identity to select the noun’s initial phone. The spellings in the table identify the Welsh phrases. The program checks the onset using an illustrative inventory.
+
+| Selected reading | Written Welsh | Initial phone of the noun |
+| --- | --- | --- |
+| ‘his cat’ | *ei gath* | [ɡ] |
+| ‘her cat’ | *ei chath* | [x] |
+| Control with a prosodic break between the two supplied forms | | [k] |
+
+Give different readings distinct IDs even if they reuse the same form sequence. A morpheme ID names a reusable declaration. The occurrence ID names one instance within the reading. Feature links use the occurrence ID on the same grammatical word. Use `Grammar.Morpheme.withLicensedBundles` to declare the exact combinations that occurrence may express. A plain `Grammar.Morpheme(id:)` leaves the combinations unspecified. A prepared reading must supply and link a complete licensed combination where bundles are declared.
+
+In the ‘his cat’ reading, `poss.his` is the reusable morpheme ID, `his-cat-possessor` identifies its overt occurrence, and `his-cat-possessor-word` identifies the grammatical word it belongs to.
+
+```swift
+let possessor = PreparedGrammaticalReading.MorphemeOccurrence(
+    id: "his-cat-possessor", morphemeID: "poss.his", grammaticalWordID: "his-cat-possessor-word",
+    spans: [.init(wordIndex: 0, segments: 0..<1)]
+)
+let features = ["gender": "masculine", "number": "singular", "person": "third"].mapValues {
+    PreparedGrammaticalReading.Feature(value: .specified($0), realization: .morpheme(possessor.id))
+}
+let word = PreparedGrammaticalReading.Word.withFeatures(id: possessor.grammaticalWordID, features: features)
+```
+
+### Record what you know
+
+The category’s value and how it is expressed are separate fields on `PreparedGrammaticalReading.Feature`.
+
+| What the description says | Swift expression for a `number` assignment |
+| --- | --- |
+| An overt morpheme occurrence expresses plural | `.init(value: .specified("plural"), realization: .morpheme("plural-token"))` |
+| Plural has explicit zero expression | `.init(value: .specified("plural"), realization: .zero)` |
+| The value is plural and its expression is left open | `.init(value: .specified("plural"))` |
+| The number value is unknown | `.init(value: .unknown)` |
+| The category does not apply | `.init(value: .inapplicable)` |
+| The description makes no assertion about number | Omit `number` from `features`. |
+
+An overt occurrence owns one or more nonempty spans. Give each underlying segment exactly one owner when projecting a reading. Explicit zero adds no segment owner. A span uses a zero-based phonological word index and a half-open range within that word. Count the onset, nucleus, and coda of each stored syllable in order. For a syllable with /k/, /a/, and /θ/ in those three positions, `0..<3` covers the syllable and `2..<3` covers /θ/.
+
+Keep three facts separate when your example needs them. Use `grammaticalWordID` for grammatical membership, `spans` for material the occurrence contributes, and `prosodicHost` for a phonological word that hosts it. A host address carries the reading ID and a word index. Spans can be discontinuous, and the host can differ from the word containing the contributed material. The [Chintang fixture](../../Tests/LingvaKitTests/PreparedGrammaticalReadingTests.swift) demonstrates these distinctions.
+
+### Validate and inspect pronunciation
+
+Use `grammar.validate(reading)` for grammatical references, features, and address shape. Use `project` with the owning `Language` to resolve form IDs and check actual segment coverage. When the reading links to a lexicon, use `words.validate(reading)` or `words.project(reading, in: language)` to also check those links.
+
+```swift
+let projection = try grammar.project(reading, in: language)
+let trace = try language.trace(analyzedPhrase: projection.analysis)
+let triggers = trace.applications.map {
+    projection.morphemeOccurrenceIDs[$0.triggerOccurrence]
+}
+```
+
+`trace.phraseTrace.syllables` contains the resulting phones grouped by word and syllable. The projection preserves the original reading. `morphemeOccurrenceIDs` maps the overlay order used by the trace back to reading-local IDs. To look up the overlay index from an occurrence ID, use `projection.overlayIndex(for:)`. The [phrase phonology guide](phrase-phonology.md) covers alignment after word and phrase rules.
+
+## Describe reusable word forms
+
+[GrammarConfiguration.swift](examples/GrammarConfiguration.swift) uses an invented description of *sta ma* ‘cats arrive’. The stem *ta* means ‘cat’ and *s* expresses plural. The ordinary stem-before-affix pattern fits *tas*. The entry records *sta* as a replacement in that plural scope. The example stores both forms so you can inspect the pattern result and the effective result.
+
+1. Put each meaning in a `WordEntry.Sense` with a stable ID and a gloss. Put each known form in `WordForm`. Sense and form IDs are local to the entry.
+2. Record features on the form, and give each overt morpheme on the form a local ID. `order` lists those local IDs in order of contribution. Repeat a local ID to describe a discontinuous contribution. `phonologicalFormIDs` names stored sound forms owned by the same variety. Optional form fields can be omitted when you lack that information.
+3. Use `WordStructure.Pattern` for the order rule. `.before` requires all material from the first reusable morpheme to precede the second. `.eitherOrder` allows either order when one fully precedes the other. Use `entryIDs` and `when` to restrict the entries and grammatical values the rule covers.
+4. Use `WordStructure.Exception` to connect one form to its pattern as `.additional` or `.replacement`. An additional exception permits its form alongside the normal options. A resolved replacement excludes ordinary peers of that entry with the same resolved values. An unresolved replacement leaves the ordinary peers’ results intact.
+
+```swift
+let pluralOrder = WordStructure.Pattern(
+    id: "plural-order", order: .before("cat-stem", "plural-affix"),
+    entryIDs: ["cat"], when: ["number": "plural"]
+)
+let replacement = WordStructure.Exception(
+    id: "replace-plural", entryID: "cat", formID: "exceptional-plural",
+    patternID: pluralOrder.id, effect: .replacement
+)
+```
+
+Once the entry and both declarations are in `words`, check each form separately.
+
+```swift
+let regular = try words.check(entryID: "cat", formID: "regular-plural", patternID: "plural-order")
+let exceptional = try words.check(entryID: "cat", formID: "exceptional-plural", patternID: "plural-order")
+```
+
+| Form | `patternOutcome` | `outcome` |
+| --- | --- | --- |
+| *tas* | `.fits` | `.conflicts` |
+| *sta* | `.conflicts` | `.licensedByException` |
+
+Check `exceptionIDs` to find the declarations behind either result. `.insufficientInformation` means the supplied description cannot settle the check. `.notApplicable` means the pattern falls outside the form’s scope or its order condition has no relevant morpheme pair. Select a form for a reading using `PreparedGrammaticalReading.Word.withLexicalReference`, with the entry ID and any selected sense and form IDs. Validating, projecting, or reopening the reading checks the lexical links and their evidence. Call `check` separately when your application needs to enforce a specific pattern and its exceptions.
+
+## Describe a clause and check agreement
+
+Declare reusable grammatical relations, semantic roles, and agreement constructions in `ClauseStructure`. Attach the selected construction and predicate to a clause in `ClauseReading`. The synthetic example identifies the cats as the subject of *ma* and the participant that arrives. The predicate has a known plural value with explicit zero expression, so the example asserts agreement without adding a segment for it.
+
+Use phrase membership to describe structure and `wordOrder` to record the overt grammatical words in surface order. A clause argument can point to an overt word or phrase, be explicitly `.unexpressed`, or have `.unknown` expression. An event links participants to roles and can name the corresponding argument in that event’s clause. Several events can refer to the same participant through different arguments.
+
+```swift
+try clauses.validate(clauseReading)
+let agreement = try clauses.checkAgreement(in: clauseReading, clauseID: "arrival-clause")
+// agreement.outcome == .fits
+// agreement.expected == ["number": "plural"]
+```
+
+`validate` checks authored structure and evidence. Call `checkAgreement` for each clause whose agreement result matters to the application. The result includes the source argument or fixed default when the construction selects one. Controllers are examined in declared order. With controller rules, set `argumentsComplete: true` when the supplied arguments are complete. An incomplete list, competing eligible arguments, or unresolved evidence about a higher-priority candidate can leave the result `.insufficientInformation`. A fixed default applies when all declared controller candidates are known to be ineligible.
+
+Agreement for a direct word argument uses the known values on the selected lexical form, word occurrence, and direct references to that word. Contradictory claims on the same word throw a validation error. A phrase argument supplies values for the phrase itself. A mismatch between the predicate and the selected controller or default yields `.conflicts`, as can explicit inapplicability of a required category. A selected construction without an agreement rule yields `.notApplicable`.
+
+## Save and reopen the description
+
+The example links the authored spelling `sta ma` to its supplied sound sequence and prepared reading. Use `WritingDescription` and the writing lookup APIs to inspect those links. A spelling can refer to more than one reading when you supply the alternatives. [Writing alongside speech](README.md#describe-writing-alongside-speech)
+
+```swift
+let description = try LanguageDescription(
+    language: language, clauses: clauses, readings: [reading],
+    clauseReadings: [clauseReading], writing: writing
+)
+let entry = try LanguageConfiguration.Entry(language: language, description: description)
+try LanguageConfiguration(entries: [entry]).save(to: url)
+let reopened = try LanguageConfiguration.load(from: url)
+```
+
+`ClauseStructure` already contains the word structure, so you can omit the `words` argument in this example. Put a prepared reading in the entry’s `readings` list once. A clause reading and a writing description that use it must supply that same reading, and the file stores references by ID. Use `LanguageConfiguration.load(from:)` to retrieve grammar and writing alongside the base `Language`. The [configuration guide](README.md#configuration-files) explains versioned files and related varieties.
+
+## Locate validation errors
+
+For in-memory grammar checks, `Grammar.ValidationError` gives a `path` and a `reason`. The Welsh program deliberately contradicts the selected possessor morpheme and reports `words/0/features/gender/value`, the gender value on the first word of the reading. `AnalyzedPhonologicalPhrase.ValidationError` can report a bad span or missing segment owner during projection. When loading a file, `LanguageConfigurationError.invalidField` can supply the variety ID and a path into the saved description. Keep the path components for field selection in an editor. The localized description is suitable for display.

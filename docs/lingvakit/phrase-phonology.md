@@ -25,7 +25,7 @@ let trace = try language.trace(phrase: phrase)
 | `realize(phraseID:openRight:)`, `trace(phraseID:openRight:)` | Look up a reading in `Language.phonologicalPhrases` and use the same pipeline. |
 | `realize(analyzedPhrase:openRight:)`, `trace(analyzedPhrase:openRight:)` | Use supplied morpheme spans and grammatical affiliations during word realization. The analyzed trace adds the grammatical applications. |
 
-Use `PhonologicalPhrase.validateReading(forms:phonology:)` to check a candidate against its owning form inventory and phonology. Language construction and phrase realization also resolve the form IDs and check intonation labels, tone IDs, and input addresses. For morpheme spans, grammatical selection, and the handoff from grammar, see the [grammar developer handoff](../project/grammar-developer-handoff.md).
+Use `PhonologicalPhrase.validateReading(forms:phonology:)` to check a candidate against its owning form inventory and phonology. Language construction and phrase realization also resolve the form IDs and check intonation labels, tone IDs, and input addresses. For morpheme spans and pronunciation from a supplied grammatical reading, see [Grammatical descriptions](grammar.md#validate-and-inspect-pronunciation).
 
 The phrase first realizes each word, including its catalogued phonetic exceptions and any supplied grammatical analysis. Phrase phone rules read one word-local snapshot. Phrase tone processes use projected tone associations. Connected-speech rules select structural edits from the resulting phones, then project prosody onto the edited output. `trace.wordTraces` exposes the evidence at the end of word realization.
 

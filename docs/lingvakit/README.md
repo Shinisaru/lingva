@@ -1,6 +1,6 @@
 # Using LingvaKit
 
-LingvaKit describes one spoken-language variety at a time. Supply the variety’s sound inventory, the analyses of the forms you want to pronounce, and any rules you want to apply. Use the same Swift models to validate, realize, and save that description.
+LingvaKit describes one spoken-language variety at a time. Supply the variety’s sound inventory, word and clause structure, selected readings, and any links to writing. Use the Swift models to validate and save the description and to compute pronunciations for supplied forms and phrases.
 
 | What you want to do | Where to start |
 | --- | --- |
@@ -8,7 +8,7 @@ LingvaKit describes one spoken-language variety at a time. Supply the variety’
 | Save languages, families, and variety relations | [Configuration files](#configuration-files) |
 | Find legal syllabifications, assign stress and tone, or apply word rules | [Word phonology](word-phonology.md) |
 | Apply phrasing, sandhi, intonation, or connected speech | [Phrase phonology](phrase-phonology.md) |
-| Supply a morpheme analysis for phrase realization | [Grammar developer handoff](../project/grammar-developer-handoff.md) |
+| Describe words, clauses, and selected grammatical readings | [Grammatical descriptions](grammar.md) |
 | Review implemented boundaries and project priorities | [Project Manager handoff](../project/project-manager-handoff.md) |
 
 ## Run the examples
@@ -27,7 +27,7 @@ swiftc -swift-version 6 -parse-as-library \
 ".build/guide-examples/$example"
 ```
 
-Set `example` to `WordPhonology`, `PhrasePhonology`, or `AnalyzedPhrase` to run a different example. Each is a standalone Swift program that imports the public library.
+Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, or `GrammarConfiguration` to run a different example. Each is a standalone Swift program that imports the public library.
 
 In another Swift package, add LingvaKit as a package dependency and include its `LingvaKit` library product in the consuming target. For a local checkout, for example, add `.package(name: "LingvaKit", path: "../lingva")` to your package dependencies and `.product(name: "LingvaKit", package: "LingvaKit")` to the target’s dependencies. Then `import LingvaKit`.
 
