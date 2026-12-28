@@ -33,20 +33,22 @@
 | R27 | Represent and validate an in-memory grammatical reading supplied by a caller. Preserve occurrence identity, grammatical values, membership, segment material, prosodic hosts and explicit zero expression. Report unresolved required information, contradictory assignments and broken references. Use the existing Welsh phonology example as a handoff regression. |
 | R28 | Postponed under R29. The M3 assignment was to curate a shared list of concepts useful in recurring everyday situations. [M3 checkpoint](roadmap.md#m3-common-concepts) |
 | R29 | Complete a comprehensive toolkit for modeling spoken languages and their written forms before taking up any generation work. Decide how to use the toolkit for generation after the Product Manager accepts the modeling toolkit. |
+| R30 | Provide a future way for other projects to translate English text into a selected LingvaKit language. English is the sole source language. Schedule this work after toolkit acceptance under R29. [Translation roadmap](roadmap.md#english-to-lingvakit-translation) |
 
 The Product Manager set the delivery order in the [roadmap](roadmap.md). Define linguistic abstractions against attested variation and record their coverage limits and assumptions as they are tested.
 
 ## Historical product intent to ratify
 
-Historical Aldisch discussions describe a fictional language for game dialogue with an aesthetic between Old High German and modern Standard German, with an extensible starter lexicon and early grammar that allows explicit exceptions. They envision an English-to-Aldisch sentence generator using a lexicon and grammatical rules. A reusable engine with separate Aldisch data fits R1. Aldisch’s status as the first profile and the translation objective’s priority remain open.
+Historical Aldisch discussions describe a fictional language for game dialogue with an aesthetic between Old High German and modern Standard German, with an extensible starter lexicon and early grammar that allows explicit exceptions. They envision an English-to-Aldisch sentence generator using a lexicon and grammatical rules. A reusable engine with separate Aldisch data fits R1. Aldisch’s status as the first profile remains open.
 
 ## Product questions
 
 | ID | Decision needed | When needed |
 | --- | --- | --- |
-| Q1 | Should Aldisch be the first reference language, and should English-to-Aldisch translation stay on the roadmap? What game dialogue scenarios define success? | Before committing to language-specific content or translation. |
+| Q1 | Should Aldisch be the first reference language? | Before committing to language-specific content. |
 | Q2 | Which linguistic analyses and phenomena should the first framework milestone demonstrably represent? What alternatives must coexist in the model? | During foundation design, within the scope of R1. |
 | Q3 | Which questions and model operations should the first MCP authoring session cover? | Before the first end-to-end questionnaire implementation. |
 | Q4 | Which platforms and deployment targets must LingvaKit support? | When a package platform change is proposed. |
 | Q5 | Which phoneme identity, transcription, feature ownership, orthography variants, and compatibility semantics should be public contracts? What subset of allophony is required? | Before consequential model changes. See [architecture decisions](architecture.md). |
 | Q7 | How should generation use the modeling toolkit, and which generation choices should authoring expose? | After acceptance of the modeling toolkit under R29. |
+| Q8 | Which project text and target variety should the English translation pilot cover? Will the first consumer translate text during authoring or while the project runs? | After toolkit acceptance, when designing the first translation pilot. |

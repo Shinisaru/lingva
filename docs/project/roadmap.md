@@ -11,7 +11,7 @@ The Product Manager prioritized the comprehensive modeling toolkit under R29. De
 | M5 | Generation · postponed | Decide how generation will use the completed modeling toolkit. |
 | M6 | Native macOS configuration UI · cancelled | The Product Manager cancelled the app. Its build and integration tasks are retired. |
 
-Aldisch and English-to-Aldisch translation remain product decisions. See [requirements](requirements.md).
+Aldisch's status as the first reference language remains open. See [requirements](requirements.md).
 
 ## Modeling toolkit roadmap
 
@@ -22,13 +22,21 @@ This is the proposed sequence after consultation with the linguistics specialist
 3. **Describe writing alongside speech.** Represent spellings and written units independently of sounds. Link supplied written forms to spoken forms and grammatical readings where the description provides a link. Use cases with variant spellings and with multiple readings of one spelling. [Arabic examples, Table 1](https://eoa.umontreal.ca/wp-content/uploads/sites/32/publicationsBelandR_dyslexiaArabicMimouni.pdf#page=7)
 4. **Bring the models together in a language configuration.** Save and reopen an authored description with linked examples across sounds, words, clauses, meaning, and writing. Start with the existing variety relationships and extend their descriptive scope where a fixture needs it. For example, an author can record a documented correspondence or borrowing with its source and scope.
 
-**First deliverable.** The Product Manager approved starting the design sketch for step 1. State the expected results before the Swift design. A supplied example can fit a stated rule, conflict with it, or lack enough information to check it. Tests should distinguish those outcomes and preserve partial descriptions, variant forms, and explicitly absent or inapplicable values where the examples call for them.
+**First deliverable.** The Product Manager approved implementing the word-structure description in D23. Authors describe how words can be formed for future generation. Supplied examples verify fits, conflicts, unresolved information and rules outside the example's scope. Preserve variants, explicit zero and inapplicable values, and allow authors to say whether an exception adds or replaces a form. [Design decision D23](architecture.md#decision-register)
 
 **Proposed acceptance.** Author, save, reopen, inspect, and validate an integrated language description. Use documented examples from different languages and an independently chosen example to check the model's coverage. Keep the existing accepted tests green and record the coverage limits. The Product Manager confirms the depth required in each domain and accepts the toolkit against that scope.
 
 ## Pronunciation from generated forms
 
 Postponed under R29. Revisit how generated forms will use the existing pronunciation interface when deciding the generation design.
+
+## English to LingvaKit translation
+
+This is a future use of the toolkit under R30. The proposed first pilot translates a small set of real project lines into one selected target variety after toolkit acceptance. Use a target description with the vocabulary, grammar, and spelling rules those lines require. Check against reviewed translations, including valid alternatives, and check that the tool reports missing words or unresolved choices.
+
+Separate interpreting the English from expressing it in the target language. An agent or a small model could help identify what the English text means. The target description supplies the vocabulary and rules for forming words and sentences. For example, if the language uses different words for one or several addressees, the tool can use project context to resolve English *you*, or surface the choice to the author.
+
+Offer a callable translation operation to other projects. A command-line tool can support project scripts, and an MCP adapter can expose the same operation to an agent. Start the pilot with the interface its first consumer needs. Consider a dedicated small model if tested cases identify a clear need for one. [MCP tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)
 
 ## Agent authoring through MCP
 
