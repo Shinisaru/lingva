@@ -1,0 +1,106 @@
+/// Authored entries and word-form rules for a variety.
+public struct WordStructure: Equatable, Sendable {
+    public struct Check: Equatable, Sendable {
+        public enum Outcome: Equatable, Sendable {
+            case conflicts
+            case fits
+            case insufficientInformation
+            case licensedByException
+            case notApplicable
+        }
+
+        public let exceptionIDs: [String]
+        public let outcome: Outcome
+        public let patternOutcome: Outcome
+
+        public init(outcome: Outcome, patternOutcome: Outcome, exceptionIDs: [String] = []) {
+            self.exceptionIDs = exceptionIDs
+            self.outcome = outcome
+            self.patternOutcome = patternOutcome
+        }
+    }
+
+    public struct Exception: Equatable, Identifiable, Sendable {
+        public enum Effect: Equatable, Sendable {
+            case additional
+            case replacement
+        }
+
+        public let effect: Effect
+        public let entryID: String
+        public let formID: String
+        public let id: String
+        public let patternID: String
+
+        public init(id: String, entryID: String, formID: String, patternID: String, effect: Effect) {
+            self.effect = effect
+            self.entryID = entryID
+            self.formID = formID
+            self.id = id
+            self.patternID = patternID
+        }
+    }
+
+    public struct Pattern: Equatable, Identifiable, Sendable {
+        public enum Order: Equatable, Sendable {
+            /// All contributions of the first morpheme precede those of the second.
+            case before(String, String)
+            /// Either ordering is licensed when one morpheme entirely precedes the other.
+            case eitherOrder(String, String)
+        }
+
+        public let entryIDs: Set<String>?
+        public let id: String
+        public let order: Order
+        public let when: [String: String]
+
+        public init(id: String, order: Order, entryIDs: Set<String>? = nil, when: [String: String] = [:]) {
+            self.entryIDs = entryIDs
+            self.id = id
+            self.order = order
+            self.when = when
+        }
+    }
+
+    public let entries: [WordEntry]
+    public let exceptions: [Exception]
+    public let grammar: Grammar
+    public let patterns: [Pattern]
+
+    public init(grammar: Grammar, entries: [WordEntry], patterns: [Pattern] = [], exceptions: [Exception] = []) throws {
+        self.entries = entries
+        self.exceptions = exceptions
+        self.grammar = grammar
+        self.patterns = patterns
+        try validateDeclarations()
+    }
+}
+
+public extension WordStructure {
+    /// Checks one declared pattern against a known form and reports applicable exceptions separately.
+    func check(entryID: String, formID: String, patternID: String) throws -> Check {
+        guard let entry = entries.first(where: { $0.id == entryID }) else {
+            throw Grammar.ValidationError(path: ["entryID"], reason: "unknown entry `\(entryID)`")
+        }
+        guard let form = entry.forms.first(where: { $0.id == formID }) else {
+            throw Grammar.ValidationError(path: ["formID"], reason: "unknown form `\(formID)` on entry `\(entryID)`")
+        }
+        guard let pattern = patterns.first(where: { $0.id == patternID }) else {
+            throw Grammar.ValidationError(path: ["patternID"], reason: "unknown pattern `\(patternID)`")
+        }
+        return check(form, on: entry, against: pattern)
+    }
+
+    /// Validates lexical references and retains the existing grammar-to-phonology handoff.
+    func project(_ reading: PreparedGrammaticalReading, in language: Language) throws -> Grammar.Projection {
+        let projection = try grammar.project(reading, in: language)
+        try validateReferences(in: reading)
+        return projection
+    }
+
+    /// Validates both the grammatical reading and any supplied lexical references.
+    func validate(_ reading: PreparedGrammaticalReading) throws {
+        try grammar.validate(reading)
+        try validateReferences(in: reading)
+    }
+}

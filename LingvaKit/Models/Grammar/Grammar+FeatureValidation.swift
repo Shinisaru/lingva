@@ -15,16 +15,19 @@ extension Grammar {
         let byWord = Dictionary(grouping: reading.morphemes, by: \.grammaticalWordID)
         try reading.words.enumerated().forEach { index, word in
             let path = ["words", String(index), "features"]
-            let byOccurrence = try expressedValues(on: word, occurrenceWordIDs: wordIDs, path: path)
-            let pending = try byWord[word.id, default: []].compactMap { occurrence -> BundleCompletion? in
-                guard let morpheme = morphemes[occurrence.morphemeID], !morpheme.licensedBundles.isEmpty else { return nil }
-                return try Self.completionOptions(
-                    byOccurrence[occurrence.id, default: [:]], for: occurrence.id,
-                    licensed: morpheme.licensedBundles, features: word.features, path: path
-                )
-            }
-            try Self.validateCompletions(pending, features: word.features, path: path)
+            let occurrences = byWord[word.id, default: []].map { ($0.id, $0.morphemeID) }
+            let expressed = try expressedValues(word.features, wordID: word.id, occurrenceWordIDs: wordIDs, path: path)
+            try validateLicensedExpressions(occurrences, expressed: expressed, features: word.features, path: path,
+                                            allowsIncomplete: false)
         }
+    }
+
+    func validateExpressions(in form: WordForm, path: [String], allowsIncomplete: Bool = true) throws {
+        let occurrences = (form.morphemes ?? []).map { ($0.id, $0.morphemeID) }
+        let owners = Dictionary(uniqueKeysWithValues: occurrences.map { ($0.0, form.id) })
+        let expressed = try expressedValues(form.features, wordID: form.id, occurrenceWordIDs: owners, path: path)
+        try validateLicensedExpressions(occurrences, expressed: expressed, features: form.features, path: path,
+                                        allowsIncomplete: allowsIncomplete)
     }
 }
 
@@ -82,7 +85,8 @@ private extension Grammar {
     }
 
     static func validateCompletions(
-        _ pending: [BundleCompletion], features: [String: PreparedGrammaticalReading.Feature], path: [String]
+        _ pending: [BundleCompletion], features: [String: PreparedGrammaticalReading.Feature], path: [String],
+        allowsIncomplete: Bool
     ) throws {
         guard let first = pending.first else { return }
         let missing = viableOptions(for: first, remaining: pending.dropFirst())
@@ -90,6 +94,7 @@ private extension Grammar {
             let ids = pending.map(\.occurrenceID).sorted().map { "`\($0)`" }.joined(separator: ", ")
             throw ValidationError(path: path, reason: "licensed bundles are incompatible across morpheme occurrences \(ids)")
         }
+        if allowsIncomplete { return }
         let required = missing.reduce(firstOption) { $0.intersection($1) }
         if let category = required.min() {
             let field: String
@@ -154,9 +159,9 @@ private extension Grammar {
     }
 
     func expressedValues(
-        on word: PreparedGrammaticalReading.Word, occurrenceWordIDs: [String: String], path: [String]
+        _ features: [String: PreparedGrammaticalReading.Feature], wordID: String, occurrenceWordIDs: [String: String], path: [String]
     ) throws -> [String: [String: String]] {
-        try word.features.sorted(by: { $0.key < $1.key }).reduce(into: [:]) { result, assignment in
+        try features.sorted(by: { $0.key < $1.key }).reduce(into: [:]) { result, assignment in
             let (category, feature) = assignment
             let field = path + [category]
             let value: String?
@@ -173,7 +178,7 @@ private extension Grammar {
                 guard let owner = occurrenceWordIDs[id] else {
                     throw ValidationError(path: field + ["realization"], reason: "unknown morpheme occurrence `\(id)`")
                 }
-                if owner != word.id {
+                if owner != wordID {
                     throw ValidationError(path: field + ["realization"], reason: "occurrence belongs to another grammatical word")
                 }
                 result[id, default: [:]][category] = value
@@ -185,5 +190,19 @@ private extension Grammar {
                 break
             }
         }
+    }
+
+    func validateLicensedExpressions(
+        _ occurrences: [(id: String, morphemeID: String)], expressed: [String: [String: String]],
+        features: [String: PreparedGrammaticalReading.Feature], path: [String], allowsIncomplete: Bool
+    ) throws {
+        let pending = try occurrences.compactMap { occurrence -> BundleCompletion? in
+            guard let morpheme = morphemes[occurrence.morphemeID], !morpheme.licensedBundles.isEmpty else { return nil }
+            return try Self.completionOptions(
+                expressed[occurrence.id, default: [:]], for: occurrence.id,
+                licensed: morpheme.licensedBundles, features: features, path: path
+            )
+        }
+        try Self.validateCompletions(pending, features: features, path: path, allowsIncomplete: allowsIncomplete)
     }
 }
