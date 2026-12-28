@@ -2,11 +2,19 @@ import Foundation
 
 public struct LanguageConfiguration {
     public struct Entry: Codable, Equatable {
+        public let description: LanguageDescription?
         public let familyName: String
         public let language: Language
-        private static let familyNameKey = FieldName(stringValue: "familyName")
 
         public init(language: Language, familyName: String = "") {
+            self.description = nil
+            self.familyName = familyName
+            self.language = language
+        }
+
+        public init(language: Language, description: LanguageDescription, familyName: String = "") throws {
+            try description.validate(in: language)
+            self.description = description
             self.familyName = familyName
             self.language = language
         }
@@ -16,9 +24,26 @@ public struct LanguageConfiguration {
         }
 
         fileprivate init(from decoder: Decoder, decodePhonology: ((Decoder) throws -> Phonology)?) throws {
-            language = try Language(from: decoder, allowingFamilyName: true, decodePhonology: decodePhonology)
             let fields = try decoder.container(keyedBy: FieldName.self)
+            let hasDescription = fields.contains(Self.descriptionKey)
+            if hasDescription, let version = decoder.userInfo[.languageConfigurationVersion] as? Int, version < Self.descriptionVersion {
+                throw DecodingError.dataCorruptedError(forKey: Self.descriptionKey, in: fields,
+                                                       debugDescription: "description requires configuration schema version 24")
+            }
+            language = try Language(from: decoder, allowingFamilyName: true, allowingDescription: hasDescription,
+                                    decodePhonology: decodePhonology)
             familyName = try fields.decodeIfPresent(String.self, forKey: Self.familyNameKey) ?? ""
+            do {
+                if hasDescription {
+                    let record = try fields.decode(StrictConfigurationRecord<LanguageDescriptionRecord>.self, forKey: Self.descriptionKey)
+                    description = try record.value.makeDescription(language: language)
+                } else {
+                    description = nil
+                }
+            } catch LanguageConfigurationError.invalidField(_, let path, let reason) {
+                let entryPath = fields.codingPath.map { $0.intValue.map(String.init) ?? $0.stringValue }
+                throw LanguageConfigurationError.invalidField(languageID: language.id, path: entryPath + path, reason: reason)
+            }
         }
     }
 
@@ -87,8 +112,20 @@ public extension LanguageConfiguration.Entry {
     func encode(to encoder: Encoder) throws {
         try language.encode(to: encoder)
         var fields = encoder.container(keyedBy: FieldName.self)
+        if let description {
+            try fields.encode(StrictConfigurationRecord(LanguageDescriptionRecord(description)), forKey: Self.descriptionKey)
+        }
         try fields.encode(familyName, forKey: Self.familyNameKey)
     }
+}
+
+fileprivate extension LanguageConfiguration.Entry {
+    static var descriptionVersion: Int { 24 }
+}
+
+private extension LanguageConfiguration.Entry {
+    static var descriptionKey: FieldName { FieldName(stringValue: "description") }
+    static var familyNameKey: FieldName { FieldName(stringValue: "familyName") }
 }
 
 private struct ConfigurationFile: Codable {
@@ -100,7 +137,7 @@ private struct ConfigurationFile: Codable {
         case language, languages
     }
 
-    static let currentVersion = 23
+    static let currentVersion = LanguageConfiguration.Entry.descriptionVersion
     let entries: [LanguageConfiguration.Entry]
 
     init(entries: [LanguageConfiguration.Entry]) {
@@ -160,7 +197,10 @@ private struct ConfigurationFile: Codable {
 
     /// Select the earliest writable schema that represents every entry.
     var schemaVersion: Int {
-        entries.lazy.map(\.language.minimumSchemaVersion).max() ?? Self.currentVersion
+        entries.lazy.map { entry in
+            if entry.description == nil { return entry.language.minimumSchemaVersion }
+            return max(entry.language.minimumSchemaVersion, LanguageConfiguration.Entry.descriptionVersion)
+        }.max() ?? Self.currentVersion
     }
 }
 
@@ -171,13 +211,18 @@ private struct ConfigurationHeader: Decodable {
 /// Version 1 placed an optional array of full phoneme descriptions on the language itself.
 private struct VersionOneEntry: Decodable {
     private enum CodingKeys: String, CodingKey {
-        case familyName, id, name, phonemes, phonologicalForms, phonologicalPhrases, phonology, relations
+        case description, familyName, id, name, phonemes, phonologicalForms, phonologicalPhrases, phonology, relations
     }
 
     let entry: LanguageConfiguration.Entry
 
     init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
+        if fields.contains(.description) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .description, in: fields, debugDescription: "description requires configuration schema version 24"
+            )
+        }
         if fields.contains(.phonologicalPhrases) {
             throw DecodingError.dataCorruptedError(
                 forKey: .phonologicalPhrases, in: fields, debugDescription: "phonologicalPhrases requires configuration schema version 15"

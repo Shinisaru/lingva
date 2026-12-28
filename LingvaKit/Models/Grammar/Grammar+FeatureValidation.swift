@@ -32,6 +32,11 @@ extension Grammar {
 }
 
 private extension Grammar {
+    struct AssignmentFrame {
+        let addedCategories: Set<String>
+        var candidates: Set<Set<String>>.Iterator
+    }
+
     struct BundleCompletion {
         let occurrenceID: String
         let options: Set<Set<String>>
@@ -145,17 +150,33 @@ private extension Grammar {
         if minimumCounts.reduce(0, +) > available.count { return [] }
         var failed = choices.map { _ in Set<Set<String>>() }
 
-        func canComplete(_ index: Int, using used: Set<String>) -> Bool {
-            if index == choices.count { return true }
-            if failed[index].contains(used) { return false }
-            if choices[index].contains(where: { $0.isDisjoint(with: used) && canComplete(index + 1, using: used.union($0)) }) {
-                return true
+        func canComplete(using initial: Set<String>) -> Bool {
+            if choices.isEmpty { return true }
+            if failed[0].contains(initial) { return false }
+            var used = initial
+            var stack = [AssignmentFrame(addedCategories: [], candidates: choices[0].makeIterator())]
+            while !stack.isEmpty {
+                let index = stack.count - 1
+                guard let candidate = stack[index].candidates.next() else {
+                    failed[index].insert(used)
+                    used.subtract(stack.removeLast().addedCategories)
+                    continue
+                }
+                if !candidate.isDisjoint(with: used) { continue }
+                let next = index + 1
+                if next == choices.count { return true }
+                // Only disjoint categories are added, so rolling them back preserves all earlier choices.
+                used.formUnion(candidate)
+                if failed[next].contains(used) {
+                    used.subtract(candidate)
+                } else {
+                    stack.append(AssignmentFrame(addedCategories: candidate, candidates: choices[next].makeIterator()))
+                }
             }
-            failed[index].insert(used)
             return false
         }
 
-        return firstOptions.filter { canComplete(0, using: $0) }
+        return firstOptions.filter { canComplete(using: $0) }
     }
 
     func expressedValues(

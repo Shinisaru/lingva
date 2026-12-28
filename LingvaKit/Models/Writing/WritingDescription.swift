@@ -39,11 +39,16 @@ public struct WritingDescription: Equatable, Sendable {
 
     public init(language: Language, words: WordStructure? = nil, systems: [WritingSystem],
                 readings: [PreparedGrammaticalReading] = [], links: [Link] = []) throws {
-        self.languageID = language.id
+        self.init(languageID: language.id, systems: systems, readings: readings, links: links)
+        try validate(in: language, words: words)
+    }
+
+    /// Builds the records for validation together with their decoded language description.
+    init(languageID: Language.ID, systems: [WritingSystem], readings: [PreparedGrammaticalReading], links: [Link]) {
+        self.languageID = languageID
         self.links = links
         self.readings = readings
         self.systems = systems
-        try validate(in: language, words: words)
     }
 }
 

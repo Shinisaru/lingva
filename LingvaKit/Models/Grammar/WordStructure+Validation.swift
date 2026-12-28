@@ -79,6 +79,34 @@ extension WordStructure {
 }
 
 private extension WordStructure {
+    struct PairingCandidate {
+        let id: String
+        let interchangeable: Bool
+    }
+
+    struct PairingCandidates {
+        let choices: Int
+        let hasLicensedBundles: Bool
+        let occurrences: [PairingCandidate]
+
+        init(occurrences: [PairingCandidate], hasLicensedBundles: Bool) {
+            let interchangeable = occurrences.lazy.filter(\.interchangeable).count
+            choices = occurrences.count - interchangeable + min(interchangeable, 1)
+            self.hasLicensedBundles = hasLicensedBundles
+            self.occurrences = occurrences
+        }
+    }
+
+    struct PairingFrame {
+        var nextCandidate = 0
+        var triedInterchangeable = false
+    }
+
+    struct PendingPairing {
+        let candidates: PairingCandidates
+        let localID: String
+    }
+
     static func checkedIDs(_ ids: [String], path: [String]) throws -> Set<String> {
         try ids.enumerated().reduce(into: Set<String>()) { seen, row in
             let field = path + [String(row.offset), "id"]
@@ -96,6 +124,71 @@ private extension WordStructure {
     static func distinctRuns(_ ids: [String]) -> [String] {
         ids.reduce(into: []) { ordered, id in
             if ordered.last != id { ordered.append(id) }
+        }
+    }
+
+    static func hasCompatiblePairing(
+        _ pending: [PendingPairing], matches: [String: String], admitsCompletion: ([String: String]) throws -> Bool
+    ) throws -> Bool {
+        if pending.isEmpty { return true }
+        var paired = matches
+        var used = Set(matches.values)
+        var stack = [PairingFrame()]
+        while let index = stack.indices.last {
+            let request = pending[index]
+            let nextCandidate = stack[index].nextCandidate
+            if nextCandidate == request.candidates.occurrences.count {
+                stack.removeLast()
+                if let previous = stack.indices.last, let supplied = paired.removeValue(forKey: pending[previous].localID) {
+                    used.remove(supplied)
+                }
+                continue
+            }
+            let supplied = request.candidates.occurrences[nextCandidate]
+            stack[index].nextCandidate += 1
+            if supplied.interchangeable && stack[index].triedInterchangeable { continue }
+            if !used.insert(supplied.id).inserted { continue }
+            if supplied.interchangeable { stack[index].triedInterchangeable = true }
+            paired[request.localID] = supplied.id
+            if try admitsCompletion(paired) {
+                if index + 1 == pending.count { return true }
+                stack.append(PairingFrame())
+            } else {
+                paired.removeValue(forKey: request.localID)
+                used.remove(supplied.id)
+            }
+        }
+        return false
+    }
+
+    func pendingPairings(
+        for localIDs: Set<String>, expectedIDs: [String: String], morphemes: [WordForm.Morpheme], reserved: Set<String>,
+        features: [String: PreparedGrammaticalReading.Feature]
+    ) -> [PendingPairing] {
+        if localIDs.isEmpty { return [] }
+        let linkedOwners = Set(features.values.compactMap { feature -> String? in
+            switch feature.realization {
+            case let .morpheme(id): id
+            case .unasserted, .zero: nil
+            }
+        })
+        let availableByType = Dictionary(grouping: morphemes.filter { !reserved.contains($0.id) }, by: \.morphemeID)
+        let candidatesByType = availableByType.mapValues { occurrences in
+            let hasLicensedBundles = occurrences.first.flatMap { grammar.morphemes[$0.morphemeID] }?.licensedBundles.isEmpty == false
+            // Unrestricted owners impose the same constraints. Licensed owners are interchangeable only when
+            // neither has an overt link in the supplied features. Fixed pairings have already been reserved.
+            let candidates = occurrences.map {
+                PairingCandidate(id: $0.id, interchangeable: !hasLicensedBundles || !linkedOwners.contains($0.id))
+            }
+            return PairingCandidates(occurrences: candidates, hasLicensedBundles: hasLicensedBundles)
+        }
+        let unavailable = PairingCandidates(occurrences: [], hasLicensedBundles: false)
+        return localIDs.map { id in
+            let candidates = expectedIDs[id].flatMap { candidatesByType[$0] } ?? unavailable
+            return PendingPairing(candidates: candidates, localID: id)
+        }.sorted { first, second in
+            (first.candidates.hasLicensedBundles ? 0 : 1, first.candidates.choices, first.localID) <
+                (second.candidates.hasLicensedBundles ? 0 : 1, second.candidates.choices, second.localID)
         }
     }
 
@@ -185,7 +278,9 @@ private extension WordStructure {
         }
 
         let morphemes = suppliedIDs.keys.sorted().compactMap { id in suppliedIDs[id].map { WordForm.Morpheme(id: id, morphemeID: $0) } }
-        let pending = Set(additionalLinks.values).subtracting(matches.keys).sorted()
+        let pending = pendingPairings(for: Set(additionalLinks.values).subtracting(matches.keys), expectedIDs: expectedIDs,
+                                      morphemes: morphemes, reserved: Set(matches.values), features: features)
+        let hasLicensedBundles = morphemes.contains { grammar.morphemes[$0.morphemeID]?.licensedBundles.isEmpty == false }
         var conflict: Grammar.ValidationError?
 
         func admitsCompletion(using paired: [String: String]) throws -> Bool {
@@ -204,21 +299,15 @@ private extension WordStructure {
             }
         }
 
-        // Adding a link restricts the available bundles. Stop as soon as the partial pairing cannot be completed.
-        func admitsPairing(_ index: Int, using paired: [String: String]) throws -> Bool {
-            guard try admitsCompletion(using: paired) else { return false }
-            if index == pending.count { return true }
-            let localID = pending[index]
-            let used = Set(paired.values)
-            return try morphemes.contains { occurrence in
-                guard occurrence.morphemeID == expectedIDs[localID], !used.contains(occurrence.id) else { return false }
-                var next = paired
-                next[localID] = occurrence.id
-                return try admitsPairing(index + 1, using: next)
-            }
+        func admitsExtension(_ paired: [String: String]) throws -> Bool {
+            // These links express known values. Without licensed bundles their choice of owner adds no constraints.
+            if !hasLicensedBundles { return true }
+            // Adding a link restricts the available bundles. Stop when the partial pairing cannot be completed.
+            return try admitsCompletion(using: paired)
         }
 
-        if try !admitsPairing(0, using: matches) {
+        if try !admitsCompletion(using: matches) ||
+            !Self.hasCompatiblePairing(pending, matches: matches, admitsCompletion: admitsExtension) {
             throw conflict ?? Grammar.ValidationError(path: path, reason: "no compatible links for the selected form's expressions")
         }
     }

@@ -9,7 +9,7 @@ public extension Grammar {
 
         public init(grammar: Grammar, reading: PreparedGrammaticalReading, language: Language) throws {
             try grammar.validate(reading)
-            try Self.validateBinding(grammar, to: language)
+            try grammar.validateBinding(to: language)
             let phrase = reading.phrase
             let forms = try phrase.resolvedForms(in: language.phonologicalForms, profile: language.phonology.phrasePhonology,
                                                  phonology: language.phonology)
@@ -49,20 +49,22 @@ public extension Grammar.Projection {
     }
 }
 
+extension Grammar {
+    func validateBinding(to language: Language) throws {
+        if languageID != language.id {
+            throw ValidationError(path: ["languageID"], reason: "phonology belongs to another variety")
+        }
+        try language.phonology.grammaticalRules.enumerated().forEach { index, rule in
+            if morphemes[rule.precedingMorphemeID] == nil {
+                throw ValidationError(path: ["grammaticalRules", String(index), "precedingMorphemeID"],
+                                      reason: "unknown morpheme `\(rule.precedingMorphemeID)`")
+            }
+        }
+    }
+}
+
 private extension Grammar.Projection {
     static func precedes(_ left: AnalyzedPhonologicalPhrase.Span, _ right: AnalyzedPhonologicalPhrase.Span) -> Bool {
         (left.wordIndex, left.segments.lowerBound) < (right.wordIndex, right.segments.lowerBound)
-    }
-
-    static func validateBinding(_ grammar: Grammar, to language: Language) throws {
-        if grammar.languageID != language.id {
-            throw Grammar.ValidationError(path: ["languageID"], reason: "phonology belongs to another variety")
-        }
-        try language.phonology.grammaticalRules.enumerated().forEach { index, rule in
-            if grammar.morphemes[rule.precedingMorphemeID] == nil {
-                throw Grammar.ValidationError(path: ["grammaticalRules", String(index), "precedingMorphemeID"],
-                                              reason: "unknown morpheme `\(rule.precedingMorphemeID)`")
-            }
-        }
     }
 }

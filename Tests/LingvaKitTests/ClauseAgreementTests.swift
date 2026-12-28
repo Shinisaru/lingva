@@ -2,6 +2,45 @@ import LingvaKit
 import XCTest
 
 final class ClauseAgreementTests: XCTestCase {
+    func testAgreementResultsSurviveLanguageConfigurationRoundTrip() throws {
+        let structure = try hindiStructure()
+        var unresolvedSubject = declaredValues(HindiAgreementFixture.objectAgreement.subject)
+        unresolvedSubject["case"] = .unknown
+        let feminine = ["gender": "feminine", "number": "singular"]
+        let cases: [(ClauseReading, ClauseStructure.AgreementCheck)] = try [
+            (hindiReading(.subjectAgreement), .init(outcome: .fits, source: .argument("subject-argument"), expected: feminine)),
+            (hindiReading(.objectAgreement), .init(outcome: .fits, source: .argument("object-argument"), expected: feminine)),
+            (hindiReading(.defaultAgreement), .init(outcome: .fits, source: .defaultValues, expected: ["gender": "masculine", "number": "singular"])),
+            (hindiReading(.bothControllersEligible), .init(outcome: .fits, source: .argument("subject-argument"), expected: feminine)),
+            (hindiReading(.objectAgreement, subjectOverride: unresolvedSubject, readingID: "43b-unknown-subject-case"),
+             .init(outcome: .insufficientInformation))
+        ]
+        let clauseReadings = cases.map { $0.0 }
+        let readings = clauseReadings.map(\.grammarReading)
+        // One opaque segment per word is enough to resolve the supplied fixture spans.
+        let forms = try Set(readings.flatMap { $0.phrase.forms }).sorted().map { id in
+            try PhonologicalForm(id: id, syllables: [.init(nucleus: ["placeholder"], stress: .unannotated)])
+        }
+        let phonology = try Phonology(phonemes: ["placeholder": PhonemeFixture.vowel(id: "placeholder")])
+        let language = try Language(id: "hi", name: "Hindi agreement fixture",
+                                    phonologicalForms: Dictionary(uniqueKeysWithValues: forms.map { ($0.id, $0) }), phonology: phonology)
+        let description = try LanguageDescription(language: language, clauses: structure, readings: readings, clauseReadings: clauseReadings)
+        let configuration = try LanguageConfiguration(entries: [.init(language: language, description: description)])
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try configuration.save(to: url)
+
+        let reopened = try LanguageConfiguration.load(from: url)
+        let loaded = try XCTUnwrap(reopened.entries.first?.description)
+        XCTAssertEqual(loaded, description)
+        let loadedStructure = try XCTUnwrap(loaded.clauses)
+        let byID = Dictionary(uniqueKeysWithValues: loaded.clauseReadings.map { ($0.grammarReading.id, $0) })
+        try cases.forEach { original, expected in
+            let reading = try XCTUnwrap(byID[original.grammarReading.id])
+            XCTAssertEqual(try loadedStructure.checkAgreement(in: reading, clauseID: "clause"), expected, reading.grammarReading.id)
+        }
+    }
+
     func testCompatibleAndUnknownCrossClauseEvidenceForOneWordIsAccepted() throws {
         let structure = try hindiStructure()
         try [Value.specified("singular"), .unknown].forEach { number in
@@ -197,7 +236,8 @@ private extension ClauseAgreementTests {
 
     func hindiReading(
         _ fixture: HindiAgreementFixture, constructionID: String = "hindi",
-        predicateValues: [String: String]? = nil, subjectOverride: [String: Value]? = nil, argumentsComplete: Bool = true
+        predicateValues: [String: String]? = nil, subjectOverride: [String: Value]? = nil, argumentsComplete: Bool = true,
+        readingID: String? = nil
     ) throws -> ClauseReading {
         let phrase = try PhonologicalPhrase(id: fixture.id, forms: fixture.forms,
                                             boundaries: Array(repeating: .word, count: fixture.forms.count - 1))
@@ -205,7 +245,7 @@ private extension ClauseAgreementTests {
         let predicate = PreparedGrammaticalReading.Word.withFeatures(id: "predicate", features: (predicateValues ?? fixture.predicate).mapValues {
             .init(value: .specified($0))
         })
-        let reading = PreparedGrammaticalReading(id: fixture.id, languageID: "hi", phrase: phrase, words: wordIDs.map { id in
+        let reading = PreparedGrammaticalReading(id: readingID ?? fixture.id, languageID: "hi", phrase: phrase, words: wordIDs.map { id in
             id == predicate.id ? predicate : .init(id: id)
         }, morphemes: wordIDs.enumerated().map { index, id in
             .init(id: "\(id)-material", morphemeID: "token", grammaticalWordID: id, spans: [.init(wordIndex: index, segments: 0..<1)])
