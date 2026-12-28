@@ -19,7 +19,7 @@ The batch 18 acceptance run passed all 431 XCTest cases. The structural eligibil
 
 M2 design should specify the grammatical units and their relations, patterns, features, and exceptions. Review the model with the linguist using documented analyses and examples that exercise competing representations. The [grammar developer handoff](grammar-developer-handoff.md) describes the input contracts available now, including the distinction between grammatical membership, the segments a morpheme contributes, and the word that hosts it.
 
-Keep the pronunciation of generated forms after M2. That task joins grammar’s selected allomorphs and word grouping to the existing phonology APIs. Its roadmap acceptance example is a generated form in a reference variety traced through word and connected-speech processes. [Pronunciation from generated forms](roadmap.md#pronunciation-from-generated-forms)
+Pronunciation from generated forms is postponed until the modeling toolkit is accepted and the generation design is agreed. The existing phonology APIs accept selected forms and their grammatical grouping. [Pronunciation from generated forms](roadmap.md#pronunciation-from-generated-forms)
 
 Two phonology extensions are postponed at low priority. Richer prosody covers additional stress, footing, grouping, accents, and productive tone systems. Broader phonotactics covers wider domains and constraints involving more than two occurrences. Revisit them when a reference variety requires the extra coverage. [Follow-up roadmap](phonology-follow-up-roadmap.md)
 
