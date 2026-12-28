@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**Grammatical model accepted.** The Product Manager accepted the model for supplied grammatical descriptions. The user guide covers prepared readings, word structure, clauses and agreement, and saving linked descriptions. Both new Swift 6 examples ran against the public package. [Grammatical descriptions](../lingvakit/grammar.md)
+
 **Modeling toolkit ready for Product Manager acceptance under R29, 2026-12-28.** The configuration batch is committed as `1472b01` on `develop`. The developer's SwiftPM run and the lead's independent clean build on Apple Swift 6.4.4 each passed all 548 XCTest cases. Linguistic and software reviews found no blocker for the authored-description scope in roadmap step 4. [Acceptance criteria](roadmap.md#modeling-toolkit-roadmap)
 
 - The Arabic fixture authors, saves, reopens, inspects, and validates one linked description across spelling, speech, lexical senses and forms, grammar, and an authored writing event. It also checks stable re-saving and diagnostics for damaged references. [Arabic configuration tests](../../Tests/LingvaKitTests/WritingArabicTests.swift)
