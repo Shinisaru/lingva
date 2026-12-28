@@ -1,6 +1,6 @@
 # Project Manager handoff
 
-The approved spoken-phonology roadmap is complete through batch 18. The latest implementation baseline is commit `c503a43`. LingvaKit can validate and pronounce supplied word and phrase analyses using an authored variety, including connected speech that changes syllable structure across words. The next modeling milestone is M2, the grammatical model. [Project status](status.md) · [Product roadmap](roadmap.md)
+The approved spoken-phonology roadmap is complete through batch 18 at `c503a43`. LingvaKit can validate and pronounce supplied word and phrase analyses using an authored variety, including connected speech that changes syllable structure across words. The first M2 grammar slice, which validates supplied grammatical readings, is accepted at `07ad988`. [Project status](status.md) · [Product roadmap](roadmap.md)
 
 ## What is available
 
@@ -17,7 +17,7 @@ The batch 18 acceptance run passed all 431 XCTest cases. The structural eligibil
 
 ## Next milestone
 
-M2 design should specify the grammatical units and their relations, patterns, features, and exceptions. Review the model with the linguist using documented analyses and examples that exercise competing representations. The [grammar developer handoff](grammar-developer-handoff.md) describes the input contracts available now, including the distinction between grammatical membership, the segments a morpheme contributes, and the word that hosts it.
+Resume M2 with a design sketch for reusable word descriptions and word-form patterns. The [modeling toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) lays out the proposed sequence. The [grammar developer handoff](grammar-developer-handoff.md) describes the accepted contracts for grammatical membership, the segments a morpheme contributes, and the word that hosts it.
 
 Pronunciation from generated forms is postponed until the modeling toolkit is accepted and the generation design is agreed. The existing phonology APIs accept selected forms and their grammatical grouping. [Pronunciation from generated forms](roadmap.md#pronunciation-from-generated-forms)
 
@@ -27,4 +27,4 @@ Two phonology extensions are postponed at low priority. Richer prosody covers ad
 
 - The authoring plan is for the user to answer a predefined questionnaire and for an agent to apply the answers through MCP. The native macOS app milestone was cancelled, and direct JSON editing is exceptional. The questionnaire and MCP adapter are separate implementation work. The library already supplies versioned persistence and location-aware diagnostics for the adapter. [Authoring roadmap](roadmap.md#agent-authoring-through-mcp)
 - Aldisch as the first reference language and the priority of English-to-Aldisch translation are open. Settle them before committing to language-specific content or a translation deliverable. [Product questions](requirements.md#product-questions)
-- The delivered scope above is the spoken-phonology workstream. The written-language foundation, dictionary, inheritance transformations, and generation remain in the broader product roadmap. Typed language relations already provide references between descriptions. [Product roadmap](roadmap.md)
+- The modeling toolkit takes priority. The M3 checkpoint is preserved, and all generation work is postponed pending toolkit acceptance. Typed language relations already provide references between descriptions. [Product roadmap](roadmap.md)

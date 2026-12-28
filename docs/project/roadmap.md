@@ -2,7 +2,7 @@
 
 The Product Manager prioritized the comprehensive modeling toolkit under R29. Detailed model boundaries, milestone acceptance criteria, and public APIs remain subject to design review. [Approved scope](requirements.md#approved-scope-from-the-project-owner)
 
-| Order | Milestone | Outcome |
+| Milestone | Workstream | Scope |
 | --- | --- | --- |
 | M1 | General linguistic modeling framework | Design and build Swift representations capable of describing linguistic structure across spoken languages and their written forms. Use documented analyses of diverse languages to drive the model and its tests. |
 | M2 | Grammatical model | Build the grammar model on the framework. Define how it represents and relates grammatical units, patterns, features, and exceptions. |
@@ -12,6 +12,19 @@ The Product Manager prioritized the comprehensive modeling toolkit under R29. De
 | M6 | Native macOS configuration UI · cancelled | The Product Manager cancelled the app. Its build and integration tasks are retired. |
 
 Aldisch and English-to-Aldisch translation remain product decisions. See [requirements](requirements.md).
+
+## Modeling toolkit roadmap
+
+This is the proposed sequence after consultation with the linguistics specialist. LingvaKit already stores an authored variety, describes its sounds, and validates supplied grammatical readings. The next steps add descriptions of reusable word forms, sentence structure and meaning, and writing. Each step uses supplied examples and rules authored for the variety. A few word records serve as fixtures for the models. [Current baseline](status.md) · [Conceptual foundation](core-linguistic-model.md)
+
+1. **Resume M2 with word forms and word structure.** Sketch how a variety records a reusable word entry and its senses, known forms, and grammatical values such as number or case. Describe how a known form fits a stated pattern, how an exception is recorded, and how an occurrence links back to the reusable description. This is the basis for recording inflection patterns and relationships between derived words. Use the existing Welsh and Chintang examples to preserve the grammar-to-phonology contract. Add a Turkish example where the declared pattern places the plural before the possessive. Test the supplied form and a reversed order under the same reading. The Chintang case checks that a model can also represent a stem whose parts are separated. [M2 handoff](grammar-developer-handoff.md) · [Chintang examples](core-linguistic-model.md#independent-check-on-chintang) · [Turkish example, §3](https://dh-abstracts.library.virginia.edu/works/7737)
+2. **Describe clauses and their meaning.** Model how words form phrases and clauses, how grammatical relations and agreement work, and who or what participates in an event. Keep grammatical relations, semantic roles, and the order of the supplied words distinct. Use cases where agreement depends on the construction and where meaning includes a participant with no spoken or written word. [Hindi agreement, example 43](https://people.umass.edu/bhatt/papers/mit-nov2007-handout.pdf#page=14) · [Japanese predicate and argument example, Figure 1](https://aclanthology.org/P17-1146.pdf)
+3. **Describe writing alongside speech.** Represent spellings and written units independently of sounds. Link supplied written forms to spoken forms and grammatical readings where the description provides a link. Use cases with variant spellings and with multiple readings of one spelling. [Arabic examples, Table 1](https://eoa.umontreal.ca/wp-content/uploads/sites/32/publicationsBelandR_dyslexiaArabicMimouni.pdf#page=7)
+4. **Bring the models together in a language configuration.** Save and reopen an authored description with linked examples across sounds, words, clauses, meaning, and writing. Start with the existing variety relationships and extend their descriptive scope where a fixture needs it. For example, an author can record a documented correspondence or borrowing with its source and scope.
+
+**First deliverable.** The Product Manager approved starting the design sketch for step 1. State the expected results before the Swift design. A supplied example can fit a stated rule, conflict with it, or lack enough information to check it. Tests should distinguish those outcomes and preserve partial descriptions, variant forms, and explicitly absent or inapplicable values where the examples call for them.
+
+**Proposed acceptance.** Author, save, reopen, inspect, and validate an integrated language description. Use documented examples from different languages and an independently chosen example to check the model's coverage. Keep the existing accepted tests green and record the coverage limits. The Product Manager confirms the depth required in each domain and accepts the toolkit against that scope.
 
 ## Pronunciation from generated forms
 
@@ -27,28 +40,10 @@ The planned authoring integration connects a predefined questionnaire to LingvaK
 
 ## M3 common concepts
 
-**Postponed.** The curated list, sources, and validation are preserved as a checkpoint. Review its usefulness after toolkit acceptance. The selection approach below records the basis for the preserved data. [M3 data and verification](../../data/common-concepts/README.md)
-
-For each candidate, identify the intended meaning and an everyday use, such as finding water, locating someone, or asking for help. Check coverage across people and relationships, basic needs and actions, place and time, and everyday interaction. Concepts tied to a particular technology, institution, or world can go into a later setting-specific list.
-
-| Source | Use |
-| --- | --- |
-| [Leipzig–Jakarta list](https://concepticon.clld.org/contributions/Tadmor-2009-100) | Start with this compact pool of basic meanings. Its ranking reflects historical and cross-language criteria, including resistance to borrowing. Apply our everyday-use criterion to each candidate. [Study](https://benjamins.com/catalog/dia.27.2.04tad) |
-| [Intercontinental Dictionary Series](https://ids.clld.org/) | Draw from its thematic inventory when the seed leaves a gap. For instance, asking for assistance gives a reason to consider its entry for *help*. IDS also informed the research behind Leipzig–Jakarta, so overlap provides a cross-reference. [IDS entry for HELP](https://ids.clld.org/parameters/19-580) · [Relationship between the sources](https://concepticon.clld.org/contributions/Key-2016-1310) |
-| [Concepticon](https://concepticon.clld.org/) | Use linked concept IDs to match senses across the two sources. Write short English glosses to label meanings for the project. Record the source entry and release for each selection and retain attribution when reusing data. [Concepticon releases and license](https://concepticon.clld.org/download) · [IDS citation and license](https://ids.clld.org/) |
-
-Use everyday scenarios to choose entries. Swadesh is a historical comparison list, and subtitle counts measure forms in a particular language and corpus. Each concept can be expressed by a word, a phrase, or a grammatical construction. For example, some languages use one word for both *hand* and *arm*. The shared list can keep the meanings addressable and leave the choice of forms to each language. [Swadesh source](https://concepticon.clld.org/sources/Swadesh1955) · [Subtitle frequency study](https://www.cambridge.org/core/journals/applied-psycholinguistics/article/abs/use-of-film-subtitles-to-estimate-word-frequencies/12CECAD298CF0875EAA5EEB69B470E8B) · [WALS on hand and arm](https://wals.info/chapter/129)
-
-The developer hand-curated a sample, checked for duplicate meanings and gaps, and expanded it into the preserved list.
+**Postponed.** The concept list, selection rationale, sources, and validation are preserved. Revisit their usefulness after toolkit acceptance. [M3 data and verification](../../data/common-concepts/README.md)
 
 ## Other design work
 
-Language-specific dictionaries will eventually need reusable word classes and inherent features, plus links to known forms and their features. The broader grammar model still needs productive inflection and derivation, phrase and clause structure, agreement and argument structure, and treatment of competing readings and exceptions. Schedule each when another feature needs it.
-
 The five M1 cross-constituent phonotactics review findings are resolved. [Verification](phonology-v16-review.md#resolution) · [Spoken phonology roadmap, batch 11](phonology-roadmap.md#11-add-cross-constituent-phonotactics)
 
-All 18 spoken phonology batches are verified, including cross-word segment and syllable changes in connected speech. Richer prosody and broader phonotactics are postponed at low priority. [Project Manager handoff](project-manager-handoff.md) · [Follow-up roadmap](phonology-follow-up-roadmap.md)
-
-- Map the phenomena the framework must be able to represent and their relationships across linguistic domains. Use the resulting coverage map to choose an initial set of attested examples with documented analyses. Include cases that would expose assumptions inherited from one language.
-- Identify what belongs in shared Swift abstractions, what belongs in a language-specific description, and what belongs in the later grammar model. Review the existing phonology and orthography types as candidates for reuse. Review public API compatibility before implementation.
-- Draft acceptance tests alongside each representation. State the linguistic analysis and expected behavior independently of the code. Review supported cases, unsupported cases, and competing analyses before treating a milestone as complete.
+All 18 spoken phonology batches are verified, including cross-word segment and syllable changes in connected speech. Richer prosody and broader phonotactics remain postponed. [Project Manager handoff](project-manager-handoff.md) · [Follow-up roadmap](phonology-follow-up-roadmap.md)
