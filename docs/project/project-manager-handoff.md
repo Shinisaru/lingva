@@ -4,9 +4,9 @@ The user is Product Manager and final decision-maker. You are Project Manager an
 
 ## Where to resume
 
-The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R36](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D47](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
+The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R37](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D51](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-**Where to resume.** All [four assignments under D44–D47](toolkit-implementation-roadmap.md#parallel-assignments-for-schema-27) are integrated. The Product Manager will select the next parallel assignments. Saving sentence patterns and their uses, applying expressions to whole words, event meaning and dictionary inspection remain open. See [status](status.md) for combined evidence and the separate fractional schema version issue.
+**Where to resume.** The [schema 27 round](toolkit-implementation-roadmap.md#parallel-assignments-for-schema-27) is integrated. The Product Manager approved the [schema 28 handoff](schema28-parallel-handoff.md) on package baseline `577afaf`. Only Developer 1 changes storage. Developers 2–4 use the starting APIs for mixed expressions, event meaning and dictionary lookup. Collect all four cleared submissions and verify them together. See [status](status.md) for the separate fractional schema version issue.
 
 ## Starting points in the package
 
@@ -17,7 +17,7 @@ The user wants a Swift language modeling toolkit before generation. The eventual
 
 ## Working arrangements
 
-Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. The four schema 27 submissions remain in the developer checkouts. Compare their paths and hashes with `.build/schema27-integrated/reviewed.sha256` and the integrated Git blobs before archiving reviewed copies. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
+Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Developer 1 uses `dev/s03-pattern-storage`, Developer 2 uses `dev/e01-mixed-expressions`, Developer 3 uses `dev/e02-event-meaning` and Developer 4 uses `dev/l01-l02-dictionary`. Reviewed schema 27 copies are archived under `.build/schema27-integrated/reviewed-copies/`. After integration, verify the committed blobs, preserve developer files and remove stale local assignment branches once their work is safely included in `develop`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
 
 Consult the linguist before model proposals. Keep edits and build outputs inside the project folder. Swift and Xcode builds there are allowed. Every Git commit needs explicit manual approval. Never push or reset. Preserve pending documentation edits. The latest test evidence is in [status](status.md).
 
