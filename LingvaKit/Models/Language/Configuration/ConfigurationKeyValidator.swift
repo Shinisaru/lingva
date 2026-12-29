@@ -35,13 +35,14 @@ enum ConfigurationKeyValidator {
         }
     }
 
-    private struct RevisionIssue {
+    private struct FieldIssue {
         let path: [String]
         let reason: String
     }
 
     private enum Scope {
-        case catalogUsage, description, document, entries, entry, grammar, inventory, other, phonology, words
+        case catalogUsage, description, document, entries, entry, grammar, inventory, other, phonology
+        case reading, readings, spokenPosition, spokenPositions, wholeForm, wholeForms, words
     }
 
     static func validate(in data: Data, version: Int) throws {
@@ -50,7 +51,8 @@ enum ConfigurationKeyValidator {
         var stringStart: Data.Index?
         var escaped = false
         var lastString: ClosedRange<Data.Index>?
-        var revisionIssue: RevisionIssue?
+        var positionIssue: FieldIssue?
+        var revisionIssue: FieldIssue?
         try bytes.indices.forEach { index in
             let byte = bytes[index]
             if let start = stringStart {
@@ -93,9 +95,23 @@ enum ConfigurationKeyValidator {
                 containers[container].member = key
                 if version >= LanguageConfiguration.grammarPersistenceVersion, revisionIssue == nil,
                    containers[container].scope == .catalogUsage, key == "builtInRevision",
-                   let reason = invalidRevision(in: bytes, after: index) {
+                   let reason = invalidInteger(
+                       in: bytes, after: index,
+                       nonInteger: "built-in catalog revision must be an integer token",
+                       outsideRange: "unsupported built-in catalog revision outside the integer range"
+                   ) {
                     let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
-                    revisionIssue = RevisionIssue(path: path, reason: reason)
+                    revisionIssue = FieldIssue(path: path, reason: reason)
+                }
+                if version >= LanguageConfiguration.wholeFormCoverageVersion, positionIssue == nil,
+                   containers[container].scope == .spokenPosition, key == "wordIndex",
+                   let reason = invalidInteger(
+                       in: bytes, after: index,
+                       nonInteger: "whole-form wordIndex must be an integer token",
+                       outsideRange: "whole-form wordIndex is outside the integer range"
+                   ) {
+                    let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
+                    positionIssue = FieldIssue(path: path, reason: reason)
                 }
             default:
                 break
@@ -104,10 +120,9 @@ enum ConfigurationKeyValidator {
         if stringStart != nil {
             throw invalid("unterminated JSON string")
         }
-        if let revisionIssue {
+        if let issue = revisionIssue ?? positionIssue {
             throw LanguageConfigurationError.invalidField(
-                languageID: languageID(in: bytes, at: revisionIssue.path),
-                path: revisionIssue.path, reason: revisionIssue.reason
+                languageID: languageID(in: bytes, at: issue.path), path: issue.path, reason: issue.reason
             )
         }
     }
@@ -119,10 +134,16 @@ enum ConfigurationKeyValidator {
         case (.document, "data", false), (.entries, nil, false): return .entry
         case (.entry, "description", false): return .description
         case (.entry, "phonology", false): return .phonology
+        case (.description, "readings", true): return .readings
         case (.description, "words", false): return .words
         case (.words, "grammar", false): return .grammar
         case (.grammar, "catalogUsage", false): return .catalogUsage
         case (.phonology, "phonemes", false): return .inventory
+        case (.readings, nil, false): return .reading
+        case (.reading, "wholeForms", true): return .wholeForms
+        case (.wholeForms, nil, false): return .wholeForm
+        case (.wholeForm, "spokenPositions", true): return .spokenPositions
+        case (.spokenPositions, nil, false): return .spokenPosition
         default: return .other
         }
     }
@@ -143,9 +164,11 @@ enum ConfigurationKeyValidator {
         .dataCorrupted(.init(codingPath: [], debugDescription: description))
     }
 
-    /// Revision numbers are integer tokens. Check their original spelling before
+    /// Check the original spelling of a required integer token before
     /// Foundation can round a fractional number or lose the path on integer overflow.
-    private static func invalidRevision(in bytes: Data, after colon: Data.Index) -> String? {
+    private static func invalidInteger(
+        in bytes: Data, after colon: Data.Index, nonInteger: String, outsideRange: String
+    ) -> String? {
         let value = bytes[bytes.index(after: colon)...].drop { [0x20, 0x09, 0x0A, 0x0D].contains($0) }
         let token = value.prefix {
             switch $0 {
@@ -156,10 +179,10 @@ enum ConfigurationKeyValidator {
         }
         if token.isEmpty { return nil } // Structural decoding handles other JSON types.
         if token.contains(where: { [UInt8(ascii: "."), UInt8(ascii: "e"), UInt8(ascii: "E")].contains($0) }) {
-            return "built-in catalog revision must be an integer token"
+            return nonInteger
         }
         if Int(String(decoding: token, as: UTF8.self)) == nil {
-            return "unsupported built-in catalog revision outside the integer range"
+            return outsideRange
         }
         return nil
     }

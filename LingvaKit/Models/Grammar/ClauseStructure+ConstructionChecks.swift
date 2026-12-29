@@ -5,13 +5,34 @@ public extension ClauseStructure {
         _ pattern: ClausePattern, assignment: ConstructionAssignment,
         phrasePatterns: [PhrasePattern] = [], in reading: ClauseReading
     ) throws -> ConstructionCheck {
-        try validate(reading)
+        let evidence = try validatedReadingEvidence(in: reading)
+        return try evaluateConstruction(pattern, assignment: assignment, phrasePatterns: phrasePatterns,
+                                        in: reading, overtWords: evidence.overtWords)
+    }
+
+    /// Checks assignments and explicit order evidence over validated mixed or fully detailed coverage.
+    func checkConstructionWithCoverage(
+        _ pattern: ClausePattern, assignment: ConstructionAssignment, phrasePatterns: [PhrasePattern] = [],
+        in reading: ClauseReading, language: Language, wholeForms: [WordStructure.WholeFormCoverage]
+    ) throws -> ConstructionCheck {
+        let evidence = try validatedReadingEvidence(in: reading, language: language, wholeForms: wholeForms)
+        return try evaluateConstruction(pattern, assignment: assignment, phrasePatterns: phrasePatterns,
+                                        in: reading, overtWords: evidence.overtWords)
+    }
+}
+
+private extension ClauseStructure {
+    func evaluateConstruction(
+        _ pattern: ClausePattern, assignment: ConstructionAssignment, phrasePatterns: [PhrasePattern],
+        in reading: ClauseReading, overtWords: Set<String>
+    ) throws -> ConstructionCheck {
         let overtPhraseIDs = try validatedOvertPhraseIDs(phrasePatterns: phrasePatterns, clausePatterns: [pattern])
         guard let clause = reading.clauses.first(where: { $0.id == assignment.clauseID }) else {
             throw Grammar.ValidationError(path: ["assignment", "clauseID"], reason: "unknown clause `\(assignment.clauseID)`")
         }
-        let evaluator = try ConstructionEvaluator(assignment: assignment, clause: clause, overtPhraseIDs: overtPhraseIDs,
-                                                  phrasePatterns: phrasePatterns, reading: reading)
+        let index = ConstructionReadingIndex(reading, overtWords: overtWords)
+        let evaluator = try ConstructionEvaluator(assignment: assignment, clause: clause, index: index,
+                                                  overtPhraseIDs: overtPhraseIDs, phrasePatterns: phrasePatterns)
         return try evaluator.check(pattern, assignment: assignment)
     }
 }
@@ -51,12 +72,11 @@ private struct ConstructionEvaluator {
     let phrases: [String: PhraseUse]
 
     init(
-        assignment: ClauseStructure.ConstructionAssignment, clause: ClauseReading.Clause, overtPhraseIDs: Set<String>,
-        phrasePatterns: [ClauseStructure.PhrasePattern], reading: ClauseReading
+        assignment: ClauseStructure.ConstructionAssignment, clause: ClauseReading.Clause, index: ConstructionReadingIndex,
+        overtPhraseIDs: Set<String>, phrasePatterns: [ClauseStructure.PhrasePattern]
     ) throws {
         self.arguments = Dictionary(uniqueKeysWithValues: clause.arguments.map { ($0.id, $0) })
         self.clause = clause
-        let index = ConstructionReadingIndex(reading)
         self.index = index
         self.overtPhraseIDs = overtPhraseIDs
         let patterns = Dictionary(uniqueKeysWithValues: phrasePatterns.enumerated().map { ($0.element.id, $0) })

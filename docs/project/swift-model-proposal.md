@@ -598,13 +598,19 @@ An open reading tests possible continuations from the variety's stored forms. A 
 
 ## Integrated language descriptions in version 24
 
-A language entry can carry `description` alongside its existing phonology, form, phrase, family, and relation fields. The description contains optional `words`, `clauses`, and `writing` objects, plus `readings` and `clauseReadings` arrays. A collection can mix entries with and without descriptions. The writer selects version 24 when any entry has a description. Earlier headers reject a `description` field.
+A language entry can carry `description` alongside its existing phonology, form, phrase, family, and relation fields. The description contains optional `words`, `clauses`, and `writing` objects, plus `readings` and `clauseReadings` arrays. A collection can mix entries with and without descriptions. A description requires at least version 24. The writer selects the highest minimum required by the entries. Earlier headers reject a `description` field.
 
 `words` stores grammatical categories and morphemes, lexical entries and their senses and forms, patterns, and exceptions. `readings` stores authored words, phonological phrase inputs, and morpheme occurrences. Segment spans use half-open input offsets stored as `[lower, upper]`. The owning language supplies the variety ID. Features use explicit tags for known, unknown, and inapplicable values and for overt, zero, and unasserted realization. Ordered examples retain their authored order. Category value sets use sorted arrays.
 
 `clauses` stores reusable relations, roles, and agreement constructions. A `clauseReadings` row stores a `readingID`, local clauses, phrase membership, events and participants, and optional overt word order. `writing` stores systems, spelling links, and the ordered `readingIDs` available to these links. Both sections resolve their reading IDs against the same variety's `readings`. Written text and unit order are stored as supplied. The file reuses the established typed variety relations, which can address an ID outside the file.
 
 `LanguageConfiguration.load(from:)` retains the integrated entry. `Language.load(from:)` provides the `Language` value for callers working with phonology. Files store the supplied descriptions and readings. Realization traces and agreement outcomes are recomputed by the existing model APIs.
+
+### Extensions to integrated descriptions
+
+[Named grammatical rules and catalog usage](../lingvakit/grammar.md) require version 25. [Paradigms, cell selections, realization rules and exceptions, and derivations](../lingvakit/saved-morphology.md) require version 26.
+
+In version 27, a prepared reading can store [whole-form claims](../lingvakit/saved-whole-forms.md) in `wholeForms`. A claim identifies a grammatical word and its ordered spoken positions. Each position includes the owning reading ID and a zero-based integer `wordIndex`. Clause interpretations and spelling links share those claims through their reading reference. An earlier header forbids the new field, including a null value. Without claims the writer preserves the previous minimum.
 
 ## Earlier sketch for later review
 

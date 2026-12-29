@@ -4,6 +4,8 @@ public struct LanguageDescription: Equatable, Sendable {
     public let clauses: ClauseStructure?
     public let languageID: Language.ID
     public let readings: [PreparedGrammaticalReading]
+    /// Authored whole-form claims, keyed by their registered prepared reading ID.
+    public let wholeFormsByReadingID: [String: [WordStructure.WholeFormCoverage]]
     public let words: WordStructure?
     public let writing: WritingDescription?
 
@@ -13,6 +15,15 @@ public struct LanguageDescription: Equatable, Sendable {
         language: Language, words: WordStructure? = nil, clauses: ClauseStructure? = nil,
         readings: [PreparedGrammaticalReading] = [], clauseReadings: [ClauseReading] = [], writing: WritingDescription? = nil
     ) throws {
+        try self.init(language: language, words: words, clauses: clauses, readings: readings, clauseReadings: clauseReadings,
+                      writing: writing, wholeFormsByReadingID: [:])
+    }
+
+    private init(
+        language: Language, words: WordStructure?, clauses: ClauseStructure?,
+        readings: [PreparedGrammaticalReading], clauseReadings: [ClauseReading], writing: WritingDescription?,
+        wholeFormsByReadingID: [String: [WordStructure.WholeFormCoverage]]
+    ) throws {
         if let words, let clauses, clauses.words != words {
             throw LanguageConfigurationError.invalidField(languageID: language.id, path: ["description", "clauses"],
                                                           reason: "clause and word structures disagree")
@@ -21,9 +32,28 @@ public struct LanguageDescription: Equatable, Sendable {
         self.clauses = clauses
         self.languageID = language.id
         self.readings = readings
+        self.wholeFormsByReadingID = wholeFormsByReadingID.filter { !$0.value.isEmpty }
         self.words = clauses?.words ?? words
         self.writing = writing
+        if !wholeFormsByReadingID.isEmpty {
+            let readingIDs = Set(readings.map(\.id))
+            if let foreign = wholeFormsByReadingID.keys.filter({ !readingIDs.contains($0) }).min() {
+                throw invalid(["wholeFormsByReadingID", foreign], "unknown prepared reading `\(foreign)`")
+            }
+        }
         try validate(in: language)
+    }
+}
+
+public extension LanguageDescription {
+    /// Validates shared readings with their authored coverage and keeps it available for saving.
+    static func withWholeFormCoverage(
+        language: Language, words: WordStructure? = nil, clauses: ClauseStructure? = nil,
+        readings: [PreparedGrammaticalReading] = [], clauseReadings: [ClauseReading] = [], writing: WritingDescription? = nil,
+        wholeFormsByReadingID: [String: [WordStructure.WholeFormCoverage]]
+    ) throws -> Self {
+        try Self(language: language, words: words, clauses: clauses, readings: readings, clauseReadings: clauseReadings,
+                 writing: writing, wholeFormsByReadingID: wholeFormsByReadingID)
     }
 }
 
@@ -68,7 +98,8 @@ extension LanguageDescription {
         let readingsByID = try Self.indexReadings(readings, languageID: languageID)
         if let words {
             try readings.enumerated().forEach { index, reading in
-                try validateReading(reading, words: words, in: language, path: ["readings", String(index)])
+                try validateReading(reading, words: words, in: language, path: ["readings", String(index)],
+                                    wholeForms: wholeFormsByReadingID[reading.id])
             }
         }
         if let clauses {
@@ -76,7 +107,11 @@ extension LanguageDescription {
                 let path = ["clauseReadings", String(index)]
                 try validateSharedReading(reading.grammarReading, readingsByID: readingsByID, path: path + ["readingID"])
                 do {
-                    try clauses.validate(reading)
+                    if let wholeForms = wholeFormsByReadingID[reading.grammarReading.id] {
+                        try clauses.validateCoverage(of: reading, in: language, wholeForms: wholeForms)
+                    } else {
+                        try clauses.validate(reading)
+                    }
                 } catch let error as Grammar.ValidationError {
                     throw invalid(path + error.path, error.reason)
                 }
@@ -92,7 +127,7 @@ extension LanguageDescription {
                 try validateSharedReading(reading, readingsByID: readingsByID, path: ["writing", "readingIDs", String(index)])
             }
             do {
-                try writing.validate(in: language, words: words)
+                try writing.validate(in: language, words: words, wholeFormsByReadingID: wholeFormsByReadingID)
             } catch let error as WritingDescription.ValidationError {
                 if error.path.first == "readings", let index = error.path.dropFirst().first {
                     throw invalid(["writing", "readingIDs", index], error.reason)
@@ -120,14 +155,21 @@ private extension LanguageDescription {
         }
     }
 
-    func validateReading(_ reading: PreparedGrammaticalReading, words: WordStructure, in language: Language, path: [String]) throws {
+    func validateReading(
+        _ reading: PreparedGrammaticalReading, words: WordStructure, in language: Language, path: [String],
+        wholeForms: [WordStructure.WholeFormCoverage]?
+    ) throws {
         try reading.phrase.forms.enumerated().forEach { index, id in
             if id.isEmpty {
                 throw invalid(path + ["phrase", "forms", String(index)], "empty phonological form ID")
             }
         }
         do {
-            _ = try words.project(reading, in: language)
+            if let wholeForms {
+                try words.validateCoverage(of: reading, in: language, wholeForms: wholeForms)
+            } else {
+                _ = try words.project(reading, in: language)
+            }
         } catch let error as Grammar.ValidationError {
             if error.path == ["languageID"] { throw invalid(path, error.reason) }
             throw invalid(path + error.path, error.reason)

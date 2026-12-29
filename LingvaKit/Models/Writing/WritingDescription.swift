@@ -53,6 +53,22 @@ public struct WritingDescription: Equatable, Sendable {
 }
 
 public extension WritingDescription {
+    /// Validates links with the supplied reading coverage. The owning language description stores the coverage.
+    static func withWholeFormCoverage(
+        language: Language, words: WordStructure, systems: [WritingSystem], readings: [PreparedGrammaticalReading],
+        links: [Link] = [], wholeFormsByReadingID: [String: [WordStructure.WholeFormCoverage]]
+    ) throws -> Self {
+        if !wholeFormsByReadingID.isEmpty {
+            let readingIDs = Set(readings.map(\.id))
+            if let foreign = wholeFormsByReadingID.keys.filter({ !readingIDs.contains($0) }).min() {
+                throw ValidationError(path: ["wholeFormsByReadingID", foreign], reason: "unknown grammatical reading `\(foreign)`")
+            }
+        }
+        let writing = Self(languageID: language.id, systems: systems, readings: readings, links: links)
+        try writing.validate(in: language, words: words, wholeFormsByReadingID: wholeFormsByReadingID)
+        return writing
+    }
+
     /// Returns every authored association for this spelling. Entries are in declaration order.
     func links(for spellingID: String, in systemID: String) -> [Link] {
         links.filter { $0.systemID == systemID && $0.spellingID == spellingID }

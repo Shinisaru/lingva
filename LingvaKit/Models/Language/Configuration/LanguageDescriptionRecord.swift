@@ -13,7 +13,9 @@ struct LanguageDescriptionRecord: ConfigurationRecord {
     init(_ description: LanguageDescription) {
         clauseReadings = description.clauseReadings.map { StrictConfigurationRecord(DescriptionClauseReadingRecord($0)) }
         clauses = description.clauses.map { StrictConfigurationRecord(DescriptionClausesRecord($0)) }
-        readings = description.readings.map { StrictConfigurationRecord(DescriptionReadingRecord($0)) }
+        readings = description.readings.map {
+            StrictConfigurationRecord(DescriptionReadingRecord($0, wholeForms: description.wholeFormsByReadingID[$0.id]))
+        }
         words = description.words.map { StrictConfigurationRecord(DescriptionWordsRecord($0)) }
         writing = description.writing.map { StrictConfigurationRecord(DescriptionWritingRecord($0)) }
     }
@@ -38,6 +40,10 @@ struct LanguageDescriptionRecord: ConfigurationRecord {
         }
         let prepared = readings.map { $0.value.makeReading(languageID: language.id) }
         let preparedByID = try LanguageDescription.indexReadings(prepared, languageID: language.id)
+        let wholeFormsByReadingID = zip(prepared, readings).reduce(into: [String: [WordStructure.WholeFormCoverage]]()) { result, row in
+            let wholeForms = row.1.value.makeWholeForms()
+            if !wholeForms.isEmpty { result[row.0.id] = wholeForms }
+        }
         func resolve(_ id: String, at path: [String]) throws -> PreparedGrammaticalReading {
             guard let reading = preparedByID[id] else { throw invalid(language, path, "unknown prepared reading `\(id)`") }
             return reading
@@ -53,8 +59,10 @@ struct LanguageDescriptionRecord: ConfigurationRecord {
             return record.value.makeWriting(languageID: language.id, readings: selected)
         }
         do {
-            return try LanguageDescription(language: language, words: wordStructure, clauses: clauseStructure, readings: prepared,
-                                           clauseReadings: selectedClauses, writing: written)
+            return try LanguageDescription.withWholeFormCoverage(
+                language: language, words: wordStructure, clauses: clauseStructure, readings: prepared,
+                clauseReadings: selectedClauses, writing: written, wholeFormsByReadingID: wholeFormsByReadingID
+            )
         } catch LanguageConfigurationError.invalidField(let owner, let path, let reason) {
             throw LanguageConfigurationError.invalidField(languageID: owner, path: storedDescriptionPath(for: path), reason: reason)
         }

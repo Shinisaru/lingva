@@ -168,7 +168,7 @@ Schedule a separate design discussion after M04. For TOOTHBRUSH, show how TOOTH 
 
 ### Parallel assignments for schema 27
 
-**Approved, 2026-12-29.** The [developer handoff](schema27-parallel-handoff.md) specifies ownership and acceptance checks under [D44–D47](architecture.md#decision-register). All four tasks use package baseline `5ef61ce`.
+**Integrated, 2026-12-30.** The [four assignments](schema27-parallel-handoff.md) started at `2d38406` under [D44–D47](architecture.md#decision-register). [Saved whole-form readings](../lingvakit/saved-whole-forms.md) complete F03. The other three deliver [mixed construction and agreement checks](../lingvakit/mixed-agreement.md), [explicit expression uses on detailed readings](../lingvakit/multiword-expressions.md) and [spelling checks through readings](../lingvakit/reading-spelling.md).
 
 | Developer | Scope | Acceptance example |
 | --- | --- | --- |
@@ -177,7 +177,7 @@ Schedule a separate design discussion after M04. For TOOTHBRUSH, show how TOOTH 
 | 3 | E01 · Declarations and explicit uses on detailed readings | Link *gave* and *up* in *gave it up* while retaining *it* as an argument. |
 | 4 | W01–W03 · Alignment and conventions on reading links | Check the selected pronunciation of *read* and distinguish past from participle even with shared sounds. |
 
-Only F03 changes storage. Integration of E01 with S03, saving sentence patterns and uses, expression storage and saving alignment and convention evidence remain later work.
+Only F03 changed storage. E01 still needs to accept whole-form coverage alongside syntax checks. Saving sentence patterns and assignments, expressions and uses, and spelling alignment and conventions remains open.
 
 ## 3. Whole forms in readings
 
