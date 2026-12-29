@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**Four parallel assignments approved, 2026-12-29.** The Product Manager chose option A for both [decisions on storage and sequencing](schema27-parallel-handoff.md). All four branches start from one planning commit with package baseline `5ef61ce`. Under [D44–D47](architecture.md#decision-register), Developer 1 owns F03 whole-form storage in schema 27. Developers 2–4 work independently in memory on S02–S03 agreement, E01 explicit multiword expressions and W01–W03 spelling through readings. E01 starts on detailed clause readings. Its integration with S03 follows separately. Implementation, review and combined verification are pending.
+
 **M05 and three parallel features integrated, 2026-12-29.** All [four submissions](toolkit-implementation-roadmap.md#independent-assignments-during-m05) cleared independent review. The lead matched 29 source, test and guide files to the reviewed manifests on baseline `102450b`. The combined linguistic review found no blocking discrepancies.
 
 - [Schema 26](../lingvakit/saved-morphology.md) stores paradigms, cell selections, realization rules and exceptions, and derivations. The version 25 reader rejected version 26. A forced write failure preserved the original version 25 file byte for byte.

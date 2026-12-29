@@ -4,9 +4,9 @@ The user is Product Manager and final decision-maker. You are Project Manager an
 
 ## Where to resume
 
-The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R36](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D43](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
+The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R36](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D47](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-**Where to resume.** All [four assignments under D40–D43](toolkit-implementation-roadmap.md#independent-assignments-during-m05) are integrated. The next parallel assignments and any further schema changes need Product Manager approval. The [status report](status.md) tracks an inherited fractional version issue.
+**Where to resume.** All [four assignments under D40–D43](toolkit-implementation-roadmap.md#independent-assignments-during-m05) are integrated. The Product Manager approved the [next four assignments](schema27-parallel-handoff.md) under D44–D47 on package baseline `5ef61ce`. Only Developer 1 changes storage. Collect the four cleared submissions and validate them together before requesting integration commit approval. The [status report](status.md) tracks an inherited fractional version issue.
 
 ## Starting points in the package
 
@@ -17,7 +17,7 @@ The user wants a Swift language modeling toolkit before generation. The eventual
 
 ## Working arrangements
 
-Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Developer 1 uses `dev/m05-morphology-storage`, Developer 2 uses `dev/f03-whole-form-readings`, Developer 3 uses `dev/s02-construction-checks` and Developer 4 uses `dev/w03-spelling-conventions`. The reviewed copies from the preceding assignments are archived under `.build/m04-integrated/reviewed-copies/`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
+Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Developer 1 uses `dev/f03-coverage-storage`, Developer 2 uses `dev/s03-mixed-agreement`, Developer 3 uses `dev/e01-expressions` and Developer 4 uses `dev/w03-reading-links`. The reviewed copies from the preceding assignments are archived under `.build/m05-integrated/reviewed-copies/`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
 
 Consult the linguist before model proposals. Keep edits and build outputs inside the project folder. Swift and Xcode builds there are allowed. Every Git commit needs explicit manual approval. Never push or reset. Preserve pending documentation edits. The latest test evidence is in [status](status.md).
 
