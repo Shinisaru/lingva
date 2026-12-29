@@ -50,6 +50,7 @@ public struct LanguageConfiguration {
     public let entries: [Entry]
 
     static let grammarPersistenceVersion = 25
+    static let morphologyPersistenceVersion = 26
 
     public init(entries: [Entry]) throws {
         if entries.isEmpty {
@@ -112,12 +113,6 @@ public struct LanguageConfiguration {
 
 public extension LanguageConfiguration.Entry {
     func encode(to encoder: Encoder) throws {
-        if let description, let unsupported = Self.unsupportedWordRecord(in: description) {
-            let path = encoder.codingPath.map { $0.intValue.map(String.init) ?? $0.stringValue }
-            throw LanguageConfigurationError.invalidField(
-                languageID: language.id, path: path + ["description"] + unsupported.path, reason: unsupported.reason
-            )
-        }
         try language.encode(to: encoder)
         var fields = encoder.container(keyedBy: FieldName.self)
         if let description {
@@ -132,6 +127,9 @@ fileprivate extension LanguageConfiguration.Entry {
 
     var minimumSchemaVersion: Int {
         guard let description else { return language.minimumSchemaVersion }
+        if description.hasStoredMorphology {
+            return max(language.minimumSchemaVersion, LanguageConfiguration.morphologyPersistenceVersion)
+        }
         if let words = description.words, words.grammar.catalogUsage != nil || !words.featureRules.isEmpty {
             return max(language.minimumSchemaVersion, LanguageConfiguration.grammarPersistenceVersion)
         }
@@ -142,33 +140,15 @@ fileprivate extension LanguageConfiguration.Entry {
 private extension LanguageConfiguration.Entry {
     static var descriptionKey: FieldName { FieldName(stringValue: "description") }
     static var familyNameKey: FieldName { FieldName(stringValue: "familyName") }
+}
 
-    static func unsupportedParadigmPath(in description: LanguageDescription) -> [String]? {
-        if let reading = description.readings.enumerated().first(where: {
-            $0.element.words.contains { $0.lexicalReference?.cellID != nil }
-        }), let word = reading.element.words.firstIndex(where: { $0.lexicalReference?.cellID != nil }) {
-            return ["readings", String(reading.offset), "words", String(word), "lexicalReference", "cellID"]
+private extension LanguageDescription {
+    var hasStoredMorphology: Bool {
+        if let words, !words.realizationRules.isEmpty || !words.realizationExceptions.isEmpty || !words.derivations.isEmpty ||
+            words.entries.contains(where: { $0.paradigm != nil }) {
+            return true
         }
-        if let entry = description.words?.entries.firstIndex(where: { $0.paradigm != nil }) {
-            return ["words", "entries", String(entry), "paradigm"]
-        }
-        return nil
-    }
-
-    static func unsupportedWordRecord(in description: LanguageDescription) -> (path: [String], reason: String)? {
-        if let words = description.words, !words.realizationExceptions.isEmpty {
-            return (["words", "realizationExceptions"], "the current configuration format cannot save realization exceptions")
-        }
-        if let path = unsupportedParadigmPath(in: description) {
-            return (path, "the current configuration format cannot save paradigms or cell selections")
-        }
-        if let words = description.words, !words.realizationRules.isEmpty {
-            return (["words", "realizationRules"], "the current configuration format cannot save realization rules")
-        }
-        if let words = description.words, !words.derivations.isEmpty {
-            return (["words", "derivations"], "the current configuration format cannot save derivations")
-        }
-        return nil
+        return readings.contains { $0.words.contains { $0.lexicalReference?.cellID != nil } }
     }
 }
 
@@ -181,7 +161,7 @@ private struct ConfigurationFile: Codable {
         case language, languages
     }
 
-    static let currentVersion = LanguageConfiguration.grammarPersistenceVersion
+    static let currentVersion = LanguageConfiguration.morphologyPersistenceVersion
     let entries: [LanguageConfiguration.Entry]
 
     init(entries: [LanguageConfiguration.Entry]) {

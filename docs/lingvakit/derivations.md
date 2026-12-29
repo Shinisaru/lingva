@@ -26,6 +26,6 @@ Creating the copy checks both endpoints in the same word structure. Unknown endp
 
 ## Save behavior
 
-Derivation links are available in memory until M05 adds persistence. Direct encoding and configuration saves reject otherwise savable descriptions carrying links at `description/words/derivations`. This includes word structures supplied through clauses. Existing diagnostics for other unsupported data still apply. A failed save leaves the destination unchanged.
+Version 26 stores derivations with the shared word structure, including when clauses supply it. Loading validates the links and rebuilds the lookup indexes. The [saved morphology example](saved-morphology.md) checks that WRITER still has WRITE as its base after reopening.
 
 Set `example=Derivations` in the [example build commands](README.md#run-the-examples) to run [Derivations.swift](examples/Derivations.swift).

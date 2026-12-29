@@ -3,14 +3,18 @@ import LingvaKit
 import XCTest
 
 final class RealizationRuleSaveProtectionTests: XCTestCase {
-    func testBareEntryRejectsRealizationRulesWithoutReadingsOrParadigms() throws {
+    func testBareEntryRoundTripsRulesWithoutReadingsOrParadigms() throws {
         let language = try language(id: "bare-rules")
         let description = try LanguageDescription(language: language, words: ruleWords(in: language))
         let entry = try LanguageConfiguration.Entry(language: language, description: description)
+        let encoded = try JSONEncoder().encode(entry)
 
-        assertInvalidField(in: language.id, at: ["description", "words", "realizationRules"]) {
-            _ = try JSONEncoder().encode(entry)
-        }
+        XCTAssertEqual(try JSONDecoder().decode(LanguageConfiguration.Entry.self, from: encoded), entry)
+        let encoder = JSONEncoder()
+        let decoder = JSONDecoder()
+        encoder.keyEncodingStrategy = .convertToSnakeCase
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        XCTAssertEqual(try decoder.decode(LanguageConfiguration.Entry.self, from: encoder.encode(entry)), entry)
     }
 
     func testEmptyRuleCollectionPreservesVersion25Bytes() throws {
@@ -27,82 +31,83 @@ final class RealizationRuleSaveProtectionTests: XCTestCase {
         try withDirectory { directory in
             let baselineURL = directory.appendingPathComponent("baseline.json")
             let compatibleURL = directory.appendingPathComponent("compatible.json")
-            let original = try saveVersion25(baseline, to: baselineURL)
-            XCTAssertEqual(try saveVersion25(compatible, to: compatibleURL), original)
+            let original = try save([baseline], version: 25, to: baselineURL)
+            XCTAssertEqual(try save([compatible], version: 25, to: compatibleURL), original)
             XCTAssertEqual(try LanguageConfiguration.load(from: compatibleURL).entries, [baseline])
         }
     }
 
-    func testMixedFileRejectsRulesSuppliedThroughClausesBeforeReplacingTheDestination() throws {
+    func testMalformedRulesInCollectionReportExactFieldAndVariety() throws {
+        let baseline = try version25Entry(id: "first-variety")
+        let language = try language(id: "second-variety")
+        let description = try LanguageDescription(language: language, words: ruleWords(in: language))
+        let entry = try LanguageConfiguration.Entry(language: language, description: description)
+
+        try withDirectory { directory in
+            let destination = directory.appendingPathComponent("valid.json")
+            let original = try save([baseline, entry], version: 26, to: destination)
+            let cases: [(index: Int, path: [String], set: (inout [String: Any]) -> Void)] = [
+                (0, ["expected", "phonemeIDs", "1"], {
+                    $0["expected"] = ["kind": "overt", "phonemeIDs": ["i", "absent"], "morphemeID": "marker"]
+                }),
+                (0, ["entryIDs", "1"], { $0["entryIDs"] = ["noun", "noun"] }),
+                (0, ["entryIDs", "1"], { $0["entryIDs"] = ["noun", "absent-entry"] }),
+                (1, ["expected", "phonemeIDs"], { $0["expected"] = ["kind": "zero", "phonemeIDs": NSNull()] }),
+                (1, ["expected", "morphemeID"], { $0["expected"] = ["kind": "zero", "morphemeID": "marker"] })
+            ]
+
+            try cases.enumerated().forEach { offset, test in
+                var root = try XCTUnwrap(JSONSerialization.jsonObject(with: original) as? [String: Any])
+                var entries = try XCTUnwrap(root["data"] as? [[String: Any]])
+                var description = try XCTUnwrap(entries[1]["description"] as? [String: Any])
+                var words = try XCTUnwrap(description["words"] as? [String: Any])
+                var rules = try XCTUnwrap(words["realizationRules"] as? [[String: Any]])
+                test.set(&rules[test.index])
+                words["realizationRules"] = rules
+                description["words"] = words
+                entries[1]["description"] = description
+                root["data"] = entries
+                let malformed = directory.appendingPathComponent("malformed-\(offset).json")
+                try JSONSerialization.data(withJSONObject: root).write(to: malformed)
+                let field = ["data", "1", "description", "words", "realizationRules", String(test.index)] + test.path
+                XCTAssertThrowsError(try LanguageConfiguration.load(from: malformed)) { error in
+                    switch error {
+                    case let LanguageConfigurationError.invalidField(languageID, actualPath, _):
+                        XCTAssertEqual(languageID, language.id)
+                        XCTAssertEqual(actualPath, field)
+                    default:
+                        XCTFail("Expected invalidField at \(field), got \(error)")
+                    }
+                }
+            }
+
+            XCTAssertEqual(try Data(contentsOf: destination), original)
+            XCTAssertEqual(try LanguageConfiguration.load(from: destination).entries, [baseline, entry])
+        }
+    }
+
+    func testMixedFileRoundTripsRulesSuppliedThroughClauses() throws {
         let baseline = try version25Entry(id: "saved-grammar")
         let language = try language(id: "clause-rules")
         let clauses = try ClauseStructure(words: ruleWords(in: language), relationIDs: [], roleIDs: [])
         let description = try LanguageDescription(language: language, clauses: clauses)
         let entry = try LanguageConfiguration.Entry(language: language, description: description)
-        let mixed = try LanguageConfiguration(entries: [baseline, entry])
 
-        try assertRejectedSave(mixed, preserving: baseline, variety: language.id,
-                               path: ["data", "1", "description", "words", "realizationRules"])
-    }
+        try withDirectory { directory in
+            let destination = directory.appendingPathComponent("mixed.json")
+            let bytes = try save([baseline, entry], version: 26, to: destination)
+            let reopened = try LanguageConfiguration.load(from: destination)
 
-    func testParadigmDiagnosticStillTakesPrecedenceWhenRulesArePresent() throws {
-        let language = try language(id: "combined-unsaved")
-        let paradigm = WordEntry.withParadigm(
-            id: "noun", senses: [], forms: [.init(id: "base")],
-            cells: [.init(id: "plural", values: ["number": "pl"], formIDs: ["base"])]
-        )
-        let description = try LanguageDescription(language: language, words: ruleWords(in: language, entries: [paradigm]))
-        let entry = try LanguageConfiguration.Entry(language: language, description: description)
-
-        assertInvalidField(in: language.id, at: ["description", "words", "entries", "0", "paradigm"]) {
-            _ = try JSONEncoder().encode(entry)
+            XCTAssertEqual(reopened.entries, [baseline, entry])
+            XCTAssertEqual(reopened.entries[1].description?.clauses?.words.realizationRules, clauses.words.realizationRules)
+            XCTAssertEqual(try save(reopened.entries, version: 26, to: destination), bytes)
         }
-    }
-
-    func testSingleFileRejectsRulesBeforeReplacingTheDestination() throws {
-        let language = try language(id: "single-rules")
-        let baseline = try version25Entry(id: language.id)
-        let description = try LanguageDescription(language: language, words: ruleWords(in: language))
-        let entry = try LanguageConfiguration.Entry(language: language, description: description)
-        let configuration = try LanguageConfiguration(entries: [entry])
-
-        try assertRejectedSave(configuration, preserving: baseline, variety: language.id,
-                               path: ["data", "description", "words", "realizationRules"])
     }
 }
 
 private extension RealizationRuleSaveProtectionTests {
     struct Header: Decodable {
         let schemaVersion: Int
-    }
-
-    func assertInvalidField(
-        in variety: String, at path: [String], file: StaticString = #filePath, line: UInt = #line, _ body: () throws -> Void
-    ) {
-        XCTAssertThrowsError(try body(), file: file, line: line) { error in
-            switch error {
-            case let LanguageConfigurationError.invalidField(languageID, actualPath, _):
-                XCTAssertEqual(languageID, variety, file: file, line: line)
-                XCTAssertEqual(actualPath, path, file: file, line: line)
-            default:
-                XCTFail("Expected invalidField, got \(error)", file: file, line: line)
-            }
-        }
-    }
-
-    func assertRejectedSave(
-        _ configuration: LanguageConfiguration, preserving baseline: LanguageConfiguration.Entry, variety: String,
-        path: [String], file: StaticString = #filePath, line: UInt = #line
-    ) throws {
-        try withDirectory { directory in
-            let destination = directory.appendingPathComponent("existing.json")
-            let original = try saveVersion25(baseline, to: destination)
-            assertInvalidField(in: variety, at: path, file: file, line: line) {
-                try configuration.save(to: destination)
-            }
-            XCTAssertEqual(try Data(contentsOf: destination), original, file: file, line: line)
-            XCTAssertEqual(try LanguageConfiguration.load(from: destination).entries, [baseline], file: file, line: line)
-        }
     }
 
     func language(id: String) throws -> Language {
@@ -112,20 +117,22 @@ private extension RealizationRuleSaveProtectionTests {
         return try Language(id: id, name: id, phonology: Phonology(phonemes: [vowel.id: vowel]))
     }
 
-    func ruleWords(in language: Language, entries: [WordEntry] = []) throws -> WordStructure {
+    func ruleWords(in language: Language) throws -> WordStructure {
         let grammar = try Grammar(languageID: language.id, categories: ["number": ["pl"]], morphemes: [.init(id: "marker")])
         return try WordStructure.withRealizationRules(
-            grammar: grammar, entries: entries,
+            grammar: grammar, entries: [.init(id: "noun", senses: [], forms: [])],
             realizationRules: [
-                .init(id: "plural-marker", category: "number", value: "pl", expected: .overt(phonemeIDs: ["i"], morphemeID: "marker"))
+                .init(id: "plural-marker", category: "number", value: "pl", entryIDs: ["noun"],
+                      expected: .overt(phonemeIDs: ["i", "i"], morphemeID: "marker")),
+                .init(id: "zero-marker", category: "number", value: "pl", expected: .zero)
             ]
         )
     }
 
-    func saveVersion25(_ entry: LanguageConfiguration.Entry, to destination: URL) throws -> Data {
-        try LanguageConfiguration(entries: [entry]).save(to: destination)
+    func save(_ entries: [LanguageConfiguration.Entry], version: Int, to destination: URL) throws -> Data {
+        try LanguageConfiguration(entries: entries).save(to: destination)
         let bytes = try Data(contentsOf: destination)
-        XCTAssertEqual(try JSONDecoder().decode(Header.self, from: bytes).schemaVersion, 25)
+        XCTAssertEqual(try JSONDecoder().decode(Header.self, from: bytes).schemaVersion, version)
         return bytes
     }
 

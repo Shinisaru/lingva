@@ -1,15 +1,21 @@
 struct DescriptionWordsRecord: ConfigurationRecord {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case entries, exceptions, featureRules, grammar, patterns
+        case derivations, entries, exceptions, featureRules, grammar, patterns, realizationExceptions, realizationRules
     }
 
+    private let derivations: [StrictConfigurationRecord<DescriptionDerivationRecord>]?
     private let entries: [StrictConfigurationRecord<DescriptionWordEntryRecord>]
     private let exceptions: [StrictConfigurationRecord<DescriptionWordExceptionRecord>]
     private let featureRules: [StrictConfigurationRecord<DescriptionFeatureRuleRecord>]?
     private let grammar: StrictConfigurationRecord<DescriptionGrammarRecord>
     private let patterns: [StrictConfigurationRecord<DescriptionWordPatternRecord>]
+    private let realizationExceptions: [StrictConfigurationRecord<DescriptionRealizationExceptionRecord>]?
+    private let realizationRules: [StrictConfigurationRecord<DescriptionRealizationRuleRecord>]?
 
     init(_ words: WordStructure) {
+        self.derivations = words.derivations.isEmpty ? nil : words.derivations.map {
+            StrictConfigurationRecord(DescriptionDerivationRecord($0))
+        }
         self.entries = words.entries.map { StrictConfigurationRecord(DescriptionWordEntryRecord($0)) }
         self.exceptions = words.exceptions.map { StrictConfigurationRecord(DescriptionWordExceptionRecord($0)) }
         self.featureRules = words.featureRules.isEmpty ? nil : words.featureRules.values.sorted { $0.id < $1.id }.map {
@@ -17,13 +23,26 @@ struct DescriptionWordsRecord: ConfigurationRecord {
         }
         self.grammar = StrictConfigurationRecord(DescriptionGrammarRecord(words.grammar))
         self.patterns = words.patterns.map { StrictConfigurationRecord(DescriptionWordPatternRecord($0)) }
+        self.realizationExceptions = words.realizationExceptions.isEmpty ? nil : words.realizationExceptions.values.sorted { $0.id < $1.id }.map {
+            StrictConfigurationRecord(DescriptionRealizationExceptionRecord($0))
+        }
+        self.realizationRules = words.realizationRules.isEmpty ? nil : words.realizationRules.values.sorted { $0.id < $1.id }.map {
+            StrictConfigurationRecord(DescriptionRealizationRuleRecord($0))
+        }
     }
 }
 
 extension DescriptionWordsRecord {
-    static var introducedFields: [(CodingKeys, Int)] { [(.featureRules, LanguageConfiguration.grammarPersistenceVersion)] }
+    static var introducedFields: [(CodingKeys, Int)] {
+        [
+            (.featureRules, LanguageConfiguration.grammarPersistenceVersion),
+            (.derivations, LanguageConfiguration.morphologyPersistenceVersion),
+            (.realizationExceptions, LanguageConfiguration.morphologyPersistenceVersion),
+            (.realizationRules, LanguageConfiguration.morphologyPersistenceVersion)
+        ]
+    }
 
-    static var nonnullOptionalFields: [CodingKeys] { [.featureRules] }
+    static var nonnullOptionalFields: [CodingKeys] { [.featureRules, .derivations, .realizationExceptions, .realizationRules] }
 
     func makeWords(languageID: String) throws -> WordStructure {
         let grammar: Grammar
@@ -38,9 +57,22 @@ extension DescriptionWordsRecord {
         let rules = try (featureRules ?? []).enumerated().map { index, rule in
             try rule.value.makeRule(categories: grammar.categories, at: ["featureRules", String(index)])
         }
-        return try WordStructure.withFeatureRules(grammar: grammar, entries: entries.map { $0.value.makeEntry() },
-                                                  patterns: patterns, exceptions: exceptions.map { $0.value.makeException() },
-                                                  featureRules: rules)
+        let entries = entries.map { $0.value.makeEntry() }
+        let entryIDs = Set(entries.map(\.id))
+        let realizationRules = try (realizationRules ?? []).enumerated().map { index, rule in
+            try rule.value.makeRule(entryIDs: entryIDs, at: ["realizationRules", String(index)])
+        }
+        let words = try WordStructure.withRealizationExceptions(
+            grammar: grammar, entries: entries, patterns: patterns, exceptions: exceptions.map { $0.value.makeException() },
+            featureRules: rules, realizationRules: realizationRules,
+            realizationExceptions: (realizationExceptions ?? []).map { $0.value.makeException() }
+        )
+        guard let derivations else { return words }
+        return try words.replacingDerivations(derivations.map { $0.value.makeDerivation() })
+    }
+
+    func realizationRuleIndex(for id: String) -> Int? {
+        realizationRules?.firstIndex { $0.value.id == id }
     }
 }
 
@@ -191,21 +223,31 @@ extension DescriptionGrammarRecord {
 
 private struct DescriptionLexicalReferenceRecord: ConfigurationRecord {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case entryID, formID, senseID
+        case cellID, entryID, formID, senseID
     }
 
+    let cellID: String?
     let entryID: String
     let formID: String?
     let senseID: String?
 
     init(_ reference: PreparedGrammaticalReading.Word.LexicalReference) {
+        self.cellID = reference.cellID
         self.entryID = reference.entryID
         self.formID = reference.formID
         self.senseID = reference.senseID
     }
 
+}
+
+extension DescriptionLexicalReferenceRecord {
+    static var introducedFields: [(CodingKeys, Int)] { [(.cellID, LanguageConfiguration.morphologyPersistenceVersion)] }
+
+    static var nonnullOptionalFields: [CodingKeys] { [.cellID] }
+
     func makeReference() -> PreparedGrammaticalReading.Word.LexicalReference {
-        .init(entryID: entryID, formID: formID, senseID: senseID)
+        if let cellID { return .selectingCell(entryID: entryID, cellID: cellID, formID: formID, senseID: senseID) }
+        return .init(entryID: entryID, formID: formID, senseID: senseID)
     }
 }
 
@@ -412,21 +454,32 @@ private struct DescriptionWordAddressRecord: ConfigurationRecord {
 
 private struct DescriptionWordEntryRecord: ConfigurationRecord {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case forms, id, senses
+        case forms, id, paradigm, senses
     }
 
     let forms: [StrictConfigurationRecord<DescriptionWordFormRecord>]
     let id: String
+    let paradigm: [StrictConfigurationRecord<DescriptionParadigmCellRecord>]?
     let senses: [StrictConfigurationRecord<DescriptionSenseRecord>]
 
     init(_ entry: WordEntry) {
         self.forms = entry.forms.map { StrictConfigurationRecord(DescriptionWordFormRecord($0)) }
         self.id = entry.id
+        self.paradigm = entry.paradigm?.map { StrictConfigurationRecord(DescriptionParadigmCellRecord($0)) }
         self.senses = entry.senses.map { StrictConfigurationRecord(DescriptionSenseRecord($0)) }
     }
+}
+
+extension DescriptionWordEntryRecord {
+    static var introducedFields: [(CodingKeys, Int)] { [(.paradigm, LanguageConfiguration.morphologyPersistenceVersion)] }
+
+    static var nonnullOptionalFields: [CodingKeys] { [.paradigm] }
 
     func makeEntry() -> WordEntry {
-        .init(id: id, senses: senses.map { $0.value.makeSense() }, forms: forms.map { $0.value.makeForm() })
+        let senses = senses.map { $0.value.makeSense() }
+        let forms = forms.map { $0.value.makeForm() }
+        if let paradigm { return .withParadigm(id: id, senses: senses, forms: forms, cells: paradigm.map { $0.value.makeCell() }) }
+        return .init(id: id, senses: senses, forms: forms)
     }
 }
 
