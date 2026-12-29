@@ -11,11 +11,10 @@ struct ConstructionReadingIndex {
     private let phraseContributions: [String: Contribution]
     private let wordContributions: [String: Contribution]
 
-    init(_ reading: ClauseReading) {
+    init(_ reading: ClauseReading, overtWords: Set<String>) {
         let phrases = Dictionary(uniqueKeysWithValues: reading.phrases.map { ($0.id, $0) })
         let words = Dictionary(uniqueKeysWithValues: reading.grammarReading.words.map { ($0.id, $0) })
         let positions = Dictionary(uniqueKeysWithValues: (reading.wordOrder ?? []).enumerated().map { ($0.element, $0.offset) })
-        let overtWords = Set(reading.grammarReading.morphemes.map(\.grammaticalWordID))
         let wordContributions = overtWords.reduce(into: [String: Contribution]()) { result, id in
             let position = positions[id]
             result[id] = .init(bounds: position.map { $0...$0 }, hasOvertWord: true, unresolved: position == nil)

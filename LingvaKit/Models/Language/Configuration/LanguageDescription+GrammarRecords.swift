@@ -78,26 +78,36 @@ extension DescriptionWordsRecord {
 
 struct DescriptionReadingRecord: ConfigurationRecord {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case id, morphemes, phrase, words
+        case id, morphemes, phrase, wholeForms, words
     }
 
     private let id: String
     private let morphemes: [StrictConfigurationRecord<DescriptionMorphemeOccurrenceRecord>]
     private let phrase: PhonologicalPhrase
+    private let wholeForms: [StrictConfigurationRecord<DescriptionWholeFormCoverageRecord>]?
     private let words: [StrictConfigurationRecord<DescriptionReadingWordRecord>]
 
-    init(_ reading: PreparedGrammaticalReading) {
+    init(_ reading: PreparedGrammaticalReading, wholeForms: [WordStructure.WholeFormCoverage]?) {
         self.id = reading.id
         self.morphemes = reading.morphemes.map { StrictConfigurationRecord(DescriptionMorphemeOccurrenceRecord($0)) }
         self.phrase = reading.phrase
+        self.wholeForms = wholeForms?.map { StrictConfigurationRecord(DescriptionWholeFormCoverageRecord($0)) }
         self.words = reading.words.map { StrictConfigurationRecord(DescriptionReadingWordRecord($0)) }
     }
 }
 
 extension DescriptionReadingRecord {
+    static var introducedFields: [(CodingKeys, Int)] { [(.wholeForms, LanguageConfiguration.wholeFormCoverageVersion)] }
+
+    static var nonnullOptionalFields: [CodingKeys] { [.wholeForms] }
+
     func makeReading(languageID: String) -> PreparedGrammaticalReading {
         PreparedGrammaticalReading(id: id, languageID: languageID, phrase: phrase, words: words.map { $0.value.makeWord() },
                                    morphemes: morphemes.map { $0.value.makeOccurrence() })
+    }
+
+    func makeWholeForms() -> [WordStructure.WholeFormCoverage] {
+        (wholeForms ?? []).map { $0.value.makeCoverage() }
     }
 }
 
@@ -431,6 +441,24 @@ private struct DescriptionSpanRecord: ConfigurationRecord {
 
     func makeSpan() -> PreparedGrammaticalReading.Span {
         .init(wordIndex: wordIndex, segments: segments[0]..<segments[1])
+    }
+}
+
+private struct DescriptionWholeFormCoverageRecord: ConfigurationRecord {
+    enum CodingKeys: String, CodingKey, CaseIterable {
+        case grammaticalWordID, spokenPositions
+    }
+
+    let grammaticalWordID: String
+    let spokenPositions: [StrictConfigurationRecord<DescriptionWordAddressRecord>]
+
+    init(_ coverage: WordStructure.WholeFormCoverage) {
+        grammaticalWordID = coverage.grammaticalWordID
+        spokenPositions = coverage.spokenPositions.map { StrictConfigurationRecord(DescriptionWordAddressRecord($0)) }
+    }
+
+    func makeCoverage() -> WordStructure.WholeFormCoverage {
+        .init(grammaticalWordID: grammaticalWordID, spokenPositions: spokenPositions.map { $0.value.makeAddress() })
     }
 }
 

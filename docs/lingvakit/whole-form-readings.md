@@ -28,6 +28,6 @@ Each supplied writing link selects the specified reading. A link can use the rea
 | Two uses of *go* in one reading | Separate positions establish their order. A link listing only one *go* fails at `links/0/spokenFormIDs`. |
 | Missing segment in detailed *she* | The coverage operation rejects the reading before using its clause or spelling link. |
 
-These calls validate claims in memory. The writing check returns validation only. Keep the claim input alongside its reading for subsequent checks. Saved coverage and reading-dependent spelling conventions require their own contracts.
+These calls validate claims in memory. The writing check returns validation only. Keep the claim input alongside its reading for subsequent checks. Use [saved coverage](saved-whole-forms.md) to reopen these claims. Supply them to [construction and agreement checks](mixed-agreement.md) or to [spelling checks on a selected word](reading-spelling.md).
 
 [Grammatical descriptions](grammar.md) · [Earlier clause controls](../project/clause-coverage-baseline.md)

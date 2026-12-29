@@ -121,7 +121,7 @@ public extension WritingDescription {
         _ convention: SpellingConvention, on linkID: String, unitPositions: [Int], context: SpellingConvention.Context,
         alignment: SpellingAlignment? = nil, in language: Language
     ) throws -> SpellingConventionCheck {
-        try validateSpellingConvention(convention, in: language)
+        try Self.validateSpellingConvention(convention, languageID: languageID, systems: systems, links: links, in: language)
         try Self.validateSpellingContext(context)
         let alignment = alignment ?? .init(languageID: languageID, linkID: linkID, groups: [])
         if alignment.linkID != linkID {
@@ -133,8 +133,20 @@ public extension WritingDescription {
               let unitIDs = system.spellings.first(where: { $0.id == link.spellingID })?.unitIDs else {
             throw ValidationError(path: ["linkID"], reason: "a segmented spelling with an explicit speech link is required")
         }
-        try validateConventionAlignment(alignment, in: language)
-        let positions = try Self.checkedConventionPositions(unitPositions, in: unitIDs.indices)
+        try Self.withConventionAlignmentDiagnostics { try validateAlignment(alignment, in: language) }
+        return try Self.evaluateSpellingConvention(
+            convention, link: link, system: system, unitIDs: unitIDs, formIDs: formIDs,
+            unitPositions: unitPositions, context: context, alignment: alignment, in: language
+        )
+    }
+}
+
+extension WritingDescription {
+    static func evaluateSpellingConvention(
+        _ convention: SpellingConvention, link: Link, system: WritingSystem, unitIDs: [String], formIDs: [PhonologicalForm.ID],
+        unitPositions: [Int], context: SpellingConvention.Context, alignment: SpellingAlignment, in language: Language
+    ) throws -> SpellingConventionCheck {
+        let positions = try checkedConventionPositions(unitPositions, in: unitIDs.indices)
         let textByID = Dictionary(uniqueKeysWithValues: system.units.map { ($0.id, $0.text) })
         let texts = try positions.map { position in
             guard let text = textByID[unitIDs[position]] else {
@@ -147,13 +159,13 @@ public extension WritingDescription {
             _ reason: SpellingConventionCheck.Reason, alternatives: [SpellingConvention.Alternative] = [],
             exceptionID: String? = nil, observed: SpellingConvention.Target? = nil
         ) -> SpellingConventionCheck {
-            .init(conventionID: convention.id, languageID: languageID, link: link, context: context,
+            .init(conventionID: convention.id, languageID: language.id, link: link, context: context,
                   unitPositions: positions, unitTexts: texts, alternatives: alternatives, exceptionID: exceptionID,
                   observed: observed, outcome: reason.outcome, reason: reason)
         }
 
         if let scope = convention.exclusion(for: link, context: context) { return result(scope) }
-        let exception = convention.exceptions.first { $0.linkID == linkID && $0.entryID == context.entryID }
+        let exception = convention.exceptions.first { $0.linkID == link.id && $0.entryID == context.entryID }
         let alternatives = exception?.alternatives ?? convention.alternatives
         let observation = try observeConventionGroup(positions, in: alignment, formIDs: formIDs, using: language)
         switch observation {
@@ -174,7 +186,7 @@ private extension WritingDescription {
         case observed(SpellingConvention.Target)
     }
 
-    func observeConventionGroup(
+    static func observeConventionGroup(
         _ positions: [Int], in alignment: SpellingAlignment, formIDs: [PhonologicalForm.ID], using language: Language
     ) throws -> ConventionObservation {
         let desired = Set(positions)
@@ -185,7 +197,7 @@ private extension WritingDescription {
         }
         switch group.target {
         case let .segments(spans):
-            // Direct alignment validation has already resolved and bounded these addresses.
+            // Alignment validation has already resolved and bounded these addresses.
             var segments: [PhonologicalForm.ID: [Phoneme.ID]] = [:]
             let ids = try spans.sorted {
                 ($0.formIndex, $0.segments.lowerBound) < ($1.formIndex, $1.segments.lowerBound)

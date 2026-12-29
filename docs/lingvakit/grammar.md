@@ -18,6 +18,10 @@ Use LingvaKit to describe a variety’s word forms, check a selected reading, at
 | Reopen the irregular plural *mice* and follow WRITER to WRITE | [SavedMorphology.swift](examples/SavedMorphology.swift) |
 | Validate a clause and a spelling link using whole words | [WholeFormReadings.swift](examples/WholeFormReadings.swift) |
 | Check the words and arguments assigned to a sentence pattern | [ConstructionChecks.swift](examples/ConstructionChecks.swift) |
+| Reopen *she went* with the same spoken positions | [SavedWholeForms.swift](examples/SavedWholeForms.swift) |
+| Distinguish an agreement error from a word order error | [MixedAgreement.swift](examples/MixedAgreement.swift) |
+| Give *give up* its own meaning in *she gave it up* | [MultiwordExpressions.swift](examples/MultiwordExpressions.swift) |
+| Check the pronunciation associated with a selected use of *read* | [ReadingSpelling.swift](examples/ReadingSpelling.swift) |
 
 Each example is a standalone Swift program. [Build and run an example](README.md#run-the-examples)
 
@@ -232,11 +236,13 @@ Agreement for a direct word argument uses the known values on the selected cell 
 
 To check whether a proposed pattern is internally consistent, use [construction declarations](construction-declarations.md). This operation checks the declaration itself. Use [construction checks](construction-checks.md) for a detailed reading and explicit assignments. In the example’s unexpressed-subject case, the spoken token `s` is still present but has no assignment to that argument. The example tests the assignment, without inferring subjecthood from a label or position.
 
-For a reading such as *she went*, [whole-form clause and writing checks](whole-form-readings.md) can use explicit spoken positions. Supply the same coverage to each operation. Agreement and construction assignment checks still use detailed readings.
+For a reading such as *she went*, [whole-form clause and writing checks](whole-form-readings.md) can use explicit spoken positions. Supply the same coverage to each operation. [Check construction and agreement](mixed-agreement.md) independently. In the present-tense example, *she run* satisfies the word order rule and conflicts with the agreement rule.
+
+On a detailed clause reading, [select a multiword expression](multiword-expressions.md) to record a meaning for separated components. In *she gave it up*, *gave* remains a form of GIVE and *it* fills the object position.
 
 ## Save and reopen the description
 
-Version 26 saves paradigm cells and their selections, realization rules, realization exceptions and derivations. Clauses reuse the same word structure. After reopening, run the checks again to inspect the results. See [saved morphology](saved-morphology.md).
+Version 26 saves paradigm cells and their selections, realization rules, realization exceptions and derivations. Clauses reuse the same word structure. After reopening, run the checks again to inspect the results. See [saved morphology](saved-morphology.md). Version 27 adds [whole-form claims on the prepared reading](saved-whole-forms.md). Retrieve them by reading ID from `wholeFormsByReadingID` after reopening.
 
 The example links the authored spelling `sta ma` to its supplied sound sequence and prepared reading. Use `WritingDescription` and the writing lookup APIs to inspect those links. A spelling can refer to more than one reading when you supply the alternatives. [Writing alongside speech](README.md#describe-writing-alongside-speech)
 

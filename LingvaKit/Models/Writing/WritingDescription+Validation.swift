@@ -24,6 +24,12 @@ public extension WritingDescription {
 
 extension WritingDescription {
     func validate(in language: Language, words: WordStructure?) throws {
+        try validate(in: language, words: words, wholeFormsByReadingID: [:])
+    }
+
+    func validate(
+        in language: Language, words: WordStructure?, wholeFormsByReadingID: [String: [WordStructure.WholeFormCoverage]]
+    ) throws {
         try Self.validateBinding(to: language, words: words)
         _ = try Self.checkedIDs(systems.map(\.id), path: ["systems"])
         _ = try Self.checkedIDs(readings.map(\.id), path: ["readings"])
@@ -33,7 +39,8 @@ extension WritingDescription {
         try readings.enumerated().forEach { index, reading in
             let path = ["readings", String(index)]
             guard let words else { throw ValidationError(path: path, reason: "a grammatical reading requires the variety's word structure") }
-            try Self.validateReading(reading, words: words, in: language, path: path)
+            let wholeForms = wholeFormsByReadingID[reading.id].flatMap { $0.isEmpty ? nil : $0 }
+            try Self.validateReading(reading, words: words, in: language, path: path, wholeForms: wholeForms)
         }
         try links.enumerated().forEach { index, link in
             try Self.validateLink(link, spellingIDs: spellingIDs, readings: readingsByID, in: language,

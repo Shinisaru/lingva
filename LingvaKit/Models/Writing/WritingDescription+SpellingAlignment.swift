@@ -61,16 +61,25 @@ public extension WritingDescription {
         guard let unitIDs = spelling?.unitIDs else {
             throw ValidationError(path: ["linkID"], reason: "alignment requires an explicit written unit sequence")
         }
-        let counts = try Self.alignmentSegmentCounts(for: formIDs, linkIndex: linkIndex, in: language)
+        try Self.validateResolvedAlignment(alignment, unitIndices: unitIDs.indices, formIDs: formIDs, linkIndex: linkIndex, in: language)
+    }
+}
 
+extension WritingDescription {
+    static func validateResolvedAlignment(
+        _ alignment: SpellingAlignment, unitIndices: Range<Int>, formIDs: [PhonologicalForm.ID], linkIndex: Int, in language: Language,
+        ownsSpan: ((SpellingAlignment.SegmentSpan) -> Bool)? = nil
+    ) throws {
+        let counts = try alignmentSegmentCounts(for: formIDs, linkIndex: linkIndex, in: language)
         var claimedUnits: Set<Int> = []
         var claimedSegments: [Int: Set<Int>] = [:]
         try alignment.groups.enumerated().forEach { index, group in
             let path = ["groups", String(index)]
-            try Self.claimAlignmentUnits(group.unitPositions, in: unitIDs.indices, at: path + ["unitPositions"], claimed: &claimedUnits)
+            try Self.claimAlignmentUnits(group.unitPositions, in: unitIndices, at: path + ["unitPositions"], claimed: &claimedUnits)
             switch group.target {
             case let .segments(spans):
-                try Self.claimAlignmentSpans(spans, linkID: link.id, counts: counts, at: path + ["target"], claimed: &claimedSegments)
+                try Self.claimAlignmentSpans(spans, linkID: alignment.linkID, counts: counts, at: path + ["target"],
+                                             ownsSpan: ownsSpan, claimed: &claimedSegments)
             case .silent:
                 break
             }
@@ -96,7 +105,8 @@ private extension WritingDescription {
     }
 
     static func claimAlignmentSpans(
-        _ spans: [SpellingAlignment.SegmentSpan], linkID: String, counts: [Int], at path: [String], claimed: inout [Int: Set<Int>]
+        _ spans: [SpellingAlignment.SegmentSpan], linkID: String, counts: [Int], at path: [String],
+        ownsSpan: ((SpellingAlignment.SegmentSpan) -> Bool)?, claimed: inout [Int: Set<Int>]
     ) throws {
         if spans.isEmpty {
             throw ValidationError(path: path, reason: "a spoken target requires at least one segment span")
@@ -112,6 +122,9 @@ private extension WritingDescription {
             let range = span.segments
             if range.isEmpty || range.lowerBound < 0 || range.upperBound > counts[span.formIndex] {
                 throw ValidationError(path: field + ["segments"], reason: "segment range must be nonempty and within the spoken form")
+            }
+            if ownsSpan?(span) == false {
+                throw ValidationError(path: field + ["segments"], reason: "segment range is outside the selected grammatical word")
             }
             if !range.allSatisfy({ claimed[span.formIndex, default: []].insert($0).inserted }) {
                 throw ValidationError(path: field + ["segments"], reason: "underlying segment already belongs to an alignment span")

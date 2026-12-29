@@ -17,6 +17,10 @@ LingvaKit describes one spoken-language variety at a time. Supply the variety’
 | Use whole words in clauses and spelling links | [Whole forms in readings](whole-form-readings.md) |
 | Check a supplied sentence against a pattern | [Construction checks](construction-checks.md) |
 | Check spelling variants and exceptions in context | [Spelling conventions](spelling-conventions.md) |
+| Save and reopen *she went* without segmenting *went* | [Saved whole-form readings](saved-whole-forms.md) |
+| Check word order and agreement separately | [Mixed readings and agreement](mixed-agreement.md) |
+| Link *gave* and *up* across the object in *gave it up* | [Multiword expressions](multiword-expressions.md) |
+| Check the spelling of *read* against a selected grammatical use | [Spelling through readings](reading-spelling.md) |
 | Review implemented boundaries and project priorities | [Project Manager handoff](../project/project-manager-handoff.md) |
 
 ## Run the examples
@@ -35,7 +39,7 @@ swiftc -swift-version 6 -parse-as-library \
 ".build/guide-examples/$example"
 ```
 
-Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, `GrammarConfiguration`, `CatalogUsage`, `FeatureChecks`, `SavedFeatureRules`, `ParadigmCells`, `RealizationRules`, `RealizationExceptions`, `Derivations`, `WholeFormCoverage`, `ConstructionDeclarations`, `SpellingAlignment`, `SavedMorphology`, `WholeFormReadings`, `ConstructionChecks`, or `SpellingConventions` to run a different example. Each is a standalone Swift program that imports the public library.
+Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, `GrammarConfiguration`, `CatalogUsage`, `FeatureChecks`, `SavedFeatureRules`, `ParadigmCells`, `RealizationRules`, `RealizationExceptions`, `Derivations`, `WholeFormCoverage`, `ConstructionDeclarations`, `SpellingAlignment`, `SavedMorphology`, `WholeFormReadings`, `ConstructionChecks`, `SpellingConventions`, `SavedWholeForms`, `MixedAgreement`, `MultiwordExpressions` or `ReadingSpelling` to run a different example. Each is a standalone Swift program that imports the public library.
 
 In another Swift package, add LingvaKit as a package dependency and include its `LingvaKit` library product in the consuming target. For a local checkout, for example, add `.package(name: "LingvaKit", path: "../lingva")` to your package dependencies and `.product(name: "LingvaKit", package: "LingvaKit")` to the target’s dependencies. Then `import LingvaKit`.
 
@@ -96,11 +100,11 @@ Ask for a trace when you need prosody or correspondence with the input. For seve
 
 `WritingSystem` describes authored units and spellings. A spelling keeps its supplied text and can list unit IDs in logical order. A unit can be a letter, a mark, or a sequence such as a multigraph. Repeated IDs mark distinct positions within a spelling. Display direction is recorded separately from order. Text comparison uses Swift's canonical Unicode equality and preserves distinctions such as present and absent vowel marks.
 
-`WritingDescription` validates the systems for a variety. A spelling can remain unlinked, or it can have any number of authored links to spoken form sequences or prepared grammatical readings. Each link keeps its targets together. If it supplies both targets, the spoken sequence must match the one in the selected reading. Registered grammatical readings use the existing word-structure and projection checks.
+`WritingDescription` validates the systems for a variety. A spelling can remain unlinked, or it can have any number of authored links to spoken form sequences or prepared grammatical readings. Each link keeps its targets together. If it supplies both targets, the spoken sequence must match the one in the selected reading. Registered grammatical readings can combine detailed spans and [whole-form coverage](whole-form-coverage.md).
 
 `spellings(matching:in:)` and `links(for:in:)` retrieve the supplied records. `links(toReadingID:)` and `links(toSpokenForms:)` retrieve authored correspondences in the other direction. The Arabic fixture associates unvowelled `كتب` with three readings and associates each vowelled spelling with one reading. [Béland and Mimouni, Table 1](https://eoa.umontreal.ca/wp-content/uploads/sites/32/publicationsBelandR_dyslexiaArabicMimouni.pdf#page=7)
 
-To explain which written positions represent a sound, supply a [spelling alignment](spelling-alignment.md) for a direct speech link. In *knee*, mark the first letter silent and group the last two positions together. Use [spelling conventions](spelling-conventions.md) to check a correspondence in an explicit grammatical context. Save the spelling and its link with the variety using a `LanguageDescription`. Automatic segmentation, choosing a reading or spelling, and bidirectional display belong to later work.
+To explain which written positions represent a sound, supply a [spelling alignment](spelling-alignment.md) for a direct speech link. In *knee*, mark the first letter silent and group the last two positions together. Use [spelling conventions](spelling-conventions.md) to check a correspondence in an explicit grammatical context. For a link to a grammatical reading, [select the word occurrence](reading-spelling.md) to check alignment and conventions using its own grammatical evidence. Save the spelling and its link with the variety using a `LanguageDescription`. Automatic segmentation, choosing a reading or spelling, and bidirectional display belong to later work.
 
 ## Configuration files
 
@@ -124,11 +128,13 @@ let memberIDs = reopened.families.first?.members.map(\.id)
 
 `LanguageRelation` stores a `.dialectOf` or `.descendsFrom` link to a language ID. The target can be external to the file. The link is metadata. Provide each variety’s phonology explicitly. When changing a saved configuration, round-trip it through `LanguageConfiguration` to retain the entry metadata, even if it contains only one language.
 
-The configuration loader understands schema versions 1 through 26. The saver writes an integer `schemaVersion`, the file kind and the data. A description requires version 24 or later. Named feature rules and catalog usage require at least version 25. A collection uses the highest minimum required by its entries. Each entry saved separately returns to its own minimum. Files use sorted JSON keys and atomic replacement.
+The configuration loader understands schema versions 1 through 27. The saver writes an integer `schemaVersion`, the file kind and the data. A description requires version 24 or later. Named feature rules and catalog usage require at least version 25. A collection uses the highest minimum required by its entries. Each entry saved separately returns to its own minimum. Files use sorted JSON keys and atomic replacement.
 
 [Saved morphology](saved-morphology.md) requires version 26 for [paradigms and selected cells](grammar.md#link-inflection-cells-to-forms), [realization rules](grammar.md#check-how-a-grammatical-value-is-expressed), [realization exceptions](grammar.md#check-additional-and-replacement-forms) or [derivation links](derivations.md). A reader limited to version 25 will reject these files.
 
-Whole-form coverage, construction patterns and assignments, spelling alignments and spelling conventions remain separate inputs to checks. Keep them with the caller. Saved readings still require detailed segment coverage.
+[Saved whole-form coverage](saved-whole-forms.md) requires version 27. Register each claim on its prepared reading and reuse it for every clause and spelling link that selects that reading. A description with complete detailed spans and no claims keeps its previous minimum version.
+
+Keep construction patterns and assignments, multiword expression declarations and uses, spelling alignments and spelling conventions with the caller. Supply them again when checking a reopened reading.
 
 Treat the file as a serialized Swift model. The planned authoring workflow uses an agent and a predefined questionnaire over MCP. Today you can construct the model with Swift and use the loader to check existing files. The [schema history](../project/swift-model-proposal.md#implemented-root-and-file-format) is available when you need to inspect stored data or maintain a reader.
 

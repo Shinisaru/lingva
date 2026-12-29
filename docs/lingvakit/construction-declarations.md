@@ -49,4 +49,4 @@ try clauses.validateConstructionDeclarations(phrasePatterns: [expanded, noun], c
 
 These alternatives each impose a different precedence requirement. Putting both constraints in one alternative creates a cycle. The validator reports a `Grammar.ValidationError` path that identifies the offending alternative and constraint. Unknown references and inconsistent slot declarations also report their authored fields.
 
-The patterns are in-memory inputs. Use the existing reading APIs for membership and agreement on a supplied clause. Use [construction checks](construction-checks.md) to test assignments on a detailed reading. Keep the pattern and assignments with the caller. [Syntax roadmap](../project/toolkit-implementation-roadmap.md#4-phrases-and-clauses)
+The patterns are in-memory inputs. Use the existing reading APIs for membership and agreement on a supplied clause. Use [construction checks](construction-checks.md) to test assignments on a detailed reading or [supply coverage](mixed-agreement.md) for whole words. Keep the pattern and assignments with the caller. [Syntax roadmap](../project/toolkit-implementation-roadmap.md#4-phrases-and-clauses)
