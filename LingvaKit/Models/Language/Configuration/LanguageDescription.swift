@@ -56,6 +56,11 @@ extension LanguageDescription {
                                                                reason: error.reason)
             }
             try validateFormReferences(words, in: language)
+            do {
+                try words.validateRealizationBinding(to: language)
+            } catch let error as Grammar.ValidationError {
+                throw invalid(["words"] + error.path, error.reason)
+            }
         } else if !readings.isEmpty {
             throw invalid(["readings"], "prepared readings require word structure")
         }

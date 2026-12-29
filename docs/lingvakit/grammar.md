@@ -10,6 +10,7 @@ Use LingvaKit to describe a variety’s word forms, check a selected reading, at
 | Check a required feature and compare values for a shared group | [FeatureChecks.swift](examples/FeatureChecks.swift) |
 | Save a named feature rule and check it after reopening | [SavedFeatureRules.swift](examples/SavedFeatureRules.swift) |
 | Link inflection cells to forms and inspect a selection | [ParadigmCells.swift](examples/ParadigmCells.swift) |
+| Check the underlying sounds that express a grammatical value | [RealizationRules.swift](examples/RealizationRules.swift) |
 
 Each example is a standalone Swift program. [Build and run an example](README.md#run-the-examples)
 
@@ -157,7 +158,26 @@ Use `WordStructure.withFeatureRules` to attach named rules to the variety. Each 
 
 After reopening a version 25 configuration, look up a rule in `words.featureRules` by ID and pass the result to `checkFeatures`. A saved description can contain readings that conflict with a rule. The check runs when the caller selects it. Comparisons, relationships and results belong to the individual call. Ad hoc rules still work independently.
 
-To revise or remove a rule, reconstruct the word structure with the desired rule array and reuse its grammar, entries, patterns and exceptions. If the description includes clauses, rebuild the clause structure with that same word structure. Keep the existing rule ID when revising its conditions or allowed values. [Runnable example](examples/SavedFeatureRules.swift) · [Version 25 records](../project/catalog-persistence-proposal.md)
+To revise or remove a rule, reconstruct the word structure with the desired rule array and reuse its grammar, entries, patterns and exceptions. Use `withRealizationRules` if you also need to retain realization rules. If the description includes clauses, rebuild the clause structure with that same word structure. Keep the existing rule ID when revising its conditions or allowed values. [Runnable example](examples/SavedFeatureRules.swift) · [Version 25 records](../project/catalog-persistence-proposal.md)
+
+## Check how a grammatical value is expressed
+
+A realization rule names a local category and value, such as plural number. Restrict its scope with `entryIDs` and additional category–value conditions in `when`. Omit `entryIDs` if the rule can apply without an entry selection. Attach rules with `WordStructure.withRealizationRules`, alongside any order patterns, exceptions, and feature rules. An overt expectation lists the ordered underlying phoneme IDs and can also require the grammatical morpheme ID. Use `expected: .zero` to require explicit zero expression.
+
+```swift
+let pluralS = WordStructure.RealizationRule(
+    id: "plural-s", category: "number", value: "plural", entryIDs: ["cat", "hat"],
+    expected: .overt(phonemeIDs: ["s"], morphemeID: "plural-suffix")
+)
+let words = try WordStructure.withRealizationRules(grammar: grammar, entries: entries, realizationRules: [pluralS])
+let result = try words.checkRealization(ruleID: "plural-s", on: "noun", in: reading, using: language)
+```
+
+In the English example, *cats* and *hats* fit the same marker rule even though the stored *hats* form leaves morpheme order unrecorded. The altered *cats* reading still supplies plural after the stem. Its linked marker contains /z/, so the realization check conflicts. The rule covers the two named entries. [RealizationRules.swift](examples/RealizationRules.swift)
+
+The check validates the reading and its segment coverage before returning an outcome. A query or a new language description also checks every declared rule’s phoneme IDs against the variety’s inventory. A known mismatch in scope gives `.notApplicable`, even when another condition is unknown. Unresolved scope gives `.insufficientInformation`. Once the scope fits, the check compares the expected and supplied expression. It follows the target feature’s explicit link to the reading occurrence, then compares all underlying phoneme IDs from its spans in phrase order, keeping repeated IDs and separated spans. Later phonetic changes and spelling play no part in this comparison.
+
+Inspect `conditions`, `target`, `expected`, `observed`, and `reason` to see what the check used. The result retains feature values and paths from the selected cell, form, and reading occurrence. An overt observation includes the grammatical morpheme ID, the reading-local occurrence ID, its path and spans, and the phoneme IDs. A cell can establish the value while expression stays unresolved. A form-only link identifies the form-local marker and its grammatical morpheme. It can conflict with a zero rule or a different required morpheme ID. Comparing sounds requires a reading link, even when the reading has only one plausible occurrence. An explicit `.zero` feature annotation on either validated source supplies evidence for the zero rule. Leaving expression unasserted can yield `.insufficientInformation`.
 
 ## Describe a clause and check agreement
 
@@ -178,7 +198,7 @@ Agreement for a direct word argument uses the known values on the selected cell 
 
 ## Save and reopen the description
 
-Paradigm cells and their selections can be inspected and checked in memory. Entry encoding and configuration saves reject descriptions that would lose them. This protection applies even when clauses supply the word structure or the description is part of a mixed configuration. Persistence is planned for [M05](../project/toolkit-implementation-roadmap.md#2-lexemes-and-word-forms).
+Paradigm cells, their selections, and realization rules are available in memory. Entry encoding and configuration saves reject descriptions that would lose them. This protection applies even when clauses supply the word structure or the description is part of a mixed configuration. Persistence is planned for [M05](../project/toolkit-implementation-roadmap.md#2-lexemes-and-word-forms).
 
 The example links the authored spelling `sta ma` to its supplied sound sequence and prepared reading. Use `WritingDescription` and the writing lookup APIs to inspect those links. A spelling can refer to more than one reading when you supply the alternatives. [Writing alongside speech](README.md#describe-writing-alongside-speech)
 
