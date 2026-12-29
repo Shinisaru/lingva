@@ -4,9 +4,9 @@ The user is Product Manager and final decision-maker. You are Project Manager an
 
 ## Where to resume
 
-The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R36](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D28](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
+The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R36](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D29](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-**Where to resume.** Batch 0 cleared review. The Product Manager approved the [C01b inventory](catalog-research.md). The [C01a structural contract](toolkit-implementation-roadmap.md#1-grammatical-categories) can be divided between two developers. The API, file format and implementation remain open.
+**Where to resume.** Batch 0 cleared review. The Product Manager approved the [C01b inventory](catalog-research.md) and [C01a design decisions](toolkit-implementation-roadmap.md#c01a-design-briefs). Review the C02 Swift API with the Product Manager before implementation. C03 covers checks and C04 covers persistence.
 
 ## Starting points in the package
 
@@ -17,6 +17,6 @@ The user wants a Swift language modeling toolkit before generation. The eventual
 
 ## Working arrangements
 
-Keep `develop` for integration. Developer 1 completed B01 and B03 in `.worktrees/developer-1` on `dev/b01`. Developer 2 completed B02 in `.worktrees/developer-2` on `dev/b02`. Each uses its own checkout and build paths. Consult the linguist before model proposals. Each developer sends the independent reviewer the task, branch, revision, changed paths and verification evidence. The reviewer returns findings directly to the developer, who fixes and resubmits until cleared. Review clearance does not authorize a commit.
+Keep `develop` for integration. Developer 1 prepared C01a.1 in `.worktrees/developer-1` on `dev/c01a-definitions`. Developer 2 prepared C01a.2 in `.worktrees/developer-2` on `dev/c01a-usage`. Preserve the original untracked briefs before moving either worktree to the integrated revision. Each uses its own checkout and build paths. Consult the linguist before model proposals. Each developer sends the independent reviewer the task, branch, revision, changed paths and verification evidence. The reviewer returns findings directly to the developer, who fixes and resubmits until cleared. Review clearance does not authorize a commit.
 
 Keep edits and build outputs inside the project folder. Swift and Xcode builds there are allowed. Every Git commit needs explicit manual approval. Never push or reset. Preserve pending documentation edits. The latest test evidence is in [status](status.md). This handoff changed documentation only.

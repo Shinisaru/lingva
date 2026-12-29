@@ -4,7 +4,7 @@
 
 **Finish line.** A Swift caller can describe a variety, check its authored forms and readings against reusable rules, inspect the evidence, save and reopen the description, and get the same answers. A reviewer can identify where the evidence is incomplete or contradictory. The last task is the Product Manager's R29 decision.
 
-[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D28](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
+[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D29](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
 
 ## Delivery order
 
@@ -23,7 +23,7 @@
 
 The 33 toolkit tasks lead to I04. The three A-series tasks cover the separate authoring pilot. Use the table order for one developer in this checkout. The **Needs** column gives the actual prerequisites. Writing can start after batch 3. Derivation and whole-form work can proceed independently once paradigms exist. Set aside the independent language example in batch 0. Keep it out of implementation fixtures until batch 9.
 
-**Boundary.** D27/R35 approve lexeme-based morphology. D28/R36 approve the grammatical catalog. The existing supplied-description model is accepted. The depth, implementation contracts and sequence below are proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
+**Boundary.** D27/R35 approve lexeme-based morphology. D28–D29 and R36 approve the grammatical catalog and its identity rules. The existing supplied-description model is accepted. The depth, implementation contracts and sequence below are proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
 
 ## How to hand off a task
 
@@ -53,7 +53,7 @@ The Swift developer owns each implementation task unless the row names another o
 
 [Grammar.swift](../../LingvaKit/Models/Grammar/Grammar.swift) · [Feature validation](../../LingvaKit/Models/Grammar/Grammar+FeatureValidation.swift) · [Grammar records](../../LingvaKit/Models/Language/Configuration/LanguageDescription+GrammarRecords.swift)
 
-**Approved direction.** Apply [D28](architecture.md#decision-register) under [R36](requirements.md#approved-scope-from-the-project-owner). The Product Manager approved the [C01b inventory](catalog-research.md). C01a covers how a variety identifies the role of each selection, including two uses of number on the same word. Use the examples below to check how varieties refine values without changing the catalog. Morphology relates values to forms and syntax constrains those values across occurrences.
+**Approved direction.** Apply [D28–D29](architecture.md#decision-register) under [R36](requirements.md#approved-scope-from-the-project-owner). The Product Manager approved the [C01b inventory](catalog-research.md). C01a covers how a variety identifies the role of each selection, including two uses of number on the same word. Use the examples below to check how varieties refine values without changing the catalog. Morphology relates values to forms and syntax constrains those values across occurrences.
 
 | Supplied example | Expected result |
 | --- | --- |
@@ -66,21 +66,19 @@ Source for the contrast and the dual suffix is [Cysouw, WALS chapter 39, §1.5, 
 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
-| C01 | B01 | C01b inventory approved. Complete the C01a contract using the two parallel design tasks below. | Reconcile both briefs against the approved inventory, legacy descriptions and extension examples. Bring outstanding design choices to the Product Manager before C02. |
+| C01 | B01 | Complete. The approved C01b inventory and [C01a briefs](#c01a-design-briefs) define the catalog and its uses. | Both briefs cleared independent review. D29 records the two decisions for C02. |
 | C02 | B03, C01 | Preserve `Grammar.categories`. Expose the catalog, local selections, refinements and documented extensions. Keep catalog data outside validation logic. | Existing local IDs survive. Reject duplicate declarations and broken references. A local refinement leaves the shared definition and other varieties unchanged. A shared label never licenses a foreign value. |
 | C03 | C02 | Check required local values in a selected scope using form and occurrence evidence. Preserve the independent value and expression states. | Exercise all four rows above, contradictory assertions, an out-of-scope rule and explicit inapplicability. Apply the same checks to built-in and extended categories. Existing exact morpheme bundles still require joint compatibility. |
 | C04 | C03 | Deliver the first saved example and implement the approved version policy in the [configuration layer](../../LingvaKit/Models/Language/Configuration/LanguageConfiguration.swift) when new fields are needed. | Reopen two varieties with overlapping local IDs. Repeat the checks, reject a damaged mapping or local value at its scalar field and show an unchanged v24 description still writes v24. Defer version changes until a new field is needed. |
 
-### Proposed parallel work for C01a
+### C01a design briefs
 
-Both developers start from the approved inventory and the [B03 compatibility brief](toolkit-compatibility-brief.md). Each owns a separate design document and can work independently. Keep package implementation in C02 and file changes in C04.
+Both briefs build on the approved inventory and the [B03 compatibility brief](toolkit-compatibility-brief.md). Keep package implementation in C02 and file format changes in C04.
 
 | Owner | Deliverable | Review checks |
 | --- | --- | --- |
-| Developer 1 | Catalog definitions and identity in `catalog-definitions-contract.md`. Describe how shared categories, scoped values, sources and documented extensions are identified. | Account for 34 categories and 160 distinct category–value pairs. Preserve equal value names across categories. Demonstrate a documented extension and the unsupported-category control. |
-| Developer 2 | Language selections and usage in `catalog-usage-contract.md`. Describe how existing local IDs select and refine shared definitions and how a word identifies what each value describes. | Test the pronoun contrasts above on paper. Preserve both numbers in Hungarian “their dog”, reject incompatible numbers for the same owner group, and preserve the interpretation of legacy descriptions. |
-
-Each developer requests independent review. The lead checks that both briefs use the same identities and agree on the examples before presenting the combined contract.
+| Developer 1 | [Catalog definitions and identity](catalog-definitions-contract.md). Describe how shared categories, scoped values, sources and documented extensions are identified. | Account for 34 categories and 160 distinct category–value pairs. Preserve equal value names across categories. Demonstrate a documented extension and the unsupported-category control. |
+| Developer 2 | [Language selections and usage](catalog-usage-contract.md). Describe how existing local IDs select and refine shared definitions and how a word identifies what each value describes. | Test the pronoun contrasts above on paper. Preserve both numbers in Hungarian “their dog”, reject incompatible numbers for the same owner group, and preserve the interpretation of legacy descriptions. |
 
 ## 2. Lexemes and word forms
 
