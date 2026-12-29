@@ -189,6 +189,25 @@ fileprivate extension WordStructure.FeatureEvidence {
 }
 
 extension WordStructure {
+    static func featureMatch(
+        _ evidence: FeatureEvidence, allowed: Set<String>?, outsideScopeOnMismatch: Bool
+    ) -> FeatureMatch {
+        let mismatch: FeatureCheck.Outcome = outsideScopeOnMismatch ? .notApplicable : .conflicts
+        let outcome: FeatureCheck.Outcome = switch evidence.value {
+        case .inapplicable: mismatch
+        case .unknown, .none: .insufficientInformation
+        case let .specified(value): allowed?.contains(value) == false ? mismatch : .fits
+        }
+        return FeatureMatch(allowedValues: allowed, evidence: evidence, outcome: outcome)
+    }
+
+    func localFeatureValues(_ category: String, at path: [String]) throws -> Set<String> {
+        guard let declared = grammar.categories[category] else {
+            throw Grammar.ValidationError(path: path, reason: "unknown grammatical category `\(category)`")
+        }
+        return declared
+    }
+
     func validateFeatureRule(_ rule: FeatureRule, at path: [String]) throws {
         if rule.id.isEmpty { throw Grammar.ValidationError(path: path + ["id"], reason: "empty feature rule ID") }
         try rule.when.sorted { $0.key < $1.key }.forEach { category, allowed in
@@ -210,6 +229,11 @@ extension WordStructure {
             let path: [String]
         }
 
+        struct Form {
+            let definition: WordForm
+            let path: [String]
+        }
+
         struct Source {
             let features: [String: PreparedGrammaticalReading.Feature]
             let path: [String]
@@ -217,8 +241,7 @@ extension WordStructure {
 
         let cell: Cell?
         let entry: WordEntry?
-        let form: Source?
-        let formID: String?
+        let form: Form?
         let occurrence: Source
         let wordID: String
     }
@@ -246,18 +269,6 @@ extension WordStructure {
 }
 
 private extension WordStructure {
-    static func featureMatch(
-        _ evidence: FeatureEvidence, allowed: Set<String>?, outsideScopeOnMismatch: Bool
-    ) -> FeatureMatch {
-        let mismatch: FeatureCheck.Outcome = outsideScopeOnMismatch ? .notApplicable : .conflicts
-        let outcome: FeatureCheck.Outcome = switch evidence.value {
-        case .inapplicable: mismatch
-        case .unknown, .none: .insufficientInformation
-        case let .specified(value): allowed?.contains(value) == false ? mismatch : .fits
-        }
-        return FeatureMatch(allowedValues: allowed, evidence: evidence, outcome: outcome)
-    }
-
     static func featureOutcome(
         conditions: [FeatureMatch], requirement: FeatureMatch, comparison: FeatureComparisonCheck?
     ) -> FeatureCheck.Outcome {
@@ -328,7 +339,7 @@ private extension WordStructure {
     func featureSite(for word: PreparedGrammaticalReading.Word, at index: Int, entryIndex: Int?) -> FeatureSite {
         let occurrence = FeatureSite.Source(features: word.features, path: ["words", String(index), "features"])
         guard let reference = word.lexicalReference, let entryIndex else {
-            return FeatureSite(cell: nil, entry: nil, form: nil, formID: nil, occurrence: occurrence, wordID: word.id)
+            return FeatureSite(cell: nil, entry: nil, form: nil, occurrence: occurrence, wordID: word.id)
         }
         let entry = entries[entryIndex]
         let path = ["entries", String(entryIndex)]
@@ -336,18 +347,11 @@ private extension WordStructure {
             guard let cells = entry.paradigm, let index = cells.firstIndex(where: { $0.id == id }) else { return nil }
             return .init(definition: cells[index], path: path + ["paradigm", String(index), "values"])
         }
-        let form = reference.formID.flatMap { id -> FeatureSite.Source? in
+        let form = reference.formID.flatMap { id -> FeatureSite.Form? in
             guard let index = entry.forms.firstIndex(where: { $0.id == id }) else { return nil }
-            return .init(features: entry.forms[index].features, path: path + ["forms", String(index), "features"])
+            return .init(definition: entry.forms[index], path: path + ["forms", String(index)])
         }
-        return FeatureSite(cell: cell, entry: entry, form: form, formID: reference.formID, occurrence: occurrence, wordID: word.id)
-    }
-
-    func localFeatureValues(_ category: String, at path: [String]) throws -> Set<String> {
-        guard let declared = grammar.categories[category] else {
-            throw Grammar.ValidationError(path: path, reason: "unknown grammatical category `\(category)`")
-        }
-        return declared
+        return FeatureSite(cell: cell, entry: entry, form: form, occurrence: occurrence, wordID: word.id)
     }
 
     func validateAllowedFeatureValues(_ allowed: Set<String>, declared: Set<String>, at path: [String]) throws {
@@ -363,20 +367,22 @@ private extension WordStructure {
 extension WordStructure.FeatureSite {
     var categories: Set<String> {
         var result = Set(occurrence.features.keys)
-        if let form { result.formUnion(form.features.keys) }
+        if let form { result.formUnion(form.definition.features.keys) }
         if let cell { result.formUnion(cell.definition.values.keys) }
         return result
     }
 
     func evidence(_ category: String) -> WordStructure.FeatureEvidence {
-        let form = form.map { WordStructure.FeatureSource(feature: $0.features[category], path: $0.path + [category]) }
+        let form = form.map { WordStructure.FeatureSource(feature: $0.definition.features[category], path: $0.path + ["features", category]) }
         let cell = cell.map { WordStructure.CellFeatureSource(value: $0.definition.values[category], path: $0.path + [category]) }
         return .init(endpoint: .init(wordID: wordID, category: category),
                      occurrence: .init(feature: occurrence.features[category], path: occurrence.path + [category]), form: form, cell: cell)
     }
 
+    var formID: String? { form?.definition.id }
+
     func value(for category: String) -> PreparedGrammaticalReading.Feature.Value? {
         WordStructure.FeatureEvidence.resolve(occurrence: occurrence.features[category]?.value,
-                                              form: form?.features[category]?.value, cell: cell?.definition.values[category])
+                                              form: form?.definition.features[category]?.value, cell: cell?.definition.values[category])
     }
 }

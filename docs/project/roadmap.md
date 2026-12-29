@@ -17,7 +17,7 @@ Aldisch's status as the first reference language remains open. See [requirements
 
 The [verified baseline](status.md) covers supplied word and clause descriptions, writing and integrated configuration (D23–D26). The Product Manager has approved [lexeme-based morphology and the grammatical catalog, D27–D34](architecture.md#decision-register). Full toolkit acceptance under R29 remains open.
 
-**[Developer handoff and task dependencies](toolkit-implementation-roadmap.md).** Batches 0 and 1 and [M01 paradigm cells](paradigm-cells-proposal.md) are integrated. The Product Manager approved [M02 realization rules](realization-rules-proposal.md) for implementation.
+**[Developer handoff and task dependencies](toolkit-implementation-roadmap.md).** Batches 0 and 1, [M01 paradigm cells](paradigm-cells-proposal.md) and [M02 realization rules](realization-rules-proposal.md) are integrated. The [exception baseline](paradigm-exception-baseline.md) informs M03.
 
 | Order | Work | What a supplied example should demonstrate |
 | --- | --- | --- |

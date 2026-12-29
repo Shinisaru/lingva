@@ -1,0 +1,40 @@
+import Foundation
+import LingvaKit
+
+@main
+struct CaptureSchema25 {
+    static func main() throws {
+        let number = GrammaticalCatalog.CategoryKey.builtIn("number")
+        let grammar = try Grammar.withCatalog(
+            languageID: "m05-schema25-fixture", categories: ["number": ["sg", "pl"]], morphemes: [.init(id: "stem")],
+            catalog: .builtIn, selections: [.init(localID: "number", shared: number, values: [
+                .init(localID: "sg", shared: number.builtInValue("singular")),
+                .init(localID: "pl", shared: number.builtInValue("plural"))
+            ])]
+        )
+        let ids = ["sg", "pl"]
+        let forms = ids.map { WordForm(id: $0, features: ["number": .init(value: .specified($0))]) }
+        let words = try WordStructure.withFeatureRules(
+            grammar: grammar, entries: [.init(id: "noun", senses: [], forms: forms)],
+            featureRules: [.init(id: "require-plural", require: "number", allowedValues: ["pl"])]
+        )
+        let vowel = Phoneme(id: "a", kind: .vowel(.init(initialQuality: .init(
+            height: .open, backness: .central, rounding: .unrounded, tongueRoot: .unmarked
+        ))), phonation: .modal, nasality: .oral, quantity: .unmarked)
+        let phonology = try Phonology(phonemes: ["a": vowel])
+        let spoken = try PhonologicalForm(id: "a", syllables: [.init(nucleus: ["a"], stress: .unstressed)])
+        let language = try Language(id: grammar.languageID, name: "Synthetic schema 25 fixture",
+                                    phonologicalForms: [spoken.id: spoken], phonology: phonology)
+        let phrase = try PhonologicalPhrase(id: "phrase", forms: [spoken.id, spoken.id], boundaries: [.word])
+        let reading = PreparedGrammaticalReading(
+            id: "number-contrast", languageID: language.id, phrase: phrase,
+            words: ids.map { .withLexicalReference(id: $0, reference: .init(entryID: "noun", formID: $0)) },
+            morphemes: ids.enumerated().map { index, id in
+                .init(id: "stem-\(id)", morphemeID: "stem", grammaticalWordID: id, spans: [.init(wordIndex: index, segments: 0..<1)])
+            }
+        )
+        let description = try LanguageDescription(language: language, words: words, readings: [reading])
+        let entry = try LanguageConfiguration.Entry(language: language, description: description)
+        try LanguageConfiguration(entries: [entry]).save(to: URL(fileURLWithPath: CommandLine.arguments[1]))
+    }
+}

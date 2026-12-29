@@ -1,0 +1,299 @@
+{
+  "data" : {
+    "description" : {
+      "clauseReadings" : [
+
+      ],
+      "readings" : [
+        {
+          "id" : "number-contrast",
+          "morphemes" : [
+            {
+              "grammaticalWordID" : "sg",
+              "id" : "stem-sg",
+              "morphemeID" : "stem",
+              "spans" : [
+                {
+                  "segments" : [
+                    0,
+                    1
+                  ],
+                  "wordIndex" : 0
+                }
+              ]
+            },
+            {
+              "grammaticalWordID" : "pl",
+              "id" : "stem-pl",
+              "morphemeID" : "stem",
+              "spans" : [
+                {
+                  "segments" : [
+                    0,
+                    1
+                  ],
+                  "wordIndex" : 1
+                }
+              ]
+            }
+          ],
+          "phrase" : {
+            "boundaries" : [
+              "word"
+            ],
+            "forms" : [
+              "a",
+              "a"
+            ],
+            "id" : "phrase",
+            "intonation" : [
+
+            ]
+          },
+          "words" : [
+            {
+              "features" : {
+
+              },
+              "id" : "sg",
+              "lexicalReference" : {
+                "entryID" : "noun",
+                "formID" : "sg"
+              }
+            },
+            {
+              "features" : {
+
+              },
+              "id" : "pl",
+              "lexicalReference" : {
+                "entryID" : "noun",
+                "formID" : "pl"
+              }
+            }
+          ]
+        }
+      ],
+      "words" : {
+        "entries" : [
+          {
+            "forms" : [
+              {
+                "features" : {
+                  "number" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "sg"
+                    }
+                  }
+                },
+                "id" : "sg"
+              },
+              {
+                "features" : {
+                  "number" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "pl"
+                    }
+                  }
+                },
+                "id" : "pl"
+              }
+            ],
+            "id" : "noun",
+            "senses" : [
+
+            ]
+          }
+        ],
+        "exceptions" : [
+
+        ],
+        "featureRules" : [
+          {
+            "allowedValues" : [
+              "pl"
+            ],
+            "id" : "require-plural",
+            "require" : "number",
+            "when" : {
+
+            }
+          }
+        ],
+        "grammar" : {
+          "catalogUsage" : {
+            "builtInRevision" : 1,
+            "extensions" : [
+
+            ],
+            "selections" : [
+              {
+                "localID" : "number",
+                "shared" : {
+                  "id" : "number",
+                  "namespace" : "built-in"
+                },
+                "values" : [
+                  {
+                    "localID" : "sg",
+                    "shared" : {
+                      "category" : {
+                        "id" : "number",
+                        "namespace" : "built-in"
+                      },
+                      "id" : "singular",
+                      "namespace" : "built-in"
+                    }
+                  },
+                  {
+                    "localID" : "pl",
+                    "shared" : {
+                      "category" : {
+                        "id" : "number",
+                        "namespace" : "built-in"
+                      },
+                      "id" : "plural",
+                      "namespace" : "built-in"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "categories" : {
+            "number" : [
+              "pl",
+              "sg"
+            ]
+          },
+          "morphemes" : [
+            {
+              "id" : "stem",
+              "licensedBundles" : [
+
+              ]
+            }
+          ]
+        },
+        "patterns" : [
+
+        ]
+      }
+    },
+    "familyName" : "",
+    "id" : "m05-schema25-fixture",
+    "name" : "Synthetic schema 25 fixture",
+    "phonologicalForms" : {
+      "a" : {
+        "id" : "a",
+        "moraTones" : [
+
+        ],
+        "phoneExceptions" : [
+
+        ],
+        "syllableTones" : [
+
+        ],
+        "syllables" : [
+          {
+            "coda" : [
+
+            ],
+            "nucleus" : [
+              "a"
+            ],
+            "onset" : [
+
+            ],
+            "stress" : "unstressed"
+          }
+        ]
+      }
+    },
+    "phonologicalPhrases" : {
+
+    },
+    "phonology" : {
+      "alternatingSecondaryStress" : false,
+      "classRules" : {
+
+      },
+      "elsewherePhones" : {
+
+      },
+      "forbiddenJunctures" : [
+
+      ],
+      "grammaticalRules" : [
+
+      ],
+      "moraicAnalysis" : null,
+      "nonlocalRules" : [
+
+      ],
+      "phonemeClasses" : {
+
+      },
+      "phonemeRules" : {
+
+      },
+      "phonemes" : {
+        "a" : {
+          "id" : "a",
+          "kind" : {
+            "vowel" : {
+              "initialQuality" : {
+                "backness" : "central",
+                "height" : "open",
+                "rounding" : "unrounded",
+                "tongueRoot" : "unmarked"
+              },
+              "subsequentQualities" : [
+
+              ]
+            }
+          },
+          "nasality" : "oral",
+          "phonation" : "modal",
+          "quantity" : "unmarked"
+        }
+      },
+      "phrasePhonology" : null,
+      "primaryStressRule" : null,
+      "processStages" : [
+
+      ],
+      "sequenceRules" : [
+
+      ],
+      "surfaceProfiles" : {
+
+      },
+      "syllabificationPreference" : "unranked",
+      "syllablePatterns" : {
+
+      },
+      "toneIDs" : [
+
+      ],
+      "variationRules" : {
+
+      },
+      "weightCriterion" : null
+    },
+    "relations" : [
+
+    ]
+  },
+  "kind" : "language",
+  "schemaVersion" : 25
+}

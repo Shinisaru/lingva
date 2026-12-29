@@ -112,11 +112,10 @@ public struct LanguageConfiguration {
 
 public extension LanguageConfiguration.Entry {
     func encode(to encoder: Encoder) throws {
-        if let description, let field = Self.unsupportedParadigmPath(in: description) {
+        if let description, let unsupported = Self.unsupportedWordRecord(in: description) {
             let path = encoder.codingPath.map { $0.intValue.map(String.init) ?? $0.stringValue }
             throw LanguageConfigurationError.invalidField(
-                languageID: language.id, path: path + ["description"] + field,
-                reason: "the current configuration format cannot save paradigms or cell selections"
+                languageID: language.id, path: path + ["description"] + unsupported.path, reason: unsupported.reason
             )
         }
         try language.encode(to: encoder)
@@ -152,6 +151,16 @@ private extension LanguageConfiguration.Entry {
         }
         if let entry = description.words?.entries.firstIndex(where: { $0.paradigm != nil }) {
             return ["words", "entries", String(entry), "paradigm"]
+        }
+        return nil
+    }
+
+    static func unsupportedWordRecord(in description: LanguageDescription) -> (path: [String], reason: String)? {
+        if let path = unsupportedParadigmPath(in: description) {
+            return (path, "the current configuration format cannot save paradigms or cell selections")
+        }
+        if let words = description.words, !words.realizationRules.isEmpty {
+            return (["words", "realizationRules"], "the current configuration format cannot save realization rules")
         }
         return nil
     }

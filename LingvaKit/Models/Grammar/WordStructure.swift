@@ -68,13 +68,16 @@ public struct WordStructure: Equatable, Sendable {
     public let featureRules: [String: FeatureRule]
     public let grammar: Grammar
     public let patterns: [Pattern]
+    /// Named checks of grammatical expression, keyed by their local IDs.
+    public let realizationRules: [String: RealizationRule]
 
     public init(grammar: Grammar, entries: [WordEntry], patterns: [Pattern] = [], exceptions: [Exception] = []) throws {
         try self.init(grammar: grammar, entries: entries, patterns: patterns, exceptions: exceptions, featureRules: [])
     }
 
     private init(
-        grammar: Grammar, entries: [WordEntry], patterns: [Pattern], exceptions: [Exception], featureRules: [FeatureRule]
+        grammar: Grammar, entries: [WordEntry], patterns: [Pattern], exceptions: [Exception],
+        featureRules: [FeatureRule], realizationRules: [RealizationRule] = []
     ) throws {
         self.entries = entries
         self.exceptions = exceptions
@@ -87,10 +90,12 @@ public struct WordStructure: Equatable, Sendable {
         }
         self.grammar = grammar
         self.patterns = patterns
+        self.realizationRules = try Self.indexRealizationRules(realizationRules)
         try validateDeclarations()
         try featureRules.enumerated().forEach { index, rule in
             try validateFeatureRule(rule, at: ["featureRules", String(index)])
         }
+        try validateRealizationRules(realizationRules)
     }
 }
 
@@ -100,6 +105,15 @@ public extension WordStructure {
         grammar: Grammar, entries: [WordEntry], patterns: [Pattern] = [], exceptions: [Exception] = [], featureRules: [FeatureRule]
     ) throws -> Self {
         try Self(grammar: grammar, entries: entries, patterns: patterns, exceptions: exceptions, featureRules: featureRules)
+    }
+
+    /// Creates a word structure with named realization rules alongside order and feature rules.
+    static func withRealizationRules(
+        grammar: Grammar, entries: [WordEntry], patterns: [Pattern] = [], exceptions: [Exception] = [],
+        featureRules: [FeatureRule] = [], realizationRules: [RealizationRule]
+    ) throws -> Self {
+        try Self(grammar: grammar, entries: entries, patterns: patterns, exceptions: exceptions,
+                 featureRules: featureRules, realizationRules: realizationRules)
     }
 
     /// Checks one declared pattern against a known form and reports applicable exceptions separately.
