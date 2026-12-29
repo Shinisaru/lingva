@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**Four parallel assignments approved for development, 2026-12-29.** The Product Manager approved [M04 single-base derivation](derivation-proposal.md), F01–F02 whole-form validation, S01 construction declarations and W01–W02 direct spelling links under [D36–D39](architecture.md#decision-register). All [four assignments](toolkit-implementation-roadmap.md#independent-assignments-during-m04) start from the same planning commit with package baseline `7214d86`. Compounding, integration with complete readings and file format changes remain separate work.
+
 **M03 and three independent assignments integrated, 2026-12-29.** All [four submissions](toolkit-implementation-roadmap.md#independent-assignments-during-m03) cleared independent review. The lead matched all 17 files to the reviewed manifests on baseline `2173766`. The combined linguistic review found no blocking discrepancies.
 
 - [M03](realization-exceptions-proposal.md) implements [D35](architecture.md#decision-register). The [Swift example](../lingvakit/examples/RealizationExceptions.swift) accepts *mice* and blocks the test plural *mouses* while preserving the original rule results. Submission 2 fixed validation of missing spoken forms referenced by exceptions. The check reports the exact field before applying a replacement. Saving exceptions remains guarded until M05.
@@ -249,4 +251,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-Work through M03 is integrated. Discuss the scope of M04 using the [derivation baseline](derivation-baseline.md) before assigning implementation. See the [Project Manager handoff](project-manager-handoff.md).
+Work through M03 is integrated. Collect the four reviewed submissions and verify them together before integration. See the [Project Manager handoff](project-manager-handoff.md).
