@@ -157,7 +157,7 @@ Schedule a separate design discussion after M04. For TOOTHBRUSH, show how TOOTH 
 
 ### Independent assignments during M05
 
-**Option A approved, 2026-12-29.** Use the [developer handoff](m05-parallel-handoff.md) and [D40–D43](architecture.md#decision-register). All four assignments build and run independently on the same starting package at `88a91bb`. The table identifies what can ship from this round. The main task rows retain the complete acceptance criteria.
+**Integrated, 2026-12-29.** The [four assignments](m05-parallel-handoff.md) started at `102450b` under [D40–D43](architecture.md#decision-register). [Saved morphology](../lingvakit/saved-morphology.md) completes M05. The other three features provide [whole-form clause and writing checks](../lingvakit/whole-form-readings.md), [detailed reading assignments](../lingvakit/construction-checks.md) and [direct spelling conventions](../lingvakit/spelling-conventions.md).
 
 | Developer | Assignment | Acceptance in this round |
 | --- | --- | --- |
@@ -166,13 +166,13 @@ Schedule a separate design discussion after M04. For TOOTHBRUSH, show how TOOTH 
 | 3 | S02 · Construction checking extensions | Evaluate explicit assignments on detailed readings. Distinguish a missing required argument from incomplete evidence. |
 | 4 | W03 · Spelling convention extensions | Check direct speech links in context. Test *cats*, *buses*, a conflicting plural candidate and a licensed alternative. |
 
-**Remaining work.** Developer 1 alone owns storage. After integration, connect the independent checks to mixed readings and plan storage for whole-form coverage, sentence patterns and their uses, alignments and spelling conventions. Keep F03, S02 and W03 open for their deferred work. S03 also needs agreement integration.
+**Remaining work.** F03 needs construction and reload of descriptions containing whole-form coverage. S02 and S03 need mixed readings, agreement integration and storage of sentence patterns and their uses. W01–W03 need alignment and convention checks through readings and storage of writing evidence. E01 still requires a decision on when to start expression declarations and use checks.
 
 ## 3. Whole forms in readings
 
 [Prepared reading](../../LingvaKit/Models/Grammar/PreparedGrammaticalReading.swift) · [Lexical validation](../../LingvaKit/Models/Grammar/WordStructure+Validation.swift) · [Projection](../../LingvaKit/Models/Grammar/Grammar+Projection.swift) · [Clause validation](../../LingvaKit/Models/Grammar/ClauseStructure+Validation.swift) · [Writing validation](../../LingvaKit/Models/Writing/WritingDescription+Validation.swift) · [Integrated validation](../../LingvaKit/Models/Language/Configuration/LanguageDescription.swift)
 
-**Decision.** D27 permits a stored form without internal analysis. F01–F02 implement D37 through `validateCoverage` and `projectDetailed`. Writing and integrated validation still call `words.project`, which requires complete morpheme ownership. F03 must carry the coverage evidence into those checks. Grammatical checks and saving can then succeed while detailed projection explains which evidence is missing. Restricting whole forms to the dictionary would leave *went* unusable in this kind of clause.
+**Decision.** D27 permits a stored form without internal analysis. F01–F02 implement D37 through `validateCoverage` and `projectDetailed`. F03 also supports validation of clauses and spelling links using those claims in memory. Stored descriptions still require complete detailed coverage.
 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
@@ -184,7 +184,7 @@ Schedule a separate design discussion after M04. For TOOTHBRUSH, show how TOOTH 
 
 [ClauseStructure](../../LingvaKit/Models/Grammar/ClauseStructure.swift) · [ClauseReading](../../LingvaKit/Models/Grammar/ClauseReading.swift) · [Agreement](../../LingvaKit/Models/Grammar/ClauseStructure+Agreement.swift) · [Clause records](../../LingvaKit/Models/Language/Configuration/LanguageDescription+ClauseRecords.swift)
 
-**Decision.** D38 approves declarations of reusable phrase and clause constraints alongside the current agreement constructions. Start with membership, allowed fillers, cardinality, expression and relative order. Keep explicit alternatives and unconstrained order distinct. S02 will check a reading supplied by the caller against a selected construction.
+**Decision.** D38 approves declarations of reusable phrase and clause constraints alongside the current agreement constructions. Start with membership, allowed fillers, cardinality, expression and relative order. Keep explicit alternatives and unconstrained order distinct. S02 checks a caller’s assignments on detailed readings. Whole-form coverage and agreement integration remain separate.
 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
@@ -222,7 +222,7 @@ Use [Helmbrecht, WALS chapter 45, §1](https://wals.info/chapter/45) for German 
 
 [WritingSystem](../../LingvaKit/Models/Writing/WritingSystem.swift) · [WritingDescription](../../LingvaKit/Models/Writing/WritingDescription.swift) · [Writing records](../../LingvaKit/Models/Language/Configuration/LanguageDescription+WritingRecords.swift) · R32
 
-**Decision.** D25 supports whole spellings, optional unit sequences and links to speech and readings. D39 approves explicit occurrence correspondences and silence for direct speech links. D43 approves W03 checks on direct speech links. Persistence follows separately. Whole-spelling links alone cannot explain which letter is silent. If the agreed examples require only existing operations, close the relevant task with tests and documentation.
+**Decision.** D25 supports whole spellings, optional unit sequences and links to speech and readings. D39 approves explicit occurrence correspondences and silence for direct speech links. W03 implements D43 for direct speech links. Reading-based checks and persistence follow separately. Whole-spelling links alone cannot explain which letter is silent. If the agreed examples require only existing operations, close the relevant task with tests and documentation.
 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |

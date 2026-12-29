@@ -3,46 +3,20 @@ public extension ClauseStructure {
     func validate(_ reading: ClauseReading) throws {
         _ = try validatedWordValues(in: reading)
     }
+
+    /// Validates clause evidence using exact spoken coverage, including supplied whole-form occurrences.
+    func validateCoverage(
+        of reading: ClauseReading, in language: Language, wholeForms: [WordStructure.WholeFormCoverage]
+    ) throws {
+        try words.validateCoverage(of: reading.grammarReading, in: language, wholeForms: wholeForms)
+        _ = try wordValues(in: reading, withValidatedWholeForms: wholeForms)
+    }
 }
 
 extension ClauseStructure {
     func validatedWordValues(in reading: ClauseReading) throws -> [String: [String: PreparedGrammaticalReading.Feature.Value]] {
         try words.validate(reading.grammarReading)
-        let wordIDs = Set(reading.grammarReading.words.map(\.id))
-        let overtWords = Set(reading.grammarReading.morphemes.map(\.grammaticalWordID))
-        let clauseIndices = try Self.checkedIndices(reading.clauses.map(\.id), path: ["clauses"])
-        let phraseIndices = try Self.checkedIndices(reading.phrases.map(\.id), path: ["phrases"])
-        let participantIndices = try Self.checkedIndices(reading.participants.map(\.id), path: ["participants"])
-        _ = try Self.checkedIndices(reading.events.map(\.id), path: ["events"])
-        try Self.validateWordOrder(reading.wordOrder, morphemes: reading.grammarReading.morphemes, overtWords: overtWords)
-        let phrases = try ClausePhraseGraph(phrases: reading.phrases, indices: phraseIndices, wordIDs: wordIDs, overtWords: overtWords)
-        let constructionIDs = Set(constructions.map(\.id))
-        var wordValues = words.lexicalFeatureValues(in: reading.grammarReading)
-        try reading.clauses.enumerated().forEach { index, clause in
-            let path = ["clauses", String(index)]
-            if !wordIDs.contains(clause.predicateWordID) {
-                throw Grammar.ValidationError(path: path + ["predicateWordID"], reason: "unknown predicate word")
-            }
-            if let construction = clause.constructionID, !constructionIDs.contains(construction) {
-                throw Grammar.ValidationError(path: path + ["constructionID"], reason: "unknown construction")
-            }
-            if let phraseID = clause.phraseID {
-                if !phrases.hasPhrase(phraseID) {
-                    throw Grammar.ValidationError(path: path + ["phraseID"], reason: "unknown clause phrase")
-                }
-                if !phrases.contains(.word(clause.predicateWordID), in: phraseID) {
-                    throw Grammar.ValidationError(path: path + ["predicateWordID"], reason: "predicate is outside the clause phrase")
-                }
-            }
-            _ = try Self.checkedIndices(clause.arguments.map(\.id), path: path + ["arguments"])
-            try clause.arguments.enumerated().forEach { argumentIndex, argument in
-                let argumentPath = path + ["arguments", String(argumentIndex)]
-                try validateArgument(argument, path: argumentPath, overtWords: overtWords, phrases: phrases,
-                                     clausePhraseID: clause.phraseID, wordValues: &wordValues)
-            }
-        }
-        try validateEvents(in: reading, clauseIndices: clauseIndices, participantIDs: Set(participantIndices.keys))
-        return wordValues
+        return try wordValues(in: reading, withValidatedWholeForms: [])
     }
 
     func validateDeclarations() throws {
@@ -92,10 +66,11 @@ private extension ClauseStructure {
     }
 
     static func validateWordOrder(
-        _ order: [String]?, morphemes: [PreparedGrammaticalReading.MorphemeOccurrence], overtWords: Set<String>
+        _ order: [String]?, morphemes: [PreparedGrammaticalReading.MorphemeOccurrence], overtWords: Set<String>,
+        wholeForms: [WordStructure.WholeFormCoverage]
     ) throws {
         guard let order else { return }
-        let extents = morphemes.reduce(into: [String: WordExtent]()) { result, occurrence in
+        var extents = morphemes.reduce(into: [String: WordExtent]()) { result, occurrence in
             occurrence.spans.forEach { span in
                 let id = occurrence.grammaticalWordID
                 let start = (span.wordIndex, span.segments.lowerBound)
@@ -107,6 +82,11 @@ private extension ClauseStructure {
                     result[id] = WordExtent(end: end, start: start)
                 }
             }
+        }
+        wholeForms.forEach { claim in
+            guard let first = claim.spokenPositions.first, let last = claim.spokenPositions.last else { return }
+            // A whole-form extent ends at the left edge of the next spoken position.
+            extents[claim.grammaticalWordID] = WordExtent(end: (last.wordIndex + 1, 0), start: (first.wordIndex, 0))
         }
         var seen: Set<String> = []
         var latestStart: (Int, Int)?
@@ -198,5 +178,46 @@ private extension ClauseStructure {
             case .inapplicable, .unknown: break
             }
         }
+    }
+
+    func wordValues(
+        in reading: ClauseReading, withValidatedWholeForms wholeForms: [WordStructure.WholeFormCoverage]
+    ) throws -> [String: [String: PreparedGrammaticalReading.Feature.Value]] {
+        let wordIDs = Set(reading.grammarReading.words.map(\.id))
+        let morphemes = reading.grammarReading.morphemes
+        let overtWords = Set(morphemes.map(\.grammaticalWordID)).union(wholeForms.map(\.grammaticalWordID))
+        let clauseIndices = try Self.checkedIndices(reading.clauses.map(\.id), path: ["clauses"])
+        let phraseIndices = try Self.checkedIndices(reading.phrases.map(\.id), path: ["phrases"])
+        let participantIndices = try Self.checkedIndices(reading.participants.map(\.id), path: ["participants"])
+        _ = try Self.checkedIndices(reading.events.map(\.id), path: ["events"])
+        try Self.validateWordOrder(reading.wordOrder, morphemes: morphemes, overtWords: overtWords, wholeForms: wholeForms)
+        let phrases = try ClausePhraseGraph(phrases: reading.phrases, indices: phraseIndices, wordIDs: wordIDs, overtWords: overtWords)
+        let constructionIDs = Set(constructions.map(\.id))
+        var wordValues = words.lexicalFeatureValues(in: reading.grammarReading)
+        try reading.clauses.enumerated().forEach { index, clause in
+            let path = ["clauses", String(index)]
+            if !wordIDs.contains(clause.predicateWordID) {
+                throw Grammar.ValidationError(path: path + ["predicateWordID"], reason: "unknown predicate word")
+            }
+            if let construction = clause.constructionID, !constructionIDs.contains(construction) {
+                throw Grammar.ValidationError(path: path + ["constructionID"], reason: "unknown construction")
+            }
+            if let phraseID = clause.phraseID {
+                if !phrases.hasPhrase(phraseID) {
+                    throw Grammar.ValidationError(path: path + ["phraseID"], reason: "unknown clause phrase")
+                }
+                if !phrases.contains(.word(clause.predicateWordID), in: phraseID) {
+                    throw Grammar.ValidationError(path: path + ["predicateWordID"], reason: "predicate is outside the clause phrase")
+                }
+            }
+            _ = try Self.checkedIndices(clause.arguments.map(\.id), path: path + ["arguments"])
+            try clause.arguments.enumerated().forEach { argumentIndex, argument in
+                let argumentPath = path + ["arguments", String(argumentIndex)]
+                try validateArgument(argument, path: argumentPath, overtWords: overtWords, phrases: phrases,
+                                     clausePhraseID: clause.phraseID, wordValues: &wordValues)
+            }
+        }
+        try validateEvents(in: reading, clauseIndices: clauseIndices, participantIDs: Set(participantIndices.keys))
+        return wordValues
     }
 }

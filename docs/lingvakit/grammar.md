@@ -15,6 +15,9 @@ Use LingvaKit to describe a variety’s word forms, check a selected reading, at
 | Link a derived entry to its direct base | [Derivations.swift](examples/Derivations.swift) |
 | Validate a mixed reading of *she went* | [WholeFormCoverage.swift](examples/WholeFormCoverage.swift) |
 | Check slots and alternative orders in a clause pattern | [ConstructionDeclarations.swift](examples/ConstructionDeclarations.swift) |
+| Reopen the irregular plural *mice* and follow WRITER to WRITE | [SavedMorphology.swift](examples/SavedMorphology.swift) |
+| Validate a clause and a spelling link using whole words | [WholeFormReadings.swift](examples/WholeFormReadings.swift) |
+| Check the words and arguments assigned to a sentence pattern | [ConstructionChecks.swift](examples/ConstructionChecks.swift) |
 
 Each example is a standalone Swift program. [Build and run an example](README.md#run-the-examples)
 
@@ -164,9 +167,9 @@ When a query includes a comparison, the overall outcome covers both checks. Know
 
 Use `WordStructure.withFeatureRules` to attach named rules to the variety. Each rule has a unique ID, zero or more conditions, one required local category and optional allowed values. The factory checks each declaration against the grammar. An empty condition map applies unconditionally. When allowed values are omitted, any known applicable value satisfies the requirement.
 
-After reopening a version 25 configuration, look up a rule in `words.featureRules` by ID and pass the result to `checkFeatures`. A saved description can contain readings that conflict with a rule. The check runs when the caller selects it. Comparisons, relationships and results belong to the individual call. Ad hoc rules still work independently.
+After reopening a configuration at version 25 or later, look up a rule in `words.featureRules` by ID and pass the result to `checkFeatures`. A saved description can contain readings that conflict with a rule. The check runs when the caller selects it. Comparisons, relationships and results belong to the individual call. Ad hoc rules still work independently.
 
-To revise or remove a rule, reconstruct the word structure with the desired rule array and reuse its grammar, entries, patterns and exceptions. Use `withRealizationRules` to retain realization rules or `withRealizationExceptions` to retain rules and their exceptions. If the description includes clauses, rebuild the clause structure with that same word structure. Keep the existing rule ID when revising its conditions or allowed values. [Runnable example](examples/SavedFeatureRules.swift) · [Version 25 records](../project/catalog-persistence-proposal.md)
+To revise or remove a rule, reconstruct the word structure with the desired rule array and reuse its grammar, entries, patterns and exceptions. Use `withRealizationRules` to retain realization rules or `withRealizationExceptions` to retain rules and their exceptions. To retain [derivation links](derivations.md), apply `replacingDerivations(originalWords.derivations)` to the rebuilt structure. If the description includes clauses, rebuild the clause structure with that same word structure. Keep the existing rule ID when revising its conditions or allowed values. [Runnable example](examples/SavedFeatureRules.swift) · [Version 25 records](../project/catalog-persistence-proposal.md)
 
 ## Check how a grammatical value is expressed
 
@@ -227,11 +230,13 @@ let agreement = try clauses.checkAgreement(in: clauseReading, clauseID: "arrival
 
 Agreement for a direct word argument uses the known values on the selected cell and lexical form, the word occurrence, and direct references to that word. Contradictory claims on the same word throw a validation error. A phrase argument supplies values for the phrase itself. A mismatch between the predicate and the selected controller or default yields `.conflicts`, as can explicit inapplicability of a required category. A selected construction without an agreement rule yields `.notApplicable`.
 
-To check whether a proposed pattern is internally consistent, use [construction declarations](construction-declarations.md). This operation checks the declaration itself. Applying it to a particular sentence is planned for S02.
+To check whether a proposed pattern is internally consistent, use [construction declarations](construction-declarations.md). This operation checks the declaration itself. Use [construction checks](construction-checks.md) for a detailed reading and explicit assignments. In the example’s unexpressed-subject case, the spoken token `s` is still present but has no assignment to that argument. The example tests the assignment, without inferring subjecthood from a label or position.
+
+For a reading such as *she went*, [whole-form clause and writing checks](whole-form-readings.md) can use explicit spoken positions. Supply the same coverage to each operation. Agreement and construction assignment checks still use detailed readings.
 
 ## Save and reopen the description
 
-Paradigm cells, their selections, realization rules, realization exceptions and derivations are available in memory. Entry encoding and configuration saves reject descriptions that would lose them. This protection applies even when clauses supply the word structure or the description is part of a mixed configuration. A failed save leaves the destination unchanged. Persistence is planned for [M05](../project/toolkit-implementation-roadmap.md#2-lexemes-and-word-forms).
+Version 26 saves paradigm cells and their selections, realization rules, realization exceptions and derivations. Clauses reuse the same word structure. After reopening, run the checks again to inspect the results. See [saved morphology](saved-morphology.md).
 
 The example links the authored spelling `sta ma` to its supplied sound sequence and prepared reading. Use `WritingDescription` and the writing lookup APIs to inspect those links. A spelling can refer to more than one reading when you supply the alternatives. [Writing alongside speech](README.md#describe-writing-alongside-speech)
 

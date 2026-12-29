@@ -4,6 +4,13 @@ public extension ClauseStructure {
     func validateConstructionDeclarations(
         phrasePatterns: [PhrasePattern] = [], clausePatterns: [ClausePattern] = []
     ) throws {
+        _ = try validatedOvertPhraseIDs(phrasePatterns: phrasePatterns, clausePatterns: clausePatterns)
+    }
+}
+
+extension ClauseStructure {
+    /// Returns the feasible overt phrase patterns after checking all declarations.
+    func validatedOvertPhraseIDs(phrasePatterns: [PhrasePattern], clausePatterns: [ClausePattern]) throws -> Set<String> {
         let phraseIndices = try Self.declarationIndices(phrasePatterns, path: ["phrasePatterns"])
         _ = try Self.declarationIndices(clausePatterns, path: ["clausePatterns"])
         let entryIDs = Set(words.entries.map(\.id))
@@ -31,6 +38,7 @@ public extension ClauseStructure {
                 pattern.slots, orderAlternatives: pattern.orderAlternatives, overtPhrases: overtPhrases, path: path
             )
         }
+        return overtPhrases
     }
 }
 

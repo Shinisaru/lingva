@@ -3,19 +3,11 @@ import LingvaKit
 import XCTest
 
 final class AuthoringCompletenessBaselineTests: XCTestCase {
-    func testDraftCanBeSavedWhileValidatedParadigmAndRuleEvidenceCannot() throws {
+    func testDraftAndValidatedMorphologySaveAtTheirOwnMinimumVersions() throws {
         let language = try language()
         let unresolved = try words(in: language, entry: entry(), includesRule: false)
         XCTAssertEqual(unresolved.entries.first?.formState(for: ["number": "pl"]), .unrecorded)
         let draft = try configuration(in: language, words: unresolved)
-
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let destination = directory.appendingPathComponent("draft.json")
-        try draft.save(to: destination)
-        let original = try Data(contentsOf: destination)
-        XCTAssertEqual(try LanguageConfiguration.load(from: destination).entries, draft.entries)
 
         let ruleOnly = try configuration(in: language, words: words(in: language, entry: entry()))
         let recognized = try configuration(in: language, words: words(in: language, entry: entry(cell: pluralCell())))
@@ -25,19 +17,19 @@ final class AuthoringCompletenessBaselineTests: XCTestCase {
         XCTAssertEqual(try check(supplied, reading: linked, in: language).outcome, .fits)
         let completedEvidence = try configuration(in: language, words: supplied, readings: [linked])
 
-        let paradigmLimit = "the current configuration format cannot save paradigms or cell selections"
-        let attempts = [
-            (ruleOnly, ["words", "realizationRules"], "the current configuration format cannot save realization rules"),
-            (recognized, ["words", "entries", "0", "paradigm"], paradigmLimit),
-            (completedEvidence, ["readings", "0", "words", "0", "lexicalReference", "cellID"], paradigmLimit)
-        ]
-        try attempts.forEach { candidate, path, reason in
-            XCTAssertThrowsError(try candidate.save(to: destination)) {
-                XCTAssertEqual($0 as? LanguageConfigurationError, .invalidField(
-                    languageID: language.id, path: ["data", "description"] + path, reason: reason
-                ))
+        try Schema26TestDocument.withDirectory { directory in
+            let destination = directory.appendingPathComponent("draft.json")
+            _ = try Schema26TestDocument.save(draft.entries, at: destination, version: 24)
+            XCTAssertEqual(try LanguageConfiguration.load(from: destination).entries, draft.entries)
+            try [ruleOnly, recognized, completedEvidence].forEach { candidate in
+                _ = try Schema26TestDocument.save(candidate.entries, at: destination, version: 26)
+                XCTAssertEqual(try LanguageConfiguration.load(from: destination).entries, candidate.entries)
             }
-            XCTAssertEqual(try Data(contentsOf: destination), original)
+            let reopened = try XCTUnwrap(LanguageConfiguration.load(from: destination).entries.first?.description)
+            let restoredWords = try XCTUnwrap(reopened.words)
+            let restoredReading = try XCTUnwrap(reopened.readings.first)
+            XCTAssertEqual(try check(restoredWords, reading: restoredReading, in: language),
+                           try check(supplied, reading: linked, in: language))
         }
     }
 

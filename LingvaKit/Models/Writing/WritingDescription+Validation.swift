@@ -1,17 +1,34 @@
+public extension WritingDescription {
+    /// Validates spelling links to one reading using explicit whole-form and detailed coverage.
+    /// Each link selects the supplied reading. The validation consumes the coverage in memory.
+    static func validateReadingLinks(
+        _ links: [Link], to reading: PreparedGrammaticalReading, in language: Language, words: WordStructure,
+        systems: [WritingSystem], wholeForms: [WordStructure.WholeFormCoverage]
+    ) throws {
+        try validateBinding(to: language, words: words)
+        _ = try checkedIDs(systems.map(\.id), path: ["systems"])
+        _ = try checkedIDs([reading.id], path: ["readings"])
+        _ = try checkedIDs(links.map(\.id), path: ["links"])
+        let spellingIDs = try validatedSpellingIDs(in: systems)
+        try validateReading(reading, words: words, in: language, path: ["readings", "0"], wholeForms: wholeForms)
+        let readingsByID = [reading.id: reading]
+        try links.enumerated().forEach { index, link in
+            let path = ["links", String(index)]
+            if link.grammaticalReadingID == nil {
+                throw ValidationError(path: path + ["grammaticalReadingID"], reason: "a reading link must select the supplied reading")
+            }
+            try validateLink(link, spellingIDs: spellingIDs, readings: readingsByID, in: language, path: path)
+        }
+    }
+}
+
 extension WritingDescription {
     func validate(in language: Language, words: WordStructure?) throws {
-        if language.id.isEmpty {
-            throw ValidationError(path: ["languageID"], reason: "empty variety ID")
-        }
-        if let words, words.grammar.languageID != language.id {
-            throw ValidationError(path: ["words", "languageID"], reason: "word structure belongs to another variety")
-        }
+        try Self.validateBinding(to: language, words: words)
         _ = try Self.checkedIDs(systems.map(\.id), path: ["systems"])
         _ = try Self.checkedIDs(readings.map(\.id), path: ["readings"])
         _ = try Self.checkedIDs(links.map(\.id), path: ["links"])
-        let spellingIDs = try systems.enumerated().reduce(into: [String: Set<String>]()) { result, row in
-            result[row.element.id] = try Self.validateSystem(row.element, path: ["systems", String(row.offset)])
-        }
+        let spellingIDs = try Self.validatedSpellingIDs(in: systems)
         let readingsByID = Dictionary(uniqueKeysWithValues: readings.map { ($0.id, $0) })
         try readings.enumerated().forEach { index, reading in
             let path = ["readings", String(index)]
@@ -33,6 +50,15 @@ private extension WritingDescription {
             if !seen.insert(row.element).inserted {
                 throw ValidationError(path: field, reason: "duplicate ID `\(row.element)`")
             }
+        }
+    }
+
+    static func validateBinding(to language: Language, words: WordStructure?) throws {
+        if language.id.isEmpty {
+            throw ValidationError(path: ["languageID"], reason: "empty variety ID")
+        }
+        if let words, words.grammar.languageID != language.id {
+            throw ValidationError(path: ["words", "languageID"], reason: "word structure belongs to another variety")
         }
     }
 
@@ -66,11 +92,16 @@ private extension WritingDescription {
     }
 
     static func validateReading(
-        _ reading: PreparedGrammaticalReading, words: WordStructure, in language: Language, path: [String]
+        _ reading: PreparedGrammaticalReading, words: WordStructure, in language: Language, path: [String],
+        wholeForms: [WordStructure.WholeFormCoverage]? = nil
     ) throws {
         try validateSpokenForms(reading.phrase.forms, in: language, path: path + ["forms"])
         do {
-            _ = try words.project(reading, in: language)
+            if let wholeForms {
+                try words.validateCoverage(of: reading, in: language, wholeForms: wholeForms)
+            } else {
+                _ = try words.project(reading, in: language)
+            }
         } catch let error as Grammar.ValidationError {
             let prefix = error.path.first == "grammaticalRules" ? ["phonology"] : path
             throw ValidationError(path: prefix + error.path, reason: error.reason)
@@ -115,5 +146,11 @@ private extension WritingDescription {
             }
         }
         return spellingIDs
+    }
+
+    static func validatedSpellingIDs(in systems: [WritingSystem]) throws -> [String: Set<String>] {
+        try systems.enumerated().reduce(into: [String: Set<String>]()) { result, row in
+            result[row.element.id] = try Self.validateSystem(row.element, path: ["systems", String(row.offset)])
+        }
     }
 }

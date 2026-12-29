@@ -52,14 +52,28 @@ struct LanguageDescriptionRecord: ConfigurationRecord {
             }
             return record.value.makeWriting(languageID: language.id, readings: selected)
         }
-        return try LanguageDescription(language: language, words: wordStructure, clauses: clauseStructure, readings: prepared,
-                                       clauseReadings: selectedClauses, writing: written)
+        do {
+            return try LanguageDescription(language: language, words: wordStructure, clauses: clauseStructure, readings: prepared,
+                                           clauseReadings: selectedClauses, writing: written)
+        } catch LanguageConfigurationError.invalidField(let owner, let path, let reason) {
+            throw LanguageConfigurationError.invalidField(languageID: owner, path: storedDescriptionPath(for: path), reason: reason)
+        }
     }
 }
 
 private extension LanguageDescriptionRecord {
     func invalid(_ language: Language, _ path: [String], _ reason: String) -> LanguageConfigurationError {
         .invalidField(languageID: language.id, path: ["description"] + path, reason: reason)
+    }
+
+    func storedDescriptionPath(for path: [String]) -> [String] {
+        let scope = ["description", "words", "realizationRules"]
+        guard path.starts(with: scope), path.indices.contains(scope.count),
+              let index = words?.value.realizationRuleIndex(for: path[scope.count]) else { return path }
+        // The domain reports binding errors by rule ID; the file keeps rules in an array.
+        var stored = path
+        stored[scope.count] = String(index)
+        return stored
     }
 
     func wordFieldPath(for path: [String]) -> [String] {

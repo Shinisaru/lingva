@@ -2,6 +2,17 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**M05 and three parallel features integrated, 2026-12-29.** All [four submissions](toolkit-implementation-roadmap.md#independent-assignments-during-m05) cleared independent review. The lead matched 29 source, test and guide files to the reviewed manifests on baseline `102450b`. The combined linguistic review found no blocking discrepancies.
+
+- [Schema 26](../lingvakit/saved-morphology.md) stores paradigms, cell selections, realization rules and exceptions, and derivations. The version 25 reader rejected version 26. A forced write failure preserved the original version 25 file byte for byte.
+- [F03](../lingvakit/whole-form-readings.md) validates overt membership, order and writing links with whole forms in memory. Stored readings still require detailed coverage.
+- [S02](../lingvakit/construction-checks.md) checks assignments on detailed readings. Submission 2 corrected an impossible overt phrase selection. Arguments and direct members have distinct identities even when they refer to the same material. Agreement remains separate.
+- [W03](../lingvakit/spelling-conventions.md) checks direct speech links against supplied conventions, context, alternatives and exceptions. Reading-dependent checks remain open. Coverage, construction declarations and uses, alignments and conventions remain caller inputs.
+
+Apple Swift 6.4.4 passed 294 focused and 772 full XCTest cases plus 48 tests in a separate Swift 6 client. Debug, Release, all 20 guides, optimized output for all four new guides, initializer references, B02 bytes and eight diagnostics, B03 ownership and both frozen v25 files passed. Both builds reopened *wrote* in a combined client, matched the cleared v26 bytes and 98 mixed-file checks, and reproduced the coverage, order, phrase, argument and spelling probes. Local scripts and results are in `.build/m05-integrated/`, including `verify.sh`, `verify-external.zsh`, `verify-probes.zsh`, `extra.sh`, `check-order.sh` and `verify-combined.sh`.
+
+**Open loader issue, P3.** Foundation can round a fractional `schemaVersion` very close to an integer. Both builds accepted `25.999999999999999999999` and `26.00000000000000000000001` as 26 while rejecting `26.5`. Independent review reproduced the same behavior on the earlier v25 reader. Track exact numeric validation separately. See `headers-Debug.log` and `headers-Release.log` in the integration evidence.
+
 **M05, F03, S02 and W03 approved for parallel development, 2026-12-29.** The Product Manager approved [Option A](m05-parallel-handoff.md) under [D40–D43](architecture.md#decision-register). All four branches start from one planning commit with package baseline `88a91bb`. Developer 1 owns version 26 morphology storage. Developers 2–4 implement independent in-memory checks for whole forms in clauses and writing, sentence patterns on detailed readings, and spelling conventions on direct speech links. Storage for these three features and their remaining cross-feature checks follow separately.
 
 **M04 and three parallel features integrated, 2026-12-29.** All [four submissions](toolkit-implementation-roadmap.md#independent-assignments-during-m04) passed independent review. The lead matched 24 implementation, test and guide files to the cleared manifests on baseline `a64d0b1`. The combined linguistic review found no blocking discrepancies.
@@ -262,4 +273,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-M04 and F01–F02 are integrated, along with S01 declarations and W01–W02 direct links. Collect the [four approved submissions](m05-parallel-handoff.md) after review and verify them together. See the [Project Manager handoff](project-manager-handoff.md).
+M05 is integrated along with the approved in-memory portions of F03, S02 and W03. Discuss the [remaining work](toolkit-implementation-roadmap.md#independent-assignments-during-m05) before handing off further development. See the [Project Manager handoff](project-manager-handoff.md).

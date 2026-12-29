@@ -3,51 +3,61 @@ import LingvaKit
 import XCTest
 
 final class ParadigmSaveProtectionTests: XCTestCase {
-    func testBareEntryRejectsAParadigmWithoutReadings() throws {
+    func testBareEntryPreservesAuthoredFormStatesAndLocalIDs() throws {
         let language = try language(id: "bare-paradigm")
-        let words = try words(in: language, cells: [.init(id: "plural", values: ["number": "pl"], formIDs: ["base"])])
-        let description = try LanguageDescription(language: language, words: words)
-        let entry = try LanguageConfiguration.Entry(language: language, description: description)
-
-        assertInvalidField(in: language.id, at: ["description", "words", "entries", "0", "paradigm"]) {
-            _ = try JSONEncoder().encode(entry)
-        }
+        let linkedForms = ["base", "variant"].map { WordForm(id: $0, phonologicalFormIDs: ["sheep"]) }
+        let cells: [WordEntry.ParadigmCell] = [
+            .init(id: "plural", values: ["number": "pl"], formIDs: ["base", "variant"]),
+            .init(id: "dual", values: ["number": "du"]),
+            .init(id: "paucal", values: ["number": "pc"], availability: .unavailable)
+        ]
+        let words = try words(in: language, entries: [
+            .withParadigm(id: "sheep", senses: [], forms: linkedForms, cells: cells),
+            .withParadigm(id: "other", senses: [], forms: linkedForms, cells: [
+                .init(id: "plural", values: ["number": "pl"], formIDs: ["variant"])
+            ])
+        ])
+        let entry = try LanguageConfiguration.Entry(language: language, description: .init(language: language, words: words))
+        let encoded = try JSONEncoder().encode(entry)
+        let reopened = try JSONDecoder().decode(LanguageConfiguration.Entry.self, from: encoded)
+        XCTAssertEqual(reopened, entry)
+        let restored = try XCTUnwrap(reopened.description?.words)
+        let sheep = try XCTUnwrap(restored.entries.first)
+        XCTAssertEqual(sheep.formState(for: ["number": "pl"]), .knownForms(["base", "variant"]))
+        XCTAssertEqual(sheep.formState(for: ["number": "du"]), .unknownForm)
+        XCTAssertEqual(sheep.formState(for: ["number": "pc"]), .unavailable)
+        XCTAssertEqual(sheep.formState(for: ["number": "sg"]), .unrecorded)
+        XCTAssertEqual(restored.entries.last?.formState(for: ["number": "pl"]), .knownForms(["variant"]))
     }
 
-    func testEmptyAuthoredParadigmCannotBeSilentlyDropped() throws {
+    func testEmptyAuthoredParadigmRemainsDistinctFromAnOmittedParadigm() throws {
         let language = try language(id: "empty-paradigm")
-        let words = try words(in: language, cells: [])
-        let description = try LanguageDescription(language: language, words: words)
-        let entry = try LanguageConfiguration.Entry(language: language, description: description)
-
-        assertInvalidField(in: language.id, at: ["description", "words", "entries", "0", "paradigm"]) {
-            _ = try JSONEncoder().encode(entry)
+        let words = try words(in: language, entries: [
+            .withParadigm(id: "explicit-empty", senses: [], forms: [], cells: []),
+            .init(id: "omitted", senses: [], forms: [])
+        ])
+        let entry = try LanguageConfiguration.Entry(language: language, description: .init(language: language, words: words))
+        try Schema26TestDocument.withDirectory { directory in
+            let destination = directory.appendingPathComponent("empty-paradigm.json")
+            let bytes = try Schema26TestDocument.save([entry], at: destination, version: 26)
+            let reopened = try LanguageConfiguration.load(from: destination)
+            XCTAssertEqual(reopened.entries, [entry])
+            let entries = try XCTUnwrap(reopened.entries.first?.description?.words?.entries)
+            XCTAssertEqual(entries[0].paradigm, [])
+            XCTAssertNil(entries[1].paradigm)
+            XCTAssertEqual(try Schema26TestDocument.save(reopened.entries, at: destination, version: 26), bytes)
         }
     }
 
-    func testMixedFileRejectsParadigmFromClauseWordsBeforeReplacingTheDestination() throws {
-        let baseline = try version25Entry(id: "saved-grammar")
-        let language = try language(id: "clause-paradigm")
-        let words = try words(in: language, cells: [.init(id: "plural", values: ["number": "pl"], formIDs: ["base"])])
-        let clauses = try ClauseStructure(words: words, relationIDs: [], roleIDs: [])
-        let description = try LanguageDescription(language: language, clauses: clauses)
-        let entry = try LanguageConfiguration.Entry(language: language, description: description)
-        let mixed = try LanguageConfiguration(entries: [baseline, entry])
-
-        try withDirectory { directory in
-            let destination = directory.appendingPathComponent("mixed.json")
-            let original = try saveVersion25(baseline, to: destination)
-            assertInvalidField(in: language.id, at: ["data", "1", "description", "words", "entries", "0", "paradigm"]) {
-                try mixed.save(to: destination)
-            }
-            XCTAssertEqual(try Data(contentsOf: destination), original)
-            XCTAssertEqual(try LanguageConfiguration.load(from: destination).entries, [baseline])
-        }
-    }
-
-    func testSelectionIsRejectedAtItsReadingPathBeforeReplacingTheDestination() throws {
+    func testSelectionRoundTripsAndAReferenceToAForeignCellReportsItsReadingPath() throws {
         let language = try language(id: "selected-cell")
-        let words = try words(in: language, cells: [.init(id: "plural", values: ["number": "pl"], formIDs: ["base"])])
+        let words = try words(in: language, entries: [
+            .withParadigm(id: "sheep", senses: [], forms: [.init(id: "base", phonologicalFormIDs: ["sheep"])],
+                          cells: [.init(id: "plural", values: ["number": "pl"], formIDs: ["base"])]),
+            .withParadigm(id: "other", senses: [], forms: [], cells: [
+                .init(id: "other-plural", values: ["number": "pl"])
+            ])
+        ])
         let reference = PreparedGrammaticalReading.Word.LexicalReference.selectingCell(
             entryID: "sheep", cellID: "plural", formID: "base"
         )
@@ -60,85 +70,42 @@ final class ParadigmSaveProtectionTests: XCTestCase {
         )
         let description = try LanguageDescription(language: language, words: words, readings: [reading])
         let entry = try LanguageConfiguration.Entry(language: language, description: description)
-        let field = ["description", "readings", "0", "words", "0", "lexicalReference", "cellID"]
-        assertInvalidField(in: language.id, at: field) {
-            _ = try JSONEncoder().encode(entry)
-        }
+        let field = ["data", "description", "readings", "0", "words", "0", "lexicalReference", "cellID"]
 
-        let baseline = try version25Entry(id: language.id)
-        let configuration = try LanguageConfiguration(entries: [entry])
-        try withDirectory { directory in
-            let destination = directory.appendingPathComponent("single.json")
-            let original = try saveVersion25(baseline, to: destination)
-            assertInvalidField(in: language.id, at: ["data"] + field) {
-                try configuration.save(to: destination)
-            }
-            XCTAssertEqual(try Data(contentsOf: destination), original)
-            XCTAssertEqual(try LanguageConfiguration.load(from: destination).entries, [baseline])
+        try Schema26TestDocument.withDirectory { directory in
+            let good = directory.appendingPathComponent("selected-cell.json")
+            let damaged = directory.appendingPathComponent("foreign-cell.json")
+            let original = try Schema26TestDocument.save([entry], at: good, version: 26)
+            let restored = try XCTUnwrap(LanguageConfiguration.load(from: good).entries.first?.description)
+            let loaded = try XCTUnwrap(restored.readings.first)
+            let restoredWords = try XCTUnwrap(restored.words)
+            XCTAssertEqual(loaded.words.first?.lexicalReference, reference)
+            XCTAssertEqual(try restoredWords.project(loaded, in: language), try words.project(reading, in: language))
+            try Schema26TestDocument.write(
+                Schema26TestDocument.replacing(field, with: "other-plural", in: Schema26TestDocument.object(from: original)), to: damaged
+            )
+            Schema26TestDocument.assertInvalid(damaged, owner: language.id, path: field, reason: "cell does not belong")
+            XCTAssertEqual(try Data(contentsOf: good), original)
+            XCTAssertEqual(try LanguageConfiguration.load(from: good).entries, [entry])
         }
     }
 }
 
 private extension ParadigmSaveProtectionTests {
-    struct Header: Decodable {
-        let schemaVersion: Int
-    }
-
-    func assertInvalidField(
-        in variety: String, at path: [String], file: StaticString = #filePath, line: UInt = #line, _ body: () throws -> Void
-    ) {
-        XCTAssertThrowsError(try body(), file: file, line: line) { error in
-            switch error {
-            case let LanguageConfigurationError.invalidField(languageID, actualPath, _):
-                XCTAssertEqual(languageID, variety, file: file, line: line)
-                XCTAssertEqual(actualPath, path, file: file, line: line)
-            default:
-                XCTFail("Expected invalidField, got \(error)", file: file, line: line)
-            }
-        }
-    }
-
     func language(id: String) throws -> Language {
-        let vowel = PhonemeFixture.vowel(id: "i")
+        let quality = Vowel.Quality(height: .close, backness: .front, rounding: .unrounded, tongueRoot: .unmarked)
+        let vowel = Phoneme(id: "i", kind: .vowel(.init(initialQuality: quality)), phonation: .modal, nasality: .oral,
+                            quantity: .unmarked)
         let phonology = try Phonology(phonemes: [vowel.id: vowel])
         let syllable = try Syllable(nucleus: [vowel.id], stress: .primary)
         let form = try PhonologicalForm(id: "sheep", syllables: [syllable])
         return try Language(id: id, name: id, phonologicalForms: [form.id: form], phonology: phonology)
     }
 
-    func saveVersion25(_ entry: LanguageConfiguration.Entry, to destination: URL) throws -> Data {
-        try LanguageConfiguration(entries: [entry]).save(to: destination)
-        let bytes = try Data(contentsOf: destination)
-        XCTAssertEqual(try JSONDecoder().decode(Header.self, from: bytes).schemaVersion, 25)
-        return bytes
-    }
-
-    func version25Entry(id: String) throws -> LanguageConfiguration.Entry {
-        let language = try language(id: id)
-        let number = GrammaticalCatalog.CategoryKey.builtIn("number")
-        let grammar = try Grammar.withCatalog(
-            languageID: id, categories: ["number": ["pl"]], morphemes: [], catalog: .builtIn,
-            selections: [.init(localID: "number", shared: number, values: [.init(localID: "pl", shared: number.builtInValue("plural"))])]
-        )
-        let words = try WordStructure.withFeatureRules(
-            grammar: grammar, entries: [], featureRules: [.init(id: "plural-use", require: "number", allowedValues: ["pl"])]
-        )
-        let description = try LanguageDescription(language: language, words: words)
-        return try LanguageConfiguration.Entry(language: language, description: description)
-    }
-
-    func withDirectory(_ body: (URL) throws -> Void) throws {
-        let manager = FileManager.default
-        let directory = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try manager.createDirectory(at: directory, withIntermediateDirectories: false)
-        defer { try? manager.removeItem(at: directory) }
-        try body(directory)
-    }
-
-    func words(in language: Language, cells: [WordEntry.ParadigmCell]) throws -> WordStructure {
-        let grammar = try Grammar(languageID: language.id, categories: ["number": ["pl"]], morphemes: [.init(id: "stem")])
-        let entry = WordEntry.withParadigm(id: "sheep", senses: [], forms: [.init(id: "base", phonologicalFormIDs: ["sheep"])],
-                                           cells: cells)
-        return try WordStructure(grammar: grammar, entries: [entry])
+    func words(in language: Language, entries: [WordEntry]) throws -> WordStructure {
+        let grammar = try Grammar(languageID: language.id, categories: ["number": ["du", "pc", "pl", "sg"]], morphemes: [
+            .init(id: "stem")
+        ])
+        return try WordStructure(grammar: grammar, entries: entries)
     }
 }
