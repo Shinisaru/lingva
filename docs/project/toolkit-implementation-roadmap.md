@@ -1,10 +1,10 @@
 # LingvaKit implementation roadmap through toolkit acceptance
 
-**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager authorized work through C03 and owns scope, consequential design choices and acceptance. Later tasks remain proposals.
+**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager authorized work through C04 and owns scope, consequential design choices and acceptance. Later tasks remain proposals.
 
 **Finish line.** A Swift caller can describe a variety, check its authored forms and readings against reusable rules, inspect the evidence, save and reopen the description, and get the same answers. A reviewer can identify where the evidence is incomplete or contradictory. The last task is the Product Manager's R29 decision.
 
-[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D31](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
+[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D32](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
 
 ## Delivery order
 
@@ -23,7 +23,7 @@
 
 The 33 toolkit tasks lead to I04. The three A-series tasks cover the separate authoring pilot. Use the table order for one developer in this checkout. The **Needs** column gives the actual prerequisites. Writing can start after batch 3. Derivation and whole-form work can proceed independently once paradigms exist. Set aside the independent language example in batch 0. Keep it out of implementation fixtures until batch 9.
 
-**Boundary.** D27/R35 approve lexeme-based morphology. D28–D29 and R36 approve the grammatical catalog and its identity rules. The existing supplied-description model is accepted. D30 and D31 approve the [C02 Swift API](catalog-swift-proposal.md) and [C03 feature checks](feature-checks-proposal.md). Later implementation contracts and sequencing remain proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
+**Boundary.** D27/R35 approve lexeme-based morphology. D28–D29 and R36 approve the grammatical catalog and its identity rules. The existing supplied-description model is accepted. D30 and D31 approve the [C02 Swift API](catalog-swift-proposal.md) and [C03 feature checks](feature-checks-proposal.md). D32 approves [C04 persistence](catalog-persistence-proposal.md). Later implementation contracts and sequencing remain proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
 
 ## How to hand off a task
 
@@ -53,7 +53,7 @@ The Swift developer owns each implementation task unless the row names another o
 
 [Grammar.swift](../../LingvaKit/Models/Grammar/Grammar.swift) · [Feature validation](../../LingvaKit/Models/Grammar/Grammar+FeatureValidation.swift) · [Grammar records](../../LingvaKit/Models/Language/Configuration/LanguageDescription+GrammarRecords.swift)
 
-**Approved direction.** Apply [D28–D31](architecture.md#decision-register) under [R36](requirements.md#approved-scope-from-the-project-owner). The Product Manager approved the [C01b inventory](catalog-research.md). C01a covers how a variety identifies the role of each selection, including two uses of number on the same word. Use the examples below to check how varieties refine values without changing the catalog. Morphology relates values to forms and syntax constrains those values across occurrences.
+**Approved direction.** Apply [D28–D32](architecture.md#decision-register) under [R36](requirements.md#approved-scope-from-the-project-owner). The Product Manager approved the [C01b inventory](catalog-research.md). C01a covers how a variety identifies the role of each selection, including two uses of number on the same word. Use the examples below to check how varieties refine values without changing the catalog. Morphology relates values to forms and syntax constrains those values across occurrences.
 
 | Supplied example | Expected result |
 | --- | --- |
@@ -68,8 +68,19 @@ Source for the contrast and the dual suffix is [Cysouw, WALS chapter 39, §1.5, 
 | --- | --- | --- | --- |
 | C01 | B01 | Complete. The approved C01b inventory and [C01a briefs](#c01a-design-briefs) define the catalog and its uses. | Both briefs cleared independent review. D29 records the two decisions for C02. |
 | C02 | B03, C01 | Complete. [Catalog and local usage](catalog-swift-proposal.md#developer-handoff) preserve `Grammar.categories` and support documented extensions and local refinements. See the [public example](../lingvakit/examples/CatalogUsage.swift). | Existing local IDs survive. Reject duplicate declarations and broken references. A local refinement leaves the shared definition and other varieties unchanged. A shared label never licenses a foreign value. |
-| C03 | C02 | [Approved for one developer](feature-checks-proposal.md#developer-handoff). Check required local values in a selected scope using form and occurrence evidence. Preserve the independent value and expression states. | Exercise all four rows above, contradictory assertions, an out-of-scope rule and explicit inapplicability. Apply the same checks to built-in and extended categories. Existing exact morpheme bundles still require joint compatibility. |
-| C04 | C03 | Deliver the first saved example and implement the approved version policy in the [configuration layer](../../LingvaKit/Models/Language/Configuration/LanguageConfiguration.swift) when new fields are needed. | Reopen two varieties with overlapping local IDs. Repeat the checks, reject a damaged mapping or local value at its scalar field and show an unchanged v24 description still writes v24. Defer version changes until a new field is needed. |
+| C03 | C02 | Complete. [Scoped feature checks](feature-checks-proposal.md) preserve form and occurrence evidence and distinguish values from expression. | Exercise all four rows above, contradictory assertions, an out-of-scope rule and explicit inapplicability. Apply the same checks to built-in and extended categories. Existing exact morpheme bundles still require joint compatibility. |
+| C04 | C03 | Implement [persistent named feature rules and catalog usage](catalog-persistence-proposal.md) with schema 25 in the [configuration layer](../../LingvaKit/Models/Language/Configuration/LanguageConfiguration.swift). | Load rules by ID in two varieties with overlapping IDs. Repeat the checks, test each field independently and together, locate malformed references and preserve v24 bytes. |
+
+### Independent assignments during C04
+
+All four assignments run against the package at `7548d4e` with the [legacy compatibility tests](../../Tests/LingvaKitTests/LegacyConfigurationCompatibilityTests.swift). Each has its own files and can finish without another developer’s changes.
+
+| Developer | Assignment | Independent deliverable |
+| --- | --- | --- |
+| 1 | M01 preparation | Add public API regression tests for existing entry and form identity, ambiguous or irregular forms, variants and conflicting features. Document the gaps for paradigm cells. Leave M01 implementation and API decisions for its planned milestone. |
+| 2 | C04 implementation | Own the [complete C04 handoff](catalog-persistence-proposal.md#developer-handoff), including the Swift domain changes, configuration, integration tests and guide. |
+| 3 | Catalog revision 1 | Preserve a reviewable, fixed reference for revision 1. Test definitions, labels, ordered evidence links and source records as well as all IDs. Demonstrate that changing a meaning or citation without changing the ID fails. Use the existing public catalog. |
+| 4 | W01 preparation | Exercise existing spelling and reading links, spelling alternatives, multigraphs, silent and repeated letters and writing-only configurations. Add tests and record which claims are representable. Leave whole-form integration and new alignment APIs for their scheduled milestones. |
 
 ### C01a design briefs
 

@@ -4,9 +4,9 @@ The user is Product Manager and final decision-maker. You are Project Manager an
 
 ## Where to resume
 
-The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R36](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D31](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
+The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R36](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D32](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-**Where to resume.** Batch 0 cleared review. The Product Manager approved the [C01b inventory](catalog-research.md) and [C01a design decisions](toolkit-implementation-roadmap.md#c01a-design-briefs). Both [C02 tasks](catalog-swift-proposal.md#developer-handoff) cleared independent review and are integrated. The Product Manager approved [C03 scoped feature checks](feature-checks-proposal.md) for one developer. C04 covers persistence.
+**Where to resume.** C03 landed at `b7717a6` and the compatibility tests at `7548d4e`. The Product Manager approved [C04 persistence](catalog-persistence-proposal.md) including named feature rules. See the [four independent assignments](toolkit-implementation-roadmap.md#independent-assignments-during-c04).
 
 ## Starting points in the package
 
@@ -17,8 +17,10 @@ The user wants a Swift language modeling toolkit before generation. The eventual
 
 ## Working arrangements
 
-Keep `develop` for integration. Developer 1 owns C03 in `.worktrees/developer-1` on `dev/c03-feature-checks`. The reviewed C02.1 copies are preserved under `.build/c02-reviewed/developer-1/` in the integration checkout. Developer 2 completed C02.2 in `.worktrees/developer-2` on `dev/c02-usage`. The two independent C01a drafts are preserved in the integration checkout under `.build/c01a-reviewed/`. Preserve the uncommitted C02.2 copies before reusing Developer 2’s worktree. Each developer uses separate build paths. Only split work when each developer can implement and test independently against the starting revision. C02.2 had to wait for C02.1. Assign dependent work to one developer and look for a separate, ready task for the other.
+Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Developer 1 uses `dev/m01-baseline`, Developer 2 uses `dev/c04-persistence`, Developer 3 uses `dev/catalog-revision-1` and Developer 4 uses `dev/w01-baseline`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
 
 Consult the linguist before model proposals. Developers coordinate review directly. The lead intervenes only when needed. Each developer sends the independent reviewer the task, branch, revision, changed paths and verification evidence. The reviewer returns findings directly to the developer, who fixes and resubmits until cleared. Review clearance does not authorize a commit.
+
+**Automatic developer reports.** The Product Manager asked each developer to message the Project Manager thread directly when implementation is ready, when independent review clears and when the cleared change is committed to `develop`. Identify the task, branch, paths, verification and outstanding issues. Keep review and integration status distinct. After explicit manual authorization, whoever integrates sends the resulting revision to the originating developer if that developer did not perform the integration. The developer then verifies the revision on `develop` against the reviewed files and reports the commit hash and any differences. Do not rely on an idle thread noticing Git changes.
 
 Keep edits and build outputs inside the project folder. Swift and Xcode builds there are allowed. Every Git commit needs explicit manual approval. Never push or reset. Preserve pending documentation edits. The latest test evidence is in [status](status.md).
