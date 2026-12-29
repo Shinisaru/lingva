@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**Four parallel assignments approved, 2026-12-30.** The Product Manager chose option A for both decisions in the [schema 28 handoff](schema28-parallel-handoff.md). Keep pattern selections with each clause interpretation and bring forward dictionary lookup over existing records. All four branches start from one planning commit with package baseline `577afaf`. Under [D48–D51](architecture.md#decision-register), Developer 1 owns S03 storage, Developer 2 extends E01 to whole words, Developer 3 starts E02 event meaning on detailed readings and Developer 4 implements the independent portion of L01–L02. Implementation, review and combined verification are pending.
+
 **Schema 27 and three parallel features integrated, 2026-12-30.** All [four submissions](toolkit-implementation-roadmap.md#parallel-assignments-for-schema-27) cleared independent review on planning revision `2d38406`. The lead verified the 30 distinct files against the review manifests. The linguistic review found no blocking discrepancies.
 
 - [F03](../lingvakit/saved-whole-forms.md) stores whole-form coverage once per prepared reading. Submission 2 rejects fractional and overflowing whole-form word positions at the owning variety and field. The separate fractional `schemaVersion` issue below remains open.

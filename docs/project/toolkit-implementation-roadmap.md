@@ -1,10 +1,10 @@
 # LingvaKit implementation roadmap through toolkit acceptance
 
-**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager approved [four parallel assignments](schema27-parallel-handoff.md) on package baseline `5ef61ce` and owns scope, consequential design choices and acceptance. Later tasks remain proposals.
+**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager approved [four parallel assignments](schema28-parallel-handoff.md) on package baseline `577afaf` and owns scope, consequential design choices and acceptance. Later tasks remain proposals.
 
 **Finish line.** A Swift caller can describe a variety, check its authored forms and readings against reusable rules, inspect the evidence, save and reopen the description, and get the same answers. A reviewer can identify where the evidence is incomplete or contradictory. The last task is the Product Manager's R29 decision.
 
-[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D47](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
+[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D51](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
 
 ## Delivery order
 
@@ -23,7 +23,7 @@
 
 The 33 toolkit tasks lead to I04. The three A-series tasks cover the separate authoring pilot. Use the table order for one developer in this checkout. The **Needs** column gives the actual prerequisites. Full writing integration needs batch 3. See the [approved parallel work](#independent-assignments-during-m05). Derivation and whole-form work can proceed independently once paradigms exist. Set aside the independent language example in batch 0. Keep it out of implementation fixtures until batch 9.
 
-**Boundary.** D27/R35 approve lexeme-based morphology. D28–D29 and R36 approve the grammatical catalog and its identity rules. The existing supplied-description model is accepted. D30 and D31 approve the [C02 Swift API](catalog-swift-proposal.md) and [C03 feature checks](feature-checks-proposal.md). D32 approves [C04 persistence](catalog-persistence-proposal.md). D33 approves [M01 paradigm cells](paradigm-cells-proposal.md). D34 approves [M02 realization rules](realization-rules-proposal.md). D35 approves [M03 additional and replacement forms](realization-exceptions-proposal.md). D36 approves [M04 single-base derivation](derivation-proposal.md). D37–D39 approve F01–F02, the S01 declarations and W01–W02 direct speech work. D40–D43 approve M05 and the in-memory portions of F03, S02 and W03. D44–D47 approve F03 storage and independent in-memory work on S02–S03, E01 and W01–W03. Later implementation contracts and sequencing remain proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
+**Boundary.** D27/R35 approve lexeme-based morphology. D28–D29 and R36 approve the grammatical catalog and its identity rules. The existing supplied-description model is accepted. D30 and D31 approve the [C02 Swift API](catalog-swift-proposal.md) and [C03 feature checks](feature-checks-proposal.md). D32 approves [C04 persistence](catalog-persistence-proposal.md). D33 approves [M01 paradigm cells](paradigm-cells-proposal.md). D34 approves [M02 realization rules](realization-rules-proposal.md). D35 approves [M03 additional and replacement forms](realization-exceptions-proposal.md). D36 approves [M04 single-base derivation](derivation-proposal.md). D37–D39 approve F01–F02, the S01 declarations and W01–W02 direct speech work. D40–D43 approve M05 and the in-memory portions of F03, S02 and W03. D44–D47 approve F03 storage and independent in-memory work on S02–S03, E01 and W01–W03. D48–D51 approve S03 storage, E01 mixed uses, detailed E02 event meaning and the independent part of L01–L02. Later implementation contracts and sequencing remain proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
 
 ## How to hand off a task
 
@@ -177,7 +177,20 @@ Schedule a separate design discussion after M04. For TOOTHBRUSH, show how TOOTH 
 | 3 | E01 · Declarations and explicit uses on detailed readings | Link *gave* and *up* in *gave it up* while retaining *it* as an argument. |
 | 4 | W01–W03 · Alignment and conventions on reading links | Check the selected pronunciation of *read* and distinguish past from participle even with shared sounds. |
 
-Only F03 changed storage. E01 still needs to accept whole-form coverage alongside syntax checks. Saving sentence patterns and assignments, expressions and uses, and spelling alignment and conventions remains open.
+Only F03 changed storage in this round. Saving expressions and spelling analyses remains open.
+
+### Parallel assignments for schema 28
+
+**Approved, 2026-12-30.** See the [handoff](schema28-parallel-handoff.md) for ownership and checks under [D48–D51](architecture.md#decision-register). All four tasks start on the integrated schema 27 package at `577afaf`.
+
+| Developer | Assignment | Evidence |
+| --- | --- | --- |
+| 1 | S03 · Sentence pattern storage | Reopen two interpretations sharing one prepared reading and preserve each selected pattern and assignment. |
+| 2 | E01 · Mixed expression uses | Resolve *gave it up* with a whole *gave* while retaining *it* as a separate argument. |
+| 3 | E02 · Event meaning on detailed readings | Preserve the child’s role as actor when *the child opened the door* becomes *the door was opened by the child*. |
+| 4 | L01–L02 · Dictionary lookup over existing records | Return three uses of *read* by spelling and two by the shared past pronunciation. |
+
+Only S03 changes storage. E02 uses the existing detailed E01 API. Later tasks connect mixed expressions to events, add scope, save meanings and extend dictionary inspection with usage conditions and stored expressions.
 
 ## 3. Whole forms in readings
 
@@ -201,18 +214,18 @@ Only F03 changed storage. E01 still needs to accept whole-form coverage alongsid
 | --- | --- | --- | --- |
 | S01 | Existing clause model for declarations, F03 for integration | Declare scoped phrase and clause slots, allowed members, required or optional arguments and order constraints. Record clause form, including interrogative, on the selected construction. Check references and incompatible constraints. | A nested phrase and two explicitly permitted orders fit. Reject unknown slots and contradictory precedence. Absence of an order rule imposes no order. |
 | S02 | S01 declarations for detailed readings, F03 for mixed readings | Check a supplied assignment of words, phrases and arguments to the construction. Return the rule and affected occurrences. | A disallowed reversal conflicts. A required argument absent from a complete list conflicts, a partial list remains unresolved, and explicitly unexpressed arguments obey the chosen construction. Preserve [Japanese shared participants and deep phrase checks](../../Tests/LingvaKitTests/ClauseReadingTests.swift). |
-| S03 | S02, M05 | Reconcile selected forms, cell values, contextual features and the existing agreement check. Persist declarations and uses in a later assignment. | In a scoped present-tense profile *she runs* and plural *they run* fit. *She run* and plural *they runs* conflict. Verify [Hindi controller, default and unresolved cases](../../Tests/LingvaKitTests/ClauseAgreementTests.swift) before and after reload. A partial candidate list cannot justify a default. |
+| S03 | S02, M05 | Reconcile selected forms, cell values, contextual features and the existing agreement check. Save declarations and interpretation-specific uses under D48. | In a scoped present-tense profile *she runs* and plural *they run* fit. *She run* and plural *they runs* conflict. Verify [Hindi controller, default and unresolved cases](../../Tests/LingvaKitTests/ClauseAgreementTests.swift) before and after reload. A partial candidate list cannot justify a default. |
 
 ## 5. Expressions and meaning
 
 [Entry senses](../../LingvaKit/Models/Grammar/WordEntry.swift) · [Events and participants](../../LingvaKit/Models/Grammar/ClauseReading.swift) · [Description records](../../LingvaKit/Models/Language/Configuration/LanguageDescriptionRecord.swift) · R33
 
-**Decision.** D46 brings explicit expression uses forward on existing detailed clause readings. Give a multiword expression its own sense before attaching meaning to a sentence. Several clause readings can share one prepared reading and reuse local event IDs. Keep expression uses local to the supplied clause interpretation. Later meaning and storage choices remain proposals. Approve a stable interpretation ID if other records must address it independently. Do not use an array offset or the prepared reading ID alone. Start with explicit predicate senses, roles, negation and obligation. Leave world knowledge and inference outside R33.
+**Decision.** D46 brings explicit expression uses forward on existing detailed clause readings. Give a multiword expression its own sense before attaching meaning to a sentence. Several clause readings can share one prepared reading and reuse local event IDs. Keep expression uses local to the supplied clause interpretation. D49 extends E01 to whole words. D50 starts E02 on detailed readings. Scope and meaning storage remain proposals. Approve a stable interpretation ID if other records must address it independently. Do not use an array offset or the prepared reading ID alone. Start with explicit predicate senses, roles, negation and obligation. Leave world knowledge and inference outside R33.
 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
-| E01 | Detailed clause readings now, S03 for later integration | Declare a reusable expression and sense, with component requirements and separate argument positions. Link an authored use to occurrence IDs. | In *gave it up*, *gave* remains past of GIVE, *up* is a component, *it* is the intervening argument and the whole has a selected sense of *give up*. Reject a missing component or foreign sense. No inference from adjacency. |
-| E02 | E01 | Bind a word or expression sense to an event. Preserve clause-local arguments, semantic roles and participants independently. | Compare *The child opened the door* and *The door was opened by the child*. The actor and affected participant match despite changed grammatical relations. An agentless passive leaves the actor unspecified. A role swap must change the inspected meaning even if structurally valid. Reject a wrong-clause argument. |
+| E01 | Detailed readings and D45 mixed checks | Declare a reusable expression and sense, with component requirements and separate argument positions. Link an authored use to occurrence IDs. | In *gave it up*, *gave* remains past of GIVE, *up* is a component, *it* is the intervening argument and the whole has a selected sense of *give up*. Reject a missing component or foreign sense. No inference from adjacency. |
+| E02 | D46 detailed E01, D49 for later mixed integration | Bind a word or expression sense to an event. Preserve clause-local arguments, semantic roles and participants independently. | Compare *The child opened the door* and *The door was opened by the child*. The actor and affected participant match despite changed grammatical relations. An agentless passive leaves the actor unspecified. A role swap must change the inspected meaning even if structurally valid. Reject a wrong-clause argument. |
 | E03 | E02 | Describe scope over a supplied predicate and preserve alternatives or unspecified scope. Check operands and cycles. | *Must not leave* records obligation over negation. *Does not have to leave* records negation over obligation. Inspect the two distinct structures. Missing scope stays open. Reject dangling operands and cycles at the responsible edge. |
 | E04 | E03 | Save expressions, uses, sense bindings and scope under the approved owner. Add inspection from a supplied reading to the predicate, roles and nested operators. | Reorder two interpretations sharing word evidence and local event IDs. Reopen and verify each retains its own meaning. A damaged reference cannot resolve through a neighboring interpretation. |
 
@@ -245,12 +258,12 @@ Use [Helmbrecht, WALS chapter 45, §1](https://wals.info/chapter/45) for German 
 
 [WordStructure](../../LingvaKit/Models/Grammar/WordStructure.swift) · [Writing lookups](../../LingvaKit/Models/Writing/WritingDescription.swift) · [LanguageDescription](../../LingvaKit/Models/Language/Configuration/LanguageDescription.swift)
 
-**Decision.** Expose the variety's linked entries as a dictionary using the existing owners of each record. Recommend deterministic queries over those records. Add a derived index only if measurements justify one. No shared concept list or duplicate source of truth is required.
+**Decision.** Expose the variety's linked entries as a dictionary using the existing owners of each record. D51 and R37 bring forward deterministic lookup over the links already available. Add a derived index only if measurements justify one. No shared concept list or duplicate source of truth is required.
 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
-| L01 | M05, P02, W03 | Inspect an entry by ID and follow senses, cells, forms, variants, derivations, expression uses, spellings and usage conditions. Distinguish a direct form spelling from an occurrence in a longer text. | WRITE leads to *wrote* and the related WRITER entry. *Give up* leads to its discontinuous use. The entire sentence *Could you give it up?* is evidence of use, never a spelling of GIVE. Missing optional information stays absent. An unknown ID and a known entry without uses are distinguishable. |
-| L02 | L01 | Trace spelling, spoken sequence and reading matches through explicit lexical references. Return the evidence path, retaining unselected sense alternatives as such. Document ordering and scope. | Spelling lookup for *read* returns base, past and participle. The shared past pronunciation returns past and participle. All authored Arabic alternatives remain accessible. An unlinked spelling yields no sense. A shared sound or local ID cannot import another entry’s senses. Compare with a direct scan before and after reload. Include a standalone Swift example. |
+| L01 | M05 and D47 for current records, P02 and E04 for later links | Inspect an entry by ID and follow senses, cells, forms, variants, derivations, expression uses, spellings and usage conditions. Distinguish a direct form spelling from an occurrence in a longer text. | WRITE leads to *wrote* and the related WRITER entry. *Give up* leads to its discontinuous use. The entire sentence *Could you give it up?* is evidence of use, never a spelling of GIVE. Missing optional information stays absent. An unknown ID and a known entry without uses are distinguishable. |
+| L02 | Corresponding L01 records | Trace spelling, spoken sequence and reading matches through explicit lexical references. Return the evidence path, retaining unselected sense alternatives as such. Document ordering and scope. | Spelling lookup for *read* returns base, past and participle. The shared past pronunciation returns past and participle. All authored Arabic alternatives remain accessible. An unlinked spelling yields no sense. A shared sound or local ID cannot import another entry’s senses. Compare with a direct scan before and after reload. Include a standalone Swift example. |
 
 ## 9. Integrated acceptance
 
