@@ -110,6 +110,13 @@ public struct LanguageConfiguration {
 
 public extension LanguageConfiguration.Entry {
     func encode(to encoder: Encoder) throws {
+        if description?.words?.grammar.catalogUsage != nil {
+            let path = encoder.codingPath.map { $0.intValue.map(String.init) ?? $0.stringValue }
+            throw LanguageConfigurationError.invalidField(
+                languageID: language.id, path: path + ["description", "words", "grammar", "catalogUsage"],
+                reason: "the current configuration format cannot save catalog information"
+            )
+        }
         try language.encode(to: encoder)
         var fields = encoder.container(keyedBy: FieldName.self)
         if let description {

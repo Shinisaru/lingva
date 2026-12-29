@@ -67,13 +67,13 @@ Source for the contrast and the dual suffix is [Cysouw, WALS chapter 39, §1.5, 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
 | C01 | B01 | Complete. The approved C01b inventory and [C01a briefs](#c01a-design-briefs) define the catalog and its uses. | Both briefs cleared independent review. D29 records the two decisions for C02. |
-| C02 | B03, C01 | [Approved for implementation in two tasks](catalog-swift-proposal.md#developer-handoff). Preserve `Grammar.categories`. Expose the catalog, local selections, refinements and documented extensions. Keep catalog data outside validation logic. | Existing local IDs survive. Reject duplicate declarations and broken references. A local refinement leaves the shared definition and other varieties unchanged. A shared label never licenses a foreign value. |
+| C02 | B03, C01 | Complete. [Catalog and local usage](catalog-swift-proposal.md#developer-handoff) preserve `Grammar.categories` and support documented extensions and local refinements. See the [public example](../lingvakit/examples/CatalogUsage.swift). | Existing local IDs survive. Reject duplicate declarations and broken references. A local refinement leaves the shared definition and other varieties unchanged. A shared label never licenses a foreign value. |
 | C03 | C02 | Check required local values in a selected scope using form and occurrence evidence. Preserve the independent value and expression states. | Exercise all four rows above, contradictory assertions, an out-of-scope rule and explicit inapplicability. Apply the same checks to built-in and extended categories. Existing exact morpheme bundles still require joint compatibility. |
 | C04 | C03 | Deliver the first saved example and implement the approved version policy in the [configuration layer](../../LingvaKit/Models/Language/Configuration/LanguageConfiguration.swift) when new fields are needed. | Reopen two varieties with overlapping local IDs. Repeat the checks, reject a damaged mapping or local value at its scalar field and show an unchanged v24 description still writes v24. Defer version changes until a new field is needed. |
 
 ### C01a design briefs
 
-Both briefs build on the approved inventory and the [B03 compatibility brief](toolkit-compatibility-brief.md). Keep package implementation in C02 and file format changes in C04.
+Both briefs build on the approved inventory and the [B03 compatibility brief](toolkit-compatibility-brief.md). C02 implements the Swift API. File format changes remain in C04.
 
 | Owner | Deliverable | Review checks |
 | --- | --- | --- |

@@ -6,8 +6,15 @@ Use LingvaKit to describe a variety’s word forms, check a selected reading, at
 | --- | --- |
 | Validate a supplied reading and inspect how it affects pronunciation | [GrammaticalReading.swift](examples/GrammaticalReading.swift) |
 | Declare a word pattern and exception, check agreement, and save the result | [GrammarConfiguration.swift](examples/GrammarConfiguration.swift) |
+| Link two local features to the same shared category | [CatalogUsage.swift](examples/CatalogUsage.swift) |
 
-Both examples are standalone Swift programs. [Build and run an example](README.md#run-the-examples)
+Each example is a standalone Swift program. [Build and run an example](README.md#run-the-examples)
+
+## Select catalog definitions for local features
+
+Hungarian *kutyájuk* (“their dog”) describes one dog and multiple owners. The example uses two local keys, `possessed-number` and `possessor-number`. Both link to shared `number` and the form carries a value for each. Roles describe whose number each feature concerns. The values admitted on forms and readings still come from `Grammar.categories`.
+
+Use `Grammar.withCatalog` to attach selections and inspect them through `grammar.catalogUsage`. Refinement text can explain a local use. Write a local rule when the distinction needs to affect a check. The current configuration writer rejects descriptions with catalog usage so selections and extensions survive in memory until a format can represent them.
 
 ## Describe a selected reading
 
