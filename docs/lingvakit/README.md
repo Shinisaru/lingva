@@ -27,7 +27,7 @@ swiftc -swift-version 6 -parse-as-library \
 ".build/guide-examples/$example"
 ```
 
-Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, or `GrammarConfiguration` to run a different example. Each is a standalone Swift program that imports the public library.
+Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, `GrammarConfiguration`, `CatalogUsage`, or `FeatureChecks` to run a different example. Each is a standalone Swift program that imports the public library.
 
 In another Swift package, add LingvaKit as a package dependency and include its `LingvaKit` library product in the consuming target. For a local checkout, for example, add `.package(name: "LingvaKit", path: "../lingva")` to your package dependencies and `.product(name: "LingvaKit", package: "LingvaKit")` to the target’s dependencies. Then `import LingvaKit`.
 
