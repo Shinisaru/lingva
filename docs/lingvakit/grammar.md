@@ -11,6 +11,7 @@ Use LingvaKit to describe a variety’s word forms, check a selected reading, at
 | Save a named feature rule and check it after reopening | [SavedFeatureRules.swift](examples/SavedFeatureRules.swift) |
 | Link inflection cells to forms and inspect a selection | [ParadigmCells.swift](examples/ParadigmCells.swift) |
 | Check the underlying sounds that express a grammatical value | [RealizationRules.swift](examples/RealizationRules.swift) |
+| Check an additional or replacement form in its paradigm cell | [RealizationExceptions.swift](examples/RealizationExceptions.swift) |
 
 Each example is a standalone Swift program. [Build and run an example](README.md#run-the-examples)
 
@@ -158,7 +159,7 @@ Use `WordStructure.withFeatureRules` to attach named rules to the variety. Each 
 
 After reopening a version 25 configuration, look up a rule in `words.featureRules` by ID and pass the result to `checkFeatures`. A saved description can contain readings that conflict with a rule. The check runs when the caller selects it. Comparisons, relationships and results belong to the individual call. Ad hoc rules still work independently.
 
-To revise or remove a rule, reconstruct the word structure with the desired rule array and reuse its grammar, entries, patterns and exceptions. Use `withRealizationRules` if you also need to retain realization rules. If the description includes clauses, rebuild the clause structure with that same word structure. Keep the existing rule ID when revising its conditions or allowed values. [Runnable example](examples/SavedFeatureRules.swift) · [Version 25 records](../project/catalog-persistence-proposal.md)
+To revise or remove a rule, reconstruct the word structure with the desired rule array and reuse its grammar, entries, patterns and exceptions. Use `withRealizationRules` to retain realization rules or `withRealizationExceptions` to retain rules and their exceptions. If the description includes clauses, rebuild the clause structure with that same word structure. Keep the existing rule ID when revising its conditions or allowed values. [Runnable example](examples/SavedFeatureRules.swift) · [Version 25 records](../project/catalog-persistence-proposal.md)
 
 ## Check how a grammatical value is expressed
 
@@ -179,6 +180,29 @@ The check validates the reading and its segment coverage before returning an out
 
 Inspect `conditions`, `target`, `expected`, `observed`, and `reason` to see what the check used. The result retains feature values and paths from the selected cell, form, and reading occurrence. An overt observation includes the grammatical morpheme ID, the reading-local occurrence ID, its path and spans, and the phoneme IDs. A cell can establish the value while expression stays unresolved. A form-only link identifies the form-local marker and its grammatical morpheme. It can conflict with a zero rule or a different required morpheme ID. Comparing sounds requires a reading link, even when the reading has only one plausible occurrence. An explicit `.zero` feature annotation on either validated source supplies evidence for the zero rule. Leaving expression unasserted can yield `.insufficientInformation`.
 
+## Check additional and replacement forms
+
+Declare a `WordStructure.RealizationException` for one entry, paradigm cell, named realization rule, and form linked to that cell. Use `.additional` to license the exceptional form alongside regular choices, as with *learnt* in a variety that also accepts *learned*. Use `.replacement` to license the form and block ordinary peers in that scope. Complete replacements and additional forms can coexist. Each variety supplies its own exceptions, even when two varieties belong to the same family and reuse local IDs.
+
+```swift
+let replacement = WordStructure.RealizationException(
+    id: "mouse-plural-replacement", entryID: "mouse", cellID: "plural", formID: "mice",
+    ruleID: "plural-after-sibilant", effect: .replacement
+)
+let words = try WordStructure.withRealizationExceptions(
+    grammar: grammar, entries: entries, realizationRules: rules, realizationExceptions: [replacement]
+)
+let result = try words.checkRealizationWithExceptions(
+    ruleID: "plural-after-sibilant", on: "noun", in: reading, using: language
+)
+```
+
+An exception applies when the rule is in scope and the reading explicitly selects both the cell and the form. Otherwise the regular result stands. An exception uses stored evidence from its cell and form to establish the rule's value and conditions. A known whole form can qualify with its internal structure unrecorded. Any morphemes that the form records must have complete required bundles. If a form in the exception scope names spoken forms, those references must resolve in the variety. Information supplied only in the reading cannot complete the stored exception.
+
+Read `regular` for the full marker check and `outcome` and `reason` for the effective result. Use `exceptionIDs` to find licensing or blocking declarations and `unresolvedExceptionIDs` to find incomplete claims. Only complete replacements block ordinary peers. If the selected form's own exception is incomplete, a regular fit still counts when no complete replacement blocks it. Otherwise that form's effective result stays unresolved. Validation errors from the regular check still throw.
+
+The Swift example licenses *mice* while leaving its regular suffix check unresolved. It includes a deliberately regularized *mouses* solely to show a regular fit blocked by the replacement. You can describe *mice* without entering a regularized competitor. [RealizationExceptions.swift](examples/RealizationExceptions.swift)
+
 ## Describe a clause and check agreement
 
 Declare reusable grammatical relations, semantic roles, and agreement constructions in `ClauseStructure`. Attach the selected construction and predicate to a clause in `ClauseReading`. The synthetic example identifies the cats as the subject of *ma* and the participant that arrives. The predicate has a known plural value with explicit zero expression, so the example asserts agreement without adding a segment for it.
@@ -198,7 +222,7 @@ Agreement for a direct word argument uses the known values on the selected cell 
 
 ## Save and reopen the description
 
-Paradigm cells, their selections, and realization rules are available in memory. Entry encoding and configuration saves reject descriptions that would lose them. This protection applies even when clauses supply the word structure or the description is part of a mixed configuration. Persistence is planned for [M05](../project/toolkit-implementation-roadmap.md#2-lexemes-and-word-forms).
+Paradigm cells, their selections, realization rules, and realization exceptions are available in memory. Entry encoding and configuration saves reject descriptions that would lose them. This protection applies even when clauses supply the word structure or the description is part of a mixed configuration. A failed save leaves the destination unchanged. Persistence is planned for [M05](../project/toolkit-implementation-roadmap.md#2-lexemes-and-word-forms).
 
 The example links the authored spelling `sta ma` to its supplied sound sequence and prepared reading. Use `WritingDescription` and the writing lookup APIs to inspect those links. A spelling can refer to more than one reading when you supply the alternatives. [Writing alongside speech](README.md#describe-writing-alongside-speech)
 

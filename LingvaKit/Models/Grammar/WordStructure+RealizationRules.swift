@@ -131,9 +131,7 @@ public extension WordStructure {
         }
         try validateRealizationBinding(to: language)
         let site = try featureSite(wordID, in: reading, path: ["wordID"])
-        var scope = rule.when
-        scope[rule.category] = rule.value
-        let conditions = scope.sorted { $0.key < $1.key }.map { category, value in
+        let conditions = rule.scopeValues.sorted { $0.key < $1.key }.map { category, value in
             Self.featureMatch(site.evidence(category), allowed: [value], outsideScopeOnMismatch: true)
         }
         let target = site.evidence(rule.category)
@@ -241,6 +239,14 @@ extension WordStructure {
                 break
             }
         }
+    }
+}
+
+extension WordStructure.RealizationRule {
+    var scopeValues: [String: String] {
+        var scope = when
+        scope[category] = value
+        return scope
     }
 }
 

@@ -156,6 +156,9 @@ private extension LanguageConfiguration.Entry {
     }
 
     static func unsupportedWordRecord(in description: LanguageDescription) -> (path: [String], reason: String)? {
+        if let words = description.words, !words.realizationExceptions.isEmpty {
+            return (["words", "realizationExceptions"], "the current configuration format cannot save realization exceptions")
+        }
         if let path = unsupportedParadigmPath(in: description) {
             return (path, "the current configuration format cannot save paradigms or cell selections")
         }

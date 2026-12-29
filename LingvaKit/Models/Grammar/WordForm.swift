@@ -33,3 +33,16 @@ public struct WordForm: Equatable, Identifiable, Sendable {
         self.phonologicalFormIDs = phonologicalFormIDs
     }
 }
+
+extension WordForm {
+    func validatePhonologicalFormReferences(in language: Language, path: [String]) throws {
+        try phonologicalFormIDs?.enumerated().forEach { index, id in
+            if id.isEmpty || language.phonologicalForms[id] == nil {
+                throw Grammar.ValidationError(
+                    path: path + ["phonologicalFormIDs", String(index)],
+                    reason: id.isEmpty ? "empty phonological form ID" : "unknown phonological form `\(id)`"
+                )
+            }
+        }
+    }
+}

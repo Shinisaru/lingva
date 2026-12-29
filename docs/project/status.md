@@ -2,9 +2,14 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
-**M03 approved for development, 2026-12-29.** The Product Manager approved [additional and replacement forms](realization-exceptions-proposal.md) under [D35](architecture.md#decision-register) and clarified [R5, R11 and R35](requirements.md#approved-scope-from-the-project-owner). Each variety has its own dictionary. Families may belong to larger families. Authors must complete the description before finalizing a language.
+**M03 and three independent assignments integrated, 2026-12-29.** All [four submissions](toolkit-implementation-roadmap.md#independent-assignments-during-m03) cleared independent review. The lead matched all 17 files to the reviewed manifests on baseline `2173766`. The combined linguistic review found no blocking discrepancies.
 
-The [four assignments](toolkit-implementation-roadmap.md#independent-assignments-during-m03) share the integrated M02 package at `72fb313`. Only M03 changes production code. The other three assignments document current behavior with tests. Nested family storage, derivational links and questionnaire implementation remain open.
+- [M03](realization-exceptions-proposal.md) implements [D35](architecture.md#decision-register). The [Swift example](../lingvakit/examples/RealizationExceptions.swift) accepts *mice* and blocks the test plural *mouses* while preserving the original rule results. Submission 2 fixed validation of missing spoken forms referenced by exceptions. The check reports the exact field before applying a replacement. Saving exceptions remains guarded until M05.
+- The [family tests](family-compatibility-baseline.md) verify that sibling varieties keep independent rules when saved together and separately. The [derivation tests](derivation-baseline.md) distinguish *wrote* within WRITE from the separate entry WRITER. The [authoring tests](authoring-completeness-baseline.md) distinguish unknown and unavailable forms, rule evidence and save eligibility. These three assignments cover existing behavior.
+
+Apple Swift 6.4.4 passed 192 focused and 702 full XCTest cases in the integration checkout and 17 tests in a separate Swift 6 client. Debug, Release, all 12 guides, optimized example output, public initializer and variety checks, legacy file bytes, eight diagnostics and both reader versions passed. Both builds reproduced the frozen v25 files and all five independent probes, including 2,250 combinations per build and indexed errors for missing spoken forms. Local evidence is under `.build/m03-integrated/`.
+
+**M03 approved for development, 2026-12-29.** The Product Manager approved [additional and replacement forms](realization-exceptions-proposal.md) under [D35](architecture.md#decision-register) and clarified [R5, R11 and R35](requirements.md#approved-scope-from-the-project-owner). Each variety has its own dictionary. Families may belong to larger families. Authors must complete the description before finalizing a language.
 
 **M02 and three independent assignments integrated, 2026-12-29.** All [four submissions](toolkit-implementation-roadmap.md#independent-assignments-during-m02) cleared independent review. The lead matched 19 files to the cleared manifests on baseline `cd1ac70`. Linguistic review of the combined sources and tests found no blocking discrepancies.
 
@@ -244,4 +249,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-Work through M02 is integrated. Follow the [M03 assignments](toolkit-implementation-roadmap.md#independent-assignments-during-m03) and collect the independently reviewed submissions for combined validation. See the [Project Manager handoff](project-manager-handoff.md).
+Work through M03 is integrated. Discuss the scope of M04 using the [derivation baseline](derivation-baseline.md) before assigning implementation. See the [Project Manager handoff](project-manager-handoff.md).
