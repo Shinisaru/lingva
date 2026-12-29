@@ -6,7 +6,7 @@ The user is Product Manager and final decision-maker. You are Project Manager an
 
 The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R36](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D33](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-**Where to resume.** All [four M01 assignments](toolkit-implementation-roadmap.md#independent-assignments-during-m01) are integrated. The Product Manager wants to discuss reporting and permissions before M02. No changes to those arrangements have been approved.
+**Where to resume.** All [four M01 assignments](toolkit-implementation-roadmap.md#independent-assignments-during-m01) are integrated at `a692cce`. Use the review and reporting workflow below for subsequent assignments. M02 is ready for design discussion. Implementation still needs the Product Manager’s approval.
 
 ## Starting points in the package
 
@@ -19,8 +19,28 @@ The user wants a Swift language modeling toolkit before generation. The eventual
 
 Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Developer 1 uses `dev/m01-paradigms`, Developer 2 uses `dev/c04-revision-diagnostics`, Developer 3 uses `dev/m02-realization-baseline` and Developer 4 uses `dev/f01-coverage-baseline`. The reviewed copies from the preceding assignments are archived under `.build/c04-integrated/reviewed-copies/`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
 
-Consult the linguist before model proposals. Developers coordinate review directly. The lead intervenes only when needed. Each developer sends the independent reviewer the task, branch, revision, changed paths and verification evidence. The reviewer returns findings directly to the developer, who fixes and resubmits until cleared. Review clearance does not authorize a commit.
+Consult the linguist before model proposals. Keep edits and build outputs inside the project folder. Swift and Xcode builds there are allowed. Every Git commit needs explicit manual approval. Never push or reset. Preserve pending documentation edits. The latest test evidence is in [status](status.md).
 
-**Automatic developer reports.** Each developer sends the Project Manager one completion report per assignment, after independent review has passed and the developer has verified the manually authorized commit on `develop` against the reviewed files. Include the task, commit hash, verification and any differences. Keep readiness, review requests, findings and clearance between the developer and reviewer. The lead checks review status directly when preparing integration. Whoever integrates sends the resulting revision to the originating developer if that developer did not perform the integration.
+## Review and reporting
 
-Keep edits and build outputs inside the project folder. Swift and Xcode builds there are allowed. Every Git commit needs explicit manual approval. Never push or reset. Preserve pending documentation edits. The latest test evidence is in [status](status.md).
+Keep four standalone developer threads and one shared **[LNG] Independent Reviewer**. The [working agreement](../../AGENTS.md#delegation) records the Product Manager’s authorization. The [project setting](../../.codex/config.toml) enables automatic approval of `send_message_to_thread` in this project. The tool setting cannot restrict destinations. Use it here only for authorized team exchanges.
+
+### Assignment and delivery
+
+1. The lead gives the developer the task, acceptance criteria, worktree, branch, starting revision and the lead and reviewer thread IDs. Include a reference to the Product Manager’s authorization in the originating thread so participants can verify it directly. Include this workflow if the checkout predates it.
+2. After implementation and testing, the developer sends the shared reviewer the task, submission number, return thread, absolute worktree, branch, base revision, changed paths, SHA-256 manifest and verification commands. Freeze the submission during review. No readiness message goes to the lead.
+3. The reviewer sends findings or clearance directly to the submitting developer. For requested changes, the developer fixes the issues, reruns the checks and submits the next numbered revision with updated evidence. Repeat until cleared. A timeout, an interrupted run or silence never counts as clearance.
+4. Once cleared, the developer verifies the reviewed hashes, preserves the files and sends **one completion report** directly to the Project Manager before integration. Include the task, submission number, checkout and base revision, manifest, verification results, verdict and residual risks. Escalate an unresolved blocker separately to the lead. The Product Manager need not relay messages or request a status refresh.
+5. The lead verifies the files, runs combined validation, obtains manual approval for each commit and compares the committed blobs with the manifests. No post-commit developer report is required.
+
+### Shared review queue
+
+Only the shared reviewer writes `.build/reviews/queue.md` in the **integration checkout**, even when reviewing a developer worktree. The lead may read it. Keep the queue outside Git and submitted files unchanged. Each row represents one submission in arrival order.
+
+| Task | Developer | Submission | Status | Return thread | Checkout and base | Manifest and digest | Verdict delivery |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+
+- Register each request as **Pending** as soon as received, including requests arriving during an active review. Keep earlier rows. Match duplicate requests by task, developer, submission and digest. Require a new submission number for changed content.
+- Take the oldest pending submission and mark it **Reviewing**. Verify the manifest and independently check the behavior in isolation. Record **Changes requested** or **Cleared** and the findings or evidence reference. Mark delivery pending until the verdict reaches the correct developer thread, then record its receipt or turn ID.
+- A correction enters at the end as a new numbered row. Continue other reviews while the developer works. If blocked, record the reason, notify the developer and continue with the next pending item.
+- Before going idle and when resuming, reconcile incoming requests and sent verdicts with the queue. Resume interrupted reviews, reconcile undelivered results and drain all pending rows. If a build cleanup removed the queue, reconstruct outstanding submissions from the reviewer thread and manifests. Confirm ambiguous state with the developer before resuming.
