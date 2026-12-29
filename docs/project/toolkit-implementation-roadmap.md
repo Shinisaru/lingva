@@ -4,7 +4,7 @@
 
 **Finish line.** A Swift caller can describe a variety, check its authored forms and readings against reusable rules, inspect the evidence, save and reopen the description, and get the same answers. A reviewer can identify where the evidence is incomplete or contradictory. The last task is the Product Manager's R29 decision.
 
-[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D27](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
+[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D28](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
 
 ## Delivery order
 
@@ -23,7 +23,7 @@
 
 The 33 toolkit tasks lead to I04. The three A-series tasks cover the separate authoring pilot. Use the table order for one developer in this checkout. The **Needs** column gives the actual prerequisites. Writing can start after batch 3. Derivation and whole-form work can proceed independently once paradigms exist. Set aside the independent language example in batch 0. Keep it out of implementation fixtures until batch 9.
 
-**Boundary.** D27/R35 approve lexeme-based morphology. The existing supplied-description model is accepted. The depth, implementation contracts and sequence below are proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
+**Boundary.** D27/R35 approve lexeme-based morphology. D28/R36 approve the grammatical catalog. The existing supplied-description model is accepted. The depth, implementation contracts and sequence below are proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
 
 ## How to hand off a task
 
@@ -53,7 +53,7 @@ The Swift developer owns each implementation task unless the row names another o
 
 [Grammar.swift](../../LingvaKit/Models/Grammar/Grammar.swift) · [Feature validation](../../LingvaKit/Models/Grammar/Grammar+FeatureValidation.swift) · [Grammar records](../../LingvaKit/Models/Language/Configuration/LanguageDescription+GrammarRecords.swift)
 
-**First decision.** Should varieties be able to link local categories to shared definitions? Recommend optional, documented links. A shared definition helps authors compare descriptions. The variety still determines the values, their applicability and which combinations are allowed. A required shared inventory would constrain local analyses. Morphology relates values to forms. Syntax constrains those values across occurrences. Both consult the same local declarations.
+**Approved direction.** Apply [D28](architecture.md#decision-register) under [R36](requirements.md#approved-scope-from-the-project-owner). The next decision is the initial inventory. Use the examples below to check how varieties refine values without changing the catalog. Morphology relates values to forms and syntax constrains those values across occurrences.
 
 | Supplied example | Expected result |
 | --- | --- |
@@ -66,9 +66,9 @@ Source for the contrast and the dual suffix is [Cysouw, WALS chapter 39, §1.5, 
 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
-| C01 | B01 | Linguist and lead. Prepare the example above and a candidate catalog covering person, number, clusivity, case, gender or class, tense, aspect, mood and voice. Give each proposed definition a source, scope and counterexample. | Product Manager can choose between local declarations alone and optional shared links. Demonstrate a local-only category and a language where dual number does not entail clusivity. |
-| C02 | B03, C01 | Preserve `Grammar.categories`. Add the approved declarations and inspection of any mappings. Keep catalog data outside validation logic. | Arbitrary local IDs survive. Reject duplicate declarations and unknown local targets. If approved, allow partial mappings and reject invalid shared references. A shared label never licenses a foreign value. |
-| C03 | C02 | Check required local values in a selected scope using form and occurrence evidence. Preserve the independent value and expression states. | Exercise all four rows above, contradictory assertions, an out-of-scope rule and explicit inapplicability. Existing exact morpheme bundles still require joint compatibility. |
+| C01 | B01 | Linguist and lead. Prepare the example above and a candidate catalog covering person, number, clusivity, case, gender or class, tense, aspect, mood and voice. Give each category and value a stable ID, definition and source. Document scope and counterexamples. | Present the proposed inventory for approval. Demonstrate a documented category outside the initial set, exclude an invented category from the fictional-language profile and show a language where dual number does not entail clusivity. |
+| C02 | B03, C01 | Preserve `Grammar.categories`. Expose the catalog, local selections, refinements and documented extensions. Keep catalog data outside validation logic. | Existing local IDs survive. Reject duplicate declarations and broken references. A local refinement leaves the shared definition and other varieties unchanged. A shared label never licenses a foreign value. |
+| C03 | C02 | Check required local values in a selected scope using form and occurrence evidence. Preserve the independent value and expression states. | Exercise all four rows above, contradictory assertions, an out-of-scope rule and explicit inapplicability. Apply the same checks to built-in and extended categories. Existing exact morpheme bundles still require joint compatibility. |
 | C04 | C03 | Deliver the first saved example and implement the approved version policy in the [configuration layer](../../LingvaKit/Models/Language/Configuration/LanguageConfiguration.swift) when new fields are needed. | Reopen two varieties with overlapping local IDs. Repeat the checks, reject a damaged mapping or local value at its scalar field and show an unchanged v24 description still writes v24. Defer version changes until a new field is needed. |
 
 ## 2. Lexemes and word forms

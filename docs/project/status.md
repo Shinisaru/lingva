@@ -2,6 +2,10 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**Grammatical catalog approved, 2026-12-29.** The Product Manager approved [D28](architecture.md#decision-register) with the real-language attestation requirement in [R36](requirements.md#approved-scope-from-the-project-owner). [C01–C04](toolkit-implementation-roadmap.md#1-grammatical-categories) reflect this decision. The B-task baseline remains unchanged.
+
+**Toolkit baseline cleared independent review.** B01, B02 and B03 cleared at `548b106`. The [coverage matrix](toolkit-baseline-coverage.md) records the scope at that revision. The [compatibility brief](toolkit-compatibility-brief.md) records the scope of the existing APIs and the proposed compatibility approach under D28/R36. Independent verification reproduced all 548 tests, the Release build, six guide programs, the frozen legacy client, mixed-version round trips and the two-variety ownership probe.
+
 **Toolkit roadmap prepared.** Two linguists and two Swift architects contributed to the [proposed implementation tasks through R29](toolkit-implementation-roadmap.md). The plan separates whole-form readings from detailed phonological projection and introduces multiword expressions before sentence meaning. No package implementation or approval change accompanied this planning work.
 
 **Grammatical model accepted.** The Product Manager accepted the model for supplied grammatical descriptions. The user guide covers prepared readings, word structure, clauses and agreement, and saving linked descriptions. Both new Swift 6 examples ran against the public package. [Grammatical descriptions](../lingvakit/grammar.md)
@@ -197,4 +201,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-The Product Manager authorized the [B-tasks](toolkit-implementation-roadmap.md#0-baseline-and-contracts) with two isolated developer worktrees and independent review. See the [Project Manager handoff](project-manager-handoff.md) for assignments. The grammatical category design remains open.
+The Product Manager authorized the [B-tasks](toolkit-implementation-roadmap.md#0-baseline-and-contracts) with two isolated developer worktrees and independent review. See the [Project Manager handoff](project-manager-handoff.md) for assignments. The next catalog decision is the initial inventory.

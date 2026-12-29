@@ -1,12 +1,12 @@
 # Project Manager handoff
 
-The user is Product Manager and final decision-maker. You are Project Manager and technical lead. Read [status](status.md) first, then [the working agreement](../../AGENTS.md). Use the working tree, including uncommitted project documents. This handoff follows the 2026-12-29 morphology decision on `develop` at `8b668e8`.
+The user is Product Manager and final decision-maker. You are Project Manager and technical lead. Read [status](status.md) first, then [the working agreement](../../AGENTS.md). Use the working tree, including uncommitted project documents. The B-tasks use planning baseline `548b106`. The catalog decision follows that baseline.
 
 ## Where to resume
 
-The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R35](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D27](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
+The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R36](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D28](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-**Current assignment.** The Product Manager authorized [batch 0](toolkit-implementation-roadmap.md#0-baseline-and-contracts). Run B01 and B02 independently. Start B03 after both reviews clear. The next product discussion is whether shared grammatical definitions should be optional, starting with [English and Lavukaleve](toolkit-implementation-roadmap.md#1-grammatical-categories). Category work, public API changes and file changes remain open.
+**Current assignment.** The Product Manager authorized [batch 0](toolkit-implementation-roadmap.md#0-baseline-and-contracts). Run B01 and B02 independently. Start B03 after both reviews clear. D28 settles the catalog architecture. The next product discussion covers the [initial inventory and examples](toolkit-implementation-roadmap.md#1-grammatical-categories). Category implementation, public API changes and file changes remain open.
 
 ## Starting points in the package
 
