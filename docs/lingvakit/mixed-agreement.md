@@ -25,4 +25,4 @@ The agreement check uses the construction explicitly selected on the clause. For
 
 The example limits the rule to its supplied present-tense construction. The pronoun’s selected cell supplies its number, and the selected verb form supplies the predicate number. The spoken forms use opaque segment IDs to keep the example focused on the grammatical evidence.
 
-Broken references, invalid spans, or contradictory values on the same word throw a validation error. Order and agreement violations on a well-formed reading are returned as separate check results. These operations consume the coverage in memory. Saved construction assignments and uses are separate work.
+Broken references, invalid spans, or contradictory values on the same word throw a validation error. Order and agreement violations on a well-formed reading are returned as separate check results. For a [saved sentence pattern](saved-constructions.md), the reopened description supplies the coverage and selected assignment when you call `checkSavedConstructions(in:language:)`.

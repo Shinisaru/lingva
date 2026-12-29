@@ -28,4 +28,4 @@ Each component binding names a distinct overt word occurrence that selects the d
 
 Invalid use references throw `Grammar.ValidationError` at the authored field. Missing bindings point to the component or argument list and name the required ID. Component requirements concern identity and clause membership. They allow intervening material and do not infer a use from word order or adjacency.
 
-These inputs remain in memory. Integration with construction checks, event meanings, and expression storage follow separately. [Expression roadmap](../project/toolkit-implementation-roadmap.md#5-expressions-and-meaning)
+Use the [mixed expression resolver](mixed-expressions.md) when a component has whole-form coverage. On a detailed reading, you can [bind an expression sense to an event](event-meaning.md). Supply expression declarations, uses and event bindings again after reopening. [Expression roadmap](../project/toolkit-implementation-roadmap.md#5-expressions-and-meaning)

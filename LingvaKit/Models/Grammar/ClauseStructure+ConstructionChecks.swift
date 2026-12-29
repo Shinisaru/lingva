@@ -21,6 +21,45 @@ public extension ClauseStructure {
     }
 }
 
+extension ClauseStructure {
+    func selectedConstructionChecks(in reading: ClauseReading, evidence: ReadingEvidence) throws -> [SelectedConstructionCheck] {
+        guard !reading.constructionSelections.isEmpty else { return [] }
+        let overtPhraseIDs = try validatedOvertPhraseIDs(phrasePatterns: phrasePatterns, clausePatterns: clausePatterns)
+        let patterns = Dictionary(uniqueKeysWithValues: clausePatterns.enumerated().map { ($0.element.id, $0) })
+        let clauses = Dictionary(uniqueKeysWithValues: reading.clauses.map { ($0.id, $0) })
+        let index = ConstructionReadingIndex(reading, overtWords: evidence.overtWords)
+        var selectedClauses: Set<String> = []
+        return try reading.constructionSelections.enumerated().map { offset, selection in
+            let path = ["constructionSelections", String(offset)]
+            let assignment = selection.assignment
+            let clausePath = path + ["assignment", "clauseID"]
+            guard let pattern = patterns[selection.patternID] else {
+                throw Grammar.ValidationError(path: path + ["patternID"], reason: "unknown clause pattern `\(selection.patternID)`")
+            }
+            guard let clause = clauses[assignment.clauseID] else {
+                throw Grammar.ValidationError(path: clausePath, reason: "unknown clause `\(assignment.clauseID)`")
+            }
+            if !selectedClauses.insert(clause.id).inserted {
+                throw Grammar.ValidationError(path: clausePath, reason: "duplicate pattern selection for clause `\(clause.id)`")
+            }
+            let syntax: ConstructionCheck
+            do {
+                let evaluator = try ConstructionEvaluator(assignment: assignment, clause: clause, index: index,
+                                                          overtPhraseIDs: overtPhraseIDs, phrasePatterns: phrasePatterns)
+                syntax = try evaluator.check(pattern.element, assignment: assignment, patternIndex: pattern.offset)
+            } catch let error as Grammar.ValidationError {
+                throw Grammar.ValidationError(path: path + error.path, reason: error.reason)
+            }
+            return SelectedConstructionCheck(
+                agreement: agreementCheck(for: clause, wordValues: evidence.wordValues),
+                clauseAgreementConstructionID: clause.constructionID,
+                patternAgreementConstructionID: pattern.element.agreementConstructionID,
+                selection: selection, syntax: syntax
+            )
+        }
+    }
+}
+
 private extension ClauseStructure {
     func evaluateConstruction(
         _ pattern: ClausePattern, assignment: ConstructionAssignment, phrasePatterns: [PhrasePattern],
@@ -98,10 +137,11 @@ private struct ConstructionEvaluator {
     }
 
     func check(
-        _ pattern: ClauseStructure.ClausePattern, assignment: ClauseStructure.ConstructionAssignment
+        _ pattern: ClauseStructure.ClausePattern, assignment: ClauseStructure.ConstructionAssignment, patternIndex: Int = 0
     ) throws -> ClauseStructure.ConstructionCheck {
         let root = Scope(argumentsComplete: clause.argumentsComplete, assignmentPath: ["assignment"],
-                         members: clause.phraseID.map(index.descendants(of:)), patternPath: ["clausePatterns", "0"], phraseID: nil)
+                         members: clause.phraseID.map(index.descendants(of:)),
+                         patternPath: ["clausePatterns", String(patternIndex)], phraseID: nil)
         let clauseCheck = try checkScope(
             patternID: pattern.id, slots: pattern.slots, alternatives: pattern.orderAlternatives, assignments: assignment.slots,
             scope: root, initialFindings: formFindings(expected: pattern.form, supplied: assignment.form)

@@ -1,46 +1,70 @@
 struct DescriptionClausesRecord: ConfigurationRecord {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case constructions, relationIDs, roleIDs
+        case clausePatterns, constructions, phrasePatterns, relationIDs, roleIDs
     }
 
+    static let introducedFields: [(CodingKeys, Int)] = [
+        (.clausePatterns, LanguageConfiguration.constructionPersistenceVersion),
+        (.phrasePatterns, LanguageConfiguration.constructionPersistenceVersion)
+    ]
+    static let nonnullOptionalFields: [CodingKeys] = [.clausePatterns, .phrasePatterns]
+
+    private let clausePatterns: [StrictConfigurationRecord<DescriptionClausePatternRecord>]?
     private let constructions: [StrictConfigurationRecord<DescriptionClauseConstructionRecord>]
+    private let phrasePatterns: [StrictConfigurationRecord<DescriptionPhrasePatternRecord>]?
     private let relationIDs: Set<String>
     private let roleIDs: Set<String>
 
     init(_ structure: ClauseStructure) {
+        clausePatterns = structure.clausePatterns.isEmpty ? nil : structure.clausePatterns.map { .init(.init($0)) }
         constructions = structure.constructions.map { .init(.init($0)) }
+        phrasePatterns = structure.phrasePatterns.isEmpty ? nil : structure.phrasePatterns.map { .init(.init($0)) }
         relationIDs = structure.relationIDs
         roleIDs = structure.roleIDs
     }
 
     init(from decoder: Decoder) throws {
         let fields = try decoder.strictContainer(keyedBy: CodingKeys.self)
+        clausePatterns = try fields.decodeIfPresent([StrictConfigurationRecord<DescriptionClausePatternRecord>].self, forKey: .clausePatterns)
         constructions = try fields.decode([StrictConfigurationRecord<DescriptionClauseConstructionRecord>].self, forKey: .constructions)
+        phrasePatterns = try fields.decodeIfPresent([StrictConfigurationRecord<DescriptionPhrasePatternRecord>].self, forKey: .phrasePatterns)
         relationIDs = try fields.decodeUniqueSet(of: String.self, forKey: .relationIDs)
         roleIDs = try fields.decodeUniqueSet(of: String.self, forKey: .roleIDs)
     }
 
     func encode(to encoder: Encoder) throws {
         var fields = encoder.container(keyedBy: CodingKeys.self)
+        try fields.encodeIfPresent(clausePatterns, forKey: .clausePatterns)
         try fields.encode(constructions, forKey: .constructions)
+        try fields.encodeIfPresent(phrasePatterns, forKey: .phrasePatterns)
         try fields.encode(relationIDs.sorted(), forKey: .relationIDs)
         try fields.encode(roleIDs.sorted(), forKey: .roleIDs)
     }
 
     func makeClauses(words: WordStructure) throws -> ClauseStructure {
-        try ClauseStructure(words: words, relationIDs: relationIDs, roleIDs: roleIDs,
-                            constructions: constructions.map { $0.value.makeConstruction() })
+        try ClauseStructure.withPatterns(
+            words: words, relationIDs: relationIDs, roleIDs: roleIDs,
+            constructions: constructions.map { $0.value.makeConstruction() },
+            phrasePatterns: phrasePatterns?.map { $0.value.makePattern() } ?? [],
+            clausePatterns: clausePatterns?.map { $0.value.makePattern() } ?? []
+        )
     }
 }
 
 struct DescriptionClauseReadingRecord: ConfigurationRecord {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case clauses, events, participants, phrases, readingID, wordOrder
+        case clauses, constructionSelections, events, participants, phrases, readingID, wordOrder
     }
+
+    static let introducedFields: [(CodingKeys, Int)] = [
+        (.constructionSelections, LanguageConfiguration.constructionPersistenceVersion)
+    ]
+    static let nonnullOptionalFields: [CodingKeys] = [.constructionSelections]
 
     let readingID: String
 
     private let clauses: [StrictConfigurationRecord<DescriptionClauseRecord>]
+    private let constructionSelections: [StrictConfigurationRecord<DescriptionConstructionSelectionRecord>]?
     private let events: [StrictConfigurationRecord<DescriptionClauseEventRecord>]
     private let participants: [StrictConfigurationRecord<DescriptionClauseParticipantRecord>]
     private let phrases: [StrictConfigurationRecord<DescriptionClausePhraseRecord>]
@@ -48,6 +72,7 @@ struct DescriptionClauseReadingRecord: ConfigurationRecord {
 
     init(_ reading: ClauseReading) {
         clauses = reading.clauses.map { .init(.init($0)) }
+        constructionSelections = reading.constructionSelections.isEmpty ? nil : reading.constructionSelections.map { .init(.init($0)) }
         events = reading.events.map { .init(.init($0)) }
         participants = reading.participants.map { .init(.init($0)) }
         phrases = reading.phrases.map { .init(.init($0)) }
@@ -56,9 +81,12 @@ struct DescriptionClauseReadingRecord: ConfigurationRecord {
     }
 
     func makeClauseReading(reading: PreparedGrammaticalReading) -> ClauseReading {
-        ClauseReading(grammarReading: reading, clauses: clauses.map { $0.value.makeClause() },
-                      phrases: phrases.map { $0.value.makePhrase() }, events: events.map { $0.value.makeEvent() },
-                      participants: participants.map { $0.value.makeParticipant() }, wordOrder: wordOrder)
+        ClauseReading.withConstructionSelections(
+            grammarReading: reading, clauses: clauses.map { $0.value.makeClause() },
+            phrases: phrases.map { $0.value.makePhrase() }, events: events.map { $0.value.makeEvent() },
+            participants: participants.map { $0.value.makeParticipant() }, wordOrder: wordOrder,
+            constructionSelections: constructionSelections?.map { $0.value.makeSelection() } ?? []
+        )
     }
 }
 

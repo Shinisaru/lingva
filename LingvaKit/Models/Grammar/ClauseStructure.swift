@@ -1,4 +1,4 @@
-/// Variety-scoped grammatical relations, semantic roles and agreement constructions.
+/// Variety-scoped grammatical relations, semantic roles, agreement constructions and syntax patterns.
 public struct ClauseStructure: Equatable, Sendable {
     public struct Agreement: Equatable, Sendable {
         public let categories: Set<String>
@@ -58,16 +58,42 @@ public struct ClauseStructure: Equatable, Sendable {
         }
     }
 
+    public let clausePatterns: [ClausePattern]
     public let constructions: [Construction]
+    public let phrasePatterns: [PhrasePattern]
     public let relationIDs: Set<String>
     public let roleIDs: Set<String>
     public let words: WordStructure
 
     public init(words: WordStructure, relationIDs: Set<String>, roleIDs: Set<String>, constructions: [Construction] = []) throws {
+        try self.init(words: words, relationIDs: relationIDs, roleIDs: roleIDs, constructions: constructions,
+                      phrasePatterns: [], clausePatterns: [])
+    }
+
+    private init(
+        words: WordStructure, relationIDs: Set<String>, roleIDs: Set<String>, constructions: [Construction],
+        phrasePatterns: [PhrasePattern], clausePatterns: [ClausePattern]
+    ) throws {
+        self.clausePatterns = clausePatterns
         self.constructions = constructions
+        self.phrasePatterns = phrasePatterns
         self.relationIDs = relationIDs
         self.roleIDs = roleIDs
         self.words = words
         try validateDeclarations()
+        if !phrasePatterns.isEmpty || !clausePatterns.isEmpty {
+            try validateConstructionDeclarations(phrasePatterns: phrasePatterns, clausePatterns: clausePatterns)
+        }
+    }
+}
+
+public extension ClauseStructure {
+    /// Validates and retains the reusable phrase and clause patterns owned by this structure's variety.
+    static func withPatterns(
+        words: WordStructure, relationIDs: Set<String>, roleIDs: Set<String>, constructions: [Construction] = [],
+        phrasePatterns: [PhrasePattern] = [], clausePatterns: [ClausePattern] = []
+    ) throws -> Self {
+        try Self(words: words, relationIDs: relationIDs, roleIDs: roleIDs, constructions: constructions,
+                 phrasePatterns: phrasePatterns, clausePatterns: clausePatterns)
     }
 }

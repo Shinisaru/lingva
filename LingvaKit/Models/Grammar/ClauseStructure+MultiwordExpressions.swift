@@ -4,9 +4,17 @@ public extension ClauseStructure {
     func resolveExpressionUses(
         _ uses: [MultiwordExpression.Use], declarations: [MultiwordExpression], in reading: ClauseReading
     ) throws -> [MultiwordExpression.ResolvedUse] {
-        try validate(reading)
-        let expressions = try expressionIndex(declarations)
-        return try ExpressionReading(reading).resolve(uses, expressions: expressions)
+        let evidence = try validatedReadingEvidence(in: reading)
+        return try resolveValidatedExpressionUses(uses, declarations: declarations, in: reading, overtWords: evidence.overtWords)
+    }
+
+    /// Resolves explicitly supplied uses after validating whole-form positions and detailed spans.
+    func resolveExpressionUsesWithCoverage(
+        _ uses: [MultiwordExpression.Use], declarations: [MultiwordExpression], in reading: ClauseReading,
+        language: Language, wholeForms: [WordStructure.WholeFormCoverage]
+    ) throws -> [MultiwordExpression.ResolvedUse] {
+        let evidence = try validatedReadingEvidence(in: reading, language: language, wholeForms: wholeForms)
+        return try resolveValidatedExpressionUses(uses, declarations: declarations, in: reading, overtWords: evidence.overtWords)
     }
 
     /// Validates reusable expressions and references to this variety's vocabulary and relations.
@@ -50,6 +58,14 @@ private extension ClauseStructure {
         }
         return expressions
     }
+
+    func resolveValidatedExpressionUses(
+        _ uses: [MultiwordExpression.Use], declarations: [MultiwordExpression], in reading: ClauseReading,
+        overtWords: Set<String>
+    ) throws -> [MultiwordExpression.ResolvedUse] {
+        let expressions = try expressionIndex(declarations)
+        return try ExpressionReading(reading, overtWords: overtWords).resolve(uses, expressions: expressions)
+    }
 }
 
 private struct ExpressionReading {
@@ -68,9 +84,9 @@ private struct ExpressionReading {
     let phrases: [String: ClauseReading.Phrase]
     let words: [String: PreparedGrammaticalReading.Word]
 
-    init(_ reading: ClauseReading) {
+    init(_ reading: ClauseReading, overtWords: Set<String>) {
         self.clauses = Dictionary(uniqueKeysWithValues: reading.clauses.map { ($0.id, $0) })
-        self.overtWords = Set(reading.grammarReading.morphemes.map(\.grammaticalWordID))
+        self.overtWords = overtWords
         self.phrases = Dictionary(uniqueKeysWithValues: reading.phrases.map { ($0.id, $0) })
         self.words = Dictionary(uniqueKeysWithValues: reading.grammarReading.words.map { ($0.id, $0) })
     }

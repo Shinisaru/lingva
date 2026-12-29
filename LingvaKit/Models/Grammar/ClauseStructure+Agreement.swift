@@ -14,6 +14,38 @@ public extension ClauseStructure {
     }
 }
 
+extension ClauseStructure {
+    func agreementCheck(
+        for clause: ClauseReading.Clause, wordValues: [String: [String: PreparedGrammaticalReading.Feature.Value]]
+    ) -> AgreementCheck {
+        guard let constructionID = clause.constructionID else {
+            return AgreementCheck(outcome: .insufficientInformation)
+        }
+        guard let agreement = constructions.first(where: { $0.id == constructionID })?.agreement else {
+            return AgreementCheck(outcome: .notApplicable)
+        }
+        let target = wordValues[clause.predicateWordID, default: [:]]
+        switch Self.selectController(for: clause, agreement: agreement, wordValues: wordValues) {
+        case .unresolved:
+            return AgreementCheck(outcome: .insufficientInformation)
+        case .ineligible:
+            guard let defaults = agreement.defaultValues else { return AgreementCheck(outcome: .notApplicable) }
+            return Self.compare(target, with: defaults, categories: agreement.categories, source: .defaultValues)
+        case let .eligible(id, features):
+            let expected = agreement.categories.reduce(into: [String: String]()) { result, category in
+                switch features[category] {
+                case let .specified(value): result[category] = value
+                case .unknown, .inapplicable, nil: break
+                }
+            }
+            if agreement.categories.contains(where: { features[$0] == .inapplicable }) {
+                return AgreementCheck(outcome: .conflicts, source: .argument(id), expected: expected)
+            }
+            return Self.compare(target, with: expected, categories: agreement.categories, source: .argument(id))
+        }
+    }
+}
+
 private extension ClauseStructure {
     enum Selection {
         case eligible(String, [String: PreparedGrammaticalReading.Feature.Value])
@@ -87,30 +119,6 @@ private extension ClauseStructure {
         guard let clause = reading.clauses.first(where: { $0.id == clauseID }) else {
             throw Grammar.ValidationError(path: ["clauseID"], reason: "unknown clause `\(clauseID)`")
         }
-        guard let constructionID = clause.constructionID else {
-            return AgreementCheck(outcome: .insufficientInformation)
-        }
-        guard let agreement = constructions.first(where: { $0.id == constructionID })?.agreement else {
-            return AgreementCheck(outcome: .notApplicable)
-        }
-        let target = wordValues[clause.predicateWordID, default: [:]]
-        switch Self.selectController(for: clause, agreement: agreement, wordValues: wordValues) {
-        case .unresolved:
-            return AgreementCheck(outcome: .insufficientInformation)
-        case .ineligible:
-            guard let defaults = agreement.defaultValues else { return AgreementCheck(outcome: .notApplicable) }
-            return Self.compare(target, with: defaults, categories: agreement.categories, source: .defaultValues)
-        case let .eligible(id, features):
-            let expected = agreement.categories.reduce(into: [String: String]()) { result, category in
-                switch features[category] {
-                case let .specified(value): result[category] = value
-                case .unknown, .inapplicable, nil: break
-                }
-            }
-            if agreement.categories.contains(where: { features[$0] == .inapplicable }) {
-                return AgreementCheck(outcome: .conflicts, source: .argument(id), expected: expected)
-            }
-            return Self.compare(target, with: expected, categories: agreement.categories, source: .argument(id))
-        }
+        return agreementCheck(for: clause, wordValues: wordValues)
     }
 }
