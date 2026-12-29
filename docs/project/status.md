@@ -2,6 +2,10 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**C04 approved, 2026-12-29.** The Product Manager approved [D32](architecture.md#decision-register) with persistent named rules and requested four parallel assignments. The [C04 handoff](catalog-persistence-proposal.md) and [independent work](toolkit-implementation-roadmap.md#independent-assignments-during-c04) use package baseline `7548d4e`. Schema 25 implementation and verification are pending.
+
+**C04 compatibility tests integrated, 2026-12-29.** The [permanent suite](../../Tests/LingvaKitTests/LegacyConfigurationCompatibilityTests.swift) cleared independent review and landed in `7548d4e`. The integration checkout passed all four focused tests and all 593 package tests. All eleven bundled files matched the frozen B02 files byte for byte. Evidence is under `.build/c04-prep-integrated/`.
+
 **C03 integrated, 2026-12-29.** [D31](architecture.md#decision-register) adds [scoped feature checks](../lingvakit/grammar.md#check-required-features-on-a-word) over validated readings. Queries retain evidence from the selected form and the occurrence, and comparisons require an explicit relationship. Independent review caught a repeated-endpoint case. The corrected query rejects it at `comparison/right` and still accepts distinct uses on the same word. C04 remains the persistence milestone.
 
 The independently reviewed files matched the integration manifest. The integration checkout passed 66 focused and 589 full XCTest cases, the Release build, and eight examples. The legacy client reproduced the v23, v24, mixed and split file bytes and all eight diagnostics. The two-variety ownership probe and Swift initializer references passed. Local verification evidence is under `.build/c03-integrated/`.
@@ -213,4 +217,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-Work through C02 is complete. Implement and independently review [C03 feature checks](feature-checks-proposal.md). See the [Project Manager handoff](project-manager-handoff.md).
+Work through C03 is integrated. Run the [four independent assignments](toolkit-implementation-roadmap.md#independent-assignments-during-c04) and verify each cleared submission. See the [Project Manager handoff](project-manager-handoff.md).

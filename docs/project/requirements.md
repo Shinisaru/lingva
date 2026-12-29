@@ -39,7 +39,7 @@
 | R33 | Represent lexical and sentence meaning. Preserve the meaning of an expression as a whole even when its parts suggest another meaning. Distinguish who did what to whom and how negation interacts with meanings such as obligation. Leave general world knowledge and reasoning outside the toolkit. |
 | R34 | Limit pragmatics to register, politeness including honorifics, and speech acts. |
 | R35 | Support lexeme-based morphology across varieties. Describe regular and irregular inflection and distinguish inflection from the creation of a related lexical item. [Architecture decision D27](architecture.md#decision-register) |
-| R36 | Provide a built-in, extensible catalog starting with the [approved 34 categories and 160 values](catalog-research.md). Fictional languages use only categories documented in real languages. A variety can select and refine values and define its own rules. [Architecture decisions D28–D29](architecture.md#decision-register) |
+| R36 | Provide a built-in, extensible catalog starting with the [approved 34 categories and 160 values](catalog-research.md). Fictional languages use only categories documented in real languages. A variety can select and refine values and define its own rules. Persist named grammatical rules with the language so authors can inspect, edit and reuse them after reopening. [Architecture decisions D28–D32](architecture.md#decision-register) |
 
 The [roadmap](roadmap.md) distinguishes approved scope from proposed sequencing. Define linguistic abstractions against attested variation and record their coverage limits and assumptions as they are tested.
 
