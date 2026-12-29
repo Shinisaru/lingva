@@ -2,6 +2,10 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**M03 approved for development, 2026-12-29.** The Product Manager approved [additional and replacement forms](realization-exceptions-proposal.md) under [D35](architecture.md#decision-register) and clarified [R5, R11 and R35](requirements.md#approved-scope-from-the-project-owner). Each variety has its own dictionary. Families may belong to larger families. Authors must complete the description before finalizing a language.
+
+The [four assignments](toolkit-implementation-roadmap.md#independent-assignments-during-m03) share the integrated M02 package at `72fb313`. Only M03 changes production code. The other three assignments document current behavior with tests. Nested family storage, derivational links and questionnaire implementation remain open.
+
 **M02 and three independent assignments integrated, 2026-12-29.** All [four submissions](toolkit-implementation-roadmap.md#independent-assignments-during-m02) cleared independent review. The lead matched 19 files to the cleared manifests on baseline `cd1ac70`. Linguistic review of the combined sources and tests found no blocking discrepancies.
 
 - [M02](realization-rules-proposal.md) implements [D34](architecture.md#decision-register). The [Swift example](../lingvakit/examples/RealizationRules.swift) checks whether an explicitly linked marker contributes the expected underlying phonemes. Submission 2 corrected a case where a form alone can identify the wrong morpheme even though its occurrence and sounds remain unknown. Saving rules remains guarded pending M05.
@@ -240,4 +244,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-Work through C04 is integrated. Implement [M01](paradigm-cells-proposal.md) alongside the independent diagnostics fix and M02 and F01 preparation. See the [Project Manager handoff](project-manager-handoff.md).
+Work through M02 is integrated. Follow the [M03 assignments](toolkit-implementation-roadmap.md#independent-assignments-during-m03) and collect the independently reviewed submissions for combined validation. See the [Project Manager handoff](project-manager-handoff.md).

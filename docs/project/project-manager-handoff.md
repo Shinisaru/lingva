@@ -4,9 +4,9 @@ The user is Product Manager and final decision-maker. You are Project Manager an
 
 ## Where to resume
 
-The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R36](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D34](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
+The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R36](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D35](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-**Where to resume.** All [four M02 assignments](toolkit-implementation-roadmap.md#independent-assignments-during-m02) are integrated. The next discussion is M03, covering additional and replacement forms. Start with the [exception baseline](paradigm-exception-baseline.md) and [M02 contract](realization-rules-proposal.md). M03 implementation still needs Product Manager approval.
+**Where to resume.** All [four M02 assignments](toolkit-implementation-roadmap.md#independent-assignments-during-m02) are integrated. The Product Manager approved [M03](realization-exceptions-proposal.md) and clarified R5, R11 and R35. Collect the [four independent assignments](toolkit-implementation-roadmap.md#independent-assignments-during-m03) after review. M04 design follows separately.
 
 ## Starting points in the package
 
@@ -17,7 +17,7 @@ The user wants a Swift language modeling toolkit before generation. The eventual
 
 ## Working arrangements
 
-Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Developer 1 uses `dev/m02-realization-rules`, Developer 2 uses `dev/m05-v25-compatibility`, Developer 3 uses `dev/m03-exception-baseline` and Developer 4 uses `dev/f03-clause-baseline`. The reviewed copies from the preceding assignments are archived under `.build/m01-integrated/reviewed-copies/`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
+Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Developer 1 uses `dev/m03-realization-exceptions`, Developer 2 uses `dev/family-compatibility`, Developer 3 uses `dev/m04-derivation-baseline` and Developer 4 uses `dev/authoring-completeness-baseline`. The reviewed copies from the preceding assignments are archived under `.build/m02-integrated/reviewed-copies/`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
 
 Consult the linguist before model proposals. Keep edits and build outputs inside the project folder. Swift and Xcode builds there are allowed. Every Git commit needs explicit manual approval. Never push or reset. Preserve pending documentation edits. The latest test evidence is in [status](status.md).
 
