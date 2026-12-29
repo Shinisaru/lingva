@@ -1,30 +1,22 @@
 # Project Manager handoff
 
-The approved spoken-phonology roadmap is complete through batch 18 at `c503a43`. LingvaKit can validate and pronounce supplied word and phrase analyses using an authored variety, including connected speech that changes syllable structure across words. The first M2 grammar slice, which validates supplied grammatical readings, is accepted at `07ad988`. [Project status](status.md) · [Product roadmap](roadmap.md)
+The user is Product Manager and final decision-maker. You are Project Manager and technical lead. Read [status](status.md) first, then [the working agreement](../../AGENTS.md). Use the working tree, including uncommitted project documents. This handoff follows the 2026-12-29 morphology decision on `develop` at `8b668e8`.
 
-## What is available
+## Where to resume
 
-| Area | Delivered capability |
-| --- | --- |
-| Language descriptions | One record per variety, typed relation IDs, derived families, and versioned Swift-backed configuration files. |
-| Word analysis and realization | Phoneme features and classes, phonotactic validation and syllabification, stress and lexical tone, fixed and variable allophony, ordered feature and sequence rules, and occurrence-level traces. |
-| Phrase analysis and realization | Authored prosodic groupings and intonation, cross-word phone rules, categorical voicing and tone sandhi, and supplied morpheme analyses for grammatical conditioning. |
-| Connected speech | Cross-word coda movement, realization of a latent onset, and final nucleus elision with onset transfer. The trace records segment origin and what happens to prosodic bearers. |
+The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R35](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D27](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-Start with the [user guide](../lingvakit/README.md), then run its four Swift examples. `QuickStart` shows how two varieties and their family membership survive a save and reload. It also shows how a single underlying /p/ receives [pʰ] in *pin* and [p] in *spin*. `AnalyzedPhrase` shows the contract a future grammar engine can use to hand an already analyzed phrase to phonology.
+**Current assignment.** The Product Manager authorized [batch 0](toolkit-implementation-roadmap.md#0-baseline-and-contracts). Run B01 and B02 independently. Start B03 after both reviews clear. The next product discussion is whether shared grammatical definitions should be optional, starting with [English and Lavukaleve](toolkit-implementation-roadmap.md#1-grammatical-categories). Category work, public API changes and file changes remain open.
 
-The batch 18 acceptance run passed all 431 XCTest cases. The structural eligibility oracle found no discrepancies in 5,488 readings, and the open-edge comparison passed 192 scenarios. The optimized benchmark verified the speedup for large restricted connected-speech rule sets and checked insertion provenance. [Batch 18 review resolution](phonology-v23-review.md#resolution)
+## Starting points in the package
 
-## Next milestone
+- [Grammar](../../LingvaKit/Models/Grammar/Grammar.swift) currently stores category IDs and sets of local value IDs. The [grammar guide](../lingvakit/grammar.md) explains what callers can already validate.
+- [WordEntry](../../LingvaKit/Models/Grammar/WordEntry.swift) groups senses and forms. [WordForm](../../LingvaKit/Models/Grammar/WordForm.swift) permits unrecorded morpheme structure. [WordStructure](../../LingvaKit/Models/Grammar/WordStructure.swift) checks ordering and exceptions. Preserve this work when designing paradigms. D27 does not require renaming public types.
+- [Prepared readings](../../LingvaKit/Models/Grammar/PreparedGrammaticalReading.swift) currently need overt morpheme occurrences for validation and segment ownership for phonological projection. Decide how an unanalyzed whole form can be used without weakening checks on detailed readings. Keep the existing [English read regression](../../Tests/LingvaKitTests/IntegratedReadConfigurationTests.swift).
+- The [M3 concept list](roadmap.md#m3-common-concepts) is separate from the per-language lexicon. Keep the [future translation design](roadmap.md#english-to-lingvakit-translation) available for later planning. Agent-led questionnaire authoring through MCP replaces the cancelled native app.
 
-Resume M2 with a design sketch for reusable word descriptions and word-form patterns. The [modeling toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) lays out the proposed sequence. The [grammar developer handoff](grammar-developer-handoff.md) describes the accepted contracts for grammatical membership, the segments a morpheme contributes, and the word that hosts it.
+## Working arrangements
 
-Pronunciation from generated forms is postponed until the modeling toolkit is accepted and the generation design is agreed. The existing phonology APIs accept selected forms and their grammatical grouping. [Pronunciation from generated forms](roadmap.md#pronunciation-from-generated-forms)
+Keep `develop` for integration. Developer 1 owns B01 and the dependent B03 in `.worktrees/developer-1` on `dev/b01`. Developer 2 owns B02 in `.worktrees/developer-2` on `dev/b02`. Each uses its own checkout and build paths. Consult the linguist before model proposals. Each developer sends the independent reviewer the task, branch, revision, changed paths and verification evidence. The reviewer returns findings directly to the developer, who fixes and resubmits until cleared. Review clearance does not authorize a commit.
 
-Two phonology extensions are postponed at low priority. Richer prosody covers additional stress, footing, grouping, accents, and productive tone systems. Broader phonotactics covers wider domains and constraints involving more than two occurrences. Revisit them when a reference variety requires the extra coverage. [Follow-up roadmap](phonology-follow-up-roadmap.md)
-
-## Product decisions to carry forward
-
-- The authoring plan is for the user to answer a predefined questionnaire and for an agent to apply the answers through MCP. The native macOS app milestone was cancelled, and direct JSON editing is exceptional. The questionnaire and MCP adapter are separate implementation work. The library already supplies versioned persistence and location-aware diagnostics for the adapter. [Authoring roadmap](roadmap.md#agent-authoring-through-mcp)
-- Aldisch as the first reference language remains open. Future translation takes English as input and uses a selected LingvaKit language as the target. [Product questions](requirements.md#product-questions) · [Translation roadmap](roadmap.md#english-to-lingvakit-translation)
-- The modeling toolkit takes priority. The M3 checkpoint is preserved, and all generation work is postponed pending toolkit acceptance. Typed language relations already provide references between descriptions. [Product roadmap](roadmap.md)
+Keep edits and build outputs inside the project folder. Swift and Xcode builds there are allowed. Every Git commit needs explicit manual approval. Never push or reset. Preserve pending documentation edits. The latest test evidence is in [status](status.md). This handoff changed documentation only.

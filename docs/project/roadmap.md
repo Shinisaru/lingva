@@ -1,30 +1,57 @@
 # Product roadmap and design backlog
 
-The Product Manager prioritized the comprehensive modeling toolkit under R29. Detailed model boundaries, milestone acceptance criteria, and public APIs remain subject to design review. [Approved scope](requirements.md#approved-scope-from-the-project-owner)
+The project’s end goal is English-to-fictional-language translation for use in other projects (R30). The current priority is the language-modeling toolkit that will support it (R29). [Approved scope](requirements.md#approved-scope-from-the-project-owner)
 
 | Milestone | Workstream | Scope |
 | --- | --- | --- |
 | M1 | General linguistic modeling framework | Design and build Swift representations capable of describing linguistic structure across spoken languages and their written forms. Use documented analyses of diverse languages to drive the model and its tests. |
 | M2 | Grammatical model | Build the grammar model on the framework. Define how it represents and relates grammatical units, patterns, features, and exceptions. |
 | M3 | Common-word dictionary · postponed | Preserve the shared concept list and its verification as reference material. Revisit vocabulary sourcing after the modeling toolkit is accepted. |
-| M4 | Language inheritance and dialects · transformations postponed | Describing related varieties and their relationships belongs to the toolkit. Revisit transformations that produce derived varieties after toolkit acceptance. |
-| M5 | Generation · postponed | Decide how generation will use the completed modeling toolkit. |
+| M4 | Language inheritance and dialects · transformations postponed | Describing related varieties and their relationships belongs to the toolkit. Recording lexical borrowing is a proposed modeling follow-up. Revisit transformations that produce derived varieties after toolkit acceptance. [Borrowing provenance](#borrowing-provenance) |
+| M5 | Generation · postponed | Generate languages that the English translator can use. [Generation notes](#language-generation) |
 | M6 | Native macOS configuration UI · cancelled | The Product Manager cancelled the app. Its build and integration tasks are retired. |
 
 Aldisch's status as the first reference language remains open. See [requirements](requirements.md).
 
 ## Modeling toolkit roadmap
 
-This is the proposed sequence after consultation with the linguistics specialist. LingvaKit already stores an authored variety, describes its sounds, and validates supplied grammatical readings. The next steps add descriptions of reusable word forms, sentence structure and meaning, and writing. Each step uses supplied examples and rules authored for the variety. A few word records serve as fixtures for the models. [Current baseline](status.md) · [Conceptual foundation](core-linguistic-model.md)
+The [verified baseline](status.md) covers supplied word and clause descriptions, writing and integrated configuration (D23–D26). The Product Manager has approved [lexeme-based morphology, D27](architecture.md#decision-register). Full toolkit acceptance under R29 remains open.
 
-1. **Resume M2 with word forms and word structure.** Sketch how a variety records a reusable word entry and its senses, known forms, and grammatical values such as number or case. Describe how a known form fits a stated pattern, how an exception is recorded, and how an occurrence links back to the reusable description. This is the basis for recording inflection patterns and relationships between derived words. Use the existing Welsh and Chintang examples to preserve the grammar-to-phonology contract. Add a Turkish example where the declared pattern places the plural before the possessive. Test the supplied form and a reversed order under the same reading. The Chintang case checks that a model can also represent a stem whose parts are separated. [M2 handoff](grammar-developer-handoff.md) · [Chintang examples](core-linguistic-model.md#independent-check-on-chintang) · [Turkish example, §3](https://dh-abstracts.library.virginia.edu/works/7737)
-2. **Describe clauses and their meaning.** Model how words form phrases and clauses, how grammatical relations and agreement work, and who or what participates in an event. Keep grammatical relations, semantic roles, and the order of the supplied words distinct. Use cases where agreement depends on the construction and where meaning includes a participant with no spoken or written word. [Hindi agreement, example 43](https://people.umass.edu/bhatt/papers/mit-nov2007-handout.pdf#page=14) · [Japanese predicate and argument example, Figure 1](https://aclanthology.org/P17-1146.pdf)
-3. **Describe writing alongside speech.** Represent spellings and written units independently of sounds. Link supplied written forms to spoken forms and grammatical readings where the description provides a link. Use cases with variant spellings and with multiple readings of one spelling. [Arabic examples, Table 1](https://eoa.umontreal.ca/wp-content/uploads/sites/32/publicationsBelandR_dyslexiaArabicMimouni.pdf#page=7)
-4. **Bring the models together in a language configuration.** Save and reopen an authored description with linked examples across sounds, words, clauses, meaning, and writing. Start with the existing variety relationships and extend their descriptive scope where a fixture needs it. For example, an author can record a documented correspondence or borrowing with its source and scope.
+**[Developer handoff and task dependencies](toolkit-implementation-roadmap.md).** The proposed batches below start with a baseline check and a decision about grammatical categories. They use small hand-authored examples and the existing phonology. Implementation awaits approval.
 
-**First deliverable.** The Product Manager approved implementing the word-structure description in D23. Authors describe how words can be formed for future generation. Supplied examples verify fits, conflicts, unresolved information and rules outside the example's scope. Preserve variants, explicit zero and inapplicable values, and allow authors to say whether an exception adds or replaces a form. [Design decision D23](architecture.md#decision-register)
+| Order | Work | What a supplied example should demonstrate |
+| --- | --- | --- |
+| 0 | Baseline and contracts | Preserve a Swift client and existing files. Reserve an independent language example. Agree on identity and configuration compatibility. |
+| 1 | Grammatical categories | Describe the categories shared by morphology and syntax, including number, case, person, tense, aspect, mood and voice. Consider a literature-based catalog that varieties can draw from and extend. Preserve local IDs and rules. Compare English *we* with [Lavukaleve](https://wals.info/chapter/39) to distinguish number from inclusion of the listener. |
+| 2 | Morphology | Apply D27. Test *cats*, *mice*, unchanged plural *sheep*, and *went*. Preserve the distinct past and participle uses of *read*. Contrast inflection with derivation, retain the Welsh and Chintang phonology checks, and test a pattern outside English. |
+| 3 | Whole forms in readings | Use *went* in a clause and reopen its spelling without inventing internal structure. Preserve full ownership checks for detailed readings. |
+| 4 | Syntax | Describe how phrases and clauses constrain order, argument roles and agreement. Use *she runs* and *they run* to connect agreement to word forms, then retest the existing Hindi construction. |
+| 5 | Expressions and meaning | Apply R33 to word senses and sentence meaning. Link *give up* to *gave it up*. Preserve the same event across active and passive clauses. Distinguish *must not leave* from *does not have to leave*. |
+| 6 | Pragmatics | Apply R34. Describe how a language expresses respect and how a question such as *Could you close the door?* can serve as a request. Preserve unknown context. |
+| 7 | Letter-based writing | Review existing writing support against R32. Check several letters representing one sound, silent letters and alternative spellings. Retain the linked Arabic and English examples. |
+| 8 | Dictionary inspection | Bring entries, senses, forms and usage together as the language's dictionary. Keep the language's own entries distinct from the postponed M3 concept list. |
+| 9 | Integrated validation | Author, save, reopen, inspect and validate linked descriptions across these areas. Check invalid references and unresolved choices. Include an independent language example, document coverage limits and present the results for Product Manager acceptance under R29. |
 
-**Proposed acceptance.** Author, save, reopen, inspect, and validate an integrated language description. Use documented examples from different languages and an independently chosen example to check the model's coverage. Keep the existing accepted tests green and record the coverage limits. The Product Manager confirms the depth required in each domain and accepts the toolkit against that scope.
+**Open design questions.** How should shared category definitions relate to each variety's existing values? How can whole forms participate in grammar when detailed segment ownership is unavailable? Which lexical relationships are needed before generation? The [borrowing proposal](#borrowing-provenance) remains a candidate for later work alongside language history.
+
+After R29 acceptance, decide how to implement [generation](#language-generation) and the [translation profile](#english-to-lingvakit-translation) together. The English interpreter, vocabulary generation and transformations remain postponed.
+
+## Borrowing provenance
+
+**Deferred proposal.** Let an author record and inspect the origin of a loanword or a specific borrowed sense or form. This describes the word's history independently of the translator and of transformations that produce new varieties. Sound and grammar borrowing can be considered separately.
+
+1. **Define the record.** Attach each claim to the recipient variety's local word entry, with a sense or form reference when the claim is that specific. Distinguish the immediate donor from earlier sources. Keep the citation and locator for a documented claim, and identify an authored assertion for a fictional history. Preserve uncertainty, competing accounts, and unknown donors. Use scoped IDs for a donor stored in LingvaKit or a cited description for an external donor. [World Loanword Database terminology](https://wold.clld.org/terms)
+2. **Load, save, and inspect it.** Add optional borrowing records to the recipient's language description. Validate recipient references against its word structure and resolve in-configuration donor references against the loaded collection. Report invalid IDs at their file fields. Support querying the claims for a word by its local ID. Preserve older configuration loading and use the minimum writable schema for files without borrowing records.
+3. **Verify the distinctions.** Use the documented Indonesian *presidén* example to preserve Dutch *president* as the direct source and Latin *praesidens* as an earlier origin. Use the documented Bezhta chili-pepper example to keep a proposed earlier source while the immediate donor stays unknown. Save and reopen both cases. Add checks for a dangling donor reference, a cited external donor, and an unrelated word with the same spelling. [Haspelmath and Tadmor, §6.1](https://api.pageplace.de/preview/DT0400.9783110218442_A15268471/preview-9783110218442_A15268471.pdf#page=38)
+
+## Language generation
+
+Generation starts after toolkit acceptance under R29. Design it alongside the translation profile and the format returned by the pretrained English interpreter. [Translation roadmap](#english-to-lingvakit-translation)
+
+- Use the same sense identifiers and participant roles that the English interpreter can return. Agree on how its output represents distinctions such as past time and negation before implementing generation.
+- Generate the translation profile alongside the language. When creating a word for a meaning, record the link to the new entry and sense IDs. When creating a construction, record how its slots and local grammatical features express the participants and distinctions in the English reading. Reuse these mappings across entries that use the same construction. A profile builder collects and validates the links.
+- Let the target description define its own grammar and spelling. Keep the pretrained model behind the English interpretation interface so the generator and profile work from structured data.
+- Verify that the translator can load a generated language and its profile, apply a representative English reading to them, and express the intended meaning using the target's rules.
 
 ## Pronunciation from generated forms
 
@@ -32,11 +59,23 @@ Postponed under R29. Revisit how generated forms will use the existing pronuncia
 
 ## English to LingvaKit translation
 
-This is a future use of the toolkit under R30. The proposed first pilot translates a small set of real project lines into one selected target variety after toolkit acceptance. Use a target description with the vocabulary, grammar, and spelling rules those lines require. Check against reviewed translations, including valid alternatives, and check that the tool reports missing words or unresolved choices.
+The proposed implementation has three stages. Keep the model and integration adapters outside the core Swift language models.
 
-Separate interpreting the English from expressing it in the target language. An agent or a small model could help identify what the English text means. The target description supplies the vocabulary and rules for forming words and sentences. For example, if the language uses different words for one or several addressees, the tool can use project context to resolve English *you*, or surface the choice to the author.
+1. **Interpret the English.** Use a pretrained model to produce the structured reading that the translation profile expects. [English automatic analysis](#english-automatic-analysis)
+2. **Connect that reading to the target.** A translation profile for the loaded variety maps English senses and constructions to target-local vocabulary and clause patterns. Each mapping says how participants fill the target pattern and which features it needs. For example, map the event in *The child opened the door* and the two participants to the target's words and its pattern for a past event. If the target distinguishes singular and plural *you*, use scene context or return a focused question. [WALS on second-person distinctions](https://wals.info/chapter/45)
+3. **Produce and check the target sentence in Swift.** Apply the target pattern, choose the word forms it calls for, and render its word order, agreement, and spelling. Use the toolkit to validate the resulting target reading. Return the text or a diagnostic identifying a missing mapping, missing form, or unresolved choice. The accepted grammar already checks supplied readings. Building the target reading and rendering it are downstream translation work. [M2 grammar handoff](grammar-developer-handoff.md)
 
-Offer a callable translation operation to other projects. A command-line tool can support project scripts, and an MCP adapter can expose the same operation to an agent. Start the pilot with the interface its first consumer needs. Consider a dedicated small model if tested cases identify a clear need for one. [MCP tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)
+The [language generator](#language-generation) supplies the profile for a new language. For an existing description, reuse compatible links and let an authoring agent propose mappings for gaps. Surface uncertain matches for review.
+
+After toolkit acceptance, specify the English reading format, the translation profile, and how the translator handles unresolved choices. Use real project lines and reviewed translations as acceptance cases for the first implementation. Start by testing the Swift stages with hand-written English readings. Then connect the pretrained interpreter and check that the full pipeline preserves meaning and uses the target grammar. Projects can call the same operation through a script or an MCP adapter. [MCP tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)
+
+## English automatic analysis
+
+**First implementation scope.** Select and integrate a small pretrained model for the translator's English input after toolkit acceptance under R29. The interpreter, translation profile, and language generator use the same sense and role identifiers. This roadmap covers the English side of translation.
+
+1. **Define and test the reading format.** Use real project lines to agree what the profile needs. Start with the predicate sense, participants and roles, and distinctions such as time, negation, and whether a line is a statement or command. Include source spans and ways to represent unresolved alternatives and meanings outside the available catalog. Write expected readings for a small evaluation set and reserve some lines for a final check.
+2. **Select the model on those examples.** Start with a small pretrained model that supports structured output. Score word senses, participant roles, time and negation, and whether it asks for clarification when needed. Check elapsed time and deployment fit for the first project. Include a same-syntax sense ambiguity such as *seal*, and test *you* with and without context when the target requires a number choice. An on-device Swift adapter and a hosted schema-constrained adapter are options to compare if deployment requires it. [Apple guided generation](https://developer.apple.com/documentation/foundationmodels/generating-swift-data-structures-with-guided-generation) · [Hosted structured output example](https://developers.openai.com/api/docs/guides/structured-outputs)
+3. **Integrate and verify the adapter.** Validate the output shape, sense IDs, and source spans before handing a reading to the translation profile. Report malformed responses, unresolved readings, and missing target mappings as distinct outcomes. Use saved readings for deterministic Swift tests. Record the model version and settings for live evaluation, then run the held-out English lines through the translator and check preserved meaning and the target grammar.
 
 ## Agent authoring through MCP
 
