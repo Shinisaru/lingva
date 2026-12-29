@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**C01b inventory approved, 2026-12-29.** The Product Manager approved all [34 categories and 160 values](catalog-research.md). Two linguists compared their findings and reconciled overlaps. The original 12 categories and 46 values are included in those totals. C01a, the Swift API and the file format remain open.
+
 **Grammatical catalog approved, 2026-12-29.** The Product Manager approved [D28](architecture.md#decision-register) with the real-language attestation requirement in [R36](requirements.md#approved-scope-from-the-project-owner). [C01–C04](toolkit-implementation-roadmap.md#1-grammatical-categories) reflect this decision. The B-task baseline remains unchanged.
 
 **Toolkit baseline cleared independent review.** B01, B02 and B03 cleared at `548b106`. The [coverage matrix](toolkit-baseline-coverage.md) records the scope at that revision. The [compatibility brief](toolkit-compatibility-brief.md) records the scope of the existing APIs and the proposed compatibility approach under D28/R36. Independent verification reproduced all 548 tests, the Release build, six guide programs, the frozen legacy client, mixed-version round trips and the two-variety ownership probe.
@@ -201,4 +203,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-The Product Manager authorized the [B-tasks](toolkit-implementation-roadmap.md#0-baseline-and-contracts) with two isolated developer worktrees and independent review. See the [Project Manager handoff](project-manager-handoff.md) for assignments. The next catalog decision is the initial inventory.
+The [B-tasks](toolkit-implementation-roadmap.md#0-baseline-and-contracts) cleared review. The next step is the [C01a structural contract](toolkit-implementation-roadmap.md#1-grammatical-categories). See the [Project Manager handoff](project-manager-handoff.md).
