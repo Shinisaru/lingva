@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**M05, F03, S02 and W03 approved for parallel development, 2026-12-29.** The Product Manager approved [Option A](m05-parallel-handoff.md) under [D40–D43](architecture.md#decision-register). All four branches start from one planning commit with package baseline `88a91bb`. Developer 1 owns version 26 morphology storage. Developers 2–4 implement independent in-memory checks for whole forms in clauses and writing, sentence patterns on detailed readings, and spelling conventions on direct speech links. Storage for these three features and their remaining cross-feature checks follow separately.
+
 **M04 and three parallel features integrated, 2026-12-29.** All [four submissions](toolkit-implementation-roadmap.md#independent-assignments-during-m04) passed independent review. The lead matched 24 implementation, test and guide files to the cleared manifests on baseline `a64d0b1`. The combined linguistic review found no blocking discrepancies.
 
 - [M04 derivations](../lingvakit/derivations.md) link WRITER to WRITE while *wrote* remains a form of WRITE. Saves that would lose links fail safely pending M05.
@@ -260,4 +262,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-M04 and F01–F02 are integrated, along with S01 declarations and W01–W02 direct links. Discuss M05, F03, S02 and W03 before assigning further work. See the [Project Manager handoff](project-manager-handoff.md).
+M04 and F01–F02 are integrated, along with S01 declarations and W01–W02 direct links. Collect the [four approved submissions](m05-parallel-handoff.md) after review and verify them together. See the [Project Manager handoff](project-manager-handoff.md).

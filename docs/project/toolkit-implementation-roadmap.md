@@ -1,10 +1,10 @@
 # LingvaKit implementation roadmap through toolkit acceptance
 
-**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager approved four parallel assignments on package baseline `7214d86` and owns scope, consequential design choices and acceptance. Later tasks remain proposals.
+**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager approved [four parallel assignments](m05-parallel-handoff.md) on package baseline `88a91bb` and owns scope, consequential design choices and acceptance. Later tasks remain proposals.
 
 **Finish line.** A Swift caller can describe a variety, check its authored forms and readings against reusable rules, inspect the evidence, save and reopen the description, and get the same answers. A reviewer can identify where the evidence is incomplete or contradictory. The last task is the Product Manager's R29 decision.
 
-[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D39](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
+[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D43](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
 
 ## Delivery order
 
@@ -21,9 +21,9 @@
 | [8](#8-dictionary-inspection) | Dictionary inspection | Find all authored associations in either direction without losing alternatives. |
 | [9](#9-integrated-acceptance) | Integrated acceptance | Reopen a complete description and pass independent linguistic and software checks. |
 
-The 33 toolkit tasks lead to I04. The three A-series tasks cover the separate authoring pilot. Use the table order for one developer in this checkout. The **Needs** column gives the actual prerequisites. Full writing integration needs batch 3. See the [approved parallel work](#independent-assignments-during-m04). Derivation and whole-form work can proceed independently once paradigms exist. Set aside the independent language example in batch 0. Keep it out of implementation fixtures until batch 9.
+The 33 toolkit tasks lead to I04. The three A-series tasks cover the separate authoring pilot. Use the table order for one developer in this checkout. The **Needs** column gives the actual prerequisites. Full writing integration needs batch 3. See the [approved parallel work](#independent-assignments-during-m05). Derivation and whole-form work can proceed independently once paradigms exist. Set aside the independent language example in batch 0. Keep it out of implementation fixtures until batch 9.
 
-**Boundary.** D27/R35 approve lexeme-based morphology. D28–D29 and R36 approve the grammatical catalog and its identity rules. The existing supplied-description model is accepted. D30 and D31 approve the [C02 Swift API](catalog-swift-proposal.md) and [C03 feature checks](feature-checks-proposal.md). D32 approves [C04 persistence](catalog-persistence-proposal.md). D33 approves [M01 paradigm cells](paradigm-cells-proposal.md). D34 approves [M02 realization rules](realization-rules-proposal.md). D35 approves [M03 additional and replacement forms](realization-exceptions-proposal.md). D36 approves [M04 single-base derivation](derivation-proposal.md). D37–D39 approve F01–F02, the S01 declarations and W01–W02 direct speech work. Later implementation contracts and sequencing remain proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
+**Boundary.** D27/R35 approve lexeme-based morphology. D28–D29 and R36 approve the grammatical catalog and its identity rules. The existing supplied-description model is accepted. D30 and D31 approve the [C02 Swift API](catalog-swift-proposal.md) and [C03 feature checks](feature-checks-proposal.md). D32 approves [C04 persistence](catalog-persistence-proposal.md). D33 approves [M01 paradigm cells](paradigm-cells-proposal.md). D34 approves [M02 realization rules](realization-rules-proposal.md). D35 approves [M03 additional and replacement forms](realization-exceptions-proposal.md). D36 approves [M04 single-base derivation](derivation-proposal.md). D37–D39 approve F01–F02, the S01 declarations and W01–W02 direct speech work. D40–D43 approve M05 and the in-memory portions of F03, S02 and W03. Later implementation contracts and sequencing remain proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
 
 ## How to hand off a task
 
@@ -103,7 +103,7 @@ Both briefs build on the approved inventory and the [B03 compatibility brief](to
 | M02 | M01 | [Integrated](realization-rules-proposal.md#swift-handoff). Describe a reusable realization pattern with local applicability, expected evidence and rule identity. Compare supplied forms to that evidence independently of morpheme order. | One pattern checks plural *cats* and *hats* in the illustrative profile. A second checks the dual *-l* in both Lavukaleve pairs. A deliberately wrong exponent conflicts, omitted evidence stays unresolved, and unrelated cells fall outside scope. |
 | M03 | M02 | Apply the [approved checks](realization-exceptions-proposal.md#swift-handoff) to the selected entry, cell, rule and form within one variety. [Swift example](../lingvakit/examples/RealizationExceptions.swift) Return the base result, effective result and contributing IDs. | A supplied irregular replacement blocks the ordinary candidate only in that cell. An additional variant keeps both. Incomplete declarations neither license forms nor block ordinary choices. Recheck Turkish ordering. Existing order exceptions depend on recorded morphemes, so keep their behavior separate. |
 | M04 | M01 | Apply [single-base derivation](derivation-proposal.md#decision-for-m04). Query direct links in both directions. Allow chains and multiple derivatives of a base. | *Wrote* remains a form of WRITE. WRITER is a distinct entry derived from WRITE. Reject missing endpoints, duplicate links, a second base and cycles including self-links. Similar spelling creates no link. |
-| M05 | M03, M04 | Persist cells, rules, alternatives and relations. Add a public Swift example inspecting the reasons for a result. | Reopen and repeat rule checks and derivation lookup. Preserve [both readings of *read*](../../Tests/LingvaKitTests/IntegratedReadConfigurationTests.swift). Damage a scoped exception and locate its bad reference. |
+| M05 | M03, M04 | Apply [version 26](m05-parallel-handoff.md#developer-1--m05-morphology-storage) to cells, selections, rules, exceptions and derivations. Add a public Swift example inspecting the reasons for a result. | Reopen and repeat rule checks and derivation lookup. Preserve [both readings of *read*](../../Tests/LingvaKitTests/IntegratedReadConfigurationTests.swift). Damage a scoped exception and locate its bad reference. |
 
 ### Independent assignments during M01
 
@@ -118,7 +118,7 @@ All four assignments started from the package at `c481e01` and landed together i
 
 ### Independent assignments during M02
 
-All four assignments started from `cd1ac70` and are integrated. The [v25 fixture](../../Tests/LingvaKitTests/Fixtures/Schema25/README.md), [exception baseline](paradigm-exception-baseline.md) and [clause baseline](clause-coverage-baseline.md) prepare later decisions. M05 and F03 implementation contracts remain open.
+All four assignments started from `cd1ac70` and are integrated. The [v25 fixture](../../Tests/LingvaKitTests/Fixtures/Schema25/README.md), [exception baseline](paradigm-exception-baseline.md) and [clause baseline](clause-coverage-baseline.md) prepare later decisions. The subsequent [Option A handoff](m05-parallel-handoff.md) defines the approved scope.
 
 | Developer | Assignment | Ownership and acceptance |
 | --- | --- | --- |
@@ -155,7 +155,18 @@ Schedule a separate design discussion after M04. For TOOTHBRUSH, show how TOOTH 
 
 **Integration boundaries.** Use explicit inputs to the new checks in the last three rows. Keep those inputs outside saved descriptions until their storage contracts are approved. Preserve all existing constructors, validation paths and file bytes. Developer 1 alone changes the shared save guard. The lead integrates guide indexes and runs the combined package, client and compatibility checks. All four developers use the [shared reviewer](project-manager-handoff.md#review-and-reporting).
 
-**Next dependencies.** M05 can proceed after M04 and schema approval. F03 can proceed after F02 and approval of its integration and storage contract. Coordinate any common file changes before parallelizing those tasks. Keep the S01 and W01–W02 tasks open until F03 can exercise their reading-dependent cases. Check supplied sentence patterns in S02 and save them in S03. W03 covers conventions and saved alignment. No early task changes the file format.
+### Independent assignments during M05
+
+**Option A approved, 2026-12-29.** Use the [developer handoff](m05-parallel-handoff.md) and [D40–D43](architecture.md#decision-register). All four assignments build and run independently on the same starting package at `88a91bb`. The table identifies what can ship from this round. The main task rows retain the complete acceptance criteria.
+
+| Developer | Assignment | Acceptance in this round |
+| --- | --- | --- |
+| 1 | M05 · Configuration and versioning | Reopen morphology under schema 26, repeat checks and preserve unaffected v23–25 bytes. |
+| 2 | F03 · Clause and writing validation | Validate *she went* using explicit whole-form coverage. Test a whole subject, mixed order and invalid links. |
+| 3 | S02 · Construction checking extensions | Evaluate explicit assignments on detailed readings. Distinguish a missing required argument from incomplete evidence. |
+| 4 | W03 · Spelling convention extensions | Check direct speech links in context. Test *cats*, *buses*, a conflicting plural candidate and a licensed alternative. |
+
+**Remaining work.** Developer 1 alone owns storage. After integration, connect the independent checks to mixed readings and plan storage for whole-form coverage, sentence patterns and their uses, alignments and spelling conventions. Keep F03, S02 and W03 open for their deferred work. S03 also needs agreement integration.
 
 ## 3. Whole forms in readings
 
@@ -178,7 +189,7 @@ Schedule a separate design discussion after M04. For TOOTHBRUSH, show how TOOTH 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
 | S01 | Existing clause model for declarations, F03 for integration | Declare scoped phrase and clause slots, allowed members, required or optional arguments and order constraints. Record clause form, including interrogative, on the selected construction. Check references and incompatible constraints. | A nested phrase and two explicitly permitted orders fit. Reject unknown slots and contradictory precedence. Absence of an order rule imposes no order. |
-| S02 | S01 | Check a supplied assignment of words, phrases and arguments to the construction. Return the rule and affected occurrences. | A disallowed reversal conflicts. A required argument absent from a complete list conflicts, a partial list remains unresolved, and explicitly unexpressed arguments obey the chosen construction. Preserve [Japanese shared participants and deep phrase checks](../../Tests/LingvaKitTests/ClauseReadingTests.swift). |
+| S02 | S01 declarations for detailed readings, F03 for mixed readings | Check a supplied assignment of words, phrases and arguments to the construction. Return the rule and affected occurrences. | A disallowed reversal conflicts. A required argument absent from a complete list conflicts, a partial list remains unresolved, and explicitly unexpressed arguments obey the chosen construction. Preserve [Japanese shared participants and deep phrase checks](../../Tests/LingvaKitTests/ClauseReadingTests.swift). |
 | S03 | S02, M05 | Reconcile selected forms, cell values, contextual features and the existing agreement check. Persist declarations and uses. | In a scoped present-tense profile *she runs* and plural *they run* fit. *She run* and plural *they runs* conflict. Verify [Hindi controller, default and unresolved cases](../../Tests/LingvaKitTests/ClauseAgreementTests.swift) before and after reload. A partial candidate list cannot justify a default. |
 
 ## 5. Expressions and meaning
@@ -211,13 +222,13 @@ Use [Helmbrecht, WALS chapter 45, §1](https://wals.info/chapter/45) for German 
 
 [WritingSystem](../../LingvaKit/Models/Writing/WritingSystem.swift) · [WritingDescription](../../LingvaKit/Models/Writing/WritingDescription.swift) · [Writing records](../../LingvaKit/Models/Language/Configuration/LanguageDescription+WritingRecords.swift) · R32
 
-**Decision.** D25 supports whole spellings, optional unit sequences and links to speech and readings. D39 approves explicit occurrence correspondences and silence for direct speech links. The W03 spelling conventions remain a proposal. Whole-spelling links alone cannot explain which letter is silent. If the agreed examples require only existing operations, close the relevant task with tests and documentation.
+**Decision.** D25 supports whole spellings, optional unit sequences and links to speech and readings. D39 approves explicit occurrence correspondences and silence for direct speech links. D43 approves W03 checks on direct speech links. Persistence follows separately. Whole-spelling links alone cannot explain which letter is silent. If the agreed examples require only existing operations, close the relevant task with tests and documentation.
 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
 | W01 | Existing direct speech links, F03 for reading coverage | Audit existing lookups and validation against a spelling matrix. Specify the spoken target of each alignment, the unit segmentation and the local spelling convention. | Demonstrate a multigraph, a silent letter, repeated letters, alternatives, a writing-only description and one spelling with several readings. Mark each check as covered or missing. |
 | W02 | W01 for the corresponding link type | For approved gaps, attach written-unit occurrences to underlying segment occurrences within a specific link. Distinguish explicit silence from absent alignment. | In a supplied analysis of *ship*, *s* and *h* jointly correspond to one segment. In *knee*, *k* is silent and the two *e* occurrences remain addressable. Reject out-of-range or wrong-link targets. Preserve a partially aligned spelling. |
-| W03 | W02 | Check selected spelling conventions in declared contexts, including alternatives and exceptions. Save and inspect all evidence. | In a limited English plural convention, *cats* and *buses* fit. Reject *buss* for the plural of that BUS entry. Keep an explicitly allowed spelling variant on a separate fixture. Missing conditioning evidence stays unresolved. Recheck [Arabic direction, marks and alternatives](../../Tests/LingvaKitTests/WritingArabicTests.swift), [Unicode and unit segmentation](../../Tests/LingvaKitTests/WritingDescriptionTests.swift) and English *read*. |
+| W03 | W02 direct alignment for this round, reading alignment for later integration | Check selected spelling conventions in declared contexts, including alternatives and exceptions. Save and inspect all evidence. | In a limited English plural convention, *cats* and *buses* fit. Reject *buss* for the plural of that BUS entry. Keep an explicitly allowed spelling variant on a separate fixture. Missing conditioning evidence stays unresolved. Recheck [Arabic direction, marks and alternatives](../../Tests/LingvaKitTests/WritingArabicTests.swift), [Unicode and unit segmentation](../../Tests/LingvaKitTests/WritingDescriptionTests.swift) and English *read*. |
 
 ## 8. Dictionary inspection
 
