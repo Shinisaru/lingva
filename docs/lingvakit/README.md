@@ -27,7 +27,7 @@ swiftc -swift-version 6 -parse-as-library \
 ".build/guide-examples/$example"
 ```
 
-Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, `GrammarConfiguration`, `CatalogUsage`, or `FeatureChecks` to run a different example. Each is a standalone Swift program that imports the public library.
+Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, `GrammarConfiguration`, `CatalogUsage`, `FeatureChecks`, or `SavedFeatureRules` to run a different example. Each is a standalone Swift program that imports the public library.
 
 In another Swift package, add LingvaKit as a package dependency and include its `LingvaKit` library product in the consuming target. For a local checkout, for example, add `.package(name: "LingvaKit", path: "../lingva")` to your package dependencies and `.product(name: "LingvaKit", package: "LingvaKit")` to the target’s dependencies. Then `import LingvaKit`.
 
@@ -116,7 +116,7 @@ let memberIDs = reopened.families.first?.members.map(\.id)
 
 `LanguageRelation` stores a `.dialectOf` or `.descendsFrom` link to a language ID. The target can be external to the file. The link is metadata. Provide each variety’s phonology explicitly. When changing a saved configuration, round-trip it through `LanguageConfiguration` to retain the entry metadata, even if it contains only one language.
 
-The configuration loader understands schema versions 1 through 24. The saver writes an integer `schemaVersion`, the file kind, and the data, selecting the newest version required by any entry. It writes one entry as a `language` object and multiple entries as a `languages` array. Files use JSON with sorted object keys and atomic replacement. Use the configuration APIs for persistence so version selection, entry metadata, and validation are applied together.
+The configuration loader understands schema versions 1 through 25. The saver writes an integer `schemaVersion`, the file kind, and the data, selecting the highest of the entries' minimum versions. Named feature rules or catalog usage require version 25. Descriptions without either continue to use their earlier minimum, at least 24. It writes one entry as a `language` object and multiple entries as a `languages` array. Files use JSON with sorted object keys and atomic replacement. Use the configuration APIs for persistence so version selection, entry metadata, and validation are applied together.
 
 Treat the file as a serialized Swift model. The planned authoring workflow uses an agent and a predefined questionnaire over MCP. Today you can construct the model with Swift and use the loader to check existing files. The [schema history](../project/swift-model-proposal.md#implemented-root-and-file-format) is available when you need to inspect stored data or maintain a reader.
 

@@ -8,6 +8,7 @@ Use LingvaKit to describe a variety’s word forms, check a selected reading, at
 | Declare a word pattern and exception, check agreement, and save the result | [GrammarConfiguration.swift](examples/GrammarConfiguration.swift) |
 | Link two local features to the same shared category | [CatalogUsage.swift](examples/CatalogUsage.swift) |
 | Check a required feature and compare values for a shared group | [FeatureChecks.swift](examples/FeatureChecks.swift) |
+| Save a named feature rule and check it after reopening | [SavedFeatureRules.swift](examples/SavedFeatureRules.swift) |
 
 Each example is a standalone Swift program. [Build and run an example](README.md#run-the-examples)
 
@@ -15,7 +16,7 @@ Each example is a standalone Swift program. [Build and run an example](README.md
 
 Hungarian *kutyájuk* (“their dog”) describes one dog and multiple owners. The example uses two local keys, `possessed-number` and `possessor-number`. Both link to shared `number` and the form carries a value for each. Roles describe whose number each feature concerns. The values admitted on forms and readings still come from `Grammar.categories`.
 
-Use `Grammar.withCatalog` to attach selections and inspect them through `grammar.catalogUsage`. Refinement text can explain a local use. Write a local rule when the distinction needs to affect a check. The current configuration writer rejects descriptions with catalog usage so selections and extensions survive in memory until a format can represent them.
+Use `Grammar.withCatalog` to attach selections and inspect them through `grammar.catalogUsage`. Refinement text can explain a local use. Write a local rule when the distinction needs to affect a check. A saved catalog records the built-in revision and includes extension definitions and their evidence, so reopening needs only the file.
 
 ## Describe a selected reading
 
@@ -131,6 +132,14 @@ To compare two features in the same query, pass a `FeatureComparison` naming bot
 The endpoints must identify distinct uses. Repeating the same word ID and local key throws at `comparison/right`. Two different local keys on the same word can still be compared.
 
 When a query includes a comparison, the overall outcome covers both checks. Known exclusion by a condition or group relationship puts the query outside scope. If scope remains unresolved, the result stays open. In scope, either check can conflict. Both must fit for the query to fit.
+
+### Save and revise a named feature rule
+
+Use `WordStructure.withFeatureRules` to attach named rules to the variety. Each rule has a unique ID, zero or more conditions, one required local category and optional allowed values. The factory checks each declaration against the grammar. An empty condition map applies unconditionally. When allowed values are omitted, any known applicable value satisfies the requirement.
+
+After reopening a version 25 configuration, look up a rule in `words.featureRules` by ID and pass the result to `checkFeatures`. A saved description can contain readings that conflict with a rule. The check runs when the caller selects it. Comparisons, relationships and results belong to the individual call. Ad hoc rules still work independently.
+
+To revise or remove a rule, reconstruct the word structure with the desired rule array and reuse its grammar, entries, patterns and exceptions. If the description includes clauses, rebuild the clause structure with that same word structure. Keep the existing rule ID when revising its conditions or allowed values. [Runnable example](examples/SavedFeatureRules.swift) · [Version 25 records](../project/catalog-persistence-proposal.md)
 
 ## Describe a clause and check agreement
 

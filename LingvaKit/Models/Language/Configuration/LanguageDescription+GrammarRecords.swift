@@ -1,22 +1,30 @@
 struct DescriptionWordsRecord: ConfigurationRecord {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case entries, exceptions, grammar, patterns
+        case entries, exceptions, featureRules, grammar, patterns
     }
 
     private let entries: [StrictConfigurationRecord<DescriptionWordEntryRecord>]
     private let exceptions: [StrictConfigurationRecord<DescriptionWordExceptionRecord>]
+    private let featureRules: [StrictConfigurationRecord<DescriptionFeatureRuleRecord>]?
     private let grammar: StrictConfigurationRecord<DescriptionGrammarRecord>
     private let patterns: [StrictConfigurationRecord<DescriptionWordPatternRecord>]
 
     init(_ words: WordStructure) {
         self.entries = words.entries.map { StrictConfigurationRecord(DescriptionWordEntryRecord($0)) }
         self.exceptions = words.exceptions.map { StrictConfigurationRecord(DescriptionWordExceptionRecord($0)) }
+        self.featureRules = words.featureRules.isEmpty ? nil : words.featureRules.values.sorted { $0.id < $1.id }.map {
+            StrictConfigurationRecord(DescriptionFeatureRuleRecord($0))
+        }
         self.grammar = StrictConfigurationRecord(DescriptionGrammarRecord(words.grammar))
         self.patterns = words.patterns.map { StrictConfigurationRecord(DescriptionWordPatternRecord($0)) }
     }
 }
 
 extension DescriptionWordsRecord {
+    static var introducedFields: [(CodingKeys, Int)] { [(.featureRules, LanguageConfiguration.grammarPersistenceVersion)] }
+
+    static var nonnullOptionalFields: [CodingKeys] { [.featureRules] }
+
     func makeWords(languageID: String) throws -> WordStructure {
         let grammar: Grammar
         do {
@@ -27,8 +35,12 @@ extension DescriptionWordsRecord {
         let patterns = try self.patterns.enumerated().map { index, record in
             try record.value.makePattern(path: ["patterns", String(index)])
         }
-        return try WordStructure(grammar: grammar, entries: entries.map { $0.value.makeEntry() },
-                                 patterns: patterns, exceptions: exceptions.map { $0.value.makeException() })
+        let rules = try (featureRules ?? []).enumerated().map { index, rule in
+            try rule.value.makeRule(categories: grammar.categories, at: ["featureRules", String(index)])
+        }
+        return try WordStructure.withFeatureRules(grammar: grammar, entries: entries.map { $0.value.makeEntry() },
+                                                  patterns: patterns, exceptions: exceptions.map { $0.value.makeException() },
+                                                  featureRules: rules)
     }
 }
 
@@ -144,24 +156,36 @@ private struct DescriptionFormMorphemeRecord: ConfigurationRecord {
 
 private struct DescriptionGrammarRecord: ConfigurationRecord {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case categories, morphemes
+        case catalogUsage, categories, morphemes
     }
 
+    let catalogUsage: StrictConfigurationRecord<DescriptionCatalogUsageRecord>?
     let categories: DescriptionLiteralMap<[String]>
     let morphemes: [StrictConfigurationRecord<DescriptionReusableMorphemeRecord>]
 
     init(_ grammar: Grammar) {
+        self.catalogUsage = grammar.catalogUsage.map { StrictConfigurationRecord(DescriptionCatalogUsageRecord($0)) }
         self.categories = DescriptionLiteralMap(grammar.categories.mapValues { $0.sorted() })
         self.morphemes = grammar.morphemes.values.sorted { $0.id < $1.id }.map {
             StrictConfigurationRecord(DescriptionReusableMorphemeRecord($0))
         }
     }
+}
+
+extension DescriptionGrammarRecord {
+    static var introducedFields: [(CodingKeys, Int)] { [(.catalogUsage, LanguageConfiguration.grammarPersistenceVersion)] }
+
+    static var nonnullOptionalFields: [CodingKeys] { [.catalogUsage] }
 
     func makeGrammar(languageID: String) throws -> Grammar {
         let categories = try categories.value.sorted { $0.key < $1.key }.reduce(into: [String: Set<String>]()) { result, category in
             result[category.key] = try descriptionUniqueIDs(category.value, path: ["categories", category.key])
         }
-        return try Grammar(languageID: languageID, categories: categories, morphemes: morphemes.map { $0.value.makeMorpheme() })
+        let morphemes = morphemes.map { $0.value.makeMorpheme() }
+        if let catalogUsage {
+            return try catalogUsage.value.makeGrammar(languageID: languageID, categories: categories, morphemes: morphemes)
+        }
+        return try Grammar(languageID: languageID, categories: categories, morphemes: morphemes)
     }
 }
 
@@ -186,7 +210,7 @@ private struct DescriptionLexicalReferenceRecord: ConfigurationRecord {
 }
 
 /// Dynamic keys identify authored categories, including IDs that look like array indices.
-private struct DescriptionLiteralMap<Value: Codable>: Codable {
+struct DescriptionLiteralMap<Value: Codable>: Codable {
     let value: [String: Value]
 
     init(_ value: [String: Value]) {

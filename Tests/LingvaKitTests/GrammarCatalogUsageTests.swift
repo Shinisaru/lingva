@@ -31,7 +31,7 @@ final class GrammarCatalogUsageTests: XCTestCase {
         }
     }
 
-    func testExtensionOnlyUsageRejectsEntryEncodingAndSingleAndMixedSaves() throws {
+    func testExtensionOnlyUsageRoundTripsWithSharedClauseWords() throws {
         let (catalog, value) = try makeExtensionCatalog()
         let grammar = try Grammar.withCatalog(
             languageID: "extension-only", categories: [:], morphemes: [], catalog: catalog, selections: []
@@ -46,19 +46,8 @@ final class GrammarCatalogUsageTests: XCTestCase {
         let clauses = try ClauseStructure(words: words, relationIDs: [], roleIDs: [])
         let description = try LanguageDescription(language: language, clauses: clauses)
         let extended = try LanguageConfiguration.Entry(language: language, description: description)
-        let legacy = try makeEntry(Grammar(languageID: "legacy", categories: [:], morphemes: []))
-        assertSaveRejected(try JSONEncoder().encode(extended), languageID: grammar.languageID, prefix: [])
-
-        try withConfigurationURLs { existing, absent in
-            try LanguageConfiguration(entries: [legacy]).save(to: existing)
-            let original = try Data(contentsOf: existing)
-            let single = try LanguageConfiguration(entries: [extended])
-            let mixed = try LanguageConfiguration(entries: [legacy, extended])
-            assertSaveRejected(try single.save(to: absent), languageID: grammar.languageID, prefix: ["data"])
-            XCTAssertFalse(FileManager.default.fileExists(atPath: absent.path))
-            assertSaveRejected(try mixed.save(to: existing), languageID: grammar.languageID, prefix: ["data", "1"])
-            XCTAssertEqual(try Data(contentsOf: existing), original)
-        }
+        try assertUsageRoundTrip(extended)
+        XCTAssertEqual(extended.description?.clauses?.words.grammar.catalogUsage, usage)
     }
 
     func testExtensionSelectionResolvesFullCategoryAndValueKeys() throws {
@@ -145,25 +134,10 @@ final class GrammarCatalogUsageTests: XCTestCase {
         XCTAssertEqual(words.grammar.catalogUsage?.selections.count, 2)
     }
 
-    func testSelectionOnlyUsageRejectsEntryEncodingAndSingleAndMixedSaves() throws {
+    func testSelectionOnlyUsageRoundTripsInSingleAndMixedFiles() throws {
         let grammar = try makeGrammar([.init(localID: "number", shared: number)])
         let selected = try makeEntry(grammar)
-        let legacy = try makeEntry(Grammar(languageID: "legacy", categories: ["number": ["pl"]], morphemes: []))
-        assertSaveRejected(try JSONEncoder().encode(selected), languageID: grammar.languageID, prefix: [])
-        assertSaveRejected(try JSONEncoder().encode([legacy, selected]), languageID: grammar.languageID, prefix: ["1"])
-
-        try withConfigurationURLs { existing, absent in
-            try LanguageConfiguration(entries: [legacy]).save(to: existing)
-            let original = try Data(contentsOf: existing)
-            let single = try LanguageConfiguration(entries: [selected])
-            let mixed = try LanguageConfiguration(entries: [legacy, selected])
-            assertSaveRejected(try single.save(to: existing), languageID: grammar.languageID, prefix: ["data"])
-            XCTAssertEqual(try Data(contentsOf: existing), original)
-            assertSaveRejected(try mixed.save(to: existing), languageID: grammar.languageID, prefix: ["data", "1"])
-            XCTAssertEqual(try Data(contentsOf: existing), original)
-            assertSaveRejected(try mixed.save(to: absent), languageID: grammar.languageID, prefix: ["data", "1"])
-            XCTAssertFalse(FileManager.default.fileExists(atPath: absent.path))
-        }
+        try assertUsageRoundTrip(selected)
     }
 
     func testSelectionValidationLocatesAuthoredReferencesAndDuplicates() {
@@ -246,17 +220,6 @@ private extension GrammarCatalogUsageTests {
         [.init(localID: "sg", shared: number.builtInValue("singular")), .init(localID: "pl", shared: number.builtInValue("plural"))]
     }
 
-    func assertSaveRejected<T>(
-        _ operation: @autoclosure () throws -> T, languageID: String, prefix: [String], file: StaticString = #filePath, line: UInt = #line
-    ) {
-        XCTAssertThrowsError(try operation(), file: file, line: line) { error in
-            XCTAssertEqual(error as? LanguageConfigurationError, .invalidField(
-                languageID: languageID, path: prefix + ["description", "words", "grammar", "catalogUsage"],
-                reason: "the current configuration format cannot save catalog information"
-            ), file: file, line: line)
-        }
-    }
-
     func assertSelectionRejected(
         _ selections: [Grammar.CategorySelection], categories: [String: Set<String>] = ["number": ["sg", "pl"]],
         path: [String], reason: String, file: StaticString = #filePath, line: UInt = #line
@@ -266,6 +229,21 @@ private extension GrammarCatalogUsageTests {
             XCTAssertEqual(diagnostic?.languageID, "fixture", file: file, line: line)
             XCTAssertEqual(diagnostic?.path, ["selections"] + path, file: file, line: line)
             XCTAssertTrue(diagnostic?.reason.contains(reason) == true, file: file, line: line)
+        }
+    }
+
+    func assertUsageRoundTrip(_ entry: LanguageConfiguration.Entry) throws {
+        let bare = try JSONEncoder().encode(entry)
+        XCTAssertEqual(try JSONDecoder().decode(LanguageConfiguration.Entry.self, from: bare), entry)
+        let legacy = try makeEntry(Grammar(languageID: "legacy", categories: [:], morphemes: []))
+        try withConfigurationURLs { singleURL, mixedURL in
+            try LanguageConfiguration(entries: [entry]).save(to: singleURL)
+            try LanguageConfiguration(entries: [legacy, entry]).save(to: mixedURL)
+            XCTAssertEqual(try LanguageConfiguration.load(from: singleURL).entries, [entry])
+            XCTAssertEqual(try LanguageConfiguration.load(from: mixedURL).entries, [legacy, entry])
+            let data = try Data(contentsOf: singleURL)
+            let header = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+            XCTAssertEqual(header?["schemaVersion"] as? Int, 25)
         }
     }
 

@@ -73,6 +73,15 @@ private extension LanguageDescriptionRecord {
 
 protocol ConfigurationRecord: Codable {
     associatedtype CodingKeys: CodingKey & CaseIterable
+
+    static var introducedFields: [(CodingKeys, Int)] { get }
+    static var nonnullOptionalFields: [CodingKeys] { get }
+}
+
+extension ConfigurationRecord {
+    static var introducedFields: [(CodingKeys, Int)] { [] }
+
+    static var nonnullOptionalFields: [CodingKeys] { [] }
 }
 
 /// Applies the file's unknown-field checks to synthesized record layouts.
@@ -85,7 +94,21 @@ struct StrictConfigurationRecord<Record: ConfigurationRecord>: Codable {
 
     init(from decoder: Decoder) throws {
         let recordDecoder = try Self.bareAcronymDecoder(for: decoder)
-        _ = try recordDecoder.strictContainer(keyedBy: Record.CodingKeys.self)
+        let fields = try recordDecoder.strictContainer(keyedBy: Record.CodingKeys.self)
+        if let version = decoder.userInfo[.languageConfigurationVersion] as? Int {
+            try Record.introducedFields.forEach { key, minimum in
+                if version < minimum && fields.contains(key) {
+                    throw DecodingError.dataCorruptedError(
+                        forKey: key, in: fields, debugDescription: "\(key.stringValue) requires configuration schema version \(minimum)"
+                    )
+                }
+            }
+        }
+        try Record.nonnullOptionalFields.forEach { key in
+            if fields.contains(key), try fields.decodeNil(forKey: key) {
+                throw DecodingError.dataCorruptedError(forKey: key, in: fields, debugDescription: "\(key.stringValue) cannot be null")
+            }
+        }
         value = try Record(from: recordDecoder)
     }
 

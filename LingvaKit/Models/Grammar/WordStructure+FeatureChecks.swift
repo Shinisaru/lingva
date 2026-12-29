@@ -141,7 +141,7 @@ public extension WordStructure {
         _ rule: FeatureRule, on wordID: String, in reading: PreparedGrammaticalReading, comparison: FeatureComparison? = nil
     ) throws -> FeatureCheck {
         try validate(reading)
-        try validateFeatureRule(rule)
+        try validateFeatureRule(rule, at: ["rule"])
         let site = try featureSite(wordID, in: reading, path: ["wordID"])
         let conditions = rule.when.sorted { $0.key < $1.key }.map { category, allowed in
             Self.featureMatch(site.evidence(category), allowed: allowed, outsideScopeOnMismatch: true)
@@ -160,6 +160,21 @@ public extension WordStructure.FeatureEvidence {
         let authored = occurrence.feature?.value
         if let authored, authored != .unknown { return authored }
         return form?.feature?.value ?? authored
+    }
+}
+
+extension WordStructure {
+    func validateFeatureRule(_ rule: FeatureRule, at path: [String]) throws {
+        if rule.id.isEmpty { throw Grammar.ValidationError(path: path + ["id"], reason: "empty feature rule ID") }
+        try rule.when.sorted { $0.key < $1.key }.forEach { category, allowed in
+            let field = path + ["when", category]
+            try validateAllowedFeatureValues(allowed, declared: localFeatureValues(category, at: field), at: field)
+        }
+        let field = path + ["require"]
+        let declared = try localFeatureValues(rule.require, at: field)
+        if let allowed = rule.allowedValues {
+            try validateAllowedFeatureValues(allowed, declared: declared, at: path + ["allowedValues"])
+        }
     }
 }
 
@@ -283,18 +298,6 @@ private extension WordStructure {
         }
         if let value = allowed.subtracting(declared).min() {
             throw Grammar.ValidationError(path: path + [value], reason: "undeclared value `\(value)`")
-        }
-    }
-
-    func validateFeatureRule(_ rule: FeatureRule) throws {
-        if rule.id.isEmpty { throw Grammar.ValidationError(path: ["rule", "id"], reason: "empty feature rule ID") }
-        try rule.when.sorted { $0.key < $1.key }.forEach { category, allowed in
-            let path = ["rule", "when", category]
-            try validateAllowedFeatureValues(allowed, declared: localFeatureValues(category, at: path), at: path)
-        }
-        let declared = try localFeatureValues(rule.require, at: ["rule", "require"])
-        if let allowed = rule.allowedValues {
-            try validateAllowedFeatureValues(allowed, declared: declared, at: ["rule", "allowedValues"])
         }
     }
 }

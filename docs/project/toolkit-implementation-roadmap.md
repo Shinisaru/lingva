@@ -69,22 +69,22 @@ Source for the contrast and the dual suffix is [Cysouw, WALS chapter 39, §1.5, 
 | C01 | B01 | Complete. The approved C01b inventory and [C01a briefs](#c01a-design-briefs) define the catalog and its uses. | Both briefs cleared independent review. D29 records the two decisions for C02. |
 | C02 | B03, C01 | Complete. [Catalog and local usage](catalog-swift-proposal.md#developer-handoff) preserve `Grammar.categories` and support documented extensions and local refinements. See the [public example](../lingvakit/examples/CatalogUsage.swift). | Existing local IDs survive. Reject duplicate declarations and broken references. A local refinement leaves the shared definition and other varieties unchanged. A shared label never licenses a foreign value. |
 | C03 | C02 | Complete. [Scoped feature checks](feature-checks-proposal.md) preserve form and occurrence evidence and distinguish values from expression. | Exercise all four rows above, contradictory assertions, an out-of-scope rule and explicit inapplicability. Apply the same checks to built-in and extended categories. Existing exact morpheme bundles still require joint compatibility. |
-| C04 | C03 | Implement [persistent named feature rules and catalog usage](catalog-persistence-proposal.md) with schema 25 in the [configuration layer](../../LingvaKit/Models/Language/Configuration/LanguageConfiguration.swift). | Load rules by ID in two varieties with overlapping IDs. Repeat the checks, test each field independently and together, locate malformed references and preserve v24 bytes. |
+| C04 | C03 | Complete. [Schema 25](catalog-persistence-proposal.md) stores named feature rules and catalog usage independently. See the [public example](../lingvakit/examples/SavedFeatureRules.swift). | Reopen two varieties with overlapping IDs, repeat the checks, verify diagnostics and preserve legacy bytes. [Integration evidence](status.md) |
 
 ### Independent assignments during C04
 
-All four assignments run against the package at `7548d4e` with the [legacy compatibility tests](../../Tests/LingvaKitTests/LegacyConfigurationCompatibilityTests.swift). Each has its own files and can finish without another developer’s changes.
+The four assignments started from `89379e2` with package baseline `7548d4e` and the [legacy compatibility tests](../../Tests/LingvaKitTests/LegacyConfigurationCompatibilityTests.swift). The preparation work leaves M01 and the full W01 audit open.
 
 | Developer | Assignment | Independent deliverable |
 | --- | --- | --- |
-| 1 | M01 preparation | Add public API regression tests for existing entry and form identity, ambiguous or irregular forms, variants and conflicting features. Document the gaps for paradigm cells. Leave M01 implementation and API decisions for its planned milestone. |
-| 2 | C04 implementation | Own the [complete C04 handoff](catalog-persistence-proposal.md#developer-handoff), including the Swift domain changes, configuration, integration tests and guide. |
-| 3 | Catalog revision 1 | Preserve a reviewable, fixed reference for revision 1. Test definitions, labels, ordered evidence links and source records as well as all IDs. Demonstrate that changing a meaning or citation without changing the ID fails. Use the existing public catalog. |
-| 4 | W01 preparation | Exercise existing spelling and reading links, spelling alternatives, multigraphs, silent and repeated letters and writing-only configurations. Add tests and record which claims are representable. Leave whole-form integration and new alignment APIs for their scheduled milestones. |
+| 1 | [M01 preparation](lexeme-form-baseline.md) | Add public API regression tests for existing entry and form identity, ambiguous or irregular forms, variants and conflicting features. Document the gaps for paradigm cells. Leave M01 implementation and API decisions for its planned milestone. |
+| 2 | [C04 implementation](../../Tests/LingvaKitTests/GrammarPersistenceTests.swift) | Own the [complete C04 handoff](catalog-persistence-proposal.md#developer-handoff), including the Swift domain changes, configuration, integration tests and guide. |
+| 3 | [Catalog revision 1](../../Tests/LingvaKitTests/GrammaticalCatalogRevisionTests.swift) | Preserve a reviewable, fixed reference for revision 1. Test definitions, labels, ordered evidence links and source records as well as all IDs. Demonstrate that changing a meaning or citation without changing the ID fails. Use the existing public catalog. |
+| 4 | [W01 preparation](spelling-coverage-baseline.md) | Exercise existing spelling and reading links, spelling alternatives, multigraphs, silent and repeated letters and writing-only configurations. Add tests and record which claims are representable. Leave whole-form integration and new alignment APIs for their scheduled milestones. |
 
 ### C01a design briefs
 
-Both briefs build on the approved inventory and the [B03 compatibility brief](toolkit-compatibility-brief.md). C02 implements the Swift API. File format changes remain in C04.
+Both briefs build on the approved inventory and the [B03 compatibility brief](toolkit-compatibility-brief.md). C02 introduced the Swift API and C04 added persistence.
 
 | Owner | Deliverable | Review checks |
 | --- | --- | --- |

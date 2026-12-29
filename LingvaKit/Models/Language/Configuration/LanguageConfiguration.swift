@@ -49,6 +49,8 @@ public struct LanguageConfiguration {
 
     public let entries: [Entry]
 
+    static let grammarPersistenceVersion = 25
+
     public init(entries: [Entry]) throws {
         if entries.isEmpty {
             throw LanguageConfigurationError.emptyConfiguration
@@ -110,13 +112,6 @@ public struct LanguageConfiguration {
 
 public extension LanguageConfiguration.Entry {
     func encode(to encoder: Encoder) throws {
-        if description?.words?.grammar.catalogUsage != nil {
-            let path = encoder.codingPath.map { $0.intValue.map(String.init) ?? $0.stringValue }
-            throw LanguageConfigurationError.invalidField(
-                languageID: language.id, path: path + ["description", "words", "grammar", "catalogUsage"],
-                reason: "the current configuration format cannot save catalog information"
-            )
-        }
         try language.encode(to: encoder)
         var fields = encoder.container(keyedBy: FieldName.self)
         if let description {
@@ -128,6 +123,14 @@ public extension LanguageConfiguration.Entry {
 
 fileprivate extension LanguageConfiguration.Entry {
     static var descriptionVersion: Int { 24 }
+
+    var minimumSchemaVersion: Int {
+        guard let description else { return language.minimumSchemaVersion }
+        if let words = description.words, words.grammar.catalogUsage != nil || !words.featureRules.isEmpty {
+            return max(language.minimumSchemaVersion, LanguageConfiguration.grammarPersistenceVersion)
+        }
+        return max(language.minimumSchemaVersion, Self.descriptionVersion)
+    }
 }
 
 private extension LanguageConfiguration.Entry {
@@ -144,7 +147,7 @@ private struct ConfigurationFile: Codable {
         case language, languages
     }
 
-    static let currentVersion = LanguageConfiguration.Entry.descriptionVersion
+    static let currentVersion = LanguageConfiguration.grammarPersistenceVersion
     let entries: [LanguageConfiguration.Entry]
 
     init(entries: [LanguageConfiguration.Entry]) {
@@ -204,10 +207,7 @@ private struct ConfigurationFile: Codable {
 
     /// Select the earliest writable schema that represents every entry.
     var schemaVersion: Int {
-        entries.lazy.map { entry in
-            if entry.description == nil { return entry.language.minimumSchemaVersion }
-            return max(entry.language.minimumSchemaVersion, LanguageConfiguration.Entry.descriptionVersion)
-        }.max() ?? Self.currentVersion
+        entries.lazy.map(\.minimumSchemaVersion).max() ?? Self.currentVersion
     }
 }
 

@@ -64,19 +64,44 @@ public struct WordStructure: Equatable, Sendable {
 
     public let entries: [WordEntry]
     public let exceptions: [Exception]
+    /// Named feature rules available for explicit checks, keyed by their local IDs.
+    public let featureRules: [String: FeatureRule]
     public let grammar: Grammar
     public let patterns: [Pattern]
 
     public init(grammar: Grammar, entries: [WordEntry], patterns: [Pattern] = [], exceptions: [Exception] = []) throws {
+        try self.init(grammar: grammar, entries: entries, patterns: patterns, exceptions: exceptions, featureRules: [])
+    }
+
+    private init(
+        grammar: Grammar, entries: [WordEntry], patterns: [Pattern], exceptions: [Exception], featureRules: [FeatureRule]
+    ) throws {
         self.entries = entries
         self.exceptions = exceptions
+        self.featureRules = try featureRules.enumerated().reduce(into: [:]) { index, item in
+            let (offset, rule) = item
+            if index[rule.id] != nil {
+                throw Grammar.ValidationError(path: ["featureRules", String(offset), "id"], reason: "duplicate feature rule ID `\(rule.id)`")
+            }
+            index[rule.id] = rule
+        }
         self.grammar = grammar
         self.patterns = patterns
         try validateDeclarations()
+        try featureRules.enumerated().forEach { index, rule in
+            try validateFeatureRule(rule, at: ["featureRules", String(index)])
+        }
     }
 }
 
 public extension WordStructure {
+    /// Creates a word structure with named feature rules. Checking a rule is a separate operation.
+    static func withFeatureRules(
+        grammar: Grammar, entries: [WordEntry], patterns: [Pattern] = [], exceptions: [Exception] = [], featureRules: [FeatureRule]
+    ) throws -> Self {
+        try Self(grammar: grammar, entries: entries, patterns: patterns, exceptions: exceptions, featureRules: featureRules)
+    }
+
     /// Checks one declared pattern against a known form and reports applicable exceptions separately.
     func check(entryID: String, formID: String, patternID: String) throws -> Check {
         guard let entry = entries.first(where: { $0.id == entryID }) else {

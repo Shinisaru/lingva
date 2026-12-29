@@ -2,7 +2,13 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
-**C04 approved, 2026-12-29.** The Product Manager approved [D32](architecture.md#decision-register) with persistent named rules and requested four parallel assignments. The [C04 handoff](catalog-persistence-proposal.md) and [independent work](toolkit-implementation-roadmap.md#independent-assignments-during-c04) use package baseline `7548d4e`. Schema 25 implementation and verification are pending.
+**C04 and three independent assignments integrated, 2026-12-29.** All four submissions cleared independent review. The lead checked the 20 integrated files against the review manifests at baseline `89379e2`. [Schema 25](catalog-persistence-proposal.md) stores named grammatical rules and catalog usage independently. See the [public example](../lingvakit/examples/SavedFeatureRules.swift). Unaffected entries retain their earlier minimum versions.
+
+The [revision 1 tests](../../Tests/LingvaKitTests/GrammaticalCatalogRevisionTests.swift) cover 34 categories, 160 values and 162 evidence records. The [lexeme and form baseline](lexeme-form-baseline.md) documents what M01 still needs to model. The [spelling baseline](spelling-coverage-baseline.md) identifies missing alignment and silence information. The full W01 audit still depends on whole-form work.
+
+C04 submission 2 corrected revision parsing and deterministic output for equivalent Unicode namespace spellings. The lead reproduced one byte sequence across 24 independent saves and passed 68 focused and 616 total XCTest cases. Debug and Release builds, all nine guide programs, legacy file bytes, eight diagnostics, the two-variety ownership and initializer probes, and old versus current reader checks passed.
+
+**Known limitation.** When several catalog revisions are malformed, rejection can omit the variety ID while retaining the correct indexed field path. The failed-edit test covers rejection before saving. Local verification evidence is under `.build/c04-integrated/`.
 
 **C04 compatibility tests integrated, 2026-12-29.** The [permanent suite](../../Tests/LingvaKitTests/LegacyConfigurationCompatibilityTests.swift) cleared independent review and landed in `7548d4e`. The integration checkout passed all four focused tests and all 593 package tests. All eleven bundled files matched the frozen B02 files byte for byte. Evidence is under `.build/c04-prep-integrated/`.
 
@@ -217,4 +223,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-Work through C03 is integrated. Run the [four independent assignments](toolkit-implementation-roadmap.md#independent-assignments-during-c04) and verify each cleared submission. See the [Project Manager handoff](project-manager-handoff.md).
+Work through C04 is integrated. Discuss [M01 paradigm cells](toolkit-implementation-roadmap.md#2-lexemes-and-word-forms) with the Product Manager before feature implementation. See the [Project Manager handoff](project-manager-handoff.md).
