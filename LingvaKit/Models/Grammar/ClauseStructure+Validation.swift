@@ -17,7 +17,7 @@ extension ClauseStructure {
         try Self.validateWordOrder(reading.wordOrder, morphemes: reading.grammarReading.morphemes, overtWords: overtWords)
         let phrases = try ClausePhraseGraph(phrases: reading.phrases, indices: phraseIndices, wordIDs: wordIDs, overtWords: overtWords)
         let constructionIDs = Set(constructions.map(\.id))
-        var wordValues = lexicalAndWordValues(in: reading.grammarReading)
+        var wordValues = words.lexicalFeatureValues(in: reading.grammarReading)
         try reading.clauses.enumerated().forEach { index, clause in
             let path = ["clauses", String(index)]
             if !wordIDs.contains(clause.predicateWordID) {
@@ -123,21 +123,6 @@ private extension ClauseStructure {
         }
         if seen != overtWords {
             throw Grammar.ValidationError(path: ["wordOrder"], reason: "order does not account for all overt words")
-        }
-    }
-
-    func lexicalAndWordValues(in reading: PreparedGrammaticalReading) -> [String: [String: PreparedGrammaticalReading.Feature.Value]] {
-        let entries = Dictionary(uniqueKeysWithValues: words.entries.map { ($0.id, $0) })
-        return reading.words.reduce(into: [:]) { result, word in
-            let values = word.features.mapValues(\.value)
-            if let reference = word.lexicalReference, let formID = reference.formID,
-               let form = entries[reference.entryID]?.forms.first(where: { $0.id == formID }) {
-                result[word.id] = form.features.mapValues(\.value).merging(values) { lexical, supplied in
-                    supplied == .unknown ? lexical : supplied
-                }
-            } else {
-                result[word.id] = values
-            }
         }
     }
 

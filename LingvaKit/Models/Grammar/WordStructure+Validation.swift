@@ -1,4 +1,16 @@
 extension WordStructure {
+    func cellCandidateFits(
+        _ cell: WordEntry.ParadigmCell, form: WordForm, on word: PreparedGrammaticalReading.Word,
+        occurrences: [PreparedGrammaticalReading.MorphemeOccurrence], phrase: PhonologicalPhrase, path: [String]
+    ) -> Bool {
+        do {
+            try validateReference(form, on: word, occurrences: occurrences, phrase: phrase, path: path, cellValues: cell.values)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     func validateDeclarations() throws {
         let entryIDs = try Self.checkedIDs(entries.map(\.id), path: ["entries"])
         _ = try Self.checkedIDs(patterns.map(\.id), path: ["patterns"])
@@ -15,6 +27,7 @@ extension WordStructure {
             try entry.forms.enumerated().forEach { formIndex, form in
                 try validateForm(form, path: path + ["forms", String(formIndex)])
             }
+            try validateParadigm(entry, path: path)
         }
         try patterns.enumerated().forEach { index, pattern in
             let path = ["patterns", String(index)]
@@ -68,12 +81,25 @@ extension WordStructure {
             if let senseID = reference.senseID, !entry.senses.contains(where: { $0.id == senseID }) {
                 throw Grammar.ValidationError(path: lexicalPath + ["senseID"], reason: "sense does not belong to the selected entry")
             }
+            let cell = try selectedCell(for: word, on: entry, path: path)
             guard let formID = reference.formID else { return }
             guard let form = entry.forms.first(where: { $0.id == formID }) else {
                 throw Grammar.ValidationError(path: lexicalPath + ["formID"], reason: "form does not belong to the selected entry")
             }
+            if let cell, !cell.formIDs.contains(formID) {
+                throw Grammar.ValidationError(path: lexicalPath + ["formID"], reason: "the selected cell does not link this form")
+            }
             let occurrences = morphemesByWord[word.id, default: []]
-            try validateReference(form, on: word, occurrences: occurrences, phrase: reading.phrase, path: path)
+            do {
+                try validateReference(form, on: word, occurrences: occurrences, phrase: reading.phrase,
+                                      path: path, cellValues: cell?.values ?? [:])
+            } catch let error as Grammar.ValidationError {
+                guard cell != nil else { throw error }
+                // Preserve errors already present in the form and word. Locate an additional constraint at its selection.
+                try validateReference(form, on: word, occurrences: occurrences, phrase: reading.phrase, path: path)
+                throw Grammar.ValidationError(path: lexicalPath + ["cellID"],
+                                              reason: "selected cell conflicts with form and occurrence evidence: \(error.reason)")
+            }
         }
     }
 }
@@ -194,7 +220,7 @@ private extension WordStructure {
 
     func validateReference(
         _ form: WordForm, on word: PreparedGrammaticalReading.Word, occurrences: [PreparedGrammaticalReading.MorphemeOccurrence],
-        phrase: PhonologicalPhrase, path: [String]
+        phrase: PhonologicalPhrase, path: [String], cellValues: [String: String] = [:]
     ) throws {
         let expectedIDs = Dictionary(uniqueKeysWithValues: (form.morphemes ?? []).map { ($0.id, $0.morphemeID) })
         let suppliedIDs = Dictionary(uniqueKeysWithValues: occurrences.map { ($0.id, $0.morphemeID) })
@@ -248,12 +274,12 @@ private extension WordStructure {
             }
         }
         try validateCombinedExpressions(form, word: word, expectedIDs: expectedIDs, suppliedIDs: suppliedIDs,
-                                        matches: matches, path: path + ["features"])
+                                        matches: matches, path: path + ["features"], cellValues: cellValues)
     }
 
     func validateCombinedExpressions(
         _ form: WordForm, word: PreparedGrammaticalReading.Word, expectedIDs: [String: String], suppliedIDs: [String: String],
-        matches: [String: String], path: [String]
+        matches: [String: String], path: [String], cellValues: [String: String]
     ) throws {
         if form.features.isEmpty { return }
         typealias Feature = PreparedGrammaticalReading.Feature
@@ -276,6 +302,7 @@ private extension WordStructure {
             }
             features[category] = Feature(value: value, realization: realization)
         }
+        features = Self.constrainFeatures(features, with: cellValues)
 
         let morphemes = suppliedIDs.keys.sorted().compactMap { id in suppliedIDs[id].map { WordForm.Morpheme(id: id, morphemeID: $0) } }
         let pending = pendingPairings(for: Set(additionalLinks.values).subtracting(matches.keys), expectedIDs: expectedIDs,
