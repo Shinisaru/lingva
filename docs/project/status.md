@@ -2,7 +2,9 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
-**C03 approved for implementation, 2026-12-29.** The Product Manager approved [D31](architecture.md#decision-register) and the [single-developer handoff](feature-checks-proposal.md#developer-handoff) against C02 at `011a839`. Implementation, independent review and integration checks are pending. C04 remains open.
+**C03 integrated, 2026-12-29.** [D31](architecture.md#decision-register) adds [scoped feature checks](../lingvakit/grammar.md#check-required-features-on-a-word) over validated readings. Queries retain evidence from the selected form and the occurrence, and comparisons require an explicit relationship. Independent review caught a repeated-endpoint case. The corrected query rejects it at `comparison/right` and still accepts distinct uses on the same word. C04 remains the persistence milestone.
+
+The independently reviewed files matched the integration manifest. The integration checkout passed 66 focused and 589 full XCTest cases, the Release build, and eight examples. The legacy client reproduced the v23, v24, mixed and split file bytes and all eight diagnostics. The two-variety ownership probe and Swift initializer references passed. Local verification evidence is under `.build/c03-integrated/`.
 
 **C02 integrated, 2026-12-29.** The two [C02 submissions](catalog-swift-proposal.md#developer-handoff) implement [D30](architecture.md#decision-register) on baseline `db8dcf4`. Both cleared independent review after corrections to Plains Cree evidence and Swift initializer compatibility. [Catalog usage](../lingvakit/grammar.md#select-catalog-definitions-for-local-features) supports role-specific features and documented extensions. Saving catalog-bearing descriptions explicitly fails pending C04.
 

@@ -7,6 +7,7 @@ Use LingvaKit to describe a variety’s word forms, check a selected reading, at
 | Validate a supplied reading and inspect how it affects pronunciation | [GrammaticalReading.swift](examples/GrammaticalReading.swift) |
 | Declare a word pattern and exception, check agreement, and save the result | [GrammarConfiguration.swift](examples/GrammarConfiguration.swift) |
 | Link two local features to the same shared category | [CatalogUsage.swift](examples/CatalogUsage.swift) |
+| Check a required feature and compare values for a shared group | [FeatureChecks.swift](examples/FeatureChecks.swift) |
 
 Each example is a standalone Swift program. [Build and run an example](README.md#run-the-examples)
 
@@ -107,6 +108,29 @@ let exceptional = try words.check(entryID: "cat", formID: "exceptional-plural", 
 | *sta* | `.conflicts` | `.licensedByException` |
 
 Check `exceptionIDs` to find the declarations behind either result. `.insufficientInformation` means the supplied description cannot settle the check. `.notApplicable` means the pattern falls outside the form’s scope or its order condition has no relevant morpheme pair. Select a form for a reading using `PreparedGrammaticalReading.Word.withLexicalReference`, with the entry ID and any selected sense and form IDs. Validating, projecting, or reopening the reading checks the lexical links and their evidence. Call `check` separately when your application needs to enforce a specific pattern and its exceptions.
+
+## Check required features on a word
+
+Use `WordStructure.checkFeatures(_:on:in:comparison:)` on a supplied reading. A rule has a local ID, optional conditions, and one required local category. Each condition gives its allowed local values. Omit `allowedValues` on the requirement to accept any known applicable value. Shared catalog links provide definitions and leave the choice of rules to the variety. The call validates the whole reading first and preserves its existing errors for broken references, inconsistent values, and incomplete exact morpheme bundles.
+
+```swift
+let rule = WordStructure.FeatureRule(
+    id: "first-person-group",
+    when: ["person": ["first"], "pronoun-number": ["two", "many"]],
+    require: "listener-inclusion"
+)
+let result = try words.checkFeatures(rule, on: "pronoun", in: reading)
+```
+
+In the Lavukaleve example, the selected form *mel* supplies listener inclusion when the occurrence leaves it open. Read `result.requirement.evidence.value` for the resolved value. Inspect `form` and `occurrence` for the original feature, its expression link, and its path. Form paths start at `entries` in the word structure. Occurrence paths start at `words` in the reading. An omitted feature has a nil `feature`. Explicit uncertainty has a feature whose value is `.unknown`. [FeatureChecks.swift](examples/FeatureChecks.swift)
+
+The check returns `.notApplicable` when a known condition excludes the word, even if another condition is unknown. Unresolved scope or a missing required value gives `.insufficientInformation`. In scope, an inapplicable or disallowed required value gives `.conflicts`. The results for the individual conditions and requirement remain inspectable.
+
+To compare two features in the same query, pass a `FeatureComparison` naming both word IDs and local category keys. Supply `.sameGroup` explicitly when both features describe the same group in this reading. Use `.differentGroups` to put the comparison outside scope, or `.unknown` when group identity is unresolved. A rule with no comparison has no group requirement. Equal values fit when the keys match. For different keys, supply all allowed left–right pairs. An explicit empty list permits no pair. The comparison retains both sources and never transfers a value or its expression from one word to the other.
+
+The endpoints must identify distinct uses. Repeating the same word ID and local key throws at `comparison/right`. Two different local keys on the same word can still be compared.
+
+When a query includes a comparison, the overall outcome covers both checks. Known exclusion by a condition or group relationship puts the query outside scope. If scope remains unresolved, the result stays open. In scope, either check can conflict. Both must fit for the query to fit.
 
 ## Describe a clause and check agreement
 
