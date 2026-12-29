@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**Four parallel assignments approved, 2026-12-30.** The Product Manager chose option A for spelling persistence and option B for pragmatics. The [schema 29 handoff](schema29-parallel-handoff.md) starts all four branches from one planning commit on package baseline `a387072`. Under [D52–D55](architecture.md#decision-register), Developer 1 owns W03 spelling storage, Developer 2 extends E02 to mixed readings, Developer 3 starts E03 negation and obligation and Developer 4 starts P01 register and politeness. The linguist reviewed the German and Japanese examples. P02 speech acts remain deferred. Implementation, review and combined verification are pending.
+
 **Schema 28 and three parallel features integrated, 2026-12-30.** All [four assignments](toolkit-implementation-roadmap.md#parallel-assignments-for-schema-28) cleared independent review on their first submissions. The lead matched 28 distinct files to the reviewed manifests on planning revision `10ace83`. Linguistic review found no blocking discrepancies.
 
 - [S03](../lingvakit/saved-constructions.md) stores reusable phrase and clause patterns per variety. Each interpretation retains its own selections and assignments. Agreement follows the clause and exposes a discrepancy with a different pattern reference. Broken composite references identify the indexed occurrence or filler object.
