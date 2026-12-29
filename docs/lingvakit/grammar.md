@@ -12,6 +12,9 @@ Use LingvaKit to describe a variety’s word forms, check a selected reading, at
 | Link inflection cells to forms and inspect a selection | [ParadigmCells.swift](examples/ParadigmCells.swift) |
 | Check the underlying sounds that express a grammatical value | [RealizationRules.swift](examples/RealizationRules.swift) |
 | Check an additional or replacement form in its paradigm cell | [RealizationExceptions.swift](examples/RealizationExceptions.swift) |
+| Link a derived entry to its direct base | [Derivations.swift](examples/Derivations.swift) |
+| Validate a mixed reading of *she went* | [WholeFormCoverage.swift](examples/WholeFormCoverage.swift) |
+| Check slots and alternative orders in a clause pattern | [ConstructionDeclarations.swift](examples/ConstructionDeclarations.swift) |
 
 Each example is a standalone Swift program. [Build and run an example](README.md#run-the-examples)
 
@@ -79,6 +82,8 @@ let triggers = trace.applications.map {
 
 `trace.phraseTrace.syllables` contains the resulting phones grouped by word and syllable. The projection preserves the original reading. `morphemeOccurrenceIDs` maps the overlay order used by the trace back to reading-local IDs. To look up the overlay index from an occurrence ID, use `projection.overlayIndex(for:)`. The [phrase phonology guide](phrase-phonology.md) covers alignment after word and phrase rules.
 
+When a selected form has no recorded segmentation, use [whole-form coverage](whole-form-coverage.md). Supply its positions in the phrase explicitly. Detailed projection still requires the missing segmentation. The *she went* example illustrates coverage with a simplified inventory. Its `w` records only the velar component of articulation.
+
 ## Describe reusable word forms
 
 [GrammarConfiguration.swift](examples/GrammarConfiguration.swift) uses an invented description of *sta ma* ‘cats arrive’. The stem *ta* means ‘cat’ and *s* expresses plural. The ordinary stem-before-affix pattern fits *tas*. The entry records *sta* as a replacement in that plural scope. The example stores both forms so you can inspect the pattern result and the effective result.
@@ -112,6 +117,8 @@ let exceptional = try words.check(entryID: "cat", formID: "exceptional-plural", 
 | *sta* | `.conflicts` | `.licensedByException` |
 
 Check `exceptionIDs` to find the declarations behind either result. `.insufficientInformation` means the supplied description cannot settle the check. `.notApplicable` means the pattern falls outside the form’s scope or its order condition has no relevant morpheme pair. Select a form for a reading using `PreparedGrammaticalReading.Word.withLexicalReference`, with the entry ID and any selected sense and form IDs. Validating, projecting, or reopening the reading checks the lexical links and their evidence. Call `check` separately when your application needs to enforce a specific pattern and its exceptions.
+
+Keep *wrote* under WRITE. To record WRITER as a separate entry formed from WRITE, add a [derivation link](derivations.md). The link supports direct lookup from either entry.
 
 ## Link inflection cells to forms
 
@@ -220,9 +227,11 @@ let agreement = try clauses.checkAgreement(in: clauseReading, clauseID: "arrival
 
 Agreement for a direct word argument uses the known values on the selected cell and lexical form, the word occurrence, and direct references to that word. Contradictory claims on the same word throw a validation error. A phrase argument supplies values for the phrase itself. A mismatch between the predicate and the selected controller or default yields `.conflicts`, as can explicit inapplicability of a required category. A selected construction without an agreement rule yields `.notApplicable`.
 
+To check whether a proposed pattern is internally consistent, use [construction declarations](construction-declarations.md). This operation checks the declaration itself. Applying it to a particular sentence is planned for S02.
+
 ## Save and reopen the description
 
-Paradigm cells, their selections, realization rules, and realization exceptions are available in memory. Entry encoding and configuration saves reject descriptions that would lose them. This protection applies even when clauses supply the word structure or the description is part of a mixed configuration. A failed save leaves the destination unchanged. Persistence is planned for [M05](../project/toolkit-implementation-roadmap.md#2-lexemes-and-word-forms).
+Paradigm cells, their selections, realization rules, realization exceptions and derivations are available in memory. Entry encoding and configuration saves reject descriptions that would lose them. This protection applies even when clauses supply the word structure or the description is part of a mixed configuration. A failed save leaves the destination unchanged. Persistence is planned for [M05](../project/toolkit-implementation-roadmap.md#2-lexemes-and-word-forms).
 
 The example links the authored spelling `sta ma` to its supplied sound sequence and prepared reading. Use `WritingDescription` and the writing lookup APIs to inspect those links. A spelling can refer to more than one reading when you supply the alternatives. [Writing alongside speech](README.md#describe-writing-alongside-speech)
 

@@ -67,14 +67,20 @@ extension WordStructure {
         }
     }
 
-    func validateReferences(in reading: PreparedGrammaticalReading) throws {
-        if !reading.words.contains(where: { $0.lexicalReference != nil }) { return }
+    func validateReferences(in reading: PreparedGrammaticalReading, wholeFormPositions: [String: [Int]] = [:]) throws {
+        if wholeFormPositions.isEmpty && !reading.words.contains(where: { $0.lexicalReference != nil }) { return }
         let entriesByID = Dictionary(uniqueKeysWithValues: entries.map { ($0.id, $0) })
         let morphemesByWord = Dictionary(grouping: reading.morphemes, by: \.grammaticalWordID)
         try reading.words.enumerated().forEach { index, word in
-            guard let reference = word.lexicalReference else { return }
             let path = ["words", String(index)]
             let lexicalPath = path + ["lexicalReference"]
+            let positions = wholeFormPositions[word.id]
+            guard let reference = word.lexicalReference else {
+                if positions != nil {
+                    throw Grammar.ValidationError(path: lexicalPath, reason: "whole-form coverage requires a lexical reference")
+                }
+                return
+            }
             guard let entry = entriesByID[reference.entryID] else {
                 throw Grammar.ValidationError(path: lexicalPath + ["entryID"], reason: "unknown entry `\(reference.entryID)`")
             }
@@ -82,7 +88,12 @@ extension WordStructure {
                 throw Grammar.ValidationError(path: lexicalPath + ["senseID"], reason: "sense does not belong to the selected entry")
             }
             let cell = try selectedCell(for: word, on: entry, path: path)
-            guard let formID = reference.formID else { return }
+            guard let formID = reference.formID else {
+                if positions != nil {
+                    throw Grammar.ValidationError(path: lexicalPath + ["formID"], reason: "whole-form coverage requires a selected form")
+                }
+                return
+            }
             guard let form = entry.forms.first(where: { $0.id == formID }) else {
                 throw Grammar.ValidationError(path: lexicalPath + ["formID"], reason: "form does not belong to the selected entry")
             }
@@ -90,13 +101,26 @@ extension WordStructure {
                 throw Grammar.ValidationError(path: lexicalPath + ["formID"], reason: "the selected cell does not link this form")
             }
             let occurrences = morphemesByWord[word.id, default: []]
+            if positions != nil {
+                let formPath = lexicalPath + ["formID"]
+                if form.morphemes != nil {
+                    throw Grammar.ValidationError(path: formPath, reason: "whole-form coverage requires omitted morpheme membership")
+                }
+                if !occurrences.isEmpty {
+                    throw Grammar.ValidationError(path: formPath, reason: "a whole-form word cannot also supply morpheme spans")
+                }
+                if form.phonologicalFormIDs == nil {
+                    throw Grammar.ValidationError(path: formPath, reason: "whole-form coverage requires declared phonological form IDs")
+                }
+            }
             do {
                 try validateReference(form, on: word, occurrences: occurrences, phrase: reading.phrase,
-                                      path: path, cellValues: cell?.values ?? [:])
+                                      path: path, cellValues: cell?.values ?? [:], phonologicalWordIndices: positions)
             } catch let error as Grammar.ValidationError {
                 guard cell != nil else { throw error }
                 // Preserve errors already present in the form and word. Locate an additional constraint at its selection.
-                try validateReference(form, on: word, occurrences: occurrences, phrase: reading.phrase, path: path)
+                try validateReference(form, on: word, occurrences: occurrences, phrase: reading.phrase,
+                                      path: path, phonologicalWordIndices: positions)
                 throw Grammar.ValidationError(path: lexicalPath + ["cellID"],
                                               reason: "selected cell conflicts with form and occurrence evidence: \(error.reason)")
             }
@@ -220,7 +244,7 @@ private extension WordStructure {
 
     func validateReference(
         _ form: WordForm, on word: PreparedGrammaticalReading.Word, occurrences: [PreparedGrammaticalReading.MorphemeOccurrence],
-        phrase: PhonologicalPhrase, path: [String], cellValues: [String: String] = [:]
+        phrase: PhonologicalPhrase, path: [String], cellValues: [String: String] = [:], phonologicalWordIndices: [Int]? = nil
     ) throws {
         let expectedIDs = Dictionary(uniqueKeysWithValues: (form.morphemes ?? []).map { ($0.id, $0.morphemeID) })
         let suppliedIDs = Dictionary(uniqueKeysWithValues: occurrences.map { ($0.id, $0.morphemeID) })
@@ -268,8 +292,8 @@ private extension WordStructure {
             }
         }
         if let expected = form.phonologicalFormIDs {
-            let indices = Set(occurrences.flatMap(\.spans).map(\.wordIndex))
-            if expected != indices.sorted().map({ phrase.forms[$0] }) {
+            let indices = phonologicalWordIndices ?? Set(occurrences.flatMap(\.spans).map(\.wordIndex)).sorted()
+            if expected != indices.map({ phrase.forms[$0] }) {
                 throw Grammar.ValidationError(path: formPath, reason: "phonological forms conflict with the selected form")
             }
         }

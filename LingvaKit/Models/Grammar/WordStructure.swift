@@ -72,6 +72,7 @@ public struct WordStructure: Equatable, Sendable {
     public let realizationExceptions: [String: RealizationException]
     /// Named checks of grammatical expression, keyed by their local IDs.
     public let realizationRules: [String: RealizationRule]
+    private(set) var derivationIndex: DerivationIndex = .empty
 
     public init(grammar: Grammar, entries: [WordEntry], patterns: [Pattern] = [], exceptions: [Exception] = []) throws {
         try self.init(grammar: grammar, entries: entries, patterns: patterns, exceptions: exceptions, featureRules: [])
@@ -148,6 +149,13 @@ public extension WordStructure {
         let projection = try grammar.project(reading, in: language)
         try validateReferences(in: reading)
         return projection
+    }
+
+    /// Validates a replacement set of direct links and returns a copy with those links.
+    func replacingDerivations(_ derivations: [Derivation]) throws -> Self {
+        var copy = self
+        copy.derivationIndex = try DerivationIndex.validated(derivations, entries: entries)
+        return copy
     }
 
     /// Validates both the grammatical reading and any supplied lexical references.

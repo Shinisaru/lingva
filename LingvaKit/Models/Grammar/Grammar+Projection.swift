@@ -13,14 +13,7 @@ public extension Grammar {
             let phrase = reading.phrase
             let forms = try phrase.resolvedForms(in: language.phonologicalForms, profile: language.phonology.phrasePhonology,
                                                  phonology: language.phonology)
-            let authored = reading.morphemes.map { occurrence in
-                AnalyzedPhonologicalPhrase.MorphemeOccurrence(
-                    grammaticalWordID: occurrence.grammaticalWordID, morphemeID: occurrence.morphemeID,
-                    prosodicHost: occurrence.prosodicHost?.wordIndex, spans: occurrence.spans.map {
-                        .init(wordIndex: $0.wordIndex, segments: $0.segments)
-                    }
-                )
-            }
+            let authored = reading.authoredPhonologyOccurrences
             // Validate coverage before sorting so error indices still address the supplied reading.
             _ = try AnalyzedPhonologicalPhrase.segmentOwners(in: forms, morphemes: authored)
             let spans = authored.map { $0.spans.sorted(by: Self.precedes) }
@@ -59,6 +52,17 @@ extension Grammar {
                 throw ValidationError(path: ["grammaticalRules", String(index), "precedingMorphemeID"],
                                       reason: "unknown morpheme `\(rule.precedingMorphemeID)`")
             }
+        }
+    }
+}
+
+extension PreparedGrammaticalReading {
+    var authoredPhonologyOccurrences: [AnalyzedPhonologicalPhrase.MorphemeOccurrence] {
+        morphemes.map { occurrence in
+            .init(grammaticalWordID: occurrence.grammaticalWordID, morphemeID: occurrence.morphemeID,
+                  prosodicHost: occurrence.prosodicHost?.wordIndex, spans: occurrence.spans.map {
+                      .init(wordIndex: $0.wordIndex, segments: $0.segments)
+                  })
         }
     }
 }

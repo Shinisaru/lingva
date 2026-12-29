@@ -2,6 +2,15 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**M04 and three parallel features integrated, 2026-12-29.** All [four submissions](toolkit-implementation-roadmap.md#independent-assignments-during-m04) passed independent review. The lead matched 24 implementation, test and guide files to the cleared manifests on baseline `a64d0b1`. The combined linguistic review found no blocking discrepancies.
+
+- [M04 derivations](../lingvakit/derivations.md) link WRITER to WRITE while *wrote* remains a form of WRITE. Saves that would lose links fail safely pending M05.
+- [F01–F02 whole forms](../lingvakit/whole-form-coverage.md) validate mixed readings such as *she went*. Detailed projection still identifies missing segmentation. F03 must carry that evidence into clauses, writing and stored descriptions.
+- [S01 declarations](../lingvakit/construction-declarations.md) validate reusable phrase and clause patterns. Submission 2 fixed a case where a required spoken slot could accept a phrase incapable of supplying a word. Applying patterns to readings remains open.
+- [W01–W02 direct alignment](../lingvakit/spelling-alignment.md) distinguishes silent and unaligned letters. Reading-only links, conventions and saved alignment remain open.
+
+Apple Swift 6.4.4 passed 267 focused and 745 full XCTest cases plus 43 tests in a separate Swift 6 client. The first client setup omitted the existing phoneme fixture. Including it resolved the build failure without package changes. Both Debug and Release passed the combined example, derivation graph and save controls, 26,244 coverage combinations, phrase feasibility and precedence checks, a 16,384-reference ring and 459 spelling checks. All 16 guides ran, and all four new examples matched optimized output. Prior initializer and projection references, both reader versions, B02 bytes and eight diagnostics, B03 ownership and both frozen v25 files passed. Reproduction commands and logs are under `.build/m04-integrated/` in `verify.sh`, `verify-external.zsh`, `extra.sh`, `verify-probes.zsh` and `verify-combined.sh`.
+
 **Four parallel assignments approved for development, 2026-12-29.** The Product Manager approved [M04 single-base derivation](derivation-proposal.md), F01–F02 whole-form validation, S01 construction declarations and W01–W02 direct spelling links under [D36–D39](architecture.md#decision-register). All [four assignments](toolkit-implementation-roadmap.md#independent-assignments-during-m04) start from the same planning commit with package baseline `7214d86`. Compounding, integration with complete readings and file format changes remain separate work.
 
 **M03 and three independent assignments integrated, 2026-12-29.** All [four submissions](toolkit-implementation-roadmap.md#independent-assignments-during-m03) cleared independent review. The lead matched all 17 files to the reviewed manifests on baseline `2173766`. The combined linguistic review found no blocking discrepancies.
@@ -251,4 +260,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-Work through M03 is integrated. Collect the four reviewed submissions and verify them together before integration. See the [Project Manager handoff](project-manager-handoff.md).
+M04 and F01–F02 are integrated, along with S01 declarations and W01–W02 direct links. Discuss M05, F03, S02 and W03 before assigning further work. See the [Project Manager handoff](project-manager-handoff.md).

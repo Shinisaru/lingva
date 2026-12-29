@@ -9,6 +9,10 @@ LingvaKit describes one spoken-language variety at a time. Supply the variety’
 | Find legal syllabifications, assign stress and tone, or apply word rules | [Word phonology](word-phonology.md) |
 | Apply phrasing, sandhi, intonation, or connected speech | [Phrase phonology](phrase-phonology.md) |
 | Describe words, clauses, and selected grammatical readings | [Grammatical descriptions](grammar.md) |
+| Follow a word to its base or its direct derivatives | [Derivations](derivations.md) |
+| Use a whole word alongside analyzed words | [Whole-form coverage](whole-form-coverage.md) |
+| Define required arguments and alternative word orders | [Phrase and clause patterns](construction-declarations.md) |
+| Connect letters to sounds or mark a silent letter | [Direct spelling alignment](spelling-alignment.md) |
 | Review implemented boundaries and project priorities | [Project Manager handoff](../project/project-manager-handoff.md) |
 
 ## Run the examples
@@ -27,7 +31,7 @@ swiftc -swift-version 6 -parse-as-library \
 ".build/guide-examples/$example"
 ```
 
-Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, `GrammarConfiguration`, `CatalogUsage`, `FeatureChecks`, `SavedFeatureRules`, `ParadigmCells`, `RealizationRules`, or `RealizationExceptions` to run a different example. Each is a standalone Swift program that imports the public library.
+Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, `GrammarConfiguration`, `CatalogUsage`, `FeatureChecks`, `SavedFeatureRules`, `ParadigmCells`, `RealizationRules`, `RealizationExceptions`, `Derivations`, `WholeFormCoverage`, `ConstructionDeclarations`, or `SpellingAlignment` to run a different example. Each is a standalone Swift program that imports the public library.
 
 In another Swift package, add LingvaKit as a package dependency and include its `LingvaKit` library product in the consuming target. For a local checkout, for example, add `.package(name: "LingvaKit", path: "../lingva")` to your package dependencies and `.product(name: "LingvaKit", package: "LingvaKit")` to the target’s dependencies. Then `import LingvaKit`.
 
@@ -92,7 +96,7 @@ Ask for a trace when you need prosody or correspondence with the input. For seve
 
 `spellings(matching:in:)` and `links(for:in:)` retrieve the supplied records. `links(toReadingID:)` and `links(toSpokenForms:)` retrieve authored correspondences in the other direction. The Arabic fixture associates unvowelled `كتب` with three readings and associates each vowelled spelling with one reading. [Béland and Mimouni, Table 1](https://eoa.umontreal.ca/wp-content/uploads/sites/32/publicationsBelandR_dyslexiaArabicMimouni.pdf#page=7)
 
-Save authored writing with the variety using a `LanguageDescription`. Automatic segmentation, choosing a reading or spelling, and bidirectional display belong to later work.
+To explain which written positions represent a sound, supply a [spelling alignment](spelling-alignment.md) for a direct speech link. In *knee*, mark the first letter silent and group the last two positions together. Save the spelling and its link with the variety using a `LanguageDescription`. Automatic segmentation, choosing a reading or spelling, and bidirectional display belong to later work.
 
 ## Configuration files
 
@@ -118,7 +122,9 @@ let memberIDs = reopened.families.first?.members.map(\.id)
 
 The configuration loader understands schema versions 1 through 25. The saver writes an integer `schemaVersion`, the file kind, and the data, selecting the highest of the entries' minimum versions. Named feature rules or catalog usage require version 25. Descriptions without either continue to use their earlier minimum, at least 24. It writes one entry as a `language` object and multiple entries as a `languages` array. Files use JSON with sorted object keys and atomic replacement. Use the configuration APIs for persistence so version selection, entry metadata, and validation are applied together.
 
-[Inflection paradigms and selected cells](grammar.md#link-inflection-cells-to-forms), [realization rules](grammar.md#check-how-a-grammatical-value-is-expressed), and [realization exceptions](grammar.md#check-additional-and-replacement-forms) are available in memory. Until M05 adds persistence, entry encoding and configuration saves reject records that contain this information. A failed save leaves the destination unchanged.
+[Inflection paradigms and selected cells](grammar.md#link-inflection-cells-to-forms), [realization rules](grammar.md#check-how-a-grammatical-value-is-expressed), [realization exceptions](grammar.md#check-additional-and-replacement-forms), and [derivation links](derivations.md) are available in memory. Until M05 adds persistence, entry encoding and configuration saves reject records that contain this information. A failed save leaves the destination unchanged.
+
+Whole-form coverage, construction declarations and spelling alignments are separate inputs to validation. Keep them with the caller and supply them again after reopening a description.
 
 Treat the file as a serialized Swift model. The planned authoring workflow uses an agent and a predefined questionnaire over MCP. Today you can construct the model with Swift and use the loader to check existing files. The [schema history](../project/swift-model-proposal.md#implemented-root-and-file-format) is available when you need to inspect stored data or maintain a reader.
 
