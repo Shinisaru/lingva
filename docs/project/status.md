@@ -2,7 +2,9 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
-**C01a integrated, 2026-12-29.** Both briefs cleared independent review against `f5300db`. The Product Manager approved [D29](architecture.md#decision-register). The integrated [definitions](catalog-definitions-contract.md) and [usage](catalog-usage-contract.md) record namespaces and role-specific features. The inventory audit reproduced 34 categories, 160 distinct pairs and eight value IDs shared across categories. Documentation only. The Swift API and file format remain open.
+**C02 approved for implementation, 2026-12-29.** The Product Manager approved [D30](architecture.md#decision-register) and the [two development tasks](catalog-swift-proposal.md#developer-handoff). The package baseline is unchanged from `d971241`. Implementation, independent code review and integrated verification are pending.
+
+**C01a integrated, 2026-12-29.** Both briefs cleared independent review against `f5300db`. The Product Manager approved [D29](architecture.md#decision-register). The integrated [definitions](catalog-definitions-contract.md) and [usage](catalog-usage-contract.md) record namespaces and role-specific features. The inventory audit reproduced 34 categories, 160 distinct pairs and eight value IDs shared across categories. Documentation only.
 
 **C01b inventory approved, 2026-12-29.** The Product Manager approved all [34 categories and 160 values](catalog-research.md). Two linguists compared their findings and reconciled overlaps. The original 12 categories and 46 values are included in those totals.
 
@@ -205,4 +207,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-The [B-tasks](toolkit-implementation-roadmap.md#0-baseline-and-contracts) cleared review. C01 is complete. Review the [C02 Swift API](toolkit-implementation-roadmap.md#1-grammatical-categories) with the Product Manager before package work. See the [Project Manager handoff](project-manager-handoff.md).
+The [B-tasks](toolkit-implementation-roadmap.md#0-baseline-and-contracts) cleared review. C01 is complete. Implement [C02.1 and C02.2](catalog-swift-proposal.md#developer-handoff) in separate worktrees. Verify both together after independent review. See the [Project Manager handoff](project-manager-handoff.md).
