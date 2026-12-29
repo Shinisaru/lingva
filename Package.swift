@@ -17,7 +17,8 @@ let package = Package(
         .testTarget(
             name: "LingvaKitTests",
             dependencies: ["LingvaKit"],
-            path: "Tests/LingvaKitTests"
+            path: "Tests/LingvaKitTests",
+            resources: [.copy("Fixtures/LegacyConfiguration")]
         )
     ],
     swiftLanguageModes: [.v6]

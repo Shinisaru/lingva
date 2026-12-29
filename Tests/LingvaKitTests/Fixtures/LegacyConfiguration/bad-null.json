@@ -1,0 +1,162 @@
+{
+  "data": {
+    "description": null,
+    "familyName": "",
+    "id": "example-grammar",
+    "name": "Synthetic grammar example",
+    "phonologicalForms": {
+      "ma": {
+        "id": "ma",
+        "moraTones": [],
+        "phoneExceptions": [],
+        "syllableTones": [],
+        "syllables": [
+          {
+            "coda": [],
+            "nucleus": [
+              "a"
+            ],
+            "onset": [
+              "m"
+            ],
+            "stress": "unannotated"
+          }
+        ]
+      },
+      "sta": {
+        "id": "sta",
+        "moraTones": [],
+        "phoneExceptions": [],
+        "syllableTones": [],
+        "syllables": [
+          {
+            "coda": [],
+            "nucleus": [
+              "a"
+            ],
+            "onset": [
+              "s",
+              "t"
+            ],
+            "stress": "unannotated"
+          }
+        ]
+      },
+      "tas": {
+        "id": "tas",
+        "moraTones": [],
+        "phoneExceptions": [],
+        "syllableTones": [],
+        "syllables": [
+          {
+            "coda": [
+              "s"
+            ],
+            "nucleus": [
+              "a"
+            ],
+            "onset": [
+              "t"
+            ],
+            "stress": "unannotated"
+          }
+        ]
+      }
+    },
+    "phonologicalPhrases": {},
+    "phonology": {
+      "alternatingSecondaryStress": false,
+      "classRules": {},
+      "elsewherePhones": {},
+      "forbiddenJunctures": [],
+      "grammaticalRules": [],
+      "moraicAnalysis": null,
+      "nonlocalRules": [],
+      "phonemeClasses": {},
+      "phonemeRules": {},
+      "phonemes": {
+        "a": {
+          "id": "a",
+          "kind": {
+            "vowel": {
+              "initialQuality": {
+                "backness": "front",
+                "height": "open",
+                "rounding": "unrounded",
+                "tongueRoot": "unmarked"
+              },
+              "subsequentQualities": []
+            }
+          },
+          "nasality": "oral",
+          "phonation": "modal",
+          "quantity": "unmarked"
+        },
+        "m": {
+          "id": "m",
+          "kind": {
+            "consonant": {
+              "airstream": "pulmonicEgressive",
+              "aspiration": "unaspirated",
+              "manner": "stop",
+              "primaryPlaces": [
+                "bilabial"
+              ],
+              "secondaryArticulations": []
+            }
+          },
+          "nasality": "nasal",
+          "phonation": "modal",
+          "quantity": "unmarked"
+        },
+        "s": {
+          "id": "s",
+          "kind": {
+            "consonant": {
+              "airstream": "pulmonicEgressive",
+              "aspiration": "unaspirated",
+              "manner": "fricative",
+              "primaryPlaces": [
+                "alveolar"
+              ],
+              "secondaryArticulations": []
+            }
+          },
+          "nasality": "oral",
+          "phonation": "voiceless",
+          "quantity": "unmarked"
+        },
+        "t": {
+          "id": "t",
+          "kind": {
+            "consonant": {
+              "airstream": "pulmonicEgressive",
+              "aspiration": "unaspirated",
+              "manner": "stop",
+              "primaryPlaces": [
+                "alveolar"
+              ],
+              "secondaryArticulations": []
+            }
+          },
+          "nasality": "oral",
+          "phonation": "voiceless",
+          "quantity": "unmarked"
+        }
+      },
+      "phrasePhonology": null,
+      "primaryStressRule": null,
+      "processStages": [],
+      "sequenceRules": [],
+      "surfaceProfiles": {},
+      "syllabificationPreference": "unranked",
+      "syllablePatterns": {},
+      "toneIDs": [],
+      "variationRules": {},
+      "weightCriterion": null
+    },
+    "relations": []
+  },
+  "kind": "language",
+  "schemaVersion": 23
+}
