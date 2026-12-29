@@ -68,6 +68,8 @@ public struct WordStructure: Equatable, Sendable {
     public let featureRules: [String: FeatureRule]
     public let grammar: Grammar
     public let patterns: [Pattern]
+    /// Named alternatives for selected cells and forms in this variety.
+    public let realizationExceptions: [String: RealizationException]
     /// Named checks of grammatical expression, keyed by their local IDs.
     public let realizationRules: [String: RealizationRule]
 
@@ -77,7 +79,7 @@ public struct WordStructure: Equatable, Sendable {
 
     private init(
         grammar: Grammar, entries: [WordEntry], patterns: [Pattern], exceptions: [Exception],
-        featureRules: [FeatureRule], realizationRules: [RealizationRule] = []
+        featureRules: [FeatureRule], realizationRules: [RealizationRule] = [], realizationExceptions: [RealizationException] = []
     ) throws {
         self.entries = entries
         self.exceptions = exceptions
@@ -90,12 +92,14 @@ public struct WordStructure: Equatable, Sendable {
         }
         self.grammar = grammar
         self.patterns = patterns
+        self.realizationExceptions = try Self.indexRealizationExceptions(realizationExceptions)
         self.realizationRules = try Self.indexRealizationRules(realizationRules)
         try validateDeclarations()
         try featureRules.enumerated().forEach { index, rule in
             try validateFeatureRule(rule, at: ["featureRules", String(index)])
         }
         try validateRealizationRules(realizationRules)
+        try validateRealizationExceptions(realizationExceptions)
     }
 }
 
@@ -105,6 +109,15 @@ public extension WordStructure {
         grammar: Grammar, entries: [WordEntry], patterns: [Pattern] = [], exceptions: [Exception] = [], featureRules: [FeatureRule]
     ) throws -> Self {
         try Self(grammar: grammar, entries: entries, patterns: patterns, exceptions: exceptions, featureRules: featureRules)
+    }
+
+    /// Creates a word structure with named realization rules and their explicitly scoped alternatives.
+    static func withRealizationExceptions(
+        grammar: Grammar, entries: [WordEntry], patterns: [Pattern] = [], exceptions: [Exception] = [],
+        featureRules: [FeatureRule] = [], realizationRules: [RealizationRule], realizationExceptions: [RealizationException]
+    ) throws -> Self {
+        try Self(grammar: grammar, entries: entries, patterns: patterns, exceptions: exceptions, featureRules: featureRules,
+                 realizationRules: realizationRules, realizationExceptions: realizationExceptions)
     }
 
     /// Creates a word structure with named realization rules alongside order and feature rules.

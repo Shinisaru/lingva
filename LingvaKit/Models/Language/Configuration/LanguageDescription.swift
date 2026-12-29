@@ -109,15 +109,14 @@ private extension LanguageDescription {
     }
 
     func validateFormReferences(_ words: WordStructure, in language: Language) throws {
-        try words.entries.enumerated().forEach { entryIndex, entry in
-            try entry.forms.enumerated().forEach { formIndex, form in
-                try form.phonologicalFormIDs?.enumerated().forEach { index, id in
-                    if id.isEmpty || language.phonologicalForms[id] == nil {
-                        throw invalid(["words", "entries", String(entryIndex), "forms", String(formIndex), "phonologicalFormIDs", String(index)],
-                                      id.isEmpty ? "empty phonological form ID" : "unknown phonological form `\(id)`")
-                    }
+        do {
+            try words.entries.enumerated().forEach { entryIndex, entry in
+                try entry.forms.enumerated().forEach { formIndex, form in
+                    try form.validatePhonologicalFormReferences(in: language, path: ["entries", String(entryIndex), "forms", String(formIndex)])
                 }
             }
+        } catch let error as Grammar.ValidationError {
+            throw invalid(["words"] + error.path, error.reason)
         }
     }
 
