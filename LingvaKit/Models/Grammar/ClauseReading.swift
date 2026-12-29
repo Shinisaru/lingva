@@ -41,6 +41,16 @@ public struct ClauseReading: Equatable, Sendable {
         }
     }
 
+    public struct ConstructionSelection: Equatable, Sendable {
+        public let assignment: ClauseStructure.ConstructionAssignment
+        public let patternID: String
+
+        public init(patternID: String, assignment: ClauseStructure.ConstructionAssignment) {
+            self.assignment = assignment
+            self.patternID = patternID
+        }
+    }
+
     public struct Event: Equatable, Identifiable, Sendable {
         public let clauseID: String
         public let id: String
@@ -95,6 +105,7 @@ public struct ClauseReading: Equatable, Sendable {
     }
 
     public let clauses: [Clause]
+    public let constructionSelections: [ConstructionSelection]
     public let events: [Event]
     public let grammarReading: PreparedGrammaticalReading
     public let participants: [Participant]
@@ -104,11 +115,31 @@ public struct ClauseReading: Equatable, Sendable {
 
     public init(grammarReading: PreparedGrammaticalReading, clauses: [Clause], phrases: [Phrase] = [], events: [Event] = [],
                 participants: [Participant] = [], wordOrder: [String]? = nil) {
+        self.init(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
+                  participants: participants, wordOrder: wordOrder, constructionSelections: [])
+    }
+
+    private init(
+        grammarReading: PreparedGrammaticalReading, clauses: [Clause], phrases: [Phrase], events: [Event],
+        participants: [Participant], wordOrder: [String]?, constructionSelections: [ConstructionSelection]
+    ) {
         self.clauses = clauses
+        self.constructionSelections = constructionSelections
         self.events = events
         self.grammarReading = grammarReading
         self.participants = participants
         self.phrases = phrases
         self.wordOrder = wordOrder
+    }
+}
+
+public extension ClauseReading {
+    /// Attaches explicit pattern selections to this interpretation. A language description validates the selections.
+    static func withConstructionSelections(
+        grammarReading: PreparedGrammaticalReading, clauses: [Clause], phrases: [Phrase] = [], events: [Event] = [],
+        participants: [Participant] = [], wordOrder: [String]? = nil, constructionSelections: [ConstructionSelection]
+    ) -> Self {
+        Self(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
+             participants: participants, wordOrder: wordOrder, constructionSelections: constructionSelections)
     }
 }

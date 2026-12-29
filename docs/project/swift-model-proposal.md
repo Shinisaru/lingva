@@ -612,6 +612,8 @@ A language entry can carry `description` alongside its existing phonology, form,
 
 In version 27, a prepared reading can store [whole-form claims](../lingvakit/saved-whole-forms.md) in `wholeForms`. A claim identifies a grammatical word and its ordered spoken positions. Each position includes the owning reading ID and a zero-based integer `wordIndex`. Clause interpretations and spelling links share those claims through their reading reference. An earlier header forbids the new field, including a null value. Without claims the writer preserves the previous minimum.
 
+In version 28, [reusable sentence patterns](../lingvakit/saved-constructions.md) appear as `phrasePatterns` and `clausePatterns` on `description.clauses`. Each interpretation in `description.clauseReadings` stores its own `constructionSelections`, including the selected clause pattern IDs and assignments. Order and agreement results are recomputed. Entries without the new fields keep their earlier minimum version.
+
 ## Earlier sketch for later review
 
 These snippets were exploratory. In particular, the shared `LinguisticUnit` collection and the identifiers proposed below are open for review and are not part of the implemented root.

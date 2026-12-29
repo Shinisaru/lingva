@@ -41,12 +41,13 @@ enum ConfigurationKeyValidator {
     }
 
     private enum Scope {
-        case catalogUsage, description, document, entries, entry, grammar, inventory, other, phonology
-        case reading, readings, spokenPosition, spokenPositions, wholeForm, wholeForms, words
+        case cardinality, catalogUsage, clauses, description, document, entries, entry, grammar, inventory, other, pattern, patterns
+        case phonology, reading, readings, slot, slots, spokenPosition, spokenPositions, wholeForm, wholeForms, words
     }
 
     static func validate(in data: Data, version: Int) throws {
         let bytes = try utf8Bytes(in: data, version: version)
+        var cardinalityIssue: FieldIssue?
         var containers: [Container] = []
         var stringStart: Data.Index?
         var escaped = false
@@ -113,6 +114,16 @@ enum ConfigurationKeyValidator {
                     let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
                     positionIssue = FieldIssue(path: path, reason: reason)
                 }
+                if version >= LanguageConfiguration.constructionPersistenceVersion, cardinalityIssue == nil,
+                   containers[container].scope == .cardinality, key == "minimum" || key == "maximum",
+                   let reason = invalidInteger(
+                       in: bytes, after: index,
+                       nonInteger: "construction cardinality must be an integer token",
+                       outsideRange: "construction cardinality is outside the integer range"
+                   ) {
+                    let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
+                    cardinalityIssue = FieldIssue(path: path, reason: reason)
+                }
             default:
                 break
             }
@@ -120,7 +131,7 @@ enum ConfigurationKeyValidator {
         if stringStart != nil {
             throw invalid("unterminated JSON string")
         }
-        if let issue = revisionIssue ?? positionIssue {
+        if let issue = revisionIssue ?? positionIssue ?? cardinalityIssue {
             throw LanguageConfigurationError.invalidField(
                 languageID: languageID(in: bytes, at: issue.path), path: issue.path, reason: issue.reason
             )
@@ -134,6 +145,7 @@ enum ConfigurationKeyValidator {
         case (.document, "data", false), (.entries, nil, false): return .entry
         case (.entry, "description", false): return .description
         case (.entry, "phonology", false): return .phonology
+        case (.description, "clauses", false): return .clauses
         case (.description, "readings", true): return .readings
         case (.description, "words", false): return .words
         case (.words, "grammar", false): return .grammar
@@ -144,6 +156,11 @@ enum ConfigurationKeyValidator {
         case (.wholeForms, nil, false): return .wholeForm
         case (.wholeForm, "spokenPositions", true): return .spokenPositions
         case (.spokenPositions, nil, false): return .spokenPosition
+        case (.clauses, "clausePatterns", true), (.clauses, "phrasePatterns", true): return .patterns
+        case (.patterns, nil, false): return .pattern
+        case (.pattern, "slots", true): return .slots
+        case (.slots, nil, false): return .slot
+        case (.slot, "cardinality", false): return .cardinality
         default: return .other
         }
     }

@@ -55,6 +55,17 @@ public extension LanguageDescription {
         try Self(language: language, words: words, clauses: clauses, readings: readings, clauseReadings: clauseReadings,
                  writing: writing, wholeFormsByReadingID: wholeFormsByReadingID)
     }
+
+    /// Recomputes syntax and agreement for the selections attached to a registered interpretation.
+    func checkSavedConstructions(in reading: ClauseReading, language: Language) throws -> [ClauseStructure.SelectedConstructionCheck] {
+        if languageID != language.id {
+            throw invalid([], "the description requires the same nonempty variety ID as its language")
+        }
+        guard let clauses, clauseReadings.contains(reading) else {
+            throw invalid(["clauseReadings"], "unknown clause interpretation")
+        }
+        return try constructionChecks(for: reading, with: clauses, in: language)
+    }
 }
 
 extension LanguageDescription {
@@ -69,6 +80,11 @@ extension LanguageDescription {
                 )
             }
         }
+    }
+
+    var hasStoredConstructions: Bool {
+        clauses?.clausePatterns.isEmpty == false || clauses?.phrasePatterns.isEmpty == false ||
+            clauseReadings.contains { !$0.constructionSelections.isEmpty }
     }
 
     func validate(in language: Language) throws {
@@ -107,11 +123,7 @@ extension LanguageDescription {
                 let path = ["clauseReadings", String(index)]
                 try validateSharedReading(reading.grammarReading, readingsByID: readingsByID, path: path + ["readingID"])
                 do {
-                    if let wholeForms = wholeFormsByReadingID[reading.grammarReading.id] {
-                        try clauses.validateCoverage(of: reading, in: language, wholeForms: wholeForms)
-                    } else {
-                        try clauses.validate(reading)
-                    }
+                    _ = try constructionChecks(for: reading, with: clauses, in: language)
                 } catch let error as Grammar.ValidationError {
                     throw invalid(path + error.path, error.reason)
                 }
@@ -139,6 +151,18 @@ extension LanguageDescription {
 }
 
 private extension LanguageDescription {
+    func constructionChecks(
+        for reading: ClauseReading, with clauses: ClauseStructure, in language: Language
+    ) throws -> [ClauseStructure.SelectedConstructionCheck] {
+        let evidence: ClauseStructure.ReadingEvidence
+        if let wholeForms = wholeFormsByReadingID[reading.grammarReading.id] {
+            evidence = try clauses.validatedReadingEvidence(in: reading, language: language, wholeForms: wholeForms)
+        } else {
+            evidence = try clauses.validatedReadingEvidence(in: reading)
+        }
+        return try clauses.selectedConstructionChecks(in: reading, evidence: evidence)
+    }
+
     func invalid(_ path: [String], _ reason: String) -> LanguageConfigurationError {
         .invalidField(languageID: languageID, path: ["description"] + path, reason: reason)
     }

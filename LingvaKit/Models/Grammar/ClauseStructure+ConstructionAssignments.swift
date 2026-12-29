@@ -101,6 +101,25 @@ public extension ClauseStructure {
         }
     }
 
+    struct SelectedConstructionCheck: Equatable, Sendable {
+        public let agreement: AgreementCheck
+        public let clauseAgreementConstructionID: String?
+        public let patternAgreementConstructionID: String?
+        public let selection: ClauseReading.ConstructionSelection
+        public let syntax: ConstructionCheck
+
+        public init(
+            agreement: AgreementCheck, clauseAgreementConstructionID: String?, patternAgreementConstructionID: String?,
+            selection: ClauseReading.ConstructionSelection, syntax: ConstructionCheck
+        ) {
+            self.agreement = agreement
+            self.clauseAgreementConstructionID = clauseAgreementConstructionID
+            self.patternAgreementConstructionID = patternAgreementConstructionID
+            self.selection = selection
+            self.syntax = syntax
+        }
+    }
+
     struct SlotAssignment: Equatable, Sendable {
         public let occurrences: [SlotOccurrence]
         public let slotID: String
@@ -114,5 +133,13 @@ public extension ClauseStructure {
     enum SlotOccurrence: Hashable, Sendable {
         case argument(String)
         case member(ClauseReading.Member)
+    }
+}
+
+public extension ClauseStructure.SelectedConstructionCheck {
+    /// A pattern's explicit reference can differ from the selection used for agreement on the clause.
+    var hasAgreementDiscrepancy: Bool {
+        guard let patternAgreementConstructionID else { return false }
+        return patternAgreementConstructionID != clauseAgreementConstructionID
     }
 }

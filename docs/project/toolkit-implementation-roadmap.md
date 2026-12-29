@@ -181,7 +181,7 @@ Only F03 changed storage in this round. Saving expressions and spelling analyses
 
 ### Parallel assignments for schema 28
 
-**Approved, 2026-12-30.** See the [handoff](schema28-parallel-handoff.md) for ownership and checks under [D48–D51](architecture.md#decision-register). All four tasks start on the integrated schema 27 package at `577afaf`.
+**Integrated, 2026-12-30.** The [four assignments](schema28-parallel-handoff.md) started at `10ace83` under [D48–D51](architecture.md#decision-register). [Saved sentence patterns](../lingvakit/saved-constructions.md) complete S03. [Mixed expressions](../lingvakit/mixed-expressions.md) complete E01. [Event meaning](../lingvakit/event-meaning.md) covers detailed E02 readings and [dictionary lookup](../lingvakit/dictionary-lookup.md) covers L01–L02 over existing records.
 
 | Developer | Assignment | Evidence |
 | --- | --- | --- |
@@ -190,7 +190,7 @@ Only F03 changed storage in this round. Saving expressions and spelling analyses
 | 3 | E02 · Event meaning on detailed readings | Preserve the child’s role as actor when *the child opened the door* becomes *the door was opened by the child*. |
 | 4 | L01–L02 · Dictionary lookup over existing records | Return three uses of *read* by spelling and two by the shared past pronunciation. |
 
-Only S03 changes storage. E02 uses the existing detailed E01 API. Later tasks connect mixed expressions to events, add scope, save meanings and extend dictionary inspection with usage conditions and stored expressions.
+Only S03 changed storage. E02 uses the existing detailed E01 API. Later tasks connect mixed expressions to events, add scope, save meanings and extend dictionary inspection with usage conditions and stored expressions.
 
 ## 3. Whole forms in readings
 
