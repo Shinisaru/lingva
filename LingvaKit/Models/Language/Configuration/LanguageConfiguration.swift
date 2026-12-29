@@ -165,6 +165,9 @@ private extension LanguageConfiguration.Entry {
         if let words = description.words, !words.realizationRules.isEmpty {
             return (["words", "realizationRules"], "the current configuration format cannot save realization rules")
         }
+        if let words = description.words, !words.derivations.isEmpty {
+            return (["words", "derivations"], "the current configuration format cannot save derivations")
+        }
         return nil
     }
 }

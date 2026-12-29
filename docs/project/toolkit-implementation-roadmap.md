@@ -144,7 +144,7 @@ Schedule a separate design discussion after M04. For TOOTHBRUSH, show how TOOTH 
 
 ### Independent assignments during M04
 
-**Approved for parallel implementation, 2026-12-29.** Start four branches at the same planning commit with package baseline `7214d86`. Apply [D36–D39](architecture.md#decision-register). The original dependencies still apply to full acceptance. Each developer owns feature code, focused tests and a runnable public example in distinct files. Each can finish and request independent review using only the starting package.
+**Integrated, 2026-12-29.** All four developers started at `a64d0b1` under [D36–D39](architecture.md#decision-register). [Derivations](../lingvakit/derivations.md) and [whole-form validation](../lingvakit/whole-form-coverage.md) complete M04 and F01–F02. [Construction declarations](../lingvakit/construction-declarations.md) and [direct spelling alignment](../lingvakit/spelling-alignment.md) cover the independent portions of S01 and W01–W02. The remaining reading-dependent checks still require F03.
 
 | Developer | Deliverable and ownership | Acceptance on the common starting revision |
 | --- | --- | --- |
@@ -161,7 +161,7 @@ Schedule a separate design discussion after M04. For TOOTHBRUSH, show how TOOTH 
 
 [Prepared reading](../../LingvaKit/Models/Grammar/PreparedGrammaticalReading.swift) · [Lexical validation](../../LingvaKit/Models/Grammar/WordStructure+Validation.swift) · [Projection](../../LingvaKit/Models/Grammar/Grammar+Projection.swift) · [Clause validation](../../LingvaKit/Models/Grammar/ClauseStructure+Validation.swift) · [Writing validation](../../LingvaKit/Models/Writing/WritingDescription+Validation.swift) · [Integrated validation](../../LingvaKit/Models/Language/Configuration/LanguageDescription.swift)
 
-**Decision.** D27 already permits a stored form without internal analysis. Today both writing and integrated validation call `words.project`, which requires complete morpheme ownership. D37 approves explicit whole-form coverage per occurrence, including mixed readings. Grammatical checks and saving can then succeed while detailed projection explains which evidence is missing. Restricting whole forms to the dictionary would leave *went* unusable in this kind of clause.
+**Decision.** D27 permits a stored form without internal analysis. F01–F02 implement D37 through `validateCoverage` and `projectDetailed`. Writing and integrated validation still call `words.project`, which requires complete morpheme ownership. F03 must carry the coverage evidence into those checks. Grammatical checks and saving can then succeed while detailed projection explains which evidence is missing. Restricting whole forms to the dictionary would leave *went* unusable in this kind of clause.
 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |

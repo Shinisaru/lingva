@@ -122,12 +122,31 @@ public extension Grammar {
     /// Checks local identities, references, address shape and grammatical expression in the supplied reading.
     /// Resolved forms are needed to check segment bounds and complete ownership.
     func validate(_ reading: PreparedGrammaticalReading) throws {
+        try validateReading(reading, requiresOvertMorphemes: true)
+    }
+}
+
+public extension Grammar.Morpheme {
+    static func withLicensedBundles(id: String, licensedBundles: [[String: String]]) -> Self {
+        Self(id: id, licensedBundles: licensedBundles)
+    }
+}
+
+public extension Grammar.ValidationError {
+    var errorDescription: String? {
+        let location = "\(path.joined(separator: "/")): \(reason)"
+        return languageID.map { "variety `\($0)` at \(location)" } ?? location
+    }
+}
+
+extension Grammar {
+    func validateReading(_ reading: PreparedGrammaticalReading, requiresOvertMorphemes: Bool) throws {
         if reading.languageID != languageID {
             throw ValidationError(path: ["languageID"], reason: "reading belongs to another variety")
         }
         if reading.id.isEmpty { throw ValidationError(path: ["id"], reason: "empty reading ID") }
         if reading.words.isEmpty { throw ValidationError(path: ["words"], reason: "a reading requires grammatical words") }
-        if reading.morphemes.isEmpty {
+        if requiresOvertMorphemes && reading.morphemes.isEmpty {
             throw ValidationError(path: ["morphemes"], reason: "the supplied forms require overt morpheme occurrences")
         }
         let wordIDs = try Self.checkedIDs(reading.words.map(\.id), path: "words")
@@ -143,19 +162,6 @@ public extension Grammar {
             try Self.validateAddresses(of: occurrence, in: reading, path: path)
         }
         try validateExpressions(in: reading)
-    }
-}
-
-public extension Grammar.Morpheme {
-    static func withLicensedBundles(id: String, licensedBundles: [[String: String]]) -> Self {
-        Self(id: id, licensedBundles: licensedBundles)
-    }
-}
-
-public extension Grammar.ValidationError {
-    var errorDescription: String? {
-        let location = "\(path.joined(separator: "/")): \(reason)"
-        return languageID.map { "variety `\($0)` at \(location)" } ?? location
     }
 }
 

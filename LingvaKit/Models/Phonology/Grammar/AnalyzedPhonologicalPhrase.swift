@@ -72,7 +72,7 @@ public struct AnalyzedPhonologicalPhrase: Equatable, Sendable {
 
 extension AnalyzedPhonologicalPhrase {
     /// Checks ownership in the supplied order. The caller validates span shape and word indices first.
-    static func segmentOwners(in forms: [PhonologicalForm], morphemes: [MorphemeOccurrence]) throws -> [[Int]] {
+    static func detailedSegmentOwners(in forms: [PhonologicalForm], morphemes: [MorphemeOccurrence]) throws -> [[Int?]] {
         var owners = forms.map { form in
             Array<Int?>(repeating: nil, count: form.syllables.reduce(0) { count, syllable in
                 count + syllable.onset.count + syllable.nucleus.count + syllable.coda.count
@@ -92,6 +92,11 @@ extension AnalyzedPhonologicalPhrase {
                 }
             }
         }
+        return owners
+    }
+
+    static func segmentOwners(in forms: [PhonologicalForm], morphemes: [MorphemeOccurrence]) throws -> [[Int]] {
+        let owners = try detailedSegmentOwners(in: forms, morphemes: morphemes)
         return try owners.enumerated().map { word, segments in
             try segments.enumerated().map { segment, owner in
                 guard let owner else {
