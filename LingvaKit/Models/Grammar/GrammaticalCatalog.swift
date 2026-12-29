@@ -107,7 +107,14 @@ public struct GrammaticalCatalog: Equatable, Sendable {
         }
     }
 
-    public static let builtIn: Self = {
+    public static let builtIn = builtInRevision1
+    public static let builtInNamespace = "built-in"
+    public let categories: [CategoryKey: CategoryDefinition]
+    public let evidence: [EvidenceKey: Evidence]
+    public let values: [ValueKey: ValueDefinition]
+
+    // Keep this snapshot available independently of the default catalog used by new callers.
+    static let builtInRevision1: Self = {
         let empty = Self(categories: [:], evidence: [:], values: [:])
         do {
             return try empty.adding([builtInDefinitions], allowsBuiltIn: true)
@@ -115,11 +122,6 @@ public struct GrammaticalCatalog: Equatable, Sendable {
             preconditionFailure("Invalid built-in grammatical catalog: \(error.localizedDescription)")
         }
     }()
-
-    public static let builtInNamespace = "built-in"
-    public let categories: [CategoryKey: CategoryDefinition]
-    public let evidence: [EvidenceKey: Evidence]
-    public let values: [ValueKey: ValueDefinition]
 
     public init() {
         self = Self.builtIn
