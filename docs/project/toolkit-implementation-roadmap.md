@@ -1,0 +1,202 @@
+# LingvaKit implementation roadmap through toolkit acceptance
+
+**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager authorized batch 0 and owns scope, consequential design choices and acceptance. Later batches remain proposals.
+
+**Finish line.** A Swift caller can describe a variety, check its authored forms and readings against reusable rules, inspect the evidence, save and reopen the description, and get the same answers. A reviewer can identify where the evidence is incomplete or contradictory. The last task is the Product Manager's R29 decision.
+
+[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D27](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
+
+## Delivery order
+
+| Batch | Handoff | What the developer should be able to demonstrate |
+| --- | --- | --- |
+| [0](#0-baseline-and-contracts) | Baseline and contracts | Reproduce accepted behavior and freeze example outcomes before extending it. |
+| [1](#1-grammatical-categories) | Grammatical categories | Describe two different number systems and share local values between word and clause checks. |
+| [2](#2-lexemes-and-word-forms) | Lexemes and word forms | Explain why a supplied form fits a paradigm, including irregular forms and variants. |
+| [3](#3-whole-forms-in-readings) | Whole forms in readings | Use an unanalyzed word in a sentence and save it without inventing internal structure. |
+| [4](#4-phrases-and-clauses) | Phrases and clauses | Check a selected construction, order, arguments and agreement together. |
+| [5](#5-expressions-and-meaning) | Expressions and meaning | Preserve a discontinuous expression, participants and the scope of negation. |
+| [6](#6-pragmatics) | Pragmatics | Distinguish usage, honorific targets, sentence form and communicative intent. |
+| [7](#7-letter-based-writing) | Letter-based writing | Explain a spelling and its correspondences, including ambiguity and silence. |
+| [8](#8-dictionary-inspection) | Dictionary inspection | Find all authored associations in either direction without losing alternatives. |
+| [9](#9-integrated-acceptance) | Integrated acceptance | Reopen a complete description and pass independent linguistic and software checks. |
+
+The 33 toolkit tasks lead to I04. The three A-series tasks cover the separate authoring pilot. Use the table order for one developer in this checkout. The **Needs** column gives the actual prerequisites. Writing can start after batch 3. Derivation and whole-form work can proceed independently once paradigms exist. Set aside the independent language example in batch 0. Keep it out of implementation fixtures until batch 9.
+
+**Boundary.** D27/R35 approve lexeme-based morphology. The existing supplied-description model is accepted. The depth, implementation contracts and sequence below are proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
+
+## How to hand off a task
+
+The Swift developer owns each implementation task unless the row names another owner. Give the developer one ID, its prerequisites, the batch's code pointers, approved decisions and expected checks. The lead supplies an example and a failing or incomplete control reviewed with a linguist. For design tasks the output is a decision brief with example inputs, expected results, alternatives and compatibility impact. For implementation tasks the output is a small reviewable diff with tests and a public usage example. Apply the [completion checks](#completion-checks) to each batch.
+
+**First Swift assignment for Developer 2**
+
+> Take B02 only. Read project status, the working agreement and batch 0. Use the root package. Preserve pending documentation. Exercise the unmodified public library from a separate Swift 6 client and record reproducible commands, file versions, diagnostics and the baseline results under `.build/toolkit-baseline/`. Include old initializer references and at least one invalid word or reading link. Report any mismatch before changing behavior. Return the evidence and a list of fixtures to retain for B03. Leave package sources and Git history untouched.
+
+**Decision points.** Each batch below identifies the choice to settle before the affected code. The recommendation supplies a concrete planning assumption. Record approved architecture once in [the register](architecture.md#decision-register) and changes to scope in [requirements](requirements.md). Escalate breaking changes, dependencies and irreversible actions separately. No task authorizes a commit.
+
+**Common behavior.** Report invalid structure and broken references at their authored fields. For well-formed examples distinguish a match, conflict, insufficient evidence and a rule outside its scope. Keep original and effective outcomes when an exception applies. Preserve existing throwing validation and query behavior. Omission, an explicitly unknown value, an inapplicable category, a zero exponent and an unrecorded expression make different claims. A spelling, pronunciation or gloss never establishes identity by itself.
+
+## 0. Baseline and contracts
+
+[Package](../../Package.swift) · [Configuration](../../LingvaKit/Models/Language/Configuration/) · [Tests](../../Tests/LingvaKitTests/) · [Working agreement](../../AGENTS.md)
+
+| ID | Needs | Owner and work | Exit evidence |
+| --- | --- | --- | --- |
+| B01 | — | Lead and linguist. Map R1, R3–R5, R20, R27 and R29–R35 to existing tests, new tasks and explicit exclusions. Independently reserve a documented language example that challenges at least two domains. | Coverage matrix names an observable result and control for each in-scope domain. Record source and expected answers for the reserved case separately before implementation. R30 stays deferred. |
+| B02 | — | Swift developer. Reproduce the baseline and capture a small legacy client and configuration corpus. Include the six guide programs, a pre-description file, v24, a mixed collection and malformed references. | Report actual toolchain, revision, commands and results. Compare with the recorded 548 tests at `1472b01`. Explain any difference. Keep the original inputs for subsequent runs. |
+| B03 | B01, B02 | Lead and Swift developer. Review ownership, public entry points and schema policy. Trace a value from a form to an occurrence, a clause, writing and back through decoding. | Supply a before/after Swift call and file sketch for the first change. Show how two varieties can reuse IDs, how old callers compile, and how the writer selects the oldest sufficient schema. |
+
+**Compatibility proposal.** Retain the single Swift 6 library, current platform and dependencies. Prefer additive records and named factories where changing an initializer would break callers holding a function reference. Keep variety IDs above entries, entry-local senses and forms, reading-local word and morpheme occurrences, and clause-local arguments. Sharing a prepared reading does not identify a unique clause interpretation.
+
+## 1. Grammatical categories
+
+[Grammar.swift](../../LingvaKit/Models/Grammar/Grammar.swift) · [Feature validation](../../LingvaKit/Models/Grammar/Grammar+FeatureValidation.swift) · [Grammar records](../../LingvaKit/Models/Language/Configuration/LanguageDescription+GrammarRecords.swift)
+
+**First decision.** Should varieties be able to link local categories to shared definitions? Recommend optional, documented links. A shared definition helps authors compare descriptions. The variety still determines the values, their applicability and which combinations are allowed. A required shared inventory would constrain local analyses. Morphology relates values to forms. Syntax constrains those values across occurrences. Both consult the same local declarations.
+
+| Supplied example | Expected result |
+| --- | --- |
+| English *we* | In this profile no clusivity value is required. The pronoun alone leaves inclusion of the listener open. |
+| Lavukaleve *el* and *mel* | Both refer to two people. The first excludes the listener and the second includes the listener. |
+| Lavukaleve *e* and *me* | Both refer to more than two people, with the same exclusion versus inclusion contrast. |
+| A dual bundle with no selected form or clusivity evidence | Unresolved where the local pattern requires clusivity. An explicit exclusive assignment to *mel* conflicts. |
+
+Source for the contrast and the dual suffix is [Cysouw, WALS chapter 39, §1.5, example 4](https://wals.info/chapter/39). The English and Lavukaleve profiles need not assign the same range to a value labeled “plural.”
+
+| ID | Needs | Work | Exit evidence |
+| --- | --- | --- | --- |
+| C01 | B01 | Linguist and lead. Prepare the example above and a candidate catalog covering person, number, clusivity, case, gender or class, tense, aspect, mood and voice. Give each proposed definition a source, scope and counterexample. | Product Manager can choose between local declarations alone and optional shared links. Demonstrate a local-only category and a language where dual number does not entail clusivity. |
+| C02 | B03, C01 | Preserve `Grammar.categories`. Add the approved declarations and inspection of any mappings. Keep catalog data outside validation logic. | Arbitrary local IDs survive. Reject duplicate declarations and unknown local targets. If approved, allow partial mappings and reject invalid shared references. A shared label never licenses a foreign value. |
+| C03 | C02 | Check required local values in a selected scope using form and occurrence evidence. Preserve the independent value and expression states. | Exercise all four rows above, contradictory assertions, an out-of-scope rule and explicit inapplicability. Existing exact morpheme bundles still require joint compatibility. |
+| C04 | C03 | Deliver the first saved example and implement the approved version policy in the [configuration layer](../../LingvaKit/Models/Language/Configuration/LanguageConfiguration.swift) when new fields are needed. | Reopen two varieties with overlapping local IDs. Repeat the checks, reject a damaged mapping or local value at its scalar field and show an unchanged v24 description still writes v24. Defer version changes until a new field is needed. |
+
+## 2. Lexemes and word forms
+
+[WordEntry](../../LingvaKit/Models/Grammar/WordEntry.swift) · [WordForm](../../LingvaKit/Models/Grammar/WordForm.swift) · [Existing order rules](../../LingvaKit/Models/Grammar/WordStructure+Patterns.swift) · [Word tests](../../Tests/LingvaKitTests/WordStructureTests.swift)
+
+**Decision.** Reuse the entry as the lexeme identity and keep form IDs local to it. A paradigm cell represents a combination of values and can cite several known forms. Recommend checking declared correspondences on supplied forms, including shared affix evidence, without producing new forms. Decide whether an author can explicitly declare an impossible cell. An empty inventory alone provides no such evidence.
+
+| ID | Needs | Work | Exit evidence |
+| --- | --- | --- | --- |
+| M01 | C04 | Define and inspect cells, feature bundles and links to known forms. Allow explicit cell selection on a use. Check the combined evidence on each link. | *Mouse/mice* and *go/went* each belong to one lexeme. Singular and plural *sheep* can share a form ID. Without a selected cell or decisive features, the cell stays unresolved. Past and participle *read* retain separate uses. Allow coexisting variants. Reject a foreign form and a contradictory bundle. |
+| M02 | M01 | Describe a reusable realization pattern with local applicability, expected evidence and rule identity. Compare supplied forms to that evidence independently of morpheme order. | One pattern checks plural *cats* and *hats* in the illustrative profile. A second checks the dual *-l* in both Lavukaleve pairs. A deliberately wrong exponent conflicts, omitted evidence stays unresolved, and unrelated cells fall outside scope. |
+| M03 | M02 | Check additional and replacement forms within the resolved lexeme, cell and rule. Return the base result, effective result and contributing IDs. | A supplied irregular replacement blocks the ordinary candidate only in that cell. An additional variant keeps both. An incomplete replacement blocks neither. Recheck Turkish ordering. Existing order exceptions depend on recorded morphemes, so keep their behavior separate. |
+| M04 | M01 | Record an authored derivational link between entries. Keep inflection within the entry. | *Wrote* remains a form of WRITE. WRITER is a distinct entry derived from WRITE. Reject missing endpoints and self-derivation. Similar spelling creates no link. |
+| M05 | M03, M04 | Persist cells, rules, alternatives and relations. Add a public Swift example inspecting the reasons for a result. | Reopen and repeat rule checks and derivation lookup. Preserve [both readings of *read*](../../Tests/LingvaKitTests/IntegratedReadConfigurationTests.swift). Damage a scoped exception and locate its bad reference. |
+
+## 3. Whole forms in readings
+
+[Prepared reading](../../LingvaKit/Models/Grammar/PreparedGrammaticalReading.swift) · [Lexical validation](../../LingvaKit/Models/Grammar/WordStructure+Validation.swift) · [Projection](../../LingvaKit/Models/Grammar/Grammar+Projection.swift) · [Clause validation](../../LingvaKit/Models/Grammar/ClauseStructure+Validation.swift) · [Writing validation](../../LingvaKit/Models/Writing/WritingDescription+Validation.swift) · [Integrated validation](../../LingvaKit/Models/Language/Configuration/LanguageDescription.swift)
+
+**Decision.** D27 already permits a stored form without internal analysis. Today both writing and integrated validation call `words.project`, which requires complete morpheme ownership. Recommend explicit whole-form coverage per occurrence, including mixed readings. Grammatical checks and saving can then succeed while detailed projection explains which evidence is missing. Restricting whole forms to the dictionary would leave *went* unusable in this kind of clause.
+
+| ID | Needs | Work | Exit evidence |
+| --- | --- | --- | --- |
+| F01 | M01 | Specify how a selected whole form points to its ordered spoken occurrences. Give examples for a single word, repeated form IDs and a mixed reading. | Agree on the address and coverage rules. Distinguish omitted morpheme structure, an explicitly empty list and an overt form with unknown segmentation. No synthetic past suffix or zero is needed for *went*. |
+| F02 | F01 | Validate whole and detailed material together against the language. Check lexical links, selected cells, feature consistency, occurrence order, bounds, overlap and coverage. Keep the analyzed projection strict. | A supplied *went* and a mixed *she went* validate. Reject a plural *sheep* cell with a singular assertion. A wrong spoken ID, uncovered material, double claim or invalid detailed span fails at its origin. Requesting detailed projection names the unanalyzed occurrence. Never catch a projection failure and treat it as permission to skip validation. |
+| F03 | F02 | Use the same evidence in clause overt membership and order, writing links, integrated construction and decoding. Retain the full detailed path wherever available. | Reopen the mixed example and its spelling. Reject an inconsistent link through both entry points. Recheck Welsh mutation, break control, Chintang discontinuity, separate hosts and trace correspondence in [projection tests](../../Tests/LingvaKitTests/WordStructureProjectionTests.swift). |
+
+## 4. Phrases and clauses
+
+[ClauseStructure](../../LingvaKit/Models/Grammar/ClauseStructure.swift) · [ClauseReading](../../LingvaKit/Models/Grammar/ClauseReading.swift) · [Agreement](../../LingvaKit/Models/Grammar/ClauseStructure+Agreement.swift) · [Clause records](../../LingvaKit/Models/Language/Configuration/LanguageDescription+ClauseRecords.swift)
+
+**Decision.** Extend the current agreement constructions with reusable constraints on selected phrase and clause structures. Start with membership, allowed fillers, cardinality, expression and relative order. Keep explicit alternatives and unconstrained order distinct. The caller supplies the construction and the reading.
+
+| ID | Needs | Work | Exit evidence |
+| --- | --- | --- | --- |
+| S01 | F03 | Declare scoped phrase and clause slots, allowed members, required or optional arguments and order constraints. Record clause form, including interrogative, on the selected construction. Check references and incompatible constraints. | A nested phrase and two explicitly permitted orders fit. Reject unknown slots and contradictory precedence. Absence of an order rule imposes no order. |
+| S02 | S01 | Check a supplied assignment of words, phrases and arguments to the construction. Return the rule and affected occurrences. | A disallowed reversal conflicts. A required argument absent from a complete list conflicts, a partial list remains unresolved, and explicitly unexpressed arguments obey the chosen construction. Preserve [Japanese shared participants and deep phrase checks](../../Tests/LingvaKitTests/ClauseReadingTests.swift). |
+| S03 | S02, M05 | Reconcile selected forms, cell values, contextual features and the existing agreement check. Persist declarations and uses. | In a scoped present-tense profile *she runs* and plural *they run* fit. *She run* and plural *they runs* conflict. Verify [Hindi controller, default and unresolved cases](../../Tests/LingvaKitTests/ClauseAgreementTests.swift) before and after reload. A partial candidate list cannot justify a default. |
+
+## 5. Expressions and meaning
+
+[Entry senses](../../LingvaKit/Models/Grammar/WordEntry.swift) · [Events and participants](../../LingvaKit/Models/Grammar/ClauseReading.swift) · [Description records](../../LingvaKit/Models/Language/Configuration/LanguageDescriptionRecord.swift) · R33
+
+**Decision.** Give a multiword expression its own sense before attaching meaning to a sentence. Several clause readings can share one prepared reading and reuse local event IDs. Prefer keeping meaning and usage inside their owning clause reading. Approve a stable interpretation ID if other records must address it independently. Do not use an array offset or the prepared reading ID alone. Start with explicit predicate senses, roles, negation and obligation. Leave world knowledge and inference outside R33.
+
+| ID | Needs | Work | Exit evidence |
+| --- | --- | --- | --- |
+| E01 | S03 | Declare a reusable expression and sense, with component requirements and separate argument positions. Link an authored use to occurrence IDs. | In *gave it up*, *gave* remains past of GIVE, *up* is a component, *it* is the intervening argument and the whole has a selected sense of *give up*. Reject a missing component or foreign sense. No inference from adjacency. |
+| E02 | E01 | Bind a word or expression sense to an event. Preserve clause-local arguments, semantic roles and participants independently. | Compare *The child opened the door* and *The door was opened by the child*. The actor and affected participant match despite changed grammatical relations. An agentless passive leaves the actor unspecified. A role swap must change the inspected meaning even if structurally valid. Reject a wrong-clause argument. |
+| E03 | E02 | Describe scope over a supplied predicate and preserve alternatives or unspecified scope. Check operands and cycles. | *Must not leave* records obligation over negation. *Does not have to leave* records negation over obligation. Inspect the two distinct structures. Missing scope stays open. Reject dangling operands and cycles at the responsible edge. |
+| E04 | E03 | Save expressions, uses, sense bindings and scope under the approved owner. Add inspection from a supplied reading to the predicate, roles and nested operators. | Reorder two interpretations sharing word evidence and local event IDs. Reopen and verify each retains its own meaning. A damaged reference cannot resolve through a neighboring interpretation. |
+
+## 6. Pragmatics
+
+[Clause readings](../../LingvaKit/Models/Grammar/ClauseReading.swift) · [Integrated descriptions](../../LingvaKit/Models/Language/Configuration/LanguageDescription.swift) · R34
+
+**Decision.** Limit this batch to register, politeness including honorifics, and speech acts. Recommend local usage descriptions on entries or forms, with separate context and intent on a supplied use. Agree on which participants and evidence a constraint requires. Avoid a universal scale of respect.
+
+| ID | Needs | Work | Exit evidence |
+| --- | --- | --- | --- |
+| P01 | E04 | Describe local register and politeness conditions. Link the relevant speaker, addressee or referent where known. Distinguish usage restrictions from a claim about a particular utterance. | Test a formal and a familiar use. German polite *Sie* alone leaves addressee count open. In a reviewed Japanese example, distinguish deference toward the listener from deference toward a person discussed. A foreign target fails. Missing required context stays unresolved. |
+| P02 | P01 | Associate a supplied speech act with an interpretation while preserving clause form. Save the usage declarations, target links and acts. | Reopen *Could you close the door?* as an ability question and as a request. Both retain interrogative form. A third use without a stated intent stays open. A register change alone does not choose the act. |
+
+Use [Helmbrecht, WALS chapter 45, §1](https://wals.info/chapter/45) for German address and [Pizziconi, §3.2, table 3.1](https://soas-repository.worktribe.com/file/358536/1/honorifics_the_cultural_specificity_of_a_universal_mechanism_in_japanese.pdf#page=7) for the Japanese distinction. Have the linguist document the exact selected example and analysis before coding.
+
+## 7. Letter-based writing
+
+[WritingSystem](../../LingvaKit/Models/Writing/WritingSystem.swift) · [WritingDescription](../../LingvaKit/Models/Writing/WritingDescription.swift) · [Writing records](../../LingvaKit/Models/Language/Configuration/LanguageDescription+WritingRecords.swift) · R32
+
+**Decision.** D25 supports whole spellings, optional unit sequences and links to speech and readings. Decide how much detail R32 requires. Recommend explicit occurrence correspondences and a small set of checkable spelling conventions. Whole-spelling links alone cannot explain which letter is silent. If the agreed examples require only existing operations, close the relevant task with tests and documentation.
+
+| ID | Needs | Work | Exit evidence |
+| --- | --- | --- | --- |
+| W01 | F03 | Audit existing lookups and validation against a spelling matrix. Specify the spoken target of each alignment, the unit segmentation and the local spelling convention. | Demonstrate a multigraph, a silent letter, repeated letters, alternatives, a writing-only description and one spelling with several readings. Mark each check as covered or missing. |
+| W02 | W01 | For approved gaps, attach written-unit occurrences to underlying segment occurrences within a specific link. Distinguish explicit silence from absent alignment. | In a supplied analysis of *ship*, *s* and *h* jointly correspond to one segment. In *knee*, *k* is silent and the two *e* occurrences remain addressable. Reject out-of-range or wrong-link targets. Preserve a partially aligned spelling. |
+| W03 | W02 | Check selected spelling conventions in declared contexts, including alternatives and exceptions. Save and inspect all evidence. | In a limited English plural convention, *cats* and *buses* fit. Reject *buss* for the plural of that BUS entry. Keep an explicitly allowed spelling variant on a separate fixture. Missing conditioning evidence stays unresolved. Recheck [Arabic direction, marks and alternatives](../../Tests/LingvaKitTests/WritingArabicTests.swift), [Unicode and unit segmentation](../../Tests/LingvaKitTests/WritingDescriptionTests.swift) and English *read*. |
+
+## 8. Dictionary inspection
+
+[WordStructure](../../LingvaKit/Models/Grammar/WordStructure.swift) · [Writing lookups](../../LingvaKit/Models/Writing/WritingDescription.swift) · [LanguageDescription](../../LingvaKit/Models/Language/Configuration/LanguageDescription.swift)
+
+**Decision.** Expose the variety's linked entries as a dictionary using the existing owners of each record. Recommend deterministic queries over those records. Add a derived index only if measurements justify one. No shared concept list or duplicate source of truth is required.
+
+| ID | Needs | Work | Exit evidence |
+| --- | --- | --- | --- |
+| L01 | M05, P02, W03 | Inspect an entry by ID and follow senses, cells, forms, variants, derivations, expression uses, spellings and usage conditions. Distinguish a direct form spelling from an occurrence in a longer text. | WRITE leads to *wrote* and the related WRITER entry. *Give up* leads to its discontinuous use. The entire sentence *Could you give it up?* is evidence of use, never a spelling of GIVE. Missing optional information stays absent. An unknown ID and a known entry without uses are distinguishable. |
+| L02 | L01 | Trace spelling, spoken sequence and reading matches through explicit lexical references. Return the evidence path, retaining unselected sense alternatives as such. Document ordering and scope. | Spelling lookup for *read* returns base, past and participle. The shared past pronunciation returns past and participle. All authored Arabic alternatives remain accessible. An unlinked spelling yields no sense. A shared sound or local ID cannot import another entry’s senses. Compare with a direct scan before and after reload. Include a standalone Swift example. |
+
+## 9. Integrated acceptance
+
+[Configuration API](../lingvakit/README.md#save-an-integrated-description) · [Validation history](status.md) · R4, R5, R29
+
+| ID | Needs | Owner and work | Exit evidence |
+| --- | --- | --- | --- |
+| I01 | L02 | Swift developer. Build a public-client fixture around *Could you give it up?* and a second variety. Author a selected form and paradigm, clause and argument, expression sense, participant links, usage, speech and spelling. | Save, reopen, inspect, revise and re-save. An alternative intent survives, a deliberate invalid revision points to the exact field and the last valid file remains usable. Check family and typed relation identity across the collection. |
+| I02 | I01 | Independent software reviewer. Exercise public APIs, migrations, malformed and partial data, deep graphs, large reloads and repeated identities. Compare small bounded combinations to a separate reference. | Supply replayable inputs, observed versus expected results, timing for suspicious cases and regression tests for confirmed defects. Run the clean package and client checks below after fixes. |
+| I03 | I01 | Independent linguist. Apply the reserved language example to the public package. Test a minimally changed counterexample and an incomplete description. | Compare outcomes with the prior independent expectations. Document any alternative valid analysis and uncovered distinction. Reopen affected tasks for in-scope gaps and repeat the relevant reviews. |
+| I04 | I02, I03 | Lead. Deliver the updated guide, example files, scope matrix, version notes, compatibility results, issue dispositions and limitations to the Product Manager. | Each accepted requirement has reproducible evidence. Each remaining gap has an explicit disposition. Record acceptance or return named tasks for revision. **Stop at the R29 decision.** |
+
+## Completion checks
+
+1. **Every model change.** Agree on expected results with a linguist first. Include a positive case, a targeted contradiction, missing evidence and a wrong-owner control where applicable. Identify attested, illustrative and deliberately malformed examples. Keep language-specific data in fixtures. Preserve public initializers, function references, enum switches and Swift 6 concurrency guarantees. Follow [Swift declaration order](../../AGENTS.md#swift-declaration-order).
+2. **Every saved extension.** Pair model work with the associated records, validation, version checks and round trip in the same batch. Extend [strict records](../../LingvaKit/Models/Language/Configuration/LanguageDescriptionRecord.swift) and the [key validator](../../LingvaKit/Models/Language/Configuration/ConfigurationKeyValidator.swift) as needed. Reconstruct through validated domain values. Keep 24 as the introduction version for descriptions. Separate latest supported schema from minimum required by fields actually present. Use the maximum of entry minima for collections. Group new fields in one revision only when released together. Review each schema change before coding.
+3. **Every file check.** Exercise single and mixed files, earlier inputs and deterministic re-saving. Reject duplicate or unknown keys and newer fields under an older header, even when null. Preserve canonical file keys and the existing bare `Entry` snake-case behavior, including literal category IDs. Assert the exact variety and field path, including the collection index when applicable. Check construction, load and inspection agree.
+4. **Every review.** Run the focused tests, the full suite and the affected examples. Have a separate reviewer inspect the diff and results, then recheck fixes. The linguist reviews integrated behavior. The lead repeats final verification, records commands and outcomes in [status](status.md), and obtains manual approval for each commit. Keep edits, scratch files, caches and build products under the workspace. Never push or reset.
+
+Suggested verification from the repository root for future implementation. Use a fresh workspace-local scratch directory for the final clean run. Expand the filter to include the new suites in the assigned batch.
+
+```sh
+export TMPDIR="$PWD/.build/toolkit-tmp"
+export CLANG_MODULE_CACHE_PATH="$PWD/.build/toolkit-clang"
+export SWIFTPM_MODULECACHE_OVERRIDE="$PWD/.build/toolkit-modules"
+mkdir -p "$TMPDIR" "$CLANG_MODULE_CACHE_PATH" "$SWIFTPM_MODULECACHE_OVERRIDE" .build/toolkit-cache
+swift test --scratch-path .build/toolkit --cache-path .build/toolkit-cache \
+  --filter 'Integrated|Writing|WordStructure|Clause|PreparedGrammaticalReading'
+swift test --scratch-path .build/toolkit --cache-path .build/toolkit-cache
+swift build -c release --scratch-path .build/toolkit --cache-path .build/toolkit-cache
+```
+
+Compile and run the [guide examples](../lingvakit/README.md#run-the-examples) using the same scratch and cache options on both Swift build commands, plus the old client from B02 and each new example. Report the actual results. Keep the existing 1,024-occurrence background reloads and 8,192-level phrase regression. Use deterministic enumeration or fixed seeds for new combination checks and record the failing inputs.
+
+## Separate authoring workstream
+
+R11 and D7 establish questionnaire-based authoring over MCP. The delivery date and [Q3](requirements.md#product-questions) remain open. Recommend proving the Swift operations in I01 and scheduling the live pilot separately. If the Product Manager includes the pilot in R29, add A03 as a prerequisite to I04.
+
+| ID | Needs | Work | Exit evidence |
+| --- | --- | --- | --- |
+| A01 | B03 | Agree on the first questionnaire, required answers, correction flow and supported edits with the Product Manager. | Each question maps to an operation and a field diagnostic. The author can leave optional information open. |
+| A02 | A01, C04 | Connect the approved questions to public read, validate, revise, save and reopen operations through a separate adapter. Wait for any additional model batches those questions require. | Prompts, incomplete answers and MCP transport stay outside LingvaKit. A bad answer can be corrected without losing prior answers or replacing a valid file. |
+| A03 | A02 | Run a live agent session and inspect the resulting configuration through the public package. | Create, correct, save, reopen and revise a variety using the questionnaire alone. Preserve scoped references and record the session outcome. |

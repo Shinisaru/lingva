@@ -4,7 +4,7 @@
 
 | ID | Requirement |
 | --- | --- |
-| R1 | Build LingvaKit as a general Swift framework capable of modeling spoken languages and their written forms according to modern linguistic science. Sign languages are outside the product scope. Use that framework as the foundation for constructing and eventually generating fictional languages. |
+| R1 | Build LingvaKit as a general Swift framework capable of modeling spoken languages and their written forms according to modern linguistic science. Sign languages are outside the product scope. Use that framework to construct and eventually generate fictional languages and support translation into them under R30. |
 | R2 | Cancel the native Lingva macOS app and its delivery milestone. Use the agent authoring workflow in R11. |
 | R3 | Keep the engine independent of the authoring client and MCP transport. Use Swift 6 language mode and prefer native Apple frameworks and structured concurrency where appropriate. iOS support is outside the product scope. |
 | R4 | Validate the model and its operations against linguistic evidence and software invariants. Use independently specified examples, deterministic tests, and property-based checks where appropriate. Significant architectural changes and external dependencies need explicit justification. |
@@ -33,9 +33,14 @@
 | R27 | Represent and validate an in-memory grammatical reading supplied by a caller. Preserve occurrence identity, grammatical values, membership, segment material, prosodic hosts and explicit zero expression. Report unresolved required information, contradictory assignments and broken references. Use the existing Welsh phonology example as a handoff regression. |
 | R28 | Postponed under R29. The M3 assignment was to curate a shared list of concepts useful in recurring everyday situations. [M3 checkpoint](roadmap.md#m3-common-concepts) |
 | R29 | Complete a comprehensive toolkit for modeling spoken languages and their written forms before taking up any generation work. Decide how to use the toolkit for generation after the Product Manager accepts the modeling toolkit. |
-| R30 | Provide a future way for other projects to translate English text into a selected LingvaKit language. English is the sole source language. Schedule this work after toolkit acceptance under R29. [Translation roadmap](roadmap.md#english-to-lingvakit-translation) |
+| R30 | The project’s end goal is a tool other projects can call to translate English text into a selected LingvaKit fictional language. English is the sole source language. Schedule translation implementation after toolkit acceptance under R29. [Translation roadmap](roadmap.md#english-to-lingvakit-translation) |
+| R31 | Limit phonetics to the realizations and variants supported by the existing phonology model. No further phonetic modeling is required. |
+| R32 | For the first release, cover letter-based writing systems and their spelling conventions. |
+| R33 | Represent lexical and sentence meaning. Preserve the meaning of an expression as a whole even when its parts suggest another meaning. Distinguish who did what to whom and how negation interacts with meanings such as obligation. Leave general world knowledge and reasoning outside the toolkit. |
+| R34 | Limit pragmatics to register, politeness including honorifics, and speech acts. |
+| R35 | Support lexeme-based morphology across varieties. Describe regular and irregular inflection and distinguish inflection from the creation of a related lexical item. [Architecture decision D27](architecture.md#decision-register) |
 
-The Product Manager set the delivery order in the [roadmap](roadmap.md). Define linguistic abstractions against attested variation and record their coverage limits and assumptions as they are tested.
+The [roadmap](roadmap.md) distinguishes approved scope from proposed sequencing. Define linguistic abstractions against attested variation and record their coverage limits and assumptions as they are tested.
 
 ## Historical product intent to ratify
 
@@ -51,4 +56,4 @@ Historical Aldisch discussions describe a fictional language for game dialogue w
 | Q4 | Which platforms and deployment targets must LingvaKit support? | When a package platform change is proposed. |
 | Q5 | Which phoneme identity, transcription, feature ownership, orthography variants, and compatibility semantics should be public contracts? What subset of allophony is required? | Before consequential model changes. See [architecture decisions](architecture.md). |
 | Q7 | How should generation use the modeling toolkit, and which generation choices should authoring expose? | After acceptance of the modeling toolkit under R29. |
-| Q8 | Which project text and target variety should the English translation pilot cover? Will the first consumer translate text during authoring or while the project runs? | After toolkit acceptance, when designing the first translation pilot. |
+| Q8 | Which project lines and target variety define acceptance for the first translator? Will the first project integration translate during authoring or while the project runs? | After toolkit acceptance, during translator and integration design. |
