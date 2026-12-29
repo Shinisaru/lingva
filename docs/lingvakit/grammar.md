@@ -9,6 +9,7 @@ Use LingvaKit to describe a variety’s word forms, check a selected reading, at
 | Link two local features to the same shared category | [CatalogUsage.swift](examples/CatalogUsage.swift) |
 | Check a required feature and compare values for a shared group | [FeatureChecks.swift](examples/FeatureChecks.swift) |
 | Save a named feature rule and check it after reopening | [SavedFeatureRules.swift](examples/SavedFeatureRules.swift) |
+| Link inflection cells to forms and inspect a selection | [ParadigmCells.swift](examples/ParadigmCells.swift) |
 
 Each example is a standalone Swift program. [Build and run an example](README.md#run-the-examples)
 
@@ -110,6 +111,23 @@ let exceptional = try words.check(entryID: "cat", formID: "exceptional-plural", 
 
 Check `exceptionIDs` to find the declarations behind either result. `.insufficientInformation` means the supplied description cannot settle the check. `.notApplicable` means the pattern falls outside the form’s scope or its order condition has no relevant morpheme pair. Select a form for a reading using `PreparedGrammaticalReading.Word.withLexicalReference`, with the entry ID and any selected sense and form IDs. Validating, projecting, or reopening the reading checks the lexical links and their evidence. Call `check` separately when your application needs to enforce a specific pattern and its exceptions.
 
+## Link inflection cells to forms
+
+A word entry identifies a lexeme across its inflected forms. Use `WordEntry.withParadigm` to record the entry’s cells. Each cell has an entry-local ID, a nonempty bundle of local feature values, and zero or more form IDs from the same entry. Construct a `WordStructure` to validate the cells and their links against the variety’s grammar. Two cells can link to the same form, as with singular and plural *sheep*. A single cell can list multiple variants, as with past-tense *learned* and *learnt*. [ParadigmCells.swift](examples/ParadigmCells.swift)
+
+Use `entry.formState(for:)` to check a particular bundle.
+
+| What the author supplied | Form state |
+| --- | --- |
+| No cell for that bundle | `.unrecorded` |
+| An available cell with no linked forms | `.unknownForm` |
+| An explicit gap for that entry | `.unavailable` |
+| An available cell with linked forms | `.knownForms` with the form IDs |
+
+Use `LexicalReference.selectingCell` to select an available cell, with or without a form. Supply a form ID only when the cell links to that form. Inspection through `words.inspectParadigm(on:in:)` reports the explicit selection, the form ID, and the evidence and candidates. With no cell selected, the supplied form and values can narrow the candidates. Even if only one candidate remains, the selection stays open. Selecting a cell with several forms also leaves the form open until the reading explicitly chooses one.
+
+The selected cell supplies its values to feature checks and agreement. On feature-check results, inspect `evidence.cell` to see the cell value and its path. Form and occurrence claims remain separately inspectable. A cell declares a grammatical use. The reading still supplies its morpheme links and segment ownership. Existing exact-bundle and projection checks apply.
+
 ## Check required features on a word
 
 Use `WordStructure.checkFeatures(_:on:in:comparison:)` on a supplied reading. A rule has a local ID, optional conditions, and one required local category. Each condition gives its allowed local values. Omit `allowedValues` on the requirement to accept any known applicable value. Shared catalog links provide definitions and leave the choice of rules to the variety. The call validates the whole reading first and preserves its existing errors for broken references, inconsistent values, and incomplete exact morpheme bundles.
@@ -156,9 +174,11 @@ let agreement = try clauses.checkAgreement(in: clauseReading, clauseID: "arrival
 
 `validate` checks authored structure and evidence. Call `checkAgreement` for each clause whose agreement result matters to the application. The result includes the source argument or fixed default when the construction selects one. Controllers are examined in declared order. With controller rules, set `argumentsComplete: true` when the supplied arguments are complete. An incomplete list, competing eligible arguments, or unresolved evidence about a higher-priority candidate can leave the result `.insufficientInformation`. A fixed default applies when all declared controller candidates are known to be ineligible.
 
-Agreement for a direct word argument uses the known values on the selected lexical form, word occurrence, and direct references to that word. Contradictory claims on the same word throw a validation error. A phrase argument supplies values for the phrase itself. A mismatch between the predicate and the selected controller or default yields `.conflicts`, as can explicit inapplicability of a required category. A selected construction without an agreement rule yields `.notApplicable`.
+Agreement for a direct word argument uses the known values on the selected cell and lexical form, the word occurrence, and direct references to that word. Contradictory claims on the same word throw a validation error. A phrase argument supplies values for the phrase itself. A mismatch between the predicate and the selected controller or default yields `.conflicts`, as can explicit inapplicability of a required category. A selected construction without an agreement rule yields `.notApplicable`.
 
 ## Save and reopen the description
+
+Paradigm cells and their selections can be inspected and checked in memory. Entry encoding and configuration saves reject descriptions that would lose them. This protection applies even when clauses supply the word structure or the description is part of a mixed configuration. Persistence is planned for [M05](../project/toolkit-implementation-roadmap.md#2-lexemes-and-word-forms).
 
 The example links the authored spelling `sta ma` to its supplied sound sequence and prepared reading. Use `WritingDescription` and the writing lookup APIs to inspect those links. A spelling can refer to more than one reading when you supply the alternatives. [Writing alongside speech](README.md#describe-writing-alongside-speech)
 

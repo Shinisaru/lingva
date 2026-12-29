@@ -112,6 +112,13 @@ public struct LanguageConfiguration {
 
 public extension LanguageConfiguration.Entry {
     func encode(to encoder: Encoder) throws {
+        if let description, let field = Self.unsupportedParadigmPath(in: description) {
+            let path = encoder.codingPath.map { $0.intValue.map(String.init) ?? $0.stringValue }
+            throw LanguageConfigurationError.invalidField(
+                languageID: language.id, path: path + ["description"] + field,
+                reason: "the current configuration format cannot save paradigms or cell selections"
+            )
+        }
         try language.encode(to: encoder)
         var fields = encoder.container(keyedBy: FieldName.self)
         if let description {
@@ -136,6 +143,18 @@ fileprivate extension LanguageConfiguration.Entry {
 private extension LanguageConfiguration.Entry {
     static var descriptionKey: FieldName { FieldName(stringValue: "description") }
     static var familyNameKey: FieldName { FieldName(stringValue: "familyName") }
+
+    static func unsupportedParadigmPath(in description: LanguageDescription) -> [String]? {
+        if let reading = description.readings.enumerated().first(where: {
+            $0.element.words.contains { $0.lexicalReference?.cellID != nil }
+        }), let word = reading.element.words.firstIndex(where: { $0.lexicalReference?.cellID != nil }) {
+            return ["readings", String(reading.offset), "words", String(word), "lexicalReference", "cellID"]
+        }
+        if let entry = description.words?.entries.firstIndex(where: { $0.paradigm != nil }) {
+            return ["words", "entries", String(entry), "paradigm"]
+        }
+        return nil
+    }
 }
 
 private struct ConfigurationFile: Codable {

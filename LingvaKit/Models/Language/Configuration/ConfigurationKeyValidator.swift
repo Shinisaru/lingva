@@ -9,10 +9,35 @@ enum ConfigurationKeyValidator {
         var member: String?
     }
 
+    private struct EntryOwner: DecodableWithConfiguration {
+        private enum CodingKeys: String, CodingKey {
+            case data, id
+        }
+
+        let id: String?
+
+        init(from decoder: Decoder, configuration index: Int?) throws {
+            let root = try decoder.container(keyedBy: CodingKeys.self)
+            if let single = try? root.nestedContainer(keyedBy: CodingKeys.self, forKey: .data) {
+                id = try single.decodeIfPresent(String.self, forKey: .id)
+                return
+            }
+            guard let index, index >= 0 else {
+                id = nil
+                return
+            }
+            var entries = try root.nestedUnkeyedContainer(forKey: .data)
+            try (0..<index).forEach { _ in
+                _ = try entries.superDecoder()
+            }
+            let entry = try entries.nestedContainer(keyedBy: CodingKeys.self)
+            id = try entry.decodeIfPresent(String.self, forKey: .id)
+        }
+    }
+
     private struct RevisionIssue {
         let path: [String]
         let reason: String
-        let token: Range<Data.Index>
     }
 
     private enum Scope {
@@ -68,9 +93,9 @@ enum ConfigurationKeyValidator {
                 containers[container].member = key
                 if version >= LanguageConfiguration.grammarPersistenceVersion, revisionIssue == nil,
                    containers[container].scope == .catalogUsage, key == "builtInRevision",
-                   let issue = invalidRevision(in: bytes, after: index) {
+                   let reason = invalidRevision(in: bytes, after: index) {
                     let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
-                    revisionIssue = RevisionIssue(path: path, reason: issue.reason, token: issue.token)
+                    revisionIssue = RevisionIssue(path: path, reason: reason)
                 }
             default:
                 break
@@ -80,11 +105,8 @@ enum ConfigurationKeyValidator {
             throw invalid("unterminated JSON string")
         }
         if let revisionIssue {
-            // A number outside Foundation's range must not prevent finding the entry ID.
-            var diagnosticBytes = bytes
-            diagnosticBytes.replaceSubrange(revisionIssue.token, with: [UInt8(ascii: "0")])
             throw LanguageConfigurationError.invalidField(
-                languageID: languageID(in: diagnosticBytes, at: revisionIssue.path),
+                languageID: languageID(in: bytes, at: revisionIssue.path),
                 path: revisionIssue.path, reason: revisionIssue.reason
             )
         }
@@ -123,7 +145,7 @@ enum ConfigurationKeyValidator {
 
     /// Revision numbers are integer tokens. Check their original spelling before
     /// Foundation can round a fractional number or lose the path on integer overflow.
-    private static func invalidRevision(in bytes: Data, after colon: Data.Index) -> (reason: String, token: Range<Data.Index>)? {
+    private static func invalidRevision(in bytes: Data, after colon: Data.Index) -> String? {
         let value = bytes[bytes.index(after: colon)...].drop { [0x20, 0x09, 0x0A, 0x0D].contains($0) }
         let token = value.prefix {
             switch $0 {
@@ -134,22 +156,25 @@ enum ConfigurationKeyValidator {
         }
         if token.isEmpty { return nil } // Structural decoding handles other JSON types.
         if token.contains(where: { [UInt8(ascii: "."), UInt8(ascii: "e"), UInt8(ascii: "E")].contains($0) }) {
-            return ("built-in catalog revision must be an integer token", token.startIndex..<token.endIndex)
+            return "built-in catalog revision must be an integer token"
         }
         if Int(String(decoding: token, as: UTF8.self)) == nil {
-            return ("unsupported built-in catalog revision outside the integer range", token.startIndex..<token.endIndex)
+            return "unsupported built-in catalog revision outside the integer range"
         }
         return nil
     }
 
     /// Look up the variety only on failure. Its ID may occur after the repeated field.
     private static func languageID(in bytes: Data, at path: [String]) -> String? {
-        guard path.first == "data",
-              let root = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any] else { return nil }
-        if let entry = root["data"] as? [String: Any] { return entry["id"] as? String }
-        guard let entries = root["data"] as? [[String: Any]], let token = path.dropFirst().first,
-              let index = Int(token), entries.indices.contains(index) else { return nil }
-        return entries[index]["id"] as? String
+        guard path.first == "data" else { return nil }
+        let index = path.dropFirst().first.flatMap(Int.init)
+        if let root = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any] {
+            if let entry = root["data"] as? [String: Any] { return entry["id"] as? String }
+            guard let entries = root["data"] as? [[String: Any]], let index, entries.indices.contains(index) else { return nil }
+            return entries[index]["id"] as? String
+        }
+        // Decoding only the selected entry's ID avoids materializing unrelated numbers.
+        return try? JSONDecoder().decode(EntryOwner.self, from: bytes, configuration: index).id
     }
 
     /// Version 1 was decoded directly by JSONDecoder, which also accepts UTF-16 and UTF-32.

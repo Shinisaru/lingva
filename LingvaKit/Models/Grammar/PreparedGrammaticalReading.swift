@@ -54,11 +54,17 @@ public struct PreparedGrammaticalReading: Equatable, Identifiable, Sendable {
 
     public struct Word: Equatable, Identifiable, Sendable {
         public struct LexicalReference: Equatable, Sendable {
+            public let cellID: String?
             public let entryID: String
             public let formID: String?
             public let senseID: String?
 
             public init(entryID: String, formID: String? = nil, senseID: String? = nil) {
+                self.init(entryID: entryID, cellID: nil, formID: formID, senseID: senseID)
+            }
+
+            private init(entryID: String, cellID: String?, formID: String?, senseID: String?) {
+                self.cellID = cellID
                 self.entryID = entryID
                 self.formID = formID
                 self.senseID = senseID
@@ -116,5 +122,11 @@ public extension PreparedGrammaticalReading.Word {
         id: String, reference: LexicalReference, features: [String: PreparedGrammaticalReading.Feature] = [:]
     ) -> Self {
         Self(id: id, features: features, lexicalReference: reference)
+    }
+}
+
+public extension PreparedGrammaticalReading.Word.LexicalReference {
+    static func selectingCell(entryID: String, cellID: String, formID: String? = nil, senseID: String? = nil) -> Self {
+        Self(entryID: entryID, cellID: cellID, formID: formID, senseID: senseID)
     }
 }

@@ -2,7 +2,13 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
-**M01 approved for implementation, 2026-12-29.** The Product Manager approved [D33](architecture.md#decision-register) and all three [missing-form states](paradigm-cells-proposal.md#three-states-for-missing-forms). The [four independent assignments](toolkit-implementation-roadmap.md#independent-assignments-during-m01) start with package baseline `c481e01`. Implementation, review and integration are pending.
+**M01 and three independent assignments integrated, 2026-12-29.** All [four submissions](toolkit-implementation-roadmap.md#independent-assignments-during-m01) cleared independent review. The lead matched 18 files against their reviewed manifests at starting revision `f1d6e3f`. The linguistic review of the combined sources and tests found no blocking discrepancies.
+
+- [M01](paradigm-cells-proposal.md) implements [D33](architecture.md#decision-register). An unrecorded possibility, an unknown form and an unavailable cell remain distinct. The [Swift example](../lingvakit/examples/ParadigmCells.swift) shows how a selection supplies values without assigning a variant or changing the authored evidence. Until M05, [save protection](../../Tests/LingvaKitTests/ParadigmSaveProtectionTests.swift) rejects configurations carrying paradigms or cell selections before replacing a file.
+- The [C04 correction](../../Tests/LingvaKitTests/CatalogRevisionDiagnosticTests.swift) preserves the owning variety and first failing indexed field when multiple numeric catalog revisions are malformed. Duplicate keys still take precedence.
+- The [M02 baseline](realization-evidence-baseline.md) shows that the wrong ending can pass order and feature checks. The [F01 baseline](whole-form-coverage-baseline.md) documents how incomplete segment coverage affects validation and projection. Both are preparation only.
+
+Apple Swift 6.4.4 passed 128 focused and 647 total XCTest cases on the combined package, plus 15 tests in a separate Swift 6 client. Debug, Release, all ten guides, initializer references, the ownership probes and the old and current reader checks passed. The frozen client reproduced the legacy files and eight diagnostics. The v25 example saved byte for byte as at `f1d6e3f`. Local evidence is under `.build/m01-integrated/`.
 
 **C04 and three independent assignments integrated, 2026-12-29.** All four submissions cleared independent review. The lead checked the 20 integrated files against the review manifests at baseline `89379e2`. [Schema 25](catalog-persistence-proposal.md) stores named grammatical rules and catalog usage independently. See the [public example](../lingvakit/examples/SavedFeatureRules.swift). Unaffected entries retain their earlier minimum versions.
 
@@ -10,7 +16,7 @@ The [revision 1 tests](../../Tests/LingvaKitTests/GrammaticalCatalogRevisionTest
 
 C04 submission 2 corrected revision parsing and deterministic output for equivalent Unicode namespace spellings. The lead reproduced one byte sequence across 24 independent saves and passed 68 focused and 616 total XCTest cases. Debug and Release builds, all nine guide programs, legacy file bytes, eight diagnostics, the two-variety ownership and initializer probes, and old versus current reader checks passed.
 
-**Known limitation.** When several catalog revisions are malformed, rejection can omit the variety ID while retaining the correct indexed field path. The failed-edit test covers rejection before saving. Local verification evidence is under `.build/c04-integrated/`.
+**Resolved during M01.** The original C04 reader could omit the variety ID when several catalog revisions were malformed. The failed-edit test covers rejection before saving. Local verification evidence is under `.build/c04-integrated/`.
 
 **C04 compatibility tests integrated, 2026-12-29.** The [permanent suite](../../Tests/LingvaKitTests/LegacyConfigurationCompatibilityTests.swift) cleared independent review and landed in `7548d4e`. The integration checkout passed all four focused tests and all 593 package tests. All eleven bundled files matched the frozen B02 files byte for byte. Evidence is under `.build/c04-prep-integrated/`.
 
