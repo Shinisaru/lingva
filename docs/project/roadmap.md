@@ -15,14 +15,14 @@ Aldisch's status as the first reference language remains open. See [requirements
 
 ## Modeling toolkit roadmap
 
-The [verified baseline](status.md) covers supplied word and clause descriptions, writing and integrated configuration (D23–D26). The Product Manager has approved [lexeme-based morphology and the grammatical catalog, D27–D28](architecture.md#decision-register). Full toolkit acceptance under R29 remains open.
+The [verified baseline](status.md) covers supplied word and clause descriptions, writing and integrated configuration (D23–D26). The Product Manager has approved [lexeme-based morphology and the grammatical catalog, D27–D29](architecture.md#decision-register). Full toolkit acceptance under R29 remains open.
 
 **[Developer handoff and task dependencies](toolkit-implementation-roadmap.md).** Batch 0 is authorized. The proposed feature batches use small hand-authored examples and the existing phonology. Feature implementation awaits approval.
 
 | Order | Work | What a supplied example should demonstrate |
 | --- | --- | --- |
 | 0 | Baseline and contracts | Preserve a Swift client and existing files. Reserve an independent language example. Agree on identity and configuration compatibility. |
-| 1 | Grammatical categories | Describe the categories shared by morphology and syntax, including number, case, person, tense, aspect, mood and voice. Apply D28. Use the [approved inventory](catalog-research.md) and demonstrate a documented category outside it. Preserve local IDs and rules. Compare English *we* with [Lavukaleve](https://wals.info/chapter/39) to distinguish number from inclusion of the listener. |
+| 1 | Grammatical categories | Describe the categories shared by morphology and syntax, including number, case, person, tense, aspect, mood and voice. Apply D28–D29. Use the [approved inventory](catalog-research.md) and demonstrate a documented category outside it. Preserve local IDs and rules. Compare English *we* with [Lavukaleve](https://wals.info/chapter/39) to distinguish number from inclusion of the listener. |
 | 2 | Morphology | Apply D27. Test *cats*, *mice*, unchanged plural *sheep*, and *went*. Preserve the distinct past and participle uses of *read*. Contrast inflection with derivation, retain the Welsh and Chintang phonology checks, and test a pattern outside English. |
 | 3 | Whole forms in readings | Use *went* in a clause and reopen its spelling without inventing internal structure. Preserve full ownership checks for detailed readings. |
 | 4 | Syntax | Describe how phrases and clauses constrain order, argument roles and agreement. Use *she runs* and *they run* to connect agreement to word forms, then retest the existing Hindi construction. |
@@ -32,7 +32,7 @@ The [verified baseline](status.md) covers supplied word and clause descriptions,
 | 8 | Dictionary inspection | Bring entries, senses, forms and usage together as the language's dictionary. Keep the language's own entries distinct from the postponed M3 concept list. |
 | 9 | Integrated validation | Author, save, reopen, inspect and validate linked descriptions across these areas. Check invalid references and unresolved choices. Include an independent language example, document coverage limits and present the results for Product Manager acceptance under R29. |
 
-**Open design questions.** How should a word distinguish the number of owners from the number of things owned? How can whole forms participate in grammar when detailed segment ownership is unavailable? Which lexical relationships are needed before generation? The [borrowing proposal](#borrowing-provenance) remains a candidate for later work alongside language history.
+**Open design questions.** How should the Swift API expose catalog selections and local refinements? How can whole forms participate in grammar when detailed segment ownership is unavailable? Which lexical relationships are needed before generation? The [borrowing proposal](#borrowing-provenance) remains a candidate for later work alongside language history.
 
 After R29 acceptance, decide how to implement [generation](#language-generation) and the [translation profile](#english-to-lingvakit-translation) together. The English interpreter, vocabulary generation and transformations remain postponed.
 
