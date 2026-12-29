@@ -1,10 +1,10 @@
 # LingvaKit implementation roadmap through toolkit acceptance
 
-**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager authorized work through C04 and owns scope, consequential design choices and acceptance. Later tasks remain proposals.
+**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager authorized work through M01 and owns scope, consequential design choices and acceptance. Later tasks remain proposals.
 
 **Finish line.** A Swift caller can describe a variety, check its authored forms and readings against reusable rules, inspect the evidence, save and reopen the description, and get the same answers. A reviewer can identify where the evidence is incomplete or contradictory. The last task is the Product Manager's R29 decision.
 
-[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D32](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
+[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D33](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
 
 ## Delivery order
 
@@ -23,7 +23,7 @@
 
 The 33 toolkit tasks lead to I04. The three A-series tasks cover the separate authoring pilot. Use the table order for one developer in this checkout. The **Needs** column gives the actual prerequisites. Writing can start after batch 3. Derivation and whole-form work can proceed independently once paradigms exist. Set aside the independent language example in batch 0. Keep it out of implementation fixtures until batch 9.
 
-**Boundary.** D27/R35 approve lexeme-based morphology. D28–D29 and R36 approve the grammatical catalog and its identity rules. The existing supplied-description model is accepted. D30 and D31 approve the [C02 Swift API](catalog-swift-proposal.md) and [C03 feature checks](feature-checks-proposal.md). D32 approves [C04 persistence](catalog-persistence-proposal.md). Later implementation contracts and sequencing remain proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
+**Boundary.** D27/R35 approve lexeme-based morphology. D28–D29 and R36 approve the grammatical catalog and its identity rules. The existing supplied-description model is accepted. D30 and D31 approve the [C02 Swift API](catalog-swift-proposal.md) and [C03 feature checks](feature-checks-proposal.md). D32 approves [C04 persistence](catalog-persistence-proposal.md). D33 approves [M01 paradigm cells](paradigm-cells-proposal.md). Later implementation contracts and sequencing remain proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
 
 ## How to hand off a task
 
@@ -95,15 +95,26 @@ Both briefs build on the approved inventory and the [B03 compatibility brief](to
 
 [WordEntry](../../LingvaKit/Models/Grammar/WordEntry.swift) · [WordForm](../../LingvaKit/Models/Grammar/WordForm.swift) · [Existing order rules](../../LingvaKit/Models/Grammar/WordStructure+Patterns.swift) · [Word tests](../../Tests/LingvaKitTests/WordStructureTests.swift)
 
-**Decision.** Reuse the entry as the lexeme identity and keep form IDs local to it. A paradigm cell represents a combination of values and can cite several known forms. Recommend checking declared correspondences on supplied forms, including shared affix evidence, without producing new forms. Decide whether an author can explicitly declare an impossible cell. An empty inventory alone provides no such evidence.
+**Approved direction.** Apply [D27 and D33](architecture.md#decision-register) under [R35](requirements.md#approved-scope-from-the-project-owner). The [M01 contract](paradigm-cells-proposal.md) distinguishes three states for missing forms. Keep regular patterns, exception policies, derivation and saved morphology for M02–M05.
 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
-| M01 | C04 | Define and inspect cells, feature bundles and links to known forms. Allow explicit cell selection on a use. Check the combined evidence on each link. | *Mouse/mice* and *go/went* each belong to one lexeme. Singular and plural *sheep* can share a form ID. Without a selected cell or decisive features, the cell stays unresolved. Past and participle *read* retain separate uses. Allow coexisting variants. Reject a foreign form and a contradictory bundle. |
+| M01 | C04 | [Approved for implementation](paradigm-cells-proposal.md#swift-api-and-developer-handoff). Define and inspect cells, feature bundles and links to known forms. Allow explicit cell selection on a use. Check the combined evidence on each link. | *Mouse/mice* and *go/went* each belong to one lexeme. Singular and plural *sheep* can share a form ID. Without a selected cell or decisive features, the cell stays unresolved. Past and participle *read* retain separate uses. Allow coexisting variants. Reject a foreign form and a contradictory bundle. |
 | M02 | M01 | Describe a reusable realization pattern with local applicability, expected evidence and rule identity. Compare supplied forms to that evidence independently of morpheme order. | One pattern checks plural *cats* and *hats* in the illustrative profile. A second checks the dual *-l* in both Lavukaleve pairs. A deliberately wrong exponent conflicts, omitted evidence stays unresolved, and unrelated cells fall outside scope. |
 | M03 | M02 | Check additional and replacement forms within the resolved lexeme, cell and rule. Return the base result, effective result and contributing IDs. | A supplied irregular replacement blocks the ordinary candidate only in that cell. An additional variant keeps both. An incomplete replacement blocks neither. Recheck Turkish ordering. Existing order exceptions depend on recorded morphemes, so keep their behavior separate. |
 | M04 | M01 | Record an authored derivational link between entries. Keep inflection within the entry. | *Wrote* remains a form of WRITE. WRITER is a distinct entry derived from WRITE. Reject missing endpoints and self-derivation. Similar spelling creates no link. |
 | M05 | M03, M04 | Persist cells, rules, alternatives and relations. Add a public Swift example inspecting the reasons for a result. | Reopen and repeat rule checks and derivation lookup. Preserve [both readings of *read*](../../Tests/LingvaKitTests/IntegratedReadConfigurationTests.swift). Damage a scoped exception and locate its bad reference. |
+
+### Independent assignments during M01
+
+All four developers can implement, test and submit their own changes against the package at `c481e01`. The two preparation assignments use existing public APIs. The actual M02 and F01 designs still depend on M01.
+
+| Developer | Assignment | Ownership and acceptance |
+| --- | --- | --- |
+| 1 | M01 | Implement the [full cell and selection contract](paradigm-cells-proposal.md), including inspection, validation, feature checks, agreement, save protection, tests and a public example. |
+| 2 | C04 diagnostic correction | Own the [configuration key scanner](../../LingvaKit/Models/Language/Configuration/ConfigurationKeyValidator.swift) and dedicated regression tests. Retain the variety ID and first failing indexed field when multiple revision tokens are malformed. Preserve strict rejection, duplicate-key precedence and valid file bytes. |
+| 3 | M02 preparation | Test what existing claims about plural and dual markers establish independently of morpheme order. Compare matching, contrary, missing and out-of-scope evidence. Record the gaps in checking how a value is expressed. |
+| 4 | F01 preparation | Test a mixed reading and repeated spoken-form IDs using current public APIs. Trace word ownership, absent versus empty analysis, incomplete coverage and a fully covered control through validation and projection. Document the first failures without weakening checks. |
 
 ## 3. Whole forms in readings
 

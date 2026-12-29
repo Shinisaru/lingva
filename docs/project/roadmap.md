@@ -15,15 +15,15 @@ Aldisch's status as the first reference language remains open. See [requirements
 
 ## Modeling toolkit roadmap
 
-The [verified baseline](status.md) covers supplied word and clause descriptions, writing and integrated configuration (D23–D26). The Product Manager has approved [lexeme-based morphology and the grammatical catalog, D27–D32](architecture.md#decision-register). Full toolkit acceptance under R29 remains open.
+The [verified baseline](status.md) covers supplied word and clause descriptions, writing and integrated configuration (D23–D26). The Product Manager has approved [lexeme-based morphology and the grammatical catalog, D27–D33](architecture.md#decision-register). Full toolkit acceptance under R29 remains open.
 
-**[Developer handoff and task dependencies](toolkit-implementation-roadmap.md).** Batches 0 and 1 are integrated. The next decision is how [M01](toolkit-implementation-roadmap.md#2-lexemes-and-word-forms) should represent the grammatical uses of a word and their known forms.
+**[Developer handoff and task dependencies](toolkit-implementation-roadmap.md).** Batches 0 and 1 are integrated. The Product Manager approved [M01 paradigm cells](paradigm-cells-proposal.md) as the first morphology task.
 
 | Order | Work | What a supplied example should demonstrate |
 | --- | --- | --- |
 | 0 | Baseline and contracts | Preserve a Swift client and existing files. Reserve an independent language example. Agree on identity and configuration compatibility. |
 | 1 | Grammatical categories | Describe the categories shared by morphology and syntax, including number, case, person, tense, aspect, mood and voice. Apply D28–D32, including [saved grammatical rules](catalog-persistence-proposal.md). Use the [approved inventory](catalog-research.md) and demonstrate a documented category outside it. Preserve local IDs and rules. Compare English *we* with [Lavukaleve](https://wals.info/chapter/39) to distinguish number from inclusion of the listener. |
-| 2 | Morphology | Apply D27. Test *cats*, *mice*, unchanged plural *sheep*, and *went*. Preserve the distinct past and participle uses of *read*. Contrast inflection with derivation, retain the Welsh and Chintang phonology checks, and test a pattern outside English. |
+| 2 | Morphology | Apply D27 and D33. Test *cats*, *mice*, unchanged plural *sheep*, and *went*. Preserve the distinct past and participle uses of *read*. Contrast inflection with derivation, retain the Welsh and Chintang phonology checks, and test a pattern outside English. |
 | 3 | Whole forms in readings | Use *went* in a clause and reopen its spelling without inventing internal structure. Preserve full ownership checks for detailed readings. |
 | 4 | Syntax | Describe how phrases and clauses constrain order, argument roles and agreement. Use *she runs* and *they run* to connect agreement to word forms, then retest the existing Hindi construction. |
 | 5 | Expressions and meaning | Apply R33 to word senses and sentence meaning. Link *give up* to *gave it up*. Preserve the same event across active and passive clauses. Distinguish *must not leave* from *does not have to leave*. |

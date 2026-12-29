@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**M01 approved for implementation, 2026-12-29.** The Product Manager approved [D33](architecture.md#decision-register) and all three [missing-form states](paradigm-cells-proposal.md#three-states-for-missing-forms). The [four independent assignments](toolkit-implementation-roadmap.md#independent-assignments-during-m01) start with package baseline `c481e01`. Implementation, review and integration are pending.
+
 **C04 and three independent assignments integrated, 2026-12-29.** All four submissions cleared independent review. The lead checked the 20 integrated files against the review manifests at baseline `89379e2`. [Schema 25](catalog-persistence-proposal.md) stores named grammatical rules and catalog usage independently. See the [public example](../lingvakit/examples/SavedFeatureRules.swift). Unaffected entries retain their earlier minimum versions.
 
 The [revision 1 tests](../../Tests/LingvaKitTests/GrammaticalCatalogRevisionTests.swift) cover 34 categories, 160 values and 162 evidence records. The [lexeme and form baseline](lexeme-form-baseline.md) documents what M01 still needs to model. The [spelling baseline](spelling-coverage-baseline.md) identifies missing alignment and silence information. The full W01 audit still depends on whole-form work.
@@ -223,4 +225,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-Work through C04 is integrated. Discuss [M01 paradigm cells](toolkit-implementation-roadmap.md#2-lexemes-and-word-forms) with the Product Manager before feature implementation. See the [Project Manager handoff](project-manager-handoff.md).
+Work through C04 is integrated. Implement [M01](paradigm-cells-proposal.md) alongside the independent diagnostics fix and M02 and F01 preparation. See the [Project Manager handoff](project-manager-handoff.md).
