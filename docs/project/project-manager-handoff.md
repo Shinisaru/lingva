@@ -4,9 +4,9 @@ The user is Product Manager and final decision-maker. You are Project Manager an
 
 ## Where to resume
 
-The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R36](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D30](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
+The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R36](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D31](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-**Where to resume.** Batch 0 cleared review. The Product Manager approved the [C01b inventory](catalog-research.md) and [C01a design decisions](toolkit-implementation-roadmap.md#c01a-design-briefs). Both [C02 tasks](catalog-swift-proposal.md#developer-handoff) cleared independent review and are integrated. Discuss C03 scoped feature checks with the Product Manager before implementation. C04 covers persistence.
+**Where to resume.** Batch 0 cleared review. The Product Manager approved the [C01b inventory](catalog-research.md) and [C01a design decisions](toolkit-implementation-roadmap.md#c01a-design-briefs). Both [C02 tasks](catalog-swift-proposal.md#developer-handoff) cleared independent review and are integrated. The Product Manager approved [C03 scoped feature checks](feature-checks-proposal.md) for one developer. C04 covers persistence.
 
 ## Starting points in the package
 
@@ -17,7 +17,7 @@ The user wants a Swift language modeling toolkit before generation. The eventual
 
 ## Working arrangements
 
-Keep `develop` for integration. Developer 1 completed C02.1 in `.worktrees/developer-1` on `dev/c02-catalog`. Developer 2 completed C02.2 in `.worktrees/developer-2` on `dev/c02-usage`. The two independent C01a drafts are preserved in the integration checkout under `.build/c01a-reviewed/`. Preserve the uncommitted C02 copies when preparing these worktrees for another assignment. Each developer uses separate build paths. Only split work when each developer can implement and test independently against the starting revision. C02.2 had to wait for C02.1. Assign dependent work to one developer and look for a separate, ready task for the other.
+Keep `develop` for integration. Developer 1 owns C03 in `.worktrees/developer-1` on `dev/c03-feature-checks`. The reviewed C02.1 copies are preserved under `.build/c02-reviewed/developer-1/` in the integration checkout. Developer 2 completed C02.2 in `.worktrees/developer-2` on `dev/c02-usage`. The two independent C01a drafts are preserved in the integration checkout under `.build/c01a-reviewed/`. Preserve the uncommitted C02.2 copies before reusing Developer 2’s worktree. Each developer uses separate build paths. Only split work when each developer can implement and test independently against the starting revision. C02.2 had to wait for C02.1. Assign dependent work to one developer and look for a separate, ready task for the other.
 
 Consult the linguist before model proposals. Developers coordinate review directly. The lead intervenes only when needed. Each developer sends the independent reviewer the task, branch, revision, changed paths and verification evidence. The reviewer returns findings directly to the developer, who fixes and resubmits until cleared. Review clearance does not authorize a commit.
 

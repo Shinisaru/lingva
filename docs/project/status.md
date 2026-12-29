@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**C03 approved for implementation, 2026-12-29.** The Product Manager approved [D31](architecture.md#decision-register) and the [single-developer handoff](feature-checks-proposal.md#developer-handoff) against C02 at `011a839`. Implementation, independent review and integration checks are pending. C04 remains open.
+
 **C02 integrated, 2026-12-29.** The two [C02 submissions](catalog-swift-proposal.md#developer-handoff) implement [D30](architecture.md#decision-register) on baseline `db8dcf4`. Both cleared independent review after corrections to Plains Cree evidence and Swift initializer compatibility. [Catalog usage](../lingvakit/grammar.md#select-catalog-definitions-for-local-features) supports role-specific features and documented extensions. Saving catalog-bearing descriptions explicitly fails pending C04.
 
 The lead verified all nine files against the reviewed combination. The inventory and test fixture matched the approved 34 categories and 160 pairs. The combined build passed 577 XCTest cases, Release and all seven public examples. The legacy client reproduced all eight diagnostic paths and unchanged v23, v24, mixed and split file bytes. The two-variety ownership probe and the inferred `Grammar.ValidationError.init` reference passed, the latter in Debug and Release. The same package, examples and compatibility checks passed again on the integrated checkout. Local evidence is under `.build/c02-lead/` and `.build/c02-integrated/`.
@@ -209,4 +211,4 @@ The table gives the entry commands. Initial attempts encountered writes to defau
 
 ## Next handoff
 
-Work through C02 is complete. Review the [C03 rule checks](toolkit-implementation-roadmap.md#1-grammatical-categories) with the Product Manager before implementation. See the [Project Manager handoff](project-manager-handoff.md).
+Work through C02 is complete. Implement and independently review [C03 feature checks](feature-checks-proposal.md). See the [Project Manager handoff](project-manager-handoff.md).
