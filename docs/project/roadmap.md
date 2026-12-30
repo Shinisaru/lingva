@@ -124,6 +124,12 @@ The author can select related or unrelated targets. For a language with multiple
 
 **Proposed check.** Select two of eight dialects. Leave the other six on the map with only the material needed for inheritance or contact. Edit one selected dialect, then add a third target. Reuse the shared history up to each split and verify that both earlier descriptions, including the edit, remain unchanged.
 
+#### Step 6 · Ancestral phonology
+
+Under [R46](requirements.md#approved-scope-from-the-project-owner), generate a sound system automatically for the starting ancestor of each required lineage. Authors may supply preferences such as long vowels or consonant clusters and edit the result. [R47](requirements.md#approved-scope-from-the-project-owner) lets authors choose how often unusual patterns appear. The default favours a little more variety than the reference sample.
+
+The [inventory research](sound-inventory-research.md) proposes selecting related groups of sounds together, allowing gaps and adjusting how often uncommon patterns occur. The exact algorithm and calibration remain open. See the [guided choice](sound-inventory-research.md#a-guided-choice) for an example that assumes basic linguistic knowledge.
+
 #### How much of an ancestor to generate
 
 | When | Material |
@@ -177,6 +183,11 @@ After toolkit acceptance, specify the English reading format, the translation pr
 
 The planned authoring integration connects a predefined questionnaire to LingvaKit through MCP. Its delivery date is open. Framework work can prepare for it as each model is implemented.
 
+**Guidance throughout the questionnaire.** [R11](requirements.md#approved-scope-from-the-project-owner) applies from the first taxonomy choice through review and finalization. Each step should tell the author what they are deciding, show an example and explain what will change. Use familiar terms such as consonant, vowel, morpheme and case directly. Explain specialist terms when they first matter to a choice. The following interaction and checks are proposed.
+
+- Ask one question at a time. Show a recommended choice with a star and give its benefits and downsides. Offer “Choose for me” for generative decisions. For decisions only the author can make, help them compare examples and ask for their choice.
+- Let authors preview a result, ask for a simpler explanation and change an answer. Before regenerating, identify affected work and explain which edits can be kept. Explain validation failures in the author's own terms and offer a concrete way to correct them.
+- Try the flow with a first-time author who knows basic linguistics. Verify they can name groups, choose targets, preview sounds, revise one answer and review the complete result without phonetic notation or configuration files. Choosing defaults still requires review of the completed description before finalization.
 - Use the framework's versioned configuration loader and saver, stable language-local IDs, and field-level validation in the adapter. Keep questionnaire prompts and MCP transport outside the linguistic models.
 - Define the first questionnaire and expose the model operations needed to read the current answers, validate proposed changes, and save and reopen the resulting configuration.
 - Verify that an agent session can create a language from answers, return a diagnostic for an invalid reference, accept a corrected answer, and reopen the saved configuration with its references intact. The participant works entirely through the questionnaire.

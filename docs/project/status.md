@@ -2,7 +2,11 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
-**Step 1 clarification approved.** Step 1 runs once by default or once per [author-defined source](roadmap.md#world-taxonomy). Authors can name groups before generation and see the resulting families under those names in one world taxonomy. [R45](requirements.md#approved-scope-from-the-project-owner) and [D80](architecture.md#decision-register) cover this choice. Resume Step 6 with ancestral phonology.
+**Step 6 inventory research complete.** Two linguists compared findings and the lead [checked the counts and associations](sound-inventory-research.md) against WALS and PHOIBLE. [R46–R47](requirements.md#approved-scope-from-the-project-owner) and [D81–D82](architecture.md#decision-register) cover automatic generation with optional preferences and adjustable variation. The default gives less common patterns a modest boost. The [selection proposal](sound-inventory-research.md#proposed-selection-process) and numerical calibration remain open.
+
+**Guided authoring.** [R11](requirements.md#approved-scope-from-the-project-owner) and [D83](architecture.md#decision-register) assume basic linguistic knowledge and require guidance at every decision. The [questionnaire plan](roadmap.md#agent-authoring-through-mcp) includes a first-time author walkthrough to test. No generator or authoring implementation has begun.
+
+**Step 1 clarification approved.** Step 1 runs once by default or once per [author-defined source](roadmap.md#world-taxonomy). Authors can name groups before generation and see the resulting families under those names in one world taxonomy. [R45](requirements.md#approved-scope-from-the-project-owner) and [D80](architecture.md#decision-register) cover this choice.
 
 **Step 5 approved for design.** [Explicit target selection](roadmap.md#step-5--targets) clarifies R42 and D77. Authors can add dialects later while preserving prior work. Next is [Step 6 · Ancestors](roadmap.md#how-much-of-an-ancestor-to-generate).
 
