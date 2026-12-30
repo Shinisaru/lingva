@@ -34,7 +34,7 @@ The [verified baseline](status.md) covers supplied word and clause descriptions,
 
 **Open design question.** Which lexical relationships are needed before generation? The [borrowing proposal](#borrowing-provenance) remains a candidate for later work alongside language history.
 
-The first [generation steps](#language-generation) cover dialect geography and family placement. The English interpreter, vocabulary generation and transformations remain postponed.
+The [generation plan](#language-generation) begins with a complete abstract taxonomy of the fictional world. The English interpreter, vocabulary generation and transformations remain postponed.
 
 ## Borrowing provenance
 
@@ -46,45 +46,76 @@ The first [generation steps](#language-generation) cover dialect geography and f
 
 ## Language generation
 
-The author is creating a particular spoken variety. Begin with its surroundings and family. Later, generate only the ancestral material needed to explain the descendants in scope. Earlier history can remain unspecified. The following example uses the Product Manager’s simplified game setting.
+**Approved direction, 30 December 2026.** [R38–R41](requirements.md#approved-scope-from-the-project-owner) and [D72, D75 and D76](architecture.md#decision-register) cover a complete, editable taxonomy of the fictional world. All varieties can appear in the taxonomy while only selected ones receive linguistic content.
 
-### Step 1 · Dialect geography
+### World taxonomy
 
-**Approved for design, 30 December 2026.** [R38–R39](requirements.md#approved-scope-from-the-project-owner) and [D72](architecture.md#decision-register) define the scope and reproducibility contract. No implementation has started.
+The engine can generate Steps 1–3 in one pass. Authors can supply preferences up front or review the draft afterwards. No map, population figures or historical timeline are required.
 
-1. The author supplies the spatial layout, such as a north–south sequence, an east–west sequence or islands. The engine can fill in unspecified groups, population shares and counts within that layout.
-2. Subdivide groups recursively to varying depths. Each percentage describes the share of speakers in the immediate parent group. For example, a subgroup with 60% of a group containing 30% of the target population has 18% of the total. These are illustrative figures. Population affects the likelihood of subdivision. It does not fix a dialect count.
-3. Identify neighbouring varieties across internal boundaries and generate immediate external neighbours. In the example, Low, Central and Upper German divide the target speaker population. Frisian and Low Franconian are external neighbours with separate populations. Stop at the immediate neighbours.
-4. Present the result for review. The author can add, remove, rename or reorganize groups and dialects, change shares or geography, edit neighbours and regenerate selected subdivisions. Validate the edits before advancing. Preserve the accepted result when revisiting an earlier step until the author accepts the revision.
+| Step | What the engine generates | Optional author controls |
+| --- | --- | --- |
+| 1 · Families | All language families and isolates. | Specify families or adjust the generated set. |
+| 2 · Branches | Recursive subdivisions of varying depths. An isolate needs no invented relatives. | Edit, preserve or regenerate selected branches. |
+| 3 · Languages and dialects | Languages, dialect groups, dialects and neighbourhoods. Generate population and geography within this step. | Override population, geographic pattern or subdivision count at any level. Edit neighbours, rename placeholders or regenerate selected parts. |
 
-**Proposed checks.** Replaying the same version, seed, inputs and edits reproduces the accepted map. Regenerating a subdivision of Upper German leaves unrelated Low German dialects unchanged. Flag a set of sibling shares that fails to account for the parent population. Flag links to a removed neighbour. Step 1 needs no vocabulary, grammar or phonology.
+A placeholder such as *Dialect AKJ* can acquire a name later. Changing a label preserves the variety’s links. Keep compatible manual edits when regenerating part of the tree. If a change affects later results, show its impact before replacing them.
 
-### Step 2 · Language families and branches
+**Population and geography in Step 3.** Give each language a relative population size. Each subdivision receives a share of its parent’s speakers. The geographic patterns below guide a seeded choice. They are illustrative generation preferences, not fixed predictions about real languages.
 
-**Approved for design, 30 December 2026.** [R40](requirements.md#approved-scope-from-the-project-owner) and [D73](architecture.md#decision-register) cover family placement. The Step 1 boundary on immediate neighbours limits the geographic map only. The genealogy may extend well beyond it.
+| Pattern | Influence on generation |
+| --- | --- |
+| Compact | Favour fewer subdivisions and greater similarity. |
+| Continuous | Favour gradual differences between neighbours. |
+| Mountainous | Allow more isolated groups and subdivisions. |
+| Archipelago | Favour distinct groups with less interaction between islands. |
+| Dispersed | Allow greater differences between separated communities. |
 
-1. Place every mapped variety in a family branch, including external neighbours. Preserve each variety’s identity, population and geographic links.
-2. Generate enough of the family trees to show shared ancestry or separate families. Leave other branches named but unexplored for as long as the author wishes. No phonology, grammar or vocabulary is needed at either step.
-3. Let the author review, edit and selectively expand the tree. Before accepting it, check that every Step 1 variety still has a placement.
+For example, one generated language might have a continuous region with 55% of its speakers and three dialects, a mountainous region with 30% and four dialects, and a compact region with 15% and one dialect. An author can change the mountainous region without regenerating the others.
 
-One possible result in the simplified game example places Frisian alongside Low German.
+**Illustrative geography and genealogy.** In the simplified game example, Indo-European includes Germanic alongside Indo-Iranian, Italic, Balto-Slavic, Hellenic, Celtic, Albanoid and Armenian. Within Germanic, the map includes both North and West Germanic. The following excerpt shows only the West Germanic branches relevant to the example.
 
 ```text
-Germanic
-├── West Germanic
-│   ├── North Sea Germanic
-│   │   ├── Frisian
-│   │   └── Low German
-│   ├── Low Franconian
-│   └── High German
-│       ├── Upper German
-│       └── Central German
-└── North Germanic (author may expand later)
+West Germanic
+├── North Sea Germanic
+│   ├── Frisian
+│   └── Low German
+├── Low Franconian
+└── High German
+    ├── Upper German
+    └── Central German
 ```
 
-Low German shares the target geography with Central and Upper German, yet only the latter two are grouped under High German. Low Franconian remains outside the target population while sharing the West Germanic branch. North Germanic exists with its contents deferred. The example omits the extinct East Germanic branch at this step. Frisian also remains outside the target population despite sharing a branch with Low German.
+Low, Central and Upper German divide the target speaker population. Frisian and Low Franconian remain external neighbours. Each population share is relative to the parent population. A subgroup with 60% of a group containing 30% of the total represents 18% of the total. All three shares and their geographic patterns can be generated or edited during Step 3.
 
-**Proposed checks.** An unplaced external neighbour fails validation. A neighbour assigned to a separate family passes. Expanding North Germanic preserves the West Germanic placements, population shares and neighbourhoods. An unexpanded branch remains valid even if the author never returns to it.
+**Proposed checks.** Replaying the same version, seed, inputs and edits reproduces the map. Rerolling Upper German preserves unrelated Low German dialects. Flag invalid population totals, missing placements and links to removed neighbours. Accept an isolate with several dialects and unrelated neighbours. Every target must reuse existing identities for shared relatives and contacts.
+
+### Targets and ancestral languages
+
+**Approved direction, 30 December 2026.** [R42–R43](requirements.md#approved-scope-from-the-project-owner) and [D77–D78](architecture.md#decision-register) cover target selection, partial ancestors and the principle of linguistic evolution. The sequence below identifies the work still under discussion.
+
+| Step | Scope | Status |
+| --- | --- | --- |
+| 4 · Contact | Suggest contacts within and across families. Authors could add or remove relationships. Contact could permit borrowing without requiring it. | Proposed |
+| 5 · Targets | Select one or more languages or dialects. Identify the ancestors shared by related targets. | Approved for design |
+| 6 · Ancestors | Establish the shared foundation for the selected lineages. Leave unrelated branches as taxonomy alone. | Approved for design |
+| 7 · Evolution | Apply shared changes once before a split and allow independent changes afterwards. A single lineage can pass through several historical stages. | Principle approved. Specific transformations and borrowing policy remain open. |
+| 8 · Validation and output | Check and save the resulting descriptions, preserve their shared history and prepare links for future translation. | Proposed |
+
+#### How much of an ancestor to generate
+
+| When | Material |
+| --- | --- |
+| Before deriving descendants | The [R43 foundation](requirements.md#approved-scope-from-the-project-owner), including an initial stock of shared roots with meanings. For grammar, establish which distinctions exist, how they are generally expressed and the basic order of sentence elements. |
+| When a descendant needs it | Extend the vocabulary and supply specific affixes, inflection tables, agreement rules, exceptions and constructions. Make the additional ancestral material available to siblings without changing previously generated descendants. |
+| Optional | Writing, spelling and pragmatics can remain unspecified unless a descendant or a historical change depends on them. |
+
+**Illustrative check.** An ancestor uses the noun *tak* and forms its plural *taki* with *-i*. In one descendant, *a* becomes *e* before *i* in the next syllable. Final vowels then disappear. The result is *tak* beside *tek*. Reversing the changes removes the conditioning vowel too early. Keep the ancestral plural and the order of changes even though the descendant has lost the suffix.
+
+**Other proposed checks.** Generate two related targets together, then repeat by adding the second later. Verify that both use the same ancestral roots and that adding the second preserves the first. Change word order on one lineage without adding a taxonomic branch or altering its sibling. Leave an unrelated, unselected family unpopulated.
+
+#### Open questions
+
+The size and coverage of the initial vocabulary are undecided. The [91 everyday concepts](../../data/common-concepts/README.md) are a candidate for review. One meaning need not correspond to one root. The scope of extinct branches, contact and borrowing, the level of chronological detail beyond event order, and the precise mechanisms of change remain open.
 
 ### Later generation and translation
 
