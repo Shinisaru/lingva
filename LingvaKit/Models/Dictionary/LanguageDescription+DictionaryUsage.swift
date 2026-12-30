@@ -7,12 +7,8 @@ public extension LanguageDescription {
         public init(description: LanguageDescription, restrictions: [UsageRestriction], links: [UsageRestriction.Link]) throws {
             let vocabulary = try description.clauses ?? Self.vocabulary(for: description)
             try vocabulary.validateUsageRestrictions(restrictions, links: links)
-            let definitions = Dictionary(uniqueKeysWithValues: restrictions.map { ($0.id, $0) })
-            let evidence = links.compactMap { link in
-                definitions[link.restrictionID].map { DictionaryUsageLink(link: link, restriction: $0) }
-            }
             self.description = description
-            self.usageByEntry = Dictionary(grouping: evidence, by: \.link.entryID)
+            self.usageByEntry = LanguageDescription.dictionaryUsageByEntry(restrictions, links: links)
         }
     }
 
@@ -37,6 +33,25 @@ public extension LanguageDescription.DictionaryUsage {
 
     func lookupDictionarySpelling(_ text: String, in systemID: String) -> [LanguageDescription.DictionarySpellingMatch] {
         description.dictionarySpellingMatches(text, in: systemID, usageByEntry: usageByEntry)
+    }
+}
+
+extension LanguageDescription {
+    /// Projects already validated definitions and links in authored link order.
+    static func dictionaryUsageByEntry(
+        _ restrictions: [UsageRestriction], links: [UsageRestriction.Link]
+    ) -> [String: [DictionaryUsageLink]] {
+        guard !links.isEmpty else { return [:] }
+        let definitions = Dictionary(uniqueKeysWithValues: restrictions.map { ($0.id, $0) })
+        let evidence = links.compactMap { link in
+            definitions[link.restrictionID].map { DictionaryUsageLink(link: link, restriction: $0) }
+        }
+        return Dictionary(grouping: evidence, by: \.link.entryID)
+    }
+
+    var savedDictionaryUsageByEntry: [String: [DictionaryUsageLink]] {
+        guard let clauses else { return [:] }
+        return Self.dictionaryUsageByEntry(clauses.usageRestrictions, links: clauses.usageRestrictionLinks)
     }
 }
 

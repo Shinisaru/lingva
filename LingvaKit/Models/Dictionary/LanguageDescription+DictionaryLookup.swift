@@ -1,23 +1,23 @@
 public extension LanguageDescription {
     /// Inspects one entry and its explicitly linked uses. An unknown ID returns nil.
     func inspectDictionaryEntry(_ entryID: String) -> DictionaryEntryInspection? {
-        dictionaryEntryMatch(entryID, usageByEntry: [:])
+        dictionaryEntryMatch(entryID, usageByEntry: savedDictionaryUsageByEntry)
     }
 
     /// Inspects the lexical references in one registered reading.
     func inspectDictionaryReading(_ readingID: String) -> DictionaryReadingMatch? {
-        dictionaryReadingMatch(readingID, usageByEntry: [:])
+        dictionaryReadingMatch(readingID, usageByEntry: savedDictionaryUsageByEntry)
     }
 
     /// Finds exact whole spoken sequences on stored forms, registered readings and writing links.
     /// The three result collections retain their separate evidence paths.
     func lookupDictionarySpeech(_ formIDs: [PhonologicalForm.ID]) -> DictionarySpokenLookup {
-        dictionarySpeechMatches(formIDs, usageByEntry: [:])
+        dictionarySpeechMatches(formIDs, usageByEntry: savedDictionaryUsageByEntry)
     }
 
     /// Finds all spellings with canonically equivalent text in the selected system, including unlinked spellings.
     func lookupDictionarySpelling(_ text: String, in systemID: String) -> [DictionarySpellingMatch] {
-        dictionarySpellingMatches(text, in: systemID, usageByEntry: [:])
+        dictionarySpellingMatches(text, in: systemID, usageByEntry: savedDictionaryUsageByEntry)
     }
 }
 

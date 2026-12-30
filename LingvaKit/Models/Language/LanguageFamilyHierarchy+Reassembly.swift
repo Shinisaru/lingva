@@ -2,8 +2,9 @@ public extension LanguageFamilyHierarchy {
     /// Combines compatible selections, retaining entries in selection order.
     static func reassembling(_ selections: [Self]) throws -> Self {
         let configuration = try LanguageConfiguration(entries: selections.flatMap { $0.configuration.entries })
-        return try Self(configuration: configuration, families: mergedFamilies(from: selections),
-                        legacyGroups: mergedLegacyGroups(from: selections))
+        let merged = try Self(configuration: configuration, families: mergedFamilies(from: selections),
+                              legacyGroups: mergedLegacyGroups(from: selections))
+        return selections.contains { $0.configuration.familyHierarchyStorage != nil } ? merged.persisting() : merged
     }
 }
 

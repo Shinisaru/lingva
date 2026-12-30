@@ -1,4 +1,4 @@
-/// A validated in-memory hierarchy over a flat language configuration.
+/// A validated hierarchy over a language configuration's family labels.
 public struct LanguageFamilyHierarchy {
     public struct Family: Equatable, Identifiable, Sendable {
         public let id: String
@@ -34,22 +34,39 @@ public struct LanguageFamilyHierarchy {
         }
     }
 
-    /// The original flat entries, including any variety-local descriptions.
-    public let configuration: LanguageConfiguration
-    public let legacyGroups: [LegacyGroup]
+    struct Storage {
+        let legacyGroups: [LegacyGroup]
+        fileprivate(set) var records: [Family]
 
-    private let directEntryIndices: [[Int]]
-    private let graph: FamilyHierarchyGraph
-    private var records: [Family]
+        fileprivate let directEntryIndices: [[Int]]
+        fileprivate let graph: FamilyHierarchyGraph
+
+        init(configuration: LanguageConfiguration, families: [Family], legacyGroups: [LegacyGroup]) throws {
+            let graph = try FamilyHierarchyGraph(families)
+            let familyByLabel = try LanguageFamilyHierarchy.indexLegacyGroups(legacyGroups, indices: graph.indices)
+            self.legacyGroups = legacyGroups
+            self.records = families
+            self.directEntryIndices = try LanguageFamilyHierarchy.linkedMembers(
+                in: configuration, familyByLabel: familyByLabel, familyCount: families.count
+            )
+            self.graph = graph
+        }
+    }
+
+    /// The entries and any explicitly attached configuration metadata.
+    public let configuration: LanguageConfiguration
+
+    private let storage: Storage
 
     public init(configuration: LanguageConfiguration, families: [Family], legacyGroups: [LegacyGroup]) throws {
-        let graph = try FamilyHierarchyGraph(families)
-        let familyByLabel = try Self.indexLegacyGroups(legacyGroups, indices: graph.indices)
+        let storage = try Storage(configuration: configuration, families: families, legacyGroups: legacyGroups)
+        self.init(configuration: configuration.familyHierarchyStorage == nil ? configuration : configuration.retainingFamilyHierarchy(storage),
+                  storage: storage)
+    }
+
+    init(configuration: LanguageConfiguration, storage: Storage) {
         self.configuration = configuration
-        self.legacyGroups = legacyGroups
-        self.directEntryIndices = try Self.linkedMembers(in: configuration, familyByLabel: familyByLabel, familyCount: families.count)
-        self.graph = graph
-        self.records = families
+        self.storage = storage
     }
 }
 
@@ -82,6 +99,9 @@ public extension LanguageFamilyHierarchy {
         graph.indices[id].map { records[$0] }
     }
 
+    /// The authored associations between flat labels and stable family IDs.
+    var legacyGroups: [LegacyGroup] { storage.legacyGroups }
+
     /// Returns direct and inherited members once each, in configuration order.
     func members(of familyID: String) -> [LanguageConfiguration.Entry]? {
         graph.indices[familyID].map { index in
@@ -96,9 +116,10 @@ public extension LanguageFamilyHierarchy {
             throw ValidationError(path: ["familyID"], reason: "unknown family `\(familyID)`")
         }
         let family = records[index]
-        var renamed = self
-        renamed.records[index] = .init(id: family.id, name: name, parentIDs: family.parentIDs)
-        return renamed
+        var revised = storage
+        revised.records[index] = .init(id: family.id, name: name, parentIDs: family.parentIDs)
+        let updated = configuration.familyHierarchyStorage == nil ? configuration : configuration.retainingFamilyHierarchy(revised)
+        return Self(configuration: updated, storage: revised)
     }
 
     /// Retains the selected varieties in source order and all of their family ancestry.
@@ -119,7 +140,14 @@ public extension LanguageFamilyHierarchy {
         let groups = legacyGroups.filter { labels.contains($0.familyName) }
         let direct = Set(groups.compactMap { graph.indices[$0.familyID] })
         let families = sortedFamilies(graph.reachable(including: direct, along: graph.parents))
-        return try Self(configuration: split, families: families, legacyGroups: groups)
+        let selection = try Self(configuration: split, families: families, legacyGroups: groups)
+        return configuration.familyHierarchyStorage == nil ? selection : selection.persisting()
+    }
+}
+
+extension LanguageFamilyHierarchy {
+    func persisting() -> Self {
+        Self(configuration: configuration.retainingFamilyHierarchy(storage), storage: storage)
     }
 }
 
@@ -156,12 +184,18 @@ private extension LanguageFamilyHierarchy {
         return members.map { $0.sorted() }
     }
 
+    var directEntryIndices: [[Int]] { storage.directEntryIndices }
+
+    var graph: FamilyHierarchyGraph { storage.graph }
+
+    var records: [Family] { storage.records }
+
     func sortedFamilies(_ indices: Set<Int>) -> [Family] {
         indices.map { records[$0] }.sorted { $0.id < $1.id }
     }
 }
 
-private struct FamilyHierarchyGraph {
+fileprivate struct FamilyHierarchyGraph {
     struct Frame {
         let family: Int
         var nextParent = 0

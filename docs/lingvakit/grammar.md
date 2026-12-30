@@ -42,6 +42,9 @@ Use LingvaKit to describe a variety’s word forms, check a selected reading, at
 | Reopen and revise an example across two varieties | [IntegratedUsage.swift](examples/IntegratedUsage.swift) |
 | Split and recombine a family hierarchy | [FamilySplits.swift](examples/FamilySplits.swift) |
 | Inspect restrictions linked to entries and forms | [DictionaryUsage.swift](examples/DictionaryUsage.swift) |
+| Save ancestry with a language configuration | [SavedFamilies.swift](examples/SavedFamilies.swift) |
+| Revise and recheck saved usage in two varieties | [IntegratedSavedUsage.swift](examples/IntegratedSavedUsage.swift) |
+| Find saved restrictions through ordinary dictionary queries | [SavedDictionaryUsage.swift](examples/SavedDictionaryUsage.swift) |
 
 Each example is a standalone Swift program. [Build and run an example](README.md#run-the-examples)
 
@@ -276,9 +279,9 @@ Use [dictionary expression lookup](dictionary-expressions.md) to see declaration
 
 Version 31 stores [scope and primary speech acts](saved-scope-and-acts.md). Attach them to each interpretation with `ClauseReading.withScopeAndActs`. After reopening, call `resolveSavedScopes(in:language:)` and `resolveSavedSpeechActs(in:language:)` on the description.
 
-Version 32 stores [usage restrictions and examples](saved-usage.md). Add rules and links with `ClauseStructure.withUsageRestrictions` and record selections with `ClauseReading.withUsageSelections`. Call `checkSavedUsage(in:language:)` after reopening. Missing evidence can still leave a requirement unresolved. To inspect the links without checking the context, pass the clause structure’s `usageRestrictions` and `usageRestrictionLinks` to the [dictionary view](dictionary-usage.md).
+Version 32 stores [usage restrictions and examples](saved-usage.md). Add rules and links with `ClauseStructure.withUsageRestrictions` and record selections with `ClauseReading.withUsageSelections`. Call `checkSavedUsage(in:language:)` after reopening. Missing evidence can still leave a requirement unresolved. [Dictionary queries](saved-dictionary-usage.md) show saved links automatically. Use the [explicit view](dictionary-usage.md) to inspect a separate set of restrictions.
 
-The [two-variety example](integrated-usage.md) uses version 31 and supplies its usage rules after reopening. It demonstrates how to validate an edited interpretation before replacing the file.
+The [version 31 example](integrated-usage.md) supplies usage rules after reopening. The [version 32 example](integrated-saved-usage.md) reopens saved rules and context, then revises both a rule and a speech act. To keep the ancestry of both varieties in the file, use a [version 33 configuration](saved-families.md).
 
 The example links the authored spelling `sta ma` to its supplied sound sequence and prepared reading. Use `WritingDescription` and the writing lookup APIs to inspect those links. A spelling can refer to more than one reading when you supply the alternatives. [Writing alongside speech](README.md#describe-writing-alongside-speech)
 
