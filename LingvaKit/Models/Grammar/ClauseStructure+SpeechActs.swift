@@ -2,7 +2,8 @@ public extension ClauseStructure {
     /// Resolves one optional primary act per clause of a detailed reading, in reading order.
     func resolveSpeechActs(_ assignments: [SpeechAct.Assignment], in reading: ClauseReading) throws -> [SpeechAct] {
         let evidence = try validatedReadingEvidence(in: reading)
-        return try resolveSpeechActs(assignments, in: reading, evidence: evidence)
+        let constructions = try selectedConstructionChecks(in: reading, evidence: evidence)
+        return try Self.resolveValidatedSpeechActs(assignments, in: reading, constructions: constructions)
     }
 
     /// Resolves primary acts on a reading with validated detailed and whole-form coverage.
@@ -11,15 +12,15 @@ public extension ClauseStructure {
         language: Language, wholeForms: [WordStructure.WholeFormCoverage]
     ) throws -> [SpeechAct] {
         let evidence = try validatedReadingEvidence(in: reading, language: language, wholeForms: wholeForms)
-        return try resolveSpeechActs(assignments, in: reading, evidence: evidence)
+        let constructions = try selectedConstructionChecks(in: reading, evidence: evidence)
+        return try Self.resolveValidatedSpeechActs(assignments, in: reading, constructions: constructions)
     }
 }
 
-private extension ClauseStructure {
-    func resolveSpeechActs(
-        _ assignments: [SpeechAct.Assignment], in reading: ClauseReading, evidence: ReadingEvidence
+extension ClauseStructure {
+    static func resolveValidatedSpeechActs(
+        _ assignments: [SpeechAct.Assignment], in reading: ClauseReading, constructions: [SelectedConstructionCheck]
     ) throws -> [SpeechAct] {
-        let constructions = try selectedConstructionChecks(in: reading, evidence: evidence)
         let constructionByClause = Dictionary(uniqueKeysWithValues: constructions.map { ($0.selection.assignment.clauseID, $0) })
         let clauseIDs = Set(reading.clauses.map(\.id))
         var acts: [String: SpeechAct.Kind] = [:]

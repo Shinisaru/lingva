@@ -220,7 +220,7 @@ Only E04 changed storage in this round. Saving scope, usage and speech acts and 
 
 ### Parallel assignments for schema 31
 
-**Approved, 2026-12-30.** The [developer handoff](schema31-parallel-handoff.md) defines ownership and checks under [D60–D64](architecture.md#decision-register). All four tasks start on package baseline `2169ad2`.
+**Integrated, 2026-12-30.** The [four assignments](schema31-parallel-handoff.md) under [D60–D64](architecture.md#decision-register) started on planning revision `f297894` and package baseline `2169ad2`. See [verification](status.md).
 
 | Developer | Assignment | Evidence |
 | --- | --- | --- |
@@ -229,7 +229,7 @@ Only E04 changed storage in this round. Saving scope, usage and speech acts and 
 | 3 | R5 · Nested families | Rename a family, retain multiple parents and count a shared ancestor once. |
 | 4 | L01–L02 · Dictionary expression lookup | Show expressions without examples and keep two recorded meanings of GIVE UP distinct. |
 
-Developer 1 owns configuration changes. Usage restrictions and family hierarchies stay in memory. The dictionary uses existing schema 30 records.
+[Scope and primary speech acts](../lingvakit/saved-scope-and-acts.md) persist per interpretation. [Usage restrictions](../lingvakit/shared-usage-restrictions.md) and [family hierarchies](../lingvakit/family-hierarchy.md) stay in memory. [Dictionary expression lookup](../lingvakit/dictionary-expressions.md) uses existing schema 30 records.
 
 ## 3. Whole forms in readings
 
@@ -310,7 +310,7 @@ The linguist reviewed the [German and Japanese examples and their analysis](sche
 
 **Language metadata under R5.** Verify that US English and UK English can both carry the optional `Language.alias` value *English* and that a language can omit it. Keep the field purely descriptive under [D64](architecture.md#decision-register).
 
-**Family hierarchy follow-up under R5.** The [current family view](swift-model-proposal.md#implemented-root-and-file-format) groups varieties by a single name. Under D62, model stable family IDs, editable names and multiple parents in memory. Test renaming and shared ancestors reached by two paths. Agree on backward-compatible storage before saving the hierarchy. Verify that two sibling varieties remain independent after saving and reopening a hierarchy, and that existing flat configurations still load.
+**Family hierarchy follow-up under R5.** The [current family view](swift-model-proposal.md#implemented-root-and-file-format) groups varieties by a single name. D62 added stable family IDs, editable names and multiple parents in memory, with tests for renaming and shared ancestors reached by two paths. Agree on backward-compatible storage before saving the hierarchy. Verify that two sibling varieties remain independent after saving and reopening a hierarchy, and that existing flat configurations still load.
 
 | ID | Needs | Owner and work | Exit evidence |
 | --- | --- | --- | --- |

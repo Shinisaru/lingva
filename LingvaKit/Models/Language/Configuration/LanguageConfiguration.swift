@@ -53,6 +53,7 @@ public struct LanguageConfiguration {
     static let grammarPersistenceVersion = 25
     static let meaningPersistenceVersion = 30
     static let morphologyPersistenceVersion = 26
+    static let scopeAndActsPersistenceVersion = 31
     static let wholeFormCoverageVersion = 27
     static let writingPersistenceVersion = 29
 
@@ -131,6 +132,9 @@ fileprivate extension LanguageConfiguration.Entry {
 
     var minimumSchemaVersion: Int {
         guard let description else { return language.minimumSchemaVersion }
+        if description.hasStoredScopeAndActs {
+            return max(language.minimumSchemaVersion, LanguageConfiguration.scopeAndActsPersistenceVersion)
+        }
         if description.hasStoredMeanings {
             return max(language.minimumSchemaVersion, LanguageConfiguration.meaningPersistenceVersion)
         }
@@ -177,7 +181,7 @@ private struct ConfigurationFile: Codable {
         case language, languages
     }
 
-    static let currentVersion = LanguageConfiguration.meaningPersistenceVersion
+    static let currentVersion = LanguageConfiguration.scopeAndActsPersistenceVersion
     let entries: [LanguageConfiguration.Entry]
 
     init(entries: [LanguageConfiguration.Entry]) {
@@ -248,13 +252,18 @@ private struct ConfigurationHeader: Decodable {
 /// Version 1 placed an optional array of full phoneme descriptions on the language itself.
 private struct VersionOneEntry: Decodable {
     private enum CodingKeys: String, CodingKey {
-        case description, familyName, id, name, phonemes, phonologicalForms, phonologicalPhrases, phonology, relations
+        case alias, description, familyName, id, name, phonemes, phonologicalForms, phonologicalPhrases, phonology, relations
     }
 
     let entry: LanguageConfiguration.Entry
 
     init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
+        if fields.contains(.alias) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .alias, in: fields, debugDescription: "alias requires configuration schema version 31"
+            )
+        }
         if fields.contains(.description) {
             throw DecodingError.dataCorruptedError(
                 forKey: .description, in: fields, debugDescription: "description requires configuration schema version 24"

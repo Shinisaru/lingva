@@ -17,23 +17,11 @@ public extension ClauseStructure {
     }
 }
 
-private extension ClauseStructure {
-    func evaluateUsage(
-        _ condition: UsageCondition, for wordID: String, context: UsageContext, in reading: ClauseReading
+extension ClauseStructure {
+    func usageCheck(
+        _ condition: UsageCondition, word: PreparedGrammaticalReading.Word, reference: PreparedGrammaticalReading.Word.LexicalReference,
+        entry: WordEntry, context: UsageContext, in reading: ClauseReading
     ) throws -> UsageCheck {
-        let entry = try usageEntry(for: condition)
-        guard let word = reading.grammarReading.words.first(where: { $0.id == wordID }) else {
-            throw Grammar.ValidationError(path: ["wordID"], reason: "unknown word occurrence")
-        }
-        guard let reference = word.lexicalReference else {
-            throw Grammar.ValidationError(path: ["wordID"], reason: "word occurrence has no selected lexical entry")
-        }
-        if reference.entryID != entry.id {
-            throw Grammar.ValidationError(path: ["condition", "entryID"], reason: "entry differs from the occurrence's selection")
-        }
-        if let formID = condition.formID, reference.formID != formID {
-            throw Grammar.ValidationError(path: ["condition", "formID"], reason: "form differs from the occurrence's selection")
-        }
         let participants = try usageParticipants(in: reading, context: context)
         let checks = condition.requirements.map {
             UsageCheck.RequirementCheck(requirement: $0, observedValue: usageValue(for: $0.dimension, context: context))
@@ -46,6 +34,47 @@ private extension ClauseStructure {
         )
     }
 
+    func usageWord(
+        for wordID: String, in reading: ClauseReading
+    ) throws -> (PreparedGrammaticalReading.Word, PreparedGrammaticalReading.Word.LexicalReference) {
+        guard let word = reading.grammarReading.words.first(where: { $0.id == wordID }) else {
+            throw Grammar.ValidationError(path: ["wordID"], reason: "unknown word occurrence")
+        }
+        guard let reference = word.lexicalReference else {
+            throw Grammar.ValidationError(path: ["wordID"], reason: "word occurrence has no selected lexical entry")
+        }
+        return (word, reference)
+    }
+
+    func validateUsageRequirements(_ requirements: [UsageCondition.Requirement], path: [String]) throws {
+        var seen: Set<UsageCondition.Dimension> = []
+        try requirements.enumerated().forEach { index, requirement in
+            let path = path + [String(index)]
+            if !seen.insert(requirement.dimension).inserted {
+                throw Grammar.ValidationError(path: path + ["dimension"], reason: "repeated usage dimension")
+            }
+            if requirement.allowedValues.isEmpty || requirement.allowedValues.contains("") {
+                throw Grammar.ValidationError(path: path + ["allowedValues"], reason: "supply at least one nonempty value")
+            }
+        }
+    }
+}
+
+private extension ClauseStructure {
+    func evaluateUsage(
+        _ condition: UsageCondition, for wordID: String, context: UsageContext, in reading: ClauseReading
+    ) throws -> UsageCheck {
+        let entry = try usageEntry(for: condition)
+        let (word, reference) = try usageWord(for: wordID, in: reading)
+        if reference.entryID != entry.id {
+            throw Grammar.ValidationError(path: ["condition", "entryID"], reason: "entry differs from the occurrence's selection")
+        }
+        if let formID = condition.formID, reference.formID != formID {
+            throw Grammar.ValidationError(path: ["condition", "formID"], reason: "form differs from the occurrence's selection")
+        }
+        return try usageCheck(condition, word: word, reference: reference, entry: entry, context: context, in: reading)
+    }
+
     func usageEntry(for condition: UsageCondition) throws -> WordEntry {
         if condition.languageID != words.grammar.languageID {
             throw Grammar.ValidationError(path: ["condition", "languageID"], reason: "usage condition belongs to another variety")
@@ -56,16 +85,7 @@ private extension ClauseStructure {
         if let formID = condition.formID, !entry.forms.contains(where: { $0.id == formID }) {
             throw Grammar.ValidationError(path: ["condition", "formID"], reason: "unknown form on the condition's entry")
         }
-        var seen: Set<UsageCondition.Dimension> = []
-        try condition.requirements.enumerated().forEach { index, requirement in
-            let path = ["condition", "requirements", String(index)]
-            if !seen.insert(requirement.dimension).inserted {
-                throw Grammar.ValidationError(path: path + ["dimension"], reason: "repeated usage dimension")
-            }
-            if requirement.allowedValues.isEmpty || requirement.allowedValues.contains("") {
-                throw Grammar.ValidationError(path: path + ["allowedValues"], reason: "supply at least one nonempty value")
-            }
-        }
+        try validateUsageRequirements(condition.requirements, path: ["condition", "requirements"])
         return entry
     }
 

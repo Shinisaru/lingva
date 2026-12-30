@@ -96,6 +96,25 @@ public extension LanguageDescription {
         guard reading.hasMeaningSelections else { return .init(expressionUses: [], eventMeanings: []) }
         return try clauses.resolveStoredMeanings(in: reading, evidence: evidence, index: .init(clauses))
     }
+
+    /// Resolves scope for the saved event bindings of a registered interpretation.
+    func resolveSavedScopes(in reading: ClauseReading, language: Language) throws -> [MeaningScope] {
+        let meanings = try resolveSavedMeanings(in: reading, language: language)
+        return try ClauseStructure.resolveValidatedScopes(reading.scopeBindings, events: meanings.eventMeanings)
+    }
+
+    /// Resolves saved primary acts together with construction evidence in a registered interpretation.
+    func resolveSavedSpeechActs(in reading: ClauseReading, language: Language) throws -> [SpeechAct] {
+        if languageID != language.id {
+            throw invalid([], "the description requires the same nonempty variety ID as its language")
+        }
+        guard let clauses, clauseReadings.contains(reading) else {
+            throw invalid(["clauseReadings"], "unknown clause interpretation")
+        }
+        let evidence = try clauseEvidence(for: reading, with: clauses, in: language)
+        let constructions = try clauses.selectedConstructionChecks(in: reading, evidence: evidence)
+        return try ClauseStructure.resolveValidatedSpeechActs(reading.speechActs, in: reading, constructions: constructions)
+    }
 }
 
 extension LanguageDescription {
@@ -119,6 +138,10 @@ extension LanguageDescription {
 
     var hasStoredMeanings: Bool {
         clauses?.expressions.isEmpty == false || clauseReadings.contains(where: \.hasMeaningSelections)
+    }
+
+    var hasStoredScopeAndActs: Bool {
+        clauseReadings.contains { !$0.scopeBindings.isEmpty || !$0.speechActs.isEmpty }
     }
 
     func validate(in language: Language) throws {
@@ -159,9 +182,16 @@ extension LanguageDescription {
                 try validateSharedReading(reading.grammarReading, readingsByID: readingsByID, path: path + ["readingID"])
                 do {
                     let evidence = try clauseEvidence(for: reading, with: clauses, in: language)
-                    _ = try clauses.selectedConstructionChecks(in: reading, evidence: evidence)
+                    let constructions = try clauses.selectedConstructionChecks(in: reading, evidence: evidence)
+                    var events: [EventMeaning] = []
                     if let meaningIndex, reading.hasMeaningSelections {
-                        _ = try clauses.resolveStoredMeanings(in: reading, evidence: evidence, index: meaningIndex)
+                        events = try clauses.resolveStoredMeanings(in: reading, evidence: evidence, index: meaningIndex).eventMeanings
+                    }
+                    if !reading.scopeBindings.isEmpty {
+                        _ = try ClauseStructure.resolveValidatedScopes(reading.scopeBindings, events: events)
+                    }
+                    if !reading.speechActs.isEmpty {
+                        _ = try ClauseStructure.resolveValidatedSpeechActs(reading.speechActs, in: reading, constructions: constructions)
                     }
                 } catch let error as Grammar.ValidationError {
                     throw invalid(path + error.path, error.reason)

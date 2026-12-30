@@ -3,6 +3,8 @@ public extension LanguageDescription {
         public let directBase: WordEntry?
         public let directDerivatives: [WordEntry]
         public let entry: WordEntry
+        /// Declarations naming this entry as a component, including declarations without a recorded use.
+        public let expressions: [DictionaryExpressionInspection]
         public let languageID: Language.ID
         public let spellings: [DictionarySpellingMatch]
         public let uses: [DictionaryWordUse]
@@ -11,12 +13,54 @@ public extension LanguageDescription {
             languageID: Language.ID, entry: WordEntry, directBase: WordEntry?, directDerivatives: [WordEntry],
             uses: [DictionaryWordUse], spellings: [DictionarySpellingMatch]
         ) {
+            self.init(languageID: languageID, entry: entry, directBase: directBase, directDerivatives: directDerivatives,
+                      uses: uses, spellings: spellings, expressions: [])
+        }
+
+        private init(
+            languageID: Language.ID, entry: WordEntry, directBase: WordEntry?, directDerivatives: [WordEntry],
+            uses: [DictionaryWordUse], spellings: [DictionarySpellingMatch], expressions: [DictionaryExpressionInspection]
+        ) {
             self.directBase = directBase
             self.directDerivatives = directDerivatives
             self.entry = entry
+            self.expressions = expressions
             self.languageID = languageID
             self.spellings = spellings
             self.uses = uses
+        }
+    }
+
+    struct DictionaryExpressionInspection: Equatable, Sendable {
+        public let declaration: MultiwordExpression
+        /// Explicit uses in interpretation order, then use order within each interpretation.
+        public let uses: [DictionaryExpressionUse]
+
+        public init(declaration: MultiwordExpression, uses: [DictionaryExpressionUse]) {
+            self.declaration = declaration
+            self.uses = uses
+        }
+    }
+
+    struct DictionaryExpressionUse: Equatable, Sendable {
+        /// Lexical evidence for the selected component words in the expression's component declaration order.
+        public let componentUses: [DictionaryWordUse]
+        /// Events explicitly bound to this use in this clause, in saved binding order.
+        public let eventMeanings: [EventMeaning]
+        /// Zero-based position in the description's clause interpretations.
+        public let interpretationIndex: Int
+        public let readingID: String
+        public let resolvedUse: MultiwordExpression.ResolvedUse
+
+        public init(
+            readingID: String, interpretationIndex: Int, resolvedUse: MultiwordExpression.ResolvedUse,
+            componentUses: [DictionaryWordUse], eventMeanings: [EventMeaning]
+        ) {
+            self.componentUses = componentUses
+            self.eventMeanings = eventMeanings
+            self.interpretationIndex = interpretationIndex
+            self.readingID = readingID
+            self.resolvedUse = resolvedUse
         }
     }
 
@@ -36,11 +80,18 @@ public extension LanguageDescription {
     }
 
     struct DictionaryReadingMatch: Equatable, Sendable {
+        /// Explicit expression uses in interpretation order, then use order within each interpretation.
+        public let expressionUses: [DictionaryExpressionUse]
         public let reading: PreparedGrammaticalReading
         /// Resolved lexical references in authored grammatical word order.
         public let uses: [DictionaryWordUse]
 
         public init(reading: PreparedGrammaticalReading, uses: [DictionaryWordUse]) {
+            self.init(reading: reading, uses: uses, expressionUses: [])
+        }
+
+        private init(reading: PreparedGrammaticalReading, uses: [DictionaryWordUse], expressionUses: [DictionaryExpressionUse]) {
+            self.expressionUses = expressionUses
             self.reading = reading
             self.uses = uses
         }
@@ -183,4 +234,24 @@ public extension LanguageDescription.DictionarySpellingLink {
 
     /// Uses the explicit speech target when supplied, otherwise the linked reading's full spoken sequence.
     var spokenFormIDs: [PhonologicalForm.ID]? { link.spokenFormIDs ?? reading?.reading.phrase.forms }
+}
+
+extension LanguageDescription.DictionaryEntryInspection {
+    static func withExpressions(
+        languageID: Language.ID, entry: WordEntry, directBase: WordEntry?, directDerivatives: [WordEntry],
+        uses: [LanguageDescription.DictionaryWordUse], spellings: [LanguageDescription.DictionarySpellingMatch],
+        expressions: [LanguageDescription.DictionaryExpressionInspection]
+    ) -> Self {
+        Self(languageID: languageID, entry: entry, directBase: directBase, directDerivatives: directDerivatives,
+             uses: uses, spellings: spellings, expressions: expressions)
+    }
+}
+
+extension LanguageDescription.DictionaryReadingMatch {
+    static func withExpressionUses(
+        reading: PreparedGrammaticalReading, uses: [LanguageDescription.DictionaryWordUse],
+        expressionUses: [LanguageDescription.DictionaryExpressionUse]
+    ) -> Self {
+        Self(reading: reading, uses: uses, expressionUses: expressionUses)
+    }
 }

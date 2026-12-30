@@ -122,19 +122,23 @@ public struct ClauseReading: Equatable, Sendable {
     public let grammarReading: PreparedGrammaticalReading
     public let participants: [Participant]
     public let phrases: [Phrase]
+    public let scopeBindings: [MeaningScope.Binding]
+    public let speechActs: [SpeechAct.Assignment]
     /// Overt grammatical word occurrence IDs in surface order, when known.
     public let wordOrder: [String]?
 
     public init(grammarReading: PreparedGrammaticalReading, clauses: [Clause], phrases: [Phrase] = [], events: [Event] = [],
                 participants: [Participant] = [], wordOrder: [String]? = nil) {
         self.init(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
-                  participants: participants, wordOrder: wordOrder, constructionSelections: [], expressionUses: [], eventBindings: [])
+                  participants: participants, wordOrder: wordOrder, constructionSelections: [], expressionUses: [], eventBindings: [],
+                  scopeBindings: [], speechActs: [])
     }
 
     private init(
         grammarReading: PreparedGrammaticalReading, clauses: [Clause], phrases: [Phrase], events: [Event],
         participants: [Participant], wordOrder: [String]?, constructionSelections: [ConstructionSelection],
-        expressionUses: [MultiwordExpression.Use], eventBindings: [EventMeaning.Binding]
+        expressionUses: [MultiwordExpression.Use], eventBindings: [EventMeaning.Binding],
+        scopeBindings: [MeaningScope.Binding], speechActs: [SpeechAct.Assignment]
     ) {
         self.clauses = clauses
         self.constructionSelections = constructionSelections
@@ -144,6 +148,8 @@ public struct ClauseReading: Equatable, Sendable {
         self.grammarReading = grammarReading
         self.participants = participants
         self.phrases = phrases
+        self.scopeBindings = scopeBindings
+        self.speechActs = speechActs
         self.wordOrder = wordOrder
     }
 }
@@ -156,7 +162,7 @@ public extension ClauseReading {
     ) -> Self {
         Self(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
              participants: participants, wordOrder: wordOrder, constructionSelections: constructionSelections,
-             expressionUses: [], eventBindings: [])
+             expressionUses: [], eventBindings: [], scopeBindings: [], speechActs: [])
     }
 
     /// Attaches explicit meaning selections to this interpretation. A language description validates the selections.
@@ -165,6 +171,13 @@ public extension ClauseReading {
     ) -> Self {
         Self(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
              participants: participants, wordOrder: wordOrder, constructionSelections: constructionSelections,
-             expressionUses: expressionUses, eventBindings: eventBindings)
+             expressionUses: expressionUses, eventBindings: eventBindings, scopeBindings: scopeBindings, speechActs: speechActs)
+    }
+
+    /// Attaches explicit scope and primary acts to this interpretation. A language description validates the selections.
+    func withScopeAndActs(scopeBindings: [MeaningScope.Binding] = [], speechActs: [SpeechAct.Assignment] = []) -> Self {
+        Self(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
+             participants: participants, wordOrder: wordOrder, constructionSelections: constructionSelections,
+             expressionUses: expressionUses, eventBindings: eventBindings, scopeBindings: scopeBindings, speechActs: speechActs)
     }
 }

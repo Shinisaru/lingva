@@ -618,6 +618,8 @@ In version 29, [spelling evidence](../lingvakit/saved-spelling.md) appears in `d
 
 In version 30, [expression declarations](../lingvakit/saved-meanings.md) appear in `description.clauses.expressions`. Each interpretation in `description.clauseReadings` can carry `expressionUses` and `eventBindings`. The loader resolves references within the owning variety, interpretation and clause. Any of the three fields requires version 30. Entries without them retain their earlier minimum.
 
+In version 31, each interpretation in `description.clauseReadings` can carry [`scopeBindings` and `speechActs`](../lingvakit/saved-scope-and-acts.md). A scope binding targets a local event with a bound predicate. A primary act targets a local clause. The language can also carry one optional descriptive `alias`, which can repeat across varieties. Each new field requires version 31. Entries without them retain their earlier minimum.
+
 ## Earlier sketch for later review
 
 These snippets were exploratory. In particular, the shared `LinguisticUnit` collection and the identifiers proposed below are open for review and are not part of the implemented root.

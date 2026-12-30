@@ -18,7 +18,7 @@ public struct Language: Codable, Equatable, Identifiable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, phonologicalForms, phonologicalPhrases, phonology, relations
+        case alias, id, name, phonologicalForms, phonologicalPhrases, phonology, relations
     }
 
     public let id: String
@@ -27,6 +27,9 @@ public struct Language: Codable, Equatable, Identifiable {
     public let phonologicalPhrases: [PhonologicalPhrase.ID: PhonologicalPhrase]
     public let phonology: Phonology
     public let relations: [LanguageRelation]
+
+    /// An optional informal name for this variety.
+    public var alias: String?
 
     public init(id: String, name: String, phonology: Phonology, relations: [LanguageRelation] = []) {
         self.id = id
@@ -86,6 +89,13 @@ public struct Language: Codable, Equatable, Identifiable {
         let fields = try decoder.strictContainer(
             keyedBy: CodingKeys.self, allowingAdditionalKeys: entryFields
         )
+        let version = decoder.userInfo[.languageConfigurationVersion] as? Int
+        if let version, version < LanguageConfiguration.scopeAndActsPersistenceVersion, fields.contains(.alias) {
+            throw DecodingError.dataCorruptedError(
+                forKey: .alias, in: fields, debugDescription: "alias requires configuration schema version 31"
+            )
+        }
+        alias = try fields.decodeIfPresent(String.self, forKey: .alias)
         id = try fields.decode(String.self, forKey: .id)
         name = try fields.decode(String.self, forKey: .name)
         var connectedSpeechReferences: [(formID: PhonologicalForm.ID, path: [CodingKey])] = []
@@ -96,7 +106,6 @@ public struct Language: Codable, Equatable, Identifiable {
             try Phonology(from: phonologyDecoder) { id, path in connectedSpeechReferences.append((id, path)) }
         }
         phonology = localPhonology
-        let version = decoder.userInfo[.languageConfigurationVersion] as? Int
         let usesForms: Bool
         let usesMoraTones: Bool
         let usesPhoneExceptions: Bool
@@ -208,6 +217,7 @@ public extension Language {
         }
         let version = encoder.userInfo[.languageConfigurationVersion] as? Int ?? minimumSchemaVersion
         var fields = encoder.container(keyedBy: CodingKeys.self)
+        try fields.encodeIfPresent(alias, forKey: .alias)
         try fields.encode(id, forKey: .id)
         try fields.encode(name, forKey: .name)
         if version >= 6 {
@@ -246,7 +256,8 @@ public extension Language.UnknownPhraseError {
 extension Language {
     var minimumSchemaVersion: Int {
         max(phonologicalPhrases.values.map(\.minimumSchemaVersion).max() ?? 3,
-            phonologicalForms.values.map(\.minimumSchemaVersion).max() ?? 3, phonology.minimumSchemaVersion)
+            phonologicalForms.values.map(\.minimumSchemaVersion).max() ?? 3, phonology.minimumSchemaVersion,
+            alias == nil ? 3 : LanguageConfiguration.scopeAndActsPersistenceVersion)
     }
 
     func validateConnectedSpeechForms(at path: [String] = []) throws {

@@ -22,4 +22,4 @@ The detailed API uses the standard reading checks. Pass `language` and `wholeFor
 
 Call `checkUsage` separately to inspect supplied register and politeness evidence. Its result can change when the context changes, while an authored intent and clause form stay fixed. The example uses illustrative local usage labels. It checks each axis separately. [Register and politeness](register-politeness.md)
 
-The [runnable SpeechActs example](examples/SpeechActs.swift) compares the three interpretations with detailed and whole-word coverage and checks usage independence. Speech act assignments are in memory.
+The [runnable SpeechActs example](examples/SpeechActs.swift) compares the three interpretations with detailed and whole-word coverage and checks usage independence. To retain a primary act for each clause, [save the interpretation](saved-scope-and-acts.md) in schema 31.
