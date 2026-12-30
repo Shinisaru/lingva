@@ -41,6 +41,9 @@ LingvaKit describes one spoken-language variety at a time. Supply the variety’
 | Reopen and revise an example across two varieties | [Integrated example](integrated-usage.md) |
 | Split and recombine a family hierarchy | [Family splits](family-splits.md) |
 | Inspect restrictions linked to entries and forms | [Dictionary usage links](dictionary-usage.md) |
+| Save ancestry with a language configuration | [Saved family hierarchies](saved-families.md) |
+| Revise and recheck saved usage in two varieties | [Integrated saved usage](integrated-saved-usage.md) |
+| Find saved restrictions through ordinary dictionary queries | [Saved dictionary usage](saved-dictionary-usage.md) |
 | Review implemented boundaries and project priorities | [Project Manager handoff](../project/project-manager-handoff.md) |
 
 ## Run the examples
@@ -59,7 +62,7 @@ swiftc -swift-version 6 -parse-as-library \
 ".build/guide-examples/$example"
 ```
 
-Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, `GrammarConfiguration`, `CatalogUsage`, `FeatureChecks`, `SavedFeatureRules`, `ParadigmCells`, `RealizationRules`, `RealizationExceptions`, `Derivations`, `WholeFormCoverage`, `ConstructionDeclarations`, `SpellingAlignment`, `SavedMorphology`, `WholeFormReadings`, `ConstructionChecks`, `SpellingConventions`, `SavedWholeForms`, `MixedAgreement`, `MultiwordExpressions`, `ReadingSpelling`, `SavedConstructions`, `MixedExpressions`, `EventMeaning`, `DictionaryLookup`, `SavedSpelling`, `MixedEvents`, `MeaningScope`, `RegisterPoliteness`, `SavedMeanings`, `MixedScope`, `SpeechActs`, `DictionarySpelling`, `SavedScopeAndActs`, `SharedUsageRestrictions`, `FamilyHierarchy`, `DictionaryExpressions`, `SavedUsage`, `IntegratedUsage`, `FamilySplits` or `DictionaryUsage` to run a different example. Each is a standalone Swift program that imports the public library.
+Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, `GrammarConfiguration`, `CatalogUsage`, `FeatureChecks`, `SavedFeatureRules`, `ParadigmCells`, `RealizationRules`, `RealizationExceptions`, `Derivations`, `WholeFormCoverage`, `ConstructionDeclarations`, `SpellingAlignment`, `SavedMorphology`, `WholeFormReadings`, `ConstructionChecks`, `SpellingConventions`, `SavedWholeForms`, `MixedAgreement`, `MultiwordExpressions`, `ReadingSpelling`, `SavedConstructions`, `MixedExpressions`, `EventMeaning`, `DictionaryLookup`, `SavedSpelling`, `MixedEvents`, `MeaningScope`, `RegisterPoliteness`, `SavedMeanings`, `MixedScope`, `SpeechActs`, `DictionarySpelling`, `SavedScopeAndActs`, `SharedUsageRestrictions`, `FamilyHierarchy`, `DictionaryExpressions`, `SavedUsage`, `IntegratedUsage`, `FamilySplits`, `DictionaryUsage`, `SavedFamilies`, `IntegratedSavedUsage` or `SavedDictionaryUsage` to run a different example. Each is a standalone Swift program that imports the public library.
 
 In another Swift package, add LingvaKit as a package dependency and include its `LingvaKit` library product in the consuming target. For a local checkout, for example, add `.package(name: "LingvaKit", path: "../lingva")` to your package dependencies and `.product(name: "LingvaKit", package: "LingvaKit")` to the target’s dependencies. Then `import LingvaKit`.
 
@@ -130,7 +133,7 @@ To explain which written positions represent a sound, supply a [spelling alignme
 
 Use `Language.save(to:)` and `Language.load(from:)` when you only need one variety's phonological model and its relation links. Use `LanguageConfiguration` to retain the complete entries, including authored descriptions and family labels. Its `families` view groups entries by the exact nonempty label. `LanguageFamily` contains the derived family ID and its member languages.
 
-To trace ancestry, associate each populated label with a stable family ID in a [family hierarchy](family-hierarchy.md). Families can have editable names and multiple parents. A shared ancestor reached along two paths appears once. Use [family splits](family-splits.md) to select varieties with their ancestry and recombine compatible selections in memory. A file retains flat family labels. Supply the hierarchy separately after loading.
+To trace ancestry, associate each populated label with a stable family ID in a [family hierarchy](family-hierarchy.md). Families can have editable names and multiple parents. A shared ancestor reached along two paths appears once. To [save ancestry](saved-families.md), call `withFamilyHierarchy(families:legacyGroups:)` on the configuration and save its return value. Use the reopened configuration’s `familyHierarchy` to [split and recombine selections](family-splits.md). A configuration containing only flat labels has no attached hierarchy.
 
 ```swift
 let related = Language(
@@ -150,7 +153,7 @@ let memberIDs = reopened.families.first?.members.map(\.id)
 
 `LanguageRelation` stores a `.dialectOf` or `.descendsFrom` link to a language ID. The target can be external to the file. The link is metadata. Provide each variety’s phonology explicitly. When changing a saved configuration, round-trip it through `LanguageConfiguration` to retain the entry metadata, even if it contains only one language.
 
-The configuration loader understands schema versions 1 through 32. The saver writes an integer `schemaVersion`, the file kind and the data. A description requires version 24 or later. Named feature rules and catalog usage require at least version 25. A collection uses the highest minimum required by its entries. Each entry saved separately returns to its own minimum. Files use sorted JSON keys and atomic replacement.
+The configuration loader understands schema versions 1 through 33. The saver writes an integer `schemaVersion`, the file kind and the data. A description requires version 24 or later. Named feature rules and catalog usage require at least version 25. A flat collection uses the highest minimum required by its entries. An attached hierarchy requires version 33 even for a single variety. Files use sorted JSON keys and atomic replacement.
 
 [Saved morphology](saved-morphology.md) requires version 26 for [paradigms and selected cells](grammar.md#link-inflection-cells-to-forms), [realization rules](grammar.md#check-how-a-grammatical-value-is-expressed), [realization exceptions](grammar.md#check-additional-and-replacement-forms) or [derivation links](derivations.md). A reader limited to version 25 will reject these files.
 
@@ -164,7 +167,9 @@ The configuration loader understands schema versions 1 through 32. The saver wri
 
 Version 31 stores [scope and primary speech acts](saved-scope-and-acts.md) per interpretation. It also supports an optional descriptive `Language.alias`. Two varieties can both say *English* without affecting identification, lookup or family membership. Entries that omit all three fields keep their earlier minimum version.
 
-Version 32 stores [shared usage restrictions](saved-usage.md), their links to entries and forms, and optional selections and context for individual word occurrences. Call `checkSavedUsage(in:language:)` on the reopened description to repeat the checks. The [dictionary usage view](dictionary-usage.md) takes the definitions and links explicitly. The [two-variety example](integrated-usage.md) demonstrates how to revise a saved interpretation and preserve the last valid file after an invalid edit.
+Version 32 stores [shared usage restrictions](saved-usage.md), their links to entries and forms, and optional selections and context for individual word occurrences. Call `checkSavedUsage(in:language:)` on the reopened description to repeat the checks. [Ordinary dictionary queries](saved-dictionary-usage.md) include the saved links. An [explicit view](dictionary-usage.md) uses only its supplied definitions and links. The [two-variety workflow](integrated-saved-usage.md) demonstrates how to revise a saved rule and interpretation and preserve the last valid file after an invalid edit.
+
+Version 33 stores the [family hierarchy](saved-families.md) once per configuration. A full save retains unused families and label associations. Exports carry every ancestor path for the selected varieties.
 
 Treat the file as a serialized Swift model. The planned authoring workflow uses an agent and a predefined questionnaire over MCP. Today you can construct the model with Swift and use the loader to check existing files. The [schema history](../project/swift-model-proposal.md#implemented-root-and-file-format) is available when you need to inspect stored data or maintain a reader.
 

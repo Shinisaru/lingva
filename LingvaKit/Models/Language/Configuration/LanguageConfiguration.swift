@@ -50,6 +50,7 @@ public struct LanguageConfiguration {
     public let entries: [Entry]
 
     static let constructionPersistenceVersion = 28
+    static let familyHierarchyPersistenceVersion = 33
     static let grammarPersistenceVersion = 25
     static let meaningPersistenceVersion = 30
     static let morphologyPersistenceVersion = 26
@@ -57,6 +58,8 @@ public struct LanguageConfiguration {
     static let usagePersistenceVersion = 32
     static let wholeFormCoverageVersion = 27
     static let writingPersistenceVersion = 29
+
+    let familyHierarchyStorage: LanguageFamilyHierarchy.Storage?
 
     public init(entries: [Entry]) throws {
         if entries.isEmpty {
@@ -73,11 +76,16 @@ public struct LanguageConfiguration {
             let path = entries.count == 1 ? ["data"] : ["data", String(index)]
             try entry.language.validateConnectedSpeechForms(at: path)
         }
-        self.entries = entries
+        self.init(validatedEntries: entries, familyHierarchyStorage: nil)
     }
 
     public init(languages: [Language]) throws {
         try self.init(entries: languages.map { Entry(language: $0) })
+    }
+
+    private init(validatedEntries: [Entry], familyHierarchyStorage: LanguageFamilyHierarchy.Storage?) {
+        self.entries = validatedEntries
+        self.familyHierarchyStorage = familyHierarchyStorage
     }
 
     public static func load(from url: URL) throws -> LanguageConfiguration {
@@ -90,7 +98,7 @@ public struct LanguageConfiguration {
                 try ConfigurationKeyValidator.validate(in: bytes, version: header.schemaVersion)
             }
             let file = try decoder.decode(ConfigurationFile.self, from: bytes)
-            return try LanguageConfiguration(entries: file.entries)
+            return try file.makeConfiguration()
         } catch let error as DecodingError {
             throw LanguageConfigurationError(error, languageID: nil)
         }
@@ -104,6 +112,11 @@ public struct LanguageConfiguration {
         }.sorted { $0.id < $1.id }
     }
 
+    /// The explicitly attached hierarchy, using this configuration's entries for membership.
+    public var familyHierarchy: LanguageFamilyHierarchy? {
+        familyHierarchyStorage.map { LanguageFamilyHierarchy(configuration: self, storage: $0) }
+    }
+
     public var languages: [Language] {
         entries.map(\.language)
     }
@@ -111,9 +124,20 @@ public struct LanguageConfiguration {
     public func save(to url: URL) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        let file = ConfigurationFile(entries: entries)
+        let file = ConfigurationFile(configuration: self)
         encoder.userInfo[.languageConfigurationVersion] = file.schemaVersion
         try encoder.encode(file).write(to: url, options: .atomic)
+    }
+
+    /// Attaches validated family definitions and explicit mappings for the existing flat family labels.
+    public func withFamilyHierarchy(
+        families: [LanguageFamilyHierarchy.Family], legacyGroups: [LanguageFamilyHierarchy.LegacyGroup]
+    ) throws -> Self {
+        retainingFamilyHierarchy(try .init(configuration: self, families: families, legacyGroups: legacyGroups))
+    }
+
+    func retainingFamilyHierarchy(_ storage: LanguageFamilyHierarchy.Storage) -> Self {
+        Self(validatedEntries: entries, familyHierarchyStorage: storage)
     }
 }
 
@@ -178,18 +202,23 @@ private extension LanguageDescription {
 
 private struct ConfigurationFile: Codable {
     private enum CodingKeys: String, CodingKey {
-        case data, kind, schemaVersion
+        case data, familyHierarchy, kind, schemaVersion
     }
 
     private enum Kind: String, Codable {
         case language, languages
     }
 
-    static let currentVersion = LanguageConfiguration.usagePersistenceVersion
-    let entries: [LanguageConfiguration.Entry]
+    static let currentVersion = LanguageConfiguration.familyHierarchyPersistenceVersion
 
-    init(entries: [LanguageConfiguration.Entry]) {
-        self.entries = entries
+    private let entries: [LanguageConfiguration.Entry]
+    private let familyHierarchy: StrictConfigurationRecord<FamilyHierarchyRecord>?
+    private let kind: Kind
+
+    init(configuration: LanguageConfiguration) {
+        entries = configuration.entries
+        familyHierarchy = configuration.familyHierarchyStorage.map { .init(.init($0)) }
+        kind = entries.count == 1 ? .language : .languages
     }
 
     init(from decoder: Decoder) throws {
@@ -204,6 +233,17 @@ private struct ConfigurationFile: Codable {
         }
 
         let fields = version == 1 ? header : try decoder.strictContainer(keyedBy: CodingKeys.self)
+        self.kind = kind
+        if fields.contains(.familyHierarchy) {
+            if version < LanguageConfiguration.familyHierarchyPersistenceVersion {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .familyHierarchy, in: fields, debugDescription: "familyHierarchy requires configuration schema version 33"
+                )
+            }
+            familyHierarchy = try fields.decode(StrictConfigurationRecord<FamilyHierarchyRecord>.self, forKey: .familyHierarchy)
+        } else {
+            familyHierarchy = nil
+        }
         switch version {
         case 1:
             entries = try Self.decodeEntries(VersionOneEntry.self, kind: kind, from: fields).map(\.entry)
@@ -217,12 +257,30 @@ private struct ConfigurationFile: Codable {
     func encode(to encoder: Encoder) throws {
         var fields = encoder.container(keyedBy: CodingKeys.self)
         try fields.encode(encoder.userInfo[.languageConfigurationVersion] as? Int ?? schemaVersion, forKey: .schemaVersion)
-        if entries.count == 1, let entry = entries.first {
+        try fields.encodeIfPresent(familyHierarchy, forKey: .familyHierarchy)
+        if let entry = entries.first, kind == .language {
             try fields.encode(Kind.language, forKey: .kind)
             try fields.encode(entry, forKey: .data)
         } else {
             try fields.encode(Kind.languages, forKey: .kind)
             try fields.encode(entries, forKey: .data)
+        }
+    }
+
+    func makeConfiguration() throws -> LanguageConfiguration {
+        let configuration = try LanguageConfiguration(entries: entries)
+        guard let familyHierarchy else { return configuration }
+        do {
+            return try familyHierarchy.value.attach(to: configuration)
+        } catch let error as LanguageFamilyHierarchy.ValidationError {
+            if error.path.first == "entries", let indexField = error.path.dropFirst().first,
+               let index = Int(indexField), entries.indices.contains(index) {
+                let prefix = kind == .language ? ["data"] : ["data", indexField]
+                throw LanguageConfigurationError.invalidField(
+                    languageID: entries[index].language.id, path: prefix + error.path.dropFirst(2), reason: error.reason
+                )
+            }
+            throw LanguageConfigurationError.invalidField(languageID: nil, path: ["familyHierarchy"] + error.path, reason: error.reason)
         }
     }
 
@@ -243,9 +301,10 @@ private struct ConfigurationFile: Codable {
         }
     }
 
-    /// Select the earliest writable schema that represents every entry.
+    /// Select the earliest writable schema for the metadata and every entry.
     var schemaVersion: Int {
-        entries.lazy.map(\.minimumSchemaVersion).max() ?? Self.currentVersion
+        let entryVersion = entries.lazy.map(\.minimumSchemaVersion).max() ?? Self.currentVersion
+        return familyHierarchy == nil ? entryVersion : max(entryVersion, LanguageConfiguration.familyHierarchyPersistenceVersion)
     }
 }
 

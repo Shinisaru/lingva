@@ -2,7 +2,38 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
-**Schema 33 assignments approved, 2026-12-30.** The Product Manager approved [D68–D69](architecture.md#decision-register) and authorized [four parallel assignments](schema33-parallel-handoff.md) on package baseline `c907e5f`. Developer 1 saves family hierarchies in configurations. Developer 2 extends the I01 client with saved usage. Developer 3 prepares performance measurements for I02. Developer 4 exposes saved restrictions in ordinary dictionary queries. Only Developer 1 changes the file format. Earlier files are test fixtures and no migration work is planned. Independent review and combined verification are pending.
+**Schema 33 and three parallel assignments integrated, 2026-12-30.** All [four assignments](toolkit-implementation-roadmap.md#parallel-assignments-for-schema-33) cleared independent review on their first submissions. The lead matched all 24 distinct files to the reviewed manifests on planning revision `8fdccc6`. Linguistic review found no blocking discrepancies.
+
+- [R5](../lingvakit/saved-families.md) saves an attached hierarchy once at the configuration root. A full save includes unused families and associations. Exports retain every parent path, including a shared ancestor reached twice. A split of an attached hierarchy containing only unassigned varieties retains explicit empty metadata.
+- [I01](../lingvakit/integrated-saved-usage.md) revises a saved rule and one interpretation of *Could you give it up?* under v32. Register and intent vary independently. The register rule is an illustrative policy. An edit naming a foreign participant fails with its exact field and leaves the valid file intact.
+- [I02 preparation](../../Benchmarks/README.md) provides a reproducible Release benchmark, a bounded correctness suite and [reference results](../../Benchmarks/Results.md) from package baseline `c907e5f`. Formal independent I02 and I03 reviews remain open.
+- [L01–L02](../lingvakit/saved-dictionary-usage.md) include saved links in ordinary dictionary queries. Explicit views retain only their supplied links. Changing the context can change the usage judgment while leaving all four dictionary results unchanged.
+
+Apple Swift 6.4.4 passed 329 focused and 975 full XCTest cases, 114 tests in a separate Swift 6 client, Release, all 47 guides and optimized output comparisons for the three new examples. Both builds reproduced the independent family, lifecycle, dictionary and context probes. The combined I01 client used ordinary queries and an attached hierarchy with two paths to one ancestor. For all three context rotations, it revised and reopened the examples, rejected the foreign edit, saved each variety separately, reopened each split without resupplying family metadata and rejected a conflicting rename. Reassembling the original selections reproduced the saved v33 bytes. Debug and Release results matched.
+
+B02 bytes and eight diagnostics, B03 ownership, legacy function references, both v25 snapshots and v26–32 bytes passed. Both builds reproduced the reviewed v33 bytes. The archived reader reopened v32 and refused v33. A forced write failure preserved and reopened the previous v32 file.
+
+The inherited header issue remains open. Both builds accepted `32.999999999999999999999` and `33.000000000000000000001` as schema 33 and rewrote the header as `33`. The loader rejected `33.5` and version `34`. The writer emits integer tokens.
+
+The same optimized benchmark ran sequentially against the previous and integrated libraries on one shared host after verification. The two synthetic varieties each had 4,096 entries, two usage links per entry and one selected occurrence. The file stayed at 15,417,487 bytes and used v32 because it has no hierarchy. Values below are medians in milliseconds per operation from nine measured samples after two warm-ups. Query samples include several calls. Smaller sizes were 128 and 1,024 entries per variety. These measurements describe this workload and host.
+
+| Operation | Baseline | Integrated |
+| --- | ---: | ---: |
+| Load both varieties | 692.307 | 673.950 |
+| Save both varieties | 195.426 | 182.395 |
+| Entry hit | 0.400 | 2.045 |
+| Entry miss | 0.008 | 1.591 |
+| Spelling hit | 0.980 | 2.567 |
+| Speech hit | 0.806 | 2.409 |
+| Build explicit usage view | 7.180 | 7.216 |
+| Entry hit on reused view | 0.393 | 0.425 |
+| Check one saved usage | 6.313 | 6.684 |
+
+The integrated ordinary query rebuilds the grouping of saved links on each call. The reused view groups them at construction. Saved usage checks rebuild a separate validated restriction index. Both costs grow with the number of declarations, even when checking one occurrence. The measurements exclude any proposed optimization.
+
+Local evidence is in `.build/schema33-integrated/`. From the workspace root, run `zsh` on `verify.zsh` and `verify-external.zsh`, then `bash` on `extra.sh`, `verify-combined.sh`, `headers.sh` and `benchmark.sh` in that directory. The combined client is `Combined.swift`. The timing comparison uses the reviewed Developer 3 baseline archive and the clean integrated Release archive. Raw results are in `perf/baseline.tsv` and `perf/integrated.tsv`.
+
+**Schema 33 assignments approved, 2026-12-30.** The Product Manager approved [D68–D69](architecture.md#decision-register) and authorized [four parallel assignments](schema33-parallel-handoff.md) on package baseline `c907e5f`. Developer 1 saves family hierarchies in configurations. Developer 2 extends the I01 client with saved usage. Developer 3 prepares performance measurements for I02. Developer 4 exposes saved restrictions in ordinary dictionary queries. Only Developer 1 changes the file format. Earlier files are test fixtures and no migration work is planned. The integration record above covers verification.
 
 **Schema 32 and three parallel assignments integrated, 2026-12-30.** All [four assignments](toolkit-implementation-roadmap.md#parallel-assignments-for-schema-32) cleared independent review on their first submissions. The lead matched all 27 distinct files to the reviewed manifests on planning revision `e84a21a`. Linguistic review found no blocking discrepancies.
 

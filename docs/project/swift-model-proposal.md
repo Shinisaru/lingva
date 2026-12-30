@@ -87,7 +87,7 @@ For *spin*, a rule can check whether the immediately preceding phoneme in the on
 
 In version 1, each language requires `id` and `name`. Omitted `familyName` and `relations` default to an empty string and empty list. Family membership comes from `familyName`. An extra `familyID` key, if present, is ignored and omitted when saving.
 
-`configuration.families` groups entries with the same nonempty `familyName`. Each derived `LanguageFamily` uses that name as its ID and contains its member languages. A one-member family is valid. An empty name leaves a language unassigned. Names are compared as Swift strings, without trimming or case folding. Families are returned sorted by ID, and members retain their order from the configuration. The file stores the entries. Families are derived when requested.
+`configuration.families` groups entries with the same nonempty `familyName`. Each derived `LanguageFamily` uses that name as its ID and contains its member languages. A one-member family is valid. An empty name leaves a language unassigned. Names are compared as Swift strings, without trimming or case folding. Families are returned sorted by ID, and members retain their order from the configuration. This flat view remains available alongside the optional hierarchy in version 33.
 
 ## Reusable phoneme classes in version 5
 
@@ -621,6 +621,8 @@ In version 30, [expression declarations](../lingvakit/saved-meanings.md) appear 
 In version 31, each interpretation in `description.clauseReadings` can carry [`scopeBindings` and `speechActs`](../lingvakit/saved-scope-and-acts.md). A scope binding targets a local event with a bound predicate. A primary act targets a local clause. The language can also carry one optional descriptive `alias`, which can repeat across varieties. Each new field requires version 31. Entries without them retain their earlier minimum.
 
 In version 32, [usage definitions and links](../lingvakit/saved-usage.md) appear as `usageRestrictions` and `usageRestrictionLinks` under `description.clauses`. Each interpretation in `description.clauseReadings` can carry `usageSelections` with the selected word, restriction and supplied context. Checks are recomputed on request. The new fields require version 32. Entries without them keep their earlier minimum.
+
+In version 33, the optional [`familyHierarchy`](../lingvakit/saved-families.md) record belongs to the configuration root. Both single and multiple entries remain in `data`. The record retains family IDs, names, ordered parent links and explicit associations to flat labels. A full save keeps unused declarations. A split keeps the relevant mappings and all ancestor paths, including an explicit empty hierarchy for a selection of unassigned varieties. Configurations without the field keep their earlier minimum.
 
 ## Earlier sketch for later review
 

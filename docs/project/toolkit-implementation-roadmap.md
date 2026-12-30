@@ -246,7 +246,7 @@ The [two-variety client](../lingvakit/integrated-usage.md) demonstrates revision
 
 ### Parallel assignments for schema 33
 
-**Approved, 2026-12-30.** The [developer handoff](schema33-parallel-handoff.md) defines independent ownership and checks on package baseline `c907e5f` under [D68–D69](architecture.md#decision-register).
+**Integrated, 2026-12-30.** The [four assignments](schema33-parallel-handoff.md) under [D68–D69](architecture.md#decision-register) started on planning revision `8fdccc6` and package baseline `c907e5f`. See [verification](status.md).
 
 | Developer | Assignment | Evidence |
 | --- | --- | --- |
@@ -255,7 +255,7 @@ The [two-variety client](../lingvakit/integrated-usage.md) demonstrates revision
 | 3 | I02 preparation · Performance | Compare dictionary, usage and file operations across increasing sizes with a reproducible Release benchmark and bounded correctness controls. |
 | 4 | L01–L02 · Ordinary dictionary queries | Show stored links automatically while preserving explicit views and separate context checks. |
 
-Only Developer 1 changes storage. The other developers use v32. The lead will repeat the integrated client and measurements after combining all four submissions. Independent I02 and I03 acceptance checks still follow I01.
+The lead verified the [saved usage workflow](../lingvakit/integrated-saved-usage.md) with [persisted ancestry](../lingvakit/saved-families.md) and [ordinary dictionary queries](../lingvakit/saved-dictionary-usage.md). The [performance benchmark](../../Benchmarks/README.md) provides repeatable measurements. Formal I02 and I03 acceptance reviews remain independent.
 
 ## 3. Whole forms in readings
 
@@ -336,7 +336,7 @@ The linguist reviewed the [German and Japanese examples and their analysis](sche
 
 **Language metadata under R5.** Verify that US English and UK English can both carry the optional `Language.alias` value *English* and that a language can omit it. Keep the field purely descriptive under [D64](architecture.md#decision-register).
 
-**Family hierarchy follow-up under R5.** The [current family view](swift-model-proposal.md#implemented-root-and-file-format) groups varieties by a single name. D62 added stable family IDs, editable names and multiple parents in memory, with tests for renaming and shared ancestors reached by two paths. D66–D67 added in-memory splits and reassembly with conflict detection. D68 stores the hierarchy with the configuration. Verify that sibling varieties remain independent after saving and reopening it. Keep flat fixture compatibility checks.
+**Family hierarchy follow-up under R5.** The [current family view](swift-model-proposal.md#implemented-root-and-file-format) groups varieties by a single name. D62 added stable family IDs, editable names and multiple parents in memory, with tests for renaming and shared ancestors reached by two paths. D66–D67 added in-memory splits and reassembly with conflict detection. D68 stores the hierarchy with the configuration. The combined client verified independent sibling varieties after reopening and reassembling their saved hierarchies. Keep flat fixture compatibility checks.
 
 | ID | Needs | Owner and work | Exit evidence |
 | --- | --- | --- | --- |

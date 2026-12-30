@@ -1,6 +1,6 @@
 # Inspect usage restrictions in the dictionary
 
-Supply the variety's [shared usage restrictions](shared-usage-restrictions.md) and their links to `dictionaryWithUsageRestrictions`. The resulting view uses the same queries as the [dictionary](dictionary-lookup.md). It validates all supplied declarations and links through the D61 validator before answering queries. Invalid declarations, duplicate links and foreign targets identify their authored fields.
+Use [ordinary queries](saved-dictionary-usage.md) for saved restrictions. To inspect separate evidence, supply the variety's [shared usage restrictions](shared-usage-restrictions.md) and their links to `dictionaryWithUsageRestrictions`. The resulting view uses the same queries as the [dictionary](dictionary-lookup.md). It validates all supplied declarations and links through the D61 validator before answering queries. Invalid declarations, duplicate links and foreign targets identify their authored fields.
 
 ```swift
 let dictionary = try description.dictionaryWithUsageRestrictions(restrictions, links: links)

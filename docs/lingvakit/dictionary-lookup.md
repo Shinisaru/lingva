@@ -33,19 +33,14 @@ Use [dictionary expression lookup](dictionary-expressions.md) to follow GIVE to 
 
 ## Inspect usage links after reopening
 
-Pass [saved restrictions](saved-usage.md) and their links to the [dictionary usage view](dictionary-usage.md). For example, given a reopened `LanguageDescription` named `description`, you can inspect both entry-wide and exact-form links for GIVE.
+Ordinary queries include [saved links](saved-dictionary-usage.md). For example, given a reopened `LanguageDescription` named `description`, you can inspect both entry-wide and exact-form links for GIVE.
 
 ```swift
-if let clauses = description.clauses {
-    let dictionary = try description.dictionaryWithUsageRestrictions(
-        clauses.usageRestrictions, links: clauses.usageRestrictionLinks
-    )
-    let links = dictionary.inspectDictionaryEntry("give")?.usageLinks(forFormID: "base")
-    if let links { print(links.count) }
-}
+let links = description.inspectDictionaryEntry("give")?.usageLinks(forFormID: "base")
+if let links { print(links.count) }
 ```
 
-The caller chooses which restrictions to check against a context. Ordinary dictionary calls on the description omit usage links.
+The caller chooses which restrictions to check against a context. An [explicit dictionary view](dictionary-usage.md) uses only the supplied evidence, even when both lists are empty.
 
 ## Ordering and examples
 

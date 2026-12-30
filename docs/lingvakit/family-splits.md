@@ -1,6 +1,6 @@
 # Split and reassemble language families
 
-Use `LanguageFamilyHierarchy.selectingVarieties` to take a subset of a flat configuration and the family evidence that goes with it. The result is a separate in-memory hierarchy. Its `configuration` carries the selected entries in source order, including their descriptions and typed relations. A relation may still target a variety outside the selection.
+Use `LanguageFamilyHierarchy.selectingVarieties` to take a subset of a flat configuration and the family evidence that goes with it. The result is a separate hierarchy that preserves the source’s choice of flat or attached metadata. Its `configuration` carries the selected entries in source order, including their descriptions and typed relations. A relation may still target a variety outside the selection.
 
 ```swift
 let north = try hierarchy.selectingVarieties(["north"])
@@ -16,9 +16,11 @@ Reassembly appends entries in the order you supply the selections and preserves 
 
 A conflicting display name, parent list or label association rejects the combination and identifies the field in the incoming selection. For example, `selections/1/families/2/name` names a conflicting family at its position in that selection’s stable-ID family list. Parent order is part of the declaration. Resolve disagreements explicitly and submit compatible inputs again. Duplicate variety IDs and an empty collection use the existing configuration errors. The input selections remain available after an error.
 
-## Save a flat configuration
+## Save a selection
 
-Use `selection.configuration.save(to:)` to write the selected entries in the existing flat format. That file carries each entry’s legacy label. Keep the in-memory family declarations and label associations available to reattach the ancestry after loading.
+Call `selection.configuration.save(to:)` to save a split. If the source has [attached ancestry](saved-families.md), the reopened configuration’s `familyHierarchy` supplies the selection for reassembly. Even a selection of unassigned varieties retains an explicit empty hierarchy. If any selection has attached metadata, the combined configuration also retains the merged hierarchy.
+
+For a flat source with a separately constructed hierarchy, the file carries each entry’s family label. Keep the declarations and label associations to reattach the ancestry after loading.
 
 To reproduce the original flat bytes, reassemble all original entries in their original order. If slices interleave in that order, use smaller selections to place the entries correctly. A partial reassembly contains the supplied entries and their carried family evidence.
 
