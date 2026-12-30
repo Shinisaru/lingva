@@ -46,7 +46,7 @@ The [generation plan](#language-generation) begins with a complete abstract taxo
 
 ## Language generation
 
-**Approved direction, 30 December 2026.** [R38–R41](requirements.md#approved-scope-from-the-project-owner) and [D72, D75 and D76](architecture.md#decision-register) cover a complete, editable taxonomy of the fictional world. All varieties can appear in the taxonomy while only selected ones receive linguistic content.
+**Approved direction, 30 December 2026.** [R38–R41 and R45](requirements.md#approved-scope-from-the-project-owner) and [D72, D75, D76 and D80](architecture.md#decision-register) cover a complete, editable taxonomy of the fictional world. All varieties can appear in the taxonomy while only selected ones receive linguistic content.
 
 ### World taxonomy
 
@@ -54,9 +54,13 @@ The engine can generate Steps 1–3 in one pass. Authors can supply preferences 
 
 | Step | What the engine generates | Optional author controls |
 | --- | --- | --- |
-| 1 · Families | All language families and isolates. | Specify families or adjust the generated set. |
+| 1 · Families | All language families and isolates. | Define and name sources before generation, specify families or adjust the generated set. |
 | 2 · Branches | Recursive subdivisions of varying depths. An isolate needs no invented relatives. | Edit, preserve or regenerate selected branches. |
 | 3 · Languages and dialects | Languages, dialect groups, dialects and neighbourhoods. Generate population and geography within this step. | Override population, geographic pattern or subdivision count at any level. Edit neighbours, rename placeholders or regenerate selected parts. |
+
+**Optional sources in Step 1.** Under [R45](requirements.md#approved-scope-from-the-project-owner), the engine runs family generation once by default or once for each source the author specifies. Authors can name each group in advance, for example *Humans and Halflings* or *Elves*. Show each group’s families and isolates under that name, using an editable placeholder for unnamed groups. The remaining steps operate on the combined world taxonomy as usual.
+
+**Proposed check.** Name two sources and leave a third unnamed. Verify that Step 1 runs three times and shows each result under the correct name or placeholder. Rename the third group and confirm its members stay the same. Sharing a source creates no ancestry links. With no sources specified, verify the original single run.
 
 A placeholder such as *Dialect AKJ* can acquire a name later. Changing a label preserves the variety’s links. Keep compatible manual edits when regenerating part of the tree. If a change affects later results, show its impact before replacing them.
 

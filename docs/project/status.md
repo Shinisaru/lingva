@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**Step 1 clarification approved.** Step 1 runs once by default or once per [author-defined source](roadmap.md#world-taxonomy). Authors can name groups before generation and see the resulting families under those names in one world taxonomy. [R45](requirements.md#approved-scope-from-the-project-owner) and [D80](architecture.md#decision-register) cover this choice. Resume Step 6 with ancestral phonology.
+
 **Step 5 approved for design.** [Explicit target selection](roadmap.md#step-5--targets) clarifies R42 and D77. Authors can add dialects later while preserving prior work. Next is [Step 6 · Ancestors](roadmap.md#how-much-of-an-ancestor-to-generate).
 
 **Step 4 approved for design, 2026-12-30.** [Language contact](roadmap.md#step-4--language-contact) establishes opportunities for influence before target selection. [R44](requirements.md#approved-scope-from-the-project-owner) and [D79](architecture.md#decision-register) cover vocabulary, sounds and word formation. Writing-system adoption and influence are recorded for future work. No package or schema changes.
