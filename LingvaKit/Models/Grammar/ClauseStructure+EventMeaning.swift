@@ -15,6 +15,20 @@ public extension ClauseStructure {
         let resolver = EventMeaningReading(reading: reading, entries: words.entries, expressions: expressions)
         return try resolver.resolve(bindings)
     }
+
+    /// Resolves explicit event bindings after validating whole-form positions and detailed spans.
+    /// Expression uses and event roles resolve in the same supplied clause interpretation.
+    func resolveEventMeaningsWithCoverage(
+        _ bindings: [EventMeaning.Binding], expressionUses: [MultiwordExpression.Use] = [],
+        expressionDeclarations: [MultiwordExpression] = [], in reading: ClauseReading,
+        language: Language, wholeForms: [WordStructure.WholeFormCoverage]
+    ) throws -> [EventMeaning] {
+        let expressions = try resolveExpressionUsesWithCoverage(
+            expressionUses, declarations: expressionDeclarations, in: reading, language: language, wholeForms: wholeForms
+        )
+        let resolver = EventMeaningReading(reading: reading, entries: words.entries, expressions: expressions)
+        return try resolver.resolve(bindings)
+    }
 }
 
 private struct EventMeaningReading {

@@ -614,6 +614,8 @@ In version 27, a prepared reading can store [whole-form claims](../lingvakit/sav
 
 In version 28, [reusable sentence patterns](../lingvakit/saved-constructions.md) appear as `phrasePatterns` and `clausePatterns` on `description.clauses`. Each interpretation in `description.clauseReadings` stores its own `constructionSelections`, including the selected clause pattern IDs and assignments. Order and agreement results are recomputed. Entries without the new fields keep their earlier minimum version.
 
+In version 29, [spelling evidence](../lingvakit/saved-spelling.md) appears in `description.writing.conventions` and `description.writing.alignments`. Each alignment targets direct speech or a word in a registered reading. Reading targets reuse the reading’s stored coverage. Check results are recomputed. Either field requires version 29, and entries without these fields retain their earlier minimum.
+
 ## Earlier sketch for later review
 
 These snippets were exploratory. In particular, the shared `LinguisticUnit` collection and the identifiers proposed below are open for review and are not part of the implemented root.

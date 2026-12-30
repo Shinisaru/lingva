@@ -66,6 +66,22 @@ public extension LanguageDescription {
         }
         return try constructionChecks(for: reading, with: clauses, in: language)
     }
+
+    /// Checks a saved convention using one word in the linked reading and the description's registered coverage.
+    func checkStoredReadingSpellingConvention(
+        _ conventionID: String, on linkID: String, grammaticalWordID: String, unitPositions: [Int], in language: Language
+    ) throws -> WritingDescription.ReadingSpellingConventionCheck {
+        if languageID != language.id {
+            throw invalid([], "the description requires the same nonempty variety ID as its language")
+        }
+        guard let writing, let words else {
+            throw invalid(["writing"], "a reading spelling check requires writing and word structure")
+        }
+        return try writing.checkStoredReadingSpelling(
+            conventionID, on: linkID, grammaticalWordID: grammaticalWordID, unitPositions: unitPositions,
+            in: language, words: words, wholeFormsByReadingID: wholeFormsByReadingID
+        )
+    }
 }
 
 extension LanguageDescription {

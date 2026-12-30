@@ -40,9 +40,40 @@ public extension WritingDescription {
         alignment: SpellingAlignment? = nil, in language: Language, words: WordStructure,
         systems: [WritingSystem], links: [Link]
     ) throws -> ReadingSpellingConventionCheck {
+        try checkSelectedReadingSpelling(convention, for: target, unitPositions: unitPositions, alignment: alignment,
+                                         in: language, words: words, systems: systems, links: links, registeredReadings: nil)
+    }
+
+    /// Validates alignment spans against the underlying occurrences owned by the selected word.
+    /// The span's form index addresses the full linked reading, including repeated spoken-form IDs.
+    static func validateReadingAlignment(
+        _ alignment: SpellingAlignment, for target: ReadingSpellingTarget, in language: Language, words: WordStructure,
+        systems: [WritingSystem], links: [Link]
+    ) throws {
+        let scope = try readingSpellingScope(for: target, in: language, words: words, systems: systems, links: links)
+        try scope.validate(alignment, in: language)
+    }
+}
+
+extension WritingDescription {
+    struct ReadingSpellingWordEvidence {
+        let detailedSpans: [Int: [PreparedGrammaticalReading.Span]]
+        let wholePositions: Set<Int>
+
+        init(spans: [PreparedGrammaticalReading.Span], wholePositions: Set<Int>) {
+            detailedSpans = Dictionary(grouping: spans, by: \.wordIndex)
+            self.wholePositions = wholePositions
+        }
+    }
+
+    static func checkSelectedReadingSpelling(
+        _ convention: SpellingConvention, for target: ReadingSpellingTarget, unitPositions: [Int],
+        alignment: SpellingAlignment?, in language: Language, words: WordStructure, systems: [WritingSystem], links: [Link],
+        registeredReadings: [String: PreparedGrammaticalReading]?
+    ) throws -> ReadingSpellingConventionCheck {
         let scope = try readingSpellingScope(for: target, in: language, words: words, systems: systems, links: links)
         try validateSpellingConvention(convention, languageID: target.reading.languageID, systems: systems, links: links,
-                                       in: language, reading: target.reading)
+                                       in: language, reading: target.reading, registeredReadings: registeredReadings)
         let evidence = try words.featureSite(target.grammaticalWordID, in: target.reading, path: ["grammaticalWordID"])
         let features = evidence.categories.reduce(into: [String: PreparedGrammaticalReading.Feature.Value]()) { result, category in
             result[category] = evidence.value(for: category)
@@ -57,27 +88,16 @@ public extension WritingDescription {
         return .init(check: check, readingID: target.reading.id, grammaticalWordID: target.grammaticalWordID,
                      spokenFormIDs: scope.formIDs)
     }
-
-    /// Validates alignment spans against the underlying occurrences owned by the selected word.
-    /// The span's form index addresses the full linked reading, including repeated spoken-form IDs.
-    static func validateReadingAlignment(
-        _ alignment: SpellingAlignment, for target: ReadingSpellingTarget, in language: Language, words: WordStructure,
-        systems: [WritingSystem], links: [Link]
-    ) throws {
-        let scope = try readingSpellingScope(for: target, in: language, words: words, systems: systems, links: links)
-        try scope.validate(alignment, in: language)
-    }
 }
 
 private extension WritingDescription {
     struct ReadingSpellingScope {
-        let detailedSpans: [Int: [PreparedGrammaticalReading.Span]]
         let formIDs: [PhonologicalForm.ID]
         let link: Link
         let linkIndex: Int
+        let ownership: ReadingSpellingWordEvidence
         let system: WritingSystem
         let unitIDs: [String]
-        let wholePositions: Set<Int>
     }
 
     static func readingSpellingScope(
@@ -112,15 +132,14 @@ private extension WritingDescription {
         let whole = target.wholeForms.first { $0.grammaticalWordID == target.grammaticalWordID }
         let wholePositions = Set(whole?.spokenPositions.map(\.wordIndex) ?? [])
         let spans = target.reading.morphemes.filter { $0.grammaticalWordID == target.grammaticalWordID }.flatMap(\.spans)
-        if wholePositions.isEmpty && spans.isEmpty {
-            throw ValidationError(path: ["grammaticalWordID"], reason: "the selected grammatical word has no spoken material")
-        }
-        return ReadingSpellingScope(detailedSpans: Dictionary(grouping: spans, by: \.wordIndex), formIDs: target.reading.phrase.forms,
-                                    link: link, linkIndex: linkIndex, system: system, unitIDs: unitIDs, wholePositions: wholePositions)
+        let ownership = ReadingSpellingWordEvidence(spans: spans, wholePositions: wholePositions)
+        try ownership.validateSpokenMaterial()
+        return ReadingSpellingScope(formIDs: target.reading.phrase.forms, link: link, linkIndex: linkIndex,
+                                    ownership: ownership, system: system, unitIDs: unitIDs)
     }
 }
 
-private extension WritingDescription.ReadingSpellingScope {
+extension WritingDescription.ReadingSpellingWordEvidence {
     func owns(_ span: WritingDescription.SpellingAlignment.SegmentSpan) -> Bool {
         if wholePositions.contains(span.formIndex) { return true }
         let ownedCount = detailedSpans[span.formIndex, default: []].reduce(0) { count, piece in
@@ -129,6 +148,14 @@ private extension WritingDescription.ReadingSpellingScope {
         return ownedCount == span.segments.count
     }
 
+    func validateSpokenMaterial() throws {
+        if wholePositions.isEmpty && detailedSpans.isEmpty {
+            throw WritingDescription.ValidationError(path: ["grammaticalWordID"], reason: "the selected grammatical word has no spoken material")
+        }
+    }
+}
+
+private extension WritingDescription.ReadingSpellingScope {
     func validate(_ alignment: WritingDescription.SpellingAlignment, in language: Language) throws {
         if alignment.languageID != language.id {
             throw WritingDescription.ValidationError(path: ["languageID"], reason: "alignment belongs to another variety")
@@ -137,7 +164,7 @@ private extension WritingDescription.ReadingSpellingScope {
             throw WritingDescription.ValidationError(path: ["linkID"], reason: "alignment belongs to another writing link")
         }
         try WritingDescription.validateResolvedAlignment(
-            alignment, unitIndices: unitIDs.indices, formIDs: formIDs, linkIndex: linkIndex, in: language, ownsSpan: owns
+            alignment, unitIndices: unitIDs.indices, formIDs: formIDs, linkIndex: linkIndex, in: language, ownsSpan: ownership.owns
         )
     }
 }

@@ -1,4 +1,16 @@
 extension WritingDescription {
+    struct SpellingSystemEvidence {
+        let unitIndicesBySpellingID: [String: Range<Int>]
+        let unitTexts: Set<String>
+
+        init(_ system: WritingSystem) {
+            unitIndicesBySpellingID = Dictionary(uniqueKeysWithValues: system.spellings.compactMap { spelling in
+                spelling.unitIDs.map { (spelling.id, $0.indices) }
+            })
+            unitTexts = Set(system.units.map(\.text))
+        }
+    }
+
     static func checkedConventionPositions(_ positions: [Int], in indices: Range<Int>) throws -> [Int] {
         let path = ["unitPositions"]
         if positions.isEmpty {
@@ -29,16 +41,27 @@ extension WritingDescription {
 
     static func validateSpellingConvention(
         _ convention: SpellingConvention, languageID: Language.ID, systems: [WritingSystem], links: [Link],
-        in language: Language, reading: PreparedGrammaticalReading? = nil
+        in language: Language, reading: PreparedGrammaticalReading? = nil,
+        registeredReadings: [String: PreparedGrammaticalReading]? = nil
     ) throws {
-        let path = ["convention"]
+        let system = systems.first { $0.id == convention.systemID }.map(SpellingSystemEvidence.init)
+        let linksByID = Dictionary(uniqueKeysWithValues: links.map { ($0.id, $0) })
+        try validateSpellingConvention(convention, languageID: languageID, system: system, linkForID: { linksByID[$0] },
+                                       in: language, reading: reading, registeredReadings: registeredReadings, at: ["convention"])
+    }
+
+    static func validateSpellingConvention(
+        _ convention: SpellingConvention, languageID: Language.ID, system: SpellingSystemEvidence?, linkForID: (String) -> Link?,
+        in language: Language, reading: PreparedGrammaticalReading? = nil,
+        registeredReadings: [String: PreparedGrammaticalReading]?, at path: [String]
+    ) throws {
         if convention.id.isEmpty {
             throw ValidationError(path: path + ["id"], reason: "empty convention ID")
         }
         if convention.languageID != languageID || language.id != languageID {
             throw ValidationError(path: path + ["languageID"], reason: "convention, writing and speech must belong to the same variety")
         }
-        guard let system = systems.first(where: { $0.id == convention.systemID }) else {
+        guard let system else {
             throw ValidationError(path: path + ["systemID"], reason: "unknown writing system")
         }
         if let entryIDs = convention.entryIDs, entryIDs.isEmpty || entryIDs.contains("") {
@@ -49,10 +72,9 @@ extension WritingDescription {
                 throw ValidationError(path: path + ["conditions", key], reason: "a condition requires nonempty category and value IDs")
             }
         }
-        let unitTexts = Set(system.units.map(\.text))
-        try Self.validateConventionAlternatives(convention.alternatives, unitTexts: unitTexts, in: language, at: path + ["alternatives"])
-        try validateConventionExceptions(convention, system: system, unitTexts: unitTexts, links: links,
-                                         in: language, reading: reading)
+        try Self.validateConventionAlternatives(convention.alternatives, unitTexts: system.unitTexts, in: language, at: path + ["alternatives"])
+        try validateConventionExceptions(convention, system: system, linkForID: linkForID,
+                                         in: language, reading: reading, registeredReadings: registeredReadings, at: path + ["exceptions"])
     }
 
     static func withConventionAlignmentDiagnostics(_ operation: () throws -> Void) throws {
@@ -67,8 +89,14 @@ extension WritingDescription {
 
 private extension WritingDescription {
     static func hasConventionSpeech(
-        _ link: Link, in language: Language, reading: PreparedGrammaticalReading?
+        _ link: Link, in language: Language, reading: PreparedGrammaticalReading?,
+        registeredReadings: [String: PreparedGrammaticalReading]?
     ) -> Bool {
+        if let registeredReadings, let id = link.grammaticalReadingID {
+            guard let registered = registeredReadings[id], !registered.phrase.forms.isEmpty else { return false }
+            if let direct = link.spokenFormIDs, direct != registered.phrase.forms { return false }
+            return registered.phrase.forms.allSatisfy { language.phonologicalForms[$0] != nil }
+        }
         if let reading, link.grammaticalReadingID == reading.id {
             if let direct = link.spokenFormIDs, direct != reading.phrase.forms { return false }
             return reading.phrase.forms.allSatisfy { language.phonologicalForms[$0] != nil }
@@ -117,24 +145,24 @@ private extension WritingDescription {
     }
 
     static func validateConventionExceptions(
-        _ convention: SpellingConvention, system: WritingSystem, unitTexts: Set<String>, links: [Link],
-        in language: Language, reading: PreparedGrammaticalReading?
+        _ convention: SpellingConvention, system: SpellingSystemEvidence, linkForID: (String) -> Link?,
+        in language: Language, reading: PreparedGrammaticalReading?, registeredReadings: [String: PreparedGrammaticalReading]?,
+        at path: [String]
     ) throws {
-        let linksByID = Dictionary(uniqueKeysWithValues: links.map { ($0.id, $0) })
-        let segmented = Set(system.spellings.filter { $0.unitIDs != nil }.map(\.id))
         var ids: Set<String> = []
         var entriesByLink: [String: Set<String>] = [:]
         try convention.exceptions.enumerated().forEach { index, exception in
-            let path = ["convention", "exceptions", String(index)]
+            let path = path + [String(index)]
             if exception.id.isEmpty || !ids.insert(exception.id).inserted {
                 throw ValidationError(path: path + ["id"], reason: "exception ID must be nonempty and unique")
             }
             if exception.entryID.isEmpty || convention.entryIDs?.contains(exception.entryID) == false {
                 throw ValidationError(path: path + ["entryID"], reason: "exception entry must be within the convention's scope")
             }
-            guard let link = linksByID[exception.linkID], link.systemID == convention.systemID,
-                  segmented.contains(link.spellingID), Self.hasConventionSpeech(link, in: language, reading: reading) else {
-                let reason = reading == nil
+            guard let link = linkForID(exception.linkID), link.systemID == convention.systemID,
+                  system.unitIndicesBySpellingID[link.spellingID] != nil,
+                  Self.hasConventionSpeech(link, in: language, reading: reading, registeredReadings: registeredReadings) else {
+                let reason = reading == nil && registeredReadings == nil
                     ? "exception requires a segmented spelling and a resolvable speech link in the convention's system"
                     : "exception requires a segmented spelling and speech evidence in the convention's system"
                 throw ValidationError(path: path + ["linkID"], reason: reason)
@@ -142,7 +170,8 @@ private extension WritingDescription {
             if !entriesByLink[exception.linkID, default: []].insert(exception.entryID).inserted {
                 throw ValidationError(path: path + ["linkID"], reason: "another exception already applies to this entry and link")
             }
-            try Self.validateConventionAlternatives(exception.alternatives, unitTexts: unitTexts, in: language, at: path + ["alternatives"])
+            try Self.validateConventionAlternatives(exception.alternatives, unitTexts: system.unitTexts,
+                                                    in: language, at: path + ["alternatives"])
         }
     }
 }

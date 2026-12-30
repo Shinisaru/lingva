@@ -1,5 +1,5 @@
 public extension WritingDescription {
-    /// An in-memory convention for one variety and writing system.
+    /// An authored convention for one variety and writing system.
     struct SpellingConvention: Equatable, Sendable {
         public struct Alternative: Hashable, Sendable {
             public let target: Target
@@ -121,23 +121,8 @@ public extension WritingDescription {
         _ convention: SpellingConvention, on linkID: String, unitPositions: [Int], context: SpellingConvention.Context,
         alignment: SpellingAlignment? = nil, in language: Language
     ) throws -> SpellingConventionCheck {
-        try Self.validateSpellingConvention(convention, languageID: languageID, systems: systems, links: links, in: language)
-        try Self.validateSpellingContext(context)
-        let alignment = alignment ?? .init(languageID: languageID, linkID: linkID, groups: [])
-        if alignment.linkID != linkID {
-            throw ValidationError(path: ["alignment", "linkID"], reason: "alignment belongs to another writing link")
-        }
-        guard let link = links.first(where: { $0.id == linkID }),
-              let formIDs = link.spokenFormIDs, !formIDs.isEmpty,
-              let system = systems.first(where: { $0.id == link.systemID }),
-              let unitIDs = system.spellings.first(where: { $0.id == link.spellingID })?.unitIDs else {
-            throw ValidationError(path: ["linkID"], reason: "a segmented spelling with an explicit speech link is required")
-        }
-        try Self.withConventionAlignmentDiagnostics { try validateAlignment(alignment, in: language) }
-        return try Self.evaluateSpellingConvention(
-            convention, link: link, system: system, unitIDs: unitIDs, formIDs: formIDs,
-            unitPositions: unitPositions, context: context, alignment: alignment, in: language
-        )
+        try checkDirectSpelling(convention, on: linkID, unitPositions: unitPositions, context: context,
+                                alignment: alignment, in: language, registeredReadings: nil)
     }
 }
 
@@ -177,6 +162,30 @@ extension WritingDescription {
         case let .incomplete(reason):
             return result(reason, alternatives: alternatives, exceptionID: exception?.id)
         }
+    }
+
+    func checkDirectSpelling(
+        _ convention: SpellingConvention, on linkID: String, unitPositions: [Int], context: SpellingConvention.Context,
+        alignment: SpellingAlignment?, in language: Language, registeredReadings: [String: PreparedGrammaticalReading]?
+    ) throws -> SpellingConventionCheck {
+        try Self.validateSpellingConvention(convention, languageID: languageID, systems: systems, links: links, in: language,
+                                           registeredReadings: registeredReadings)
+        try Self.validateSpellingContext(context)
+        let alignment = alignment ?? .init(languageID: languageID, linkID: linkID, groups: [])
+        if alignment.linkID != linkID {
+            throw ValidationError(path: ["alignment", "linkID"], reason: "alignment belongs to another writing link")
+        }
+        guard let link = links.first(where: { $0.id == linkID }),
+              let formIDs = link.spokenFormIDs, !formIDs.isEmpty,
+              let system = systems.first(where: { $0.id == link.systemID }),
+              let unitIDs = system.spellings.first(where: { $0.id == link.spellingID })?.unitIDs else {
+            throw ValidationError(path: ["linkID"], reason: "a segmented spelling with an explicit speech link is required")
+        }
+        try Self.withConventionAlignmentDiagnostics { try validateAlignment(alignment, in: language) }
+        return try Self.evaluateSpellingConvention(
+            convention, link: link, system: system, unitIDs: unitIDs, formIDs: formIDs,
+            unitPositions: unitPositions, context: context, alignment: alignment, in: language
+        )
     }
 }
 

@@ -46,6 +46,7 @@ extension WritingDescription {
             try Self.validateLink(link, spellingIDs: spellingIDs, readings: readingsByID, in: language,
                                   path: ["links", String(index)])
         }
+        try validateStoredSpelling(in: language, readingsByID: readingsByID, wholeFormsByReadingID: wholeFormsByReadingID)
     }
 }
 

@@ -34,4 +34,4 @@ A convention gets its context from the selected occurrence’s authored features
 | *Read* with a shared lexical form and unresolved use | A convention that needs the past value reports insufficient information until the use is supplied. |
 | Reading-only *knee* | ⟨k⟩ can be explicitly silent. With no group for that position, a convention on ⟨k⟩ reports missing alignment. The two ⟨e⟩ occurrences keep separate positions. |
 
-Run the Swift guide example with `example=ReadingSpelling`. Targets, alignment groups and convention checks are in-memory inputs or results. [Run the examples](README.md#run-the-examples) · [Direct alignment](spelling-alignment.md) · [Direct spelling conventions](spelling-conventions.md) · [D47](../project/architecture.md#decision-register)
+Run the Swift guide example with `example=ReadingSpelling`. For a [saved alignment](saved-spelling.md), reopen the description and check the same word occurrence again. [Run the examples](README.md#run-the-examples) · [Direct alignment](spelling-alignment.md) · [Direct spelling conventions](spelling-conventions.md) · [D47](../project/architecture.md#decision-register)
