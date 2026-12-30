@@ -268,7 +268,7 @@ The lead verified the [saved usage workflow](../lingvakit/integrated-saved-usage
 | 3 | I02 preparation · Memory and performance | Extend the baseline to memory, larger reading sets and repeated calls. Compare evidence with direct scans. |
 | 4 | L01–L02 · Dictionary link index | Reuse saved link groupings across ordinary queries. Keep explicit views independent and preserve order and scope. |
 
-The [integration record](status.md) compares setup, reload, repeated calls and [memory use](../../Benchmarks/Memory.md) with the baseline. The combined package passed I01 again. Independent software review (I02) and linguistic review (I03) can proceed in parallel on this candidate. I04 follows both reviews.
+The [integration record](status.md) compares setup, reload, repeated calls and [memory use](../../Benchmarks/Memory.md) with the baseline. The combined package passed I01 again. Independent software review (I02) and linguistic review (I03) ran in parallel on `d71dc9a`. The [three findings](toolkit-review/report.md) require correction and independent replay before I04. The [approved follow-up](toolkit-review/report.md#parallel-follow-up) pairs those corrections with an independent investigation of large-file reloads.
 
 ## 3. Whole forms in readings
 
