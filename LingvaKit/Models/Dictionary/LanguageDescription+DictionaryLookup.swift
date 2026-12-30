@@ -5,15 +5,18 @@ public extension LanguageDescription {
         let scan = DictionaryScan(description: self)
         let base = words.derivations.first { $0.derivedEntryID == entryID }.flatMap { scan.entries[$0.baseEntryID] }
         let derivatives = words.derivations.filter { $0.baseEntryID == entryID }.compactMap { scan.entries[$0.derivedEntryID] }
-        let readings = self.readings.map { scan.readingMatch($0, entryID: entryID) }.filter { !$0.uses.isEmpty }
+        let readings = self.readings.filter { reading in
+            reading.words.contains { $0.lexicalReference?.entryID == entryID }
+        }.map { scan.readingMatch($0, entryID: entryID) }
         let matchesByID = Dictionary(uniqueKeysWithValues: readings.map { ($0.reading.id, $0) })
         let spellings = scan.spellingMatches { link in
             link.grammaticalReadingID.flatMap { matchesByID[$0] }.map { reading in
                 scan.spellingLink(link, reading: reading, matchingWordIDs: Set(reading.uses.map(\.word.id)))
             }
         }
-        return .init(languageID: languageID, entry: entry, directBase: base, directDerivatives: derivatives,
-                     uses: readings.flatMap(\.uses), spellings: spellings)
+        return .withExpressions(languageID: languageID, entry: entry, directBase: base, directDerivatives: derivatives,
+                                uses: readings.flatMap(\.uses), spellings: spellings,
+                                expressions: scan.expressions.inspections(for: entryID, matches: readings))
     }
 
     /// Inspects the lexical references in one registered reading.
@@ -69,6 +72,7 @@ private struct DictionaryScan {
     let clauseReadingIDs: Set<String>
     let description: LanguageDescription
     let entries: [String: WordEntry]
+    let expressions: DictionaryExpressionScan
     let readings: [String: PreparedGrammaticalReading]
 
     private let alignmentsByLink: [String: [WritingDescription.StoredAlignment]]
@@ -86,16 +90,17 @@ private struct DictionaryScan {
         self.exceptionsByConvention = Dictionary(uniqueKeysWithValues: conventions.map {
             ($0.id, Dictionary(grouping: $0.exceptions, by: \.linkID))
         })
+        self.expressions = DictionaryExpressionScan(description: description)
         self.readings = Dictionary(uniqueKeysWithValues: description.readings.map { ($0.id, $0) })
     }
 
     func readingMatch(_ reading: PreparedGrammaticalReading, entryID: String? = nil) -> LanguageDescription.DictionaryReadingMatch {
         let morphemes = Dictionary(grouping: reading.morphemes, by: \.grammaticalWordID)
-        let coverage = Dictionary(uniqueKeysWithValues: description.wholeFormsByReadingID[reading.id, default: []].map {
-            ($0.grammaticalWordID, $0)
-        })
+        let wholeForms = description.wholeFormsByReadingID[reading.id, default: []]
+        let coverage = Dictionary(uniqueKeysWithValues: wholeForms.map { ($0.grammaticalWordID, $0) })
+        let componentEvidenceNeeded = expressions.hasUses(for: reading.id)
         let uses = reading.words.compactMap { word -> LanguageDescription.DictionaryWordUse? in
-            guard let reference = word.lexicalReference, entryID == nil || reference.entryID == entryID,
+            guard let reference = word.lexicalReference, componentEvidenceNeeded || entryID == nil || reference.entryID == entryID,
                   let entry = entries[reference.entryID] else { return nil }
             let form = reference.formID.flatMap { id in entry.forms.first { $0.id == id } }
             let cell = reference.cellID.flatMap { id in entry.paradigm?.first { $0.id == id } }
@@ -104,7 +109,10 @@ private struct DictionaryScan {
             return .init(entryID: entry.id, readingID: reading.id, word: word, form: form, cell: cell, senses: senses,
                          morphemes: morphemes[word.id, default: []], wholeForm: coverage[word.id])
         }
-        return .init(reading: reading, uses: uses)
+        let expressionUses = expressions.recordedUses(for: reading, wordUses: uses, wholeForms: wholeForms,
+                                                      entryID: entryID, entriesByID: entries)
+        return .withExpressionUses(reading: reading, uses: uses.filter { entryID == nil || $0.entryID == entryID },
+                                   expressionUses: expressionUses)
     }
 
     func spellingLink(

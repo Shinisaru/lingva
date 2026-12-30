@@ -59,15 +59,20 @@ struct DescriptionClausesRecord: ConfigurationRecord {
 
 struct DescriptionClauseReadingRecord: ConfigurationRecord {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case clauses, constructionSelections, eventBindings, events, expressionUses, participants, phrases, readingID, wordOrder
+        case clauses, constructionSelections, eventBindings, events, expressionUses, participants, phrases, readingID
+        case scopeBindings, speechActs, wordOrder
     }
 
     static let introducedFields: [(CodingKeys, Int)] = [
         (.constructionSelections, LanguageConfiguration.constructionPersistenceVersion),
         (.eventBindings, LanguageConfiguration.meaningPersistenceVersion),
-        (.expressionUses, LanguageConfiguration.meaningPersistenceVersion)
+        (.expressionUses, LanguageConfiguration.meaningPersistenceVersion),
+        (.scopeBindings, LanguageConfiguration.scopeAndActsPersistenceVersion),
+        (.speechActs, LanguageConfiguration.scopeAndActsPersistenceVersion)
     ]
-    static let nonnullOptionalFields: [CodingKeys] = [.constructionSelections, .eventBindings, .expressionUses]
+    static let nonnullOptionalFields: [CodingKeys] = [
+        .constructionSelections, .eventBindings, .expressionUses, .scopeBindings, .speechActs
+    ]
 
     let readingID: String
 
@@ -78,6 +83,8 @@ struct DescriptionClauseReadingRecord: ConfigurationRecord {
     private let expressionUses: [StrictConfigurationRecord<DescriptionExpressionUseRecord>]?
     private let participants: [StrictConfigurationRecord<DescriptionClauseParticipantRecord>]
     private let phrases: [StrictConfigurationRecord<DescriptionClausePhraseRecord>]
+    private let scopeBindings: [StrictConfigurationRecord<DescriptionScopeBindingRecord>]?
+    private let speechActs: [StrictConfigurationRecord<DescriptionSpeechActRecord>]?
     private let wordOrder: [String]?
 
     init(_ reading: ClauseReading) {
@@ -89,6 +96,8 @@ struct DescriptionClauseReadingRecord: ConfigurationRecord {
         participants = reading.participants.map { .init(.init($0)) }
         phrases = reading.phrases.map { .init(.init($0)) }
         readingID = reading.grammarReading.id
+        scopeBindings = reading.scopeBindings.isEmpty ? nil : reading.scopeBindings.map { .init(.init($0)) }
+        speechActs = reading.speechActs.isEmpty ? nil : reading.speechActs.map { .init(.init($0)) }
         wordOrder = reading.wordOrder
     }
 
@@ -101,6 +110,9 @@ struct DescriptionClauseReadingRecord: ConfigurationRecord {
         ).withMeaningSelections(
             expressionUses: expressionUses?.map { $0.value.makeUse() } ?? [],
             eventBindings: eventBindings?.map { $0.value.makeBinding() } ?? []
+        ).withScopeAndActs(
+            scopeBindings: scopeBindings?.map { $0.value.makeBinding() } ?? [],
+            speechActs: speechActs?.map { $0.value.makeAssignment() } ?? []
         )
     }
 }

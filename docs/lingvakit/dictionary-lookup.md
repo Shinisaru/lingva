@@ -29,6 +29,8 @@ These distinctions use the authored structure. If a one-word reading also has an
 
 Follow a [spelling link to its saved evidence](dictionary-spelling.md) to inspect ordered alternatives, link-specific exceptions and alignment groups. Choose the direct target or the exact reading and word occurrence. A silent group explicitly records silence. An omitted unit leaves that correspondence open.
 
+Use [dictionary expression lookup](dictionary-expressions.md) to follow GIVE to GIVE UP. In *she gave it up*, *it* fills the object position. The expression’s components are *gave* and *up*. Inspect the selected sense of the expression separately from the lexical sense of GIVE.
+
 ## Ordering and examples
 
 Stored form matches follow entry order and then form order. Reading matches follow the registered reading order, and their uses follow the grammatical word array. Spelling results follow writing system order and spelling order, with links within each spelling in their authored order. Candidate senses and cells keep their entry’s declaration order. Direct derivatives follow entry ID order. A word’s spoken coordinates remain available as evidence separately from its position in the grammatical word array.

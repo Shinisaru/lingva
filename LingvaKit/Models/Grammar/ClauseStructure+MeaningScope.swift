@@ -9,7 +9,7 @@ public extension ClauseStructure {
         let events = try resolveEventMeanings(
             eventBindings, expressionUses: expressionUses, expressionDeclarations: expressionDeclarations, in: reading
         )
-        return try resolveValidatedScopes(scopeBindings, events: events)
+        return try Self.resolveValidatedScopes(scopeBindings, events: events)
     }
 
     /// Resolves supplied scope after validating whole-form positions and detailed spans for the reading.
@@ -23,12 +23,12 @@ public extension ClauseStructure {
             eventBindings, expressionUses: expressionUses, expressionDeclarations: expressionDeclarations,
             in: reading, language: language, wholeForms: wholeForms
         )
-        return try resolveValidatedScopes(scopeBindings, events: events)
+        return try Self.resolveValidatedScopes(scopeBindings, events: events)
     }
 }
 
-private extension ClauseStructure {
-    func resolveValidatedScopes(_ scopeBindings: [MeaningScope.Binding], events: [EventMeaning]) throws -> [MeaningScope] {
+extension ClauseStructure {
+    static func resolveValidatedScopes(_ scopeBindings: [MeaningScope.Binding], events: [EventMeaning]) throws -> [MeaningScope] {
         let eventIDs = Set(events.map(\.event.id))
         var selections: [String: MeaningScope.Selection] = [:]
         try scopeBindings.enumerated().forEach { index, binding in
