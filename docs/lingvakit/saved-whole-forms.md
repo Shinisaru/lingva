@@ -35,7 +35,7 @@ Use the reopened reading and its claims with `projectDetailed(_:in:wholeForms:)`
 
 The writer selects the earliest schema that holds the entry. Descriptions require version 24 or later, named feature rules and grammatical catalog usage require version 25 or later, and saved morphology requires version 26 or later. Stored whole-form claims require version 27. A collection uses the highest minimum among its entries. Saving an entry separately uses that entry’s own minimum again.
 
-A version 26 reader rejects a version 27 file. A `wholeForms` field under an earlier header also produces an error, even when supplied as JSON null. [Sentence patterns and assignments](saved-constructions.md) can be saved in version 28. Multiword expression uses and spelling analyses remain in memory.
+A version 26 reader rejects a version 27 file. A `wholeForms` field under an earlier header also produces an error, even when supplied as JSON null. [Sentence patterns and assignments](saved-constructions.md) can be saved in version 28. Version 29 adds [spelling conventions and alignments](saved-spelling.md). Supply multiword expression uses again after reopening.
 
 ## Run the example
 

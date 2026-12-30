@@ -32,6 +32,8 @@ public struct WritingDescription: Equatable, Sendable {
         }
     }
 
+    public let alignments: [StoredAlignment]
+    public let conventions: [SpellingConvention]
     public let languageID: String
     public let links: [Link]
     public let readings: [PreparedGrammaticalReading]
@@ -44,7 +46,12 @@ public struct WritingDescription: Equatable, Sendable {
     }
 
     /// Builds the records for validation together with their decoded language description.
-    init(languageID: Language.ID, systems: [WritingSystem], readings: [PreparedGrammaticalReading], links: [Link]) {
+    init(
+        languageID: Language.ID, systems: [WritingSystem], readings: [PreparedGrammaticalReading], links: [Link],
+        conventions: [SpellingConvention] = [], alignments: [StoredAlignment] = []
+    ) {
+        self.alignments = alignments
+        self.conventions = conventions
         self.languageID = languageID
         self.links = links
         self.readings = readings
@@ -53,10 +60,12 @@ public struct WritingDescription: Equatable, Sendable {
 }
 
 public extension WritingDescription {
-    /// Validates links with the supplied reading coverage. The owning language description stores the coverage.
-    static func withWholeFormCoverage(
-        language: Language, words: WordStructure, systems: [WritingSystem], readings: [PreparedGrammaticalReading],
-        links: [Link] = [], wholeFormsByReadingID: [String: [WordStructure.WholeFormCoverage]]
+    /// Validates and retains authored spelling declarations and alignments. Reading coverage belongs to the language description.
+    static func withSpellingEvidence(
+        language: Language, words: WordStructure? = nil, systems: [WritingSystem],
+        readings: [PreparedGrammaticalReading] = [], links: [Link] = [],
+        wholeFormsByReadingID: [String: [WordStructure.WholeFormCoverage]] = [:],
+        conventions: [SpellingConvention] = [], alignments: [StoredAlignment] = []
     ) throws -> Self {
         if !wholeFormsByReadingID.isEmpty {
             let readingIDs = Set(readings.map(\.id))
@@ -64,9 +73,19 @@ public extension WritingDescription {
                 throw ValidationError(path: ["wholeFormsByReadingID", foreign], reason: "unknown grammatical reading `\(foreign)`")
             }
         }
-        let writing = Self(languageID: language.id, systems: systems, readings: readings, links: links)
+        let writing = Self(languageID: language.id, systems: systems, readings: readings, links: links,
+                           conventions: conventions, alignments: alignments)
         try writing.validate(in: language, words: words, wholeFormsByReadingID: wholeFormsByReadingID)
         return writing
+    }
+
+    /// Validates links with the supplied reading coverage. The owning language description stores the coverage.
+    static func withWholeFormCoverage(
+        language: Language, words: WordStructure, systems: [WritingSystem], readings: [PreparedGrammaticalReading],
+        links: [Link] = [], wholeFormsByReadingID: [String: [WordStructure.WholeFormCoverage]]
+    ) throws -> Self {
+        try withSpellingEvidence(language: language, words: words, systems: systems, readings: readings, links: links,
+                                 wholeFormsByReadingID: wholeFormsByReadingID)
     }
 
     /// Returns every authored association for this spelling. Entries are in declaration order.

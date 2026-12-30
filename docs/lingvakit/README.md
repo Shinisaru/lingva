@@ -25,6 +25,10 @@ LingvaKit describes one spoken-language variety at a time. Supply the variety’
 | Use an unsegmented word in *gave it up* | [Mixed expression uses](mixed-expressions.md) |
 | Follow an event to its predicate sense and participants | [Event meaning](event-meaning.md) |
 | Find entries by ID, spelling or spoken sequence | [Dictionary lookup](dictionary-lookup.md) |
+| Save spelling rules, exceptions and alignments | [Saved spelling](saved-spelling.md) |
+| Follow an event when a word has no internal analysis | [Mixed event meaning](mixed-events.md) |
+| Distinguish a prohibition from the absence of an obligation | [Negation and obligation](meaning-scope.md) |
+| Check register and politeness toward different participants | [Register and politeness](register-politeness.md) |
 | Review implemented boundaries and project priorities | [Project Manager handoff](../project/project-manager-handoff.md) |
 
 ## Run the examples
@@ -43,7 +47,7 @@ swiftc -swift-version 6 -parse-as-library \
 ".build/guide-examples/$example"
 ```
 
-Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, `GrammarConfiguration`, `CatalogUsage`, `FeatureChecks`, `SavedFeatureRules`, `ParadigmCells`, `RealizationRules`, `RealizationExceptions`, `Derivations`, `WholeFormCoverage`, `ConstructionDeclarations`, `SpellingAlignment`, `SavedMorphology`, `WholeFormReadings`, `ConstructionChecks`, `SpellingConventions`, `SavedWholeForms`, `MixedAgreement`, `MultiwordExpressions`, `ReadingSpelling`, `SavedConstructions`, `MixedExpressions`, `EventMeaning` or `DictionaryLookup` to run a different example. Each is a standalone Swift program that imports the public library.
+Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, `GrammarConfiguration`, `CatalogUsage`, `FeatureChecks`, `SavedFeatureRules`, `ParadigmCells`, `RealizationRules`, `RealizationExceptions`, `Derivations`, `WholeFormCoverage`, `ConstructionDeclarations`, `SpellingAlignment`, `SavedMorphology`, `WholeFormReadings`, `ConstructionChecks`, `SpellingConventions`, `SavedWholeForms`, `MixedAgreement`, `MultiwordExpressions`, `ReadingSpelling`, `SavedConstructions`, `MixedExpressions`, `EventMeaning`, `DictionaryLookup`, `SavedSpelling`, `MixedEvents`, `MeaningScope` or `RegisterPoliteness` to run a different example. Each is a standalone Swift program that imports the public library.
 
 In another Swift package, add LingvaKit as a package dependency and include its `LingvaKit` library product in the consuming target. For a local checkout, for example, add `.package(name: "LingvaKit", path: "../lingva")` to your package dependencies and `.product(name: "LingvaKit", package: "LingvaKit")` to the target’s dependencies. Then `import LingvaKit`.
 
@@ -132,7 +136,7 @@ let memberIDs = reopened.families.first?.members.map(\.id)
 
 `LanguageRelation` stores a `.dialectOf` or `.descendsFrom` link to a language ID. The target can be external to the file. The link is metadata. Provide each variety’s phonology explicitly. When changing a saved configuration, round-trip it through `LanguageConfiguration` to retain the entry metadata, even if it contains only one language.
 
-The configuration loader understands schema versions 1 through 28. The saver writes an integer `schemaVersion`, the file kind and the data. A description requires version 24 or later. Named feature rules and catalog usage require at least version 25. A collection uses the highest minimum required by its entries. Each entry saved separately returns to its own minimum. Files use sorted JSON keys and atomic replacement.
+The configuration loader understands schema versions 1 through 29. The saver writes an integer `schemaVersion`, the file kind and the data. A description requires version 24 or later. Named feature rules and catalog usage require at least version 25. A collection uses the highest minimum required by its entries. Each entry saved separately returns to its own minimum. Files use sorted JSON keys and atomic replacement.
 
 [Saved morphology](saved-morphology.md) requires version 26 for [paradigms and selected cells](grammar.md#link-inflection-cells-to-forms), [realization rules](grammar.md#check-how-a-grammatical-value-is-expressed), [realization exceptions](grammar.md#check-additional-and-replacement-forms) or [derivation links](derivations.md). A reader limited to version 25 will reject these files.
 
@@ -140,7 +144,9 @@ The configuration loader understands schema versions 1 through 28. The saver wri
 
 [Saved sentence patterns](saved-constructions.md) require version 28. Each variety declares reusable patterns. Each clause interpretation keeps its own selections and assignments. Reopen the description to check order and agreement again or [look up the linked dictionary entries](dictionary-lookup.md).
 
-Keep multiword expression declarations and uses, event sense bindings, spelling alignments and spelling conventions with the caller. Supply them again when checking a reopened reading.
+[Saved spelling evidence](saved-spelling.md) requires version 29. Use `WritingDescription.withSpellingEvidence` to store conventions, their exceptions and alignments. A reading alignment identifies the word occurrence and uses the coverage already recorded for that reading.
+
+Supply expression declarations and uses, event bindings, scope analyses and usage conditions again when checking a reopened reading. The library computes results from the evidence supplied for each check.
 
 Treat the file as a serialized Swift model. The planned authoring workflow uses an agent and a predefined questionnaire over MCP. Today you can construct the model with Swift and use the loader to check existing files. The [schema history](../project/swift-model-proposal.md#implemented-root-and-file-format) is available when you need to inspect stored data or maintain a reader.
 

@@ -41,8 +41,9 @@ enum ConfigurationKeyValidator {
     }
 
     private enum Scope {
-        case cardinality, catalogUsage, clauses, description, document, entries, entry, grammar, inventory, other, pattern, patterns
-        case phonology, reading, readings, slot, slots, spokenPosition, spokenPositions, wholeForm, wholeForms, words
+        case alignment, alignments, alignmentGroup, alignmentGroups, alignmentTarget, cardinality, catalogUsage, clauses, coordinates
+        case description, document, entries, entry, grammar, inventory, other, pattern, patterns, phonology, reading, readings
+        case slot, slots, span, spans, spokenPosition, spokenPositions, wholeForm, wholeForms, words, writing
     }
 
     static func validate(in data: Data, version: Int) throws {
@@ -54,6 +55,7 @@ enum ConfigurationKeyValidator {
         var lastString: ClosedRange<Data.Index>?
         var positionIssue: FieldIssue?
         var revisionIssue: FieldIssue?
+        var spellingIssue: FieldIssue?
         try bytes.indices.forEach { index in
             let byte = bytes[index]
             if let start = stringStart {
@@ -97,7 +99,7 @@ enum ConfigurationKeyValidator {
                 if version >= LanguageConfiguration.grammarPersistenceVersion, revisionIssue == nil,
                    containers[container].scope == .catalogUsage, key == "builtInRevision",
                    let reason = invalidInteger(
-                       in: bytes, after: index,
+                       in: bytes, from: bytes.index(after: index),
                        nonInteger: "built-in catalog revision must be an integer token",
                        outsideRange: "unsupported built-in catalog revision outside the integer range"
                    ) {
@@ -107,7 +109,7 @@ enum ConfigurationKeyValidator {
                 if version >= LanguageConfiguration.wholeFormCoverageVersion, positionIssue == nil,
                    containers[container].scope == .spokenPosition, key == "wordIndex",
                    let reason = invalidInteger(
-                       in: bytes, after: index,
+                       in: bytes, from: bytes.index(after: index),
                        nonInteger: "whole-form wordIndex must be an integer token",
                        outsideRange: "whole-form wordIndex is outside the integer range"
                    ) {
@@ -117,12 +119,27 @@ enum ConfigurationKeyValidator {
                 if version >= LanguageConfiguration.constructionPersistenceVersion, cardinalityIssue == nil,
                    containers[container].scope == .cardinality, key == "minimum" || key == "maximum",
                    let reason = invalidInteger(
-                       in: bytes, after: index,
+                       in: bytes, from: bytes.index(after: index),
                        nonInteger: "construction cardinality must be an integer token",
                        outsideRange: "construction cardinality is outside the integer range"
                    ) {
                     let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
                     cardinalityIssue = FieldIssue(path: path, reason: reason)
+                }
+                if version >= LanguageConfiguration.writingPersistenceVersion, spellingIssue == nil,
+                   containers[container].scope == .span, key == "formIndex",
+                   let reason = invalidSpellingCoordinate(in: bytes, from: bytes.index(after: index)) {
+                    let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
+                    spellingIssue = FieldIssue(path: path, reason: reason)
+                }
+            case UInt8(ascii: "-"), UInt8(ascii: "0")...UInt8(ascii: "9"):
+                // In an integer array, inspect each number only at its first byte.
+                if version >= LanguageConfiguration.writingPersistenceVersion, spellingIssue == nil,
+                   containers.last?.scope == .coordinates,
+                   [0x20, 0x09, 0x0A, 0x0D, UInt8(ascii: "["), UInt8(ascii: ",")].contains(bytes[bytes.index(before: index)]),
+                   let reason = invalidSpellingCoordinate(in: bytes, from: index) {
+                    let path = containers.compactMap { $0.arrayIndex.map(String.init) ?? $0.member }
+                    spellingIssue = FieldIssue(path: path, reason: reason)
                 }
             default:
                 break
@@ -131,7 +148,7 @@ enum ConfigurationKeyValidator {
         if stringStart != nil {
             throw invalid("unterminated JSON string")
         }
-        if let issue = revisionIssue ?? positionIssue ?? cardinalityIssue {
+        if let issue = revisionIssue ?? positionIssue ?? cardinalityIssue ?? spellingIssue {
             throw LanguageConfigurationError.invalidField(
                 languageID: languageID(in: bytes, at: issue.path), path: issue.path, reason: issue.reason
             )
@@ -161,6 +178,15 @@ enum ConfigurationKeyValidator {
         case (.pattern, "slots", true): return .slots
         case (.slots, nil, false): return .slot
         case (.slot, "cardinality", false): return .cardinality
+        case (.description, "writing", false): return .writing
+        case (.writing, "alignments", true): return .alignments
+        case (.alignments, nil, false): return .alignment
+        case (.alignment, "groups", true): return .alignmentGroups
+        case (.alignmentGroups, nil, false): return .alignmentGroup
+        case (.alignmentGroup, "target", false): return .alignmentTarget
+        case (.alignmentTarget, "spans", true): return .spans
+        case (.spans, nil, false): return .span
+        case (.alignmentGroup, "unitPositions", true), (.span, "segments", true): return .coordinates
         default: return .other
         }
     }
@@ -184,9 +210,9 @@ enum ConfigurationKeyValidator {
     /// Check the original spelling of a required integer token before
     /// Foundation can round a fractional number or lose the path on integer overflow.
     private static func invalidInteger(
-        in bytes: Data, after colon: Data.Index, nonInteger: String, outsideRange: String
+        in bytes: Data, from start: Data.Index, nonInteger: String, outsideRange: String
     ) -> String? {
-        let value = bytes[bytes.index(after: colon)...].drop { [0x20, 0x09, 0x0A, 0x0D].contains($0) }
+        let value = bytes[start...].drop { [0x20, 0x09, 0x0A, 0x0D].contains($0) }
         let token = value.prefix {
             switch $0 {
             case UInt8(ascii: "0")...UInt8(ascii: "9"), UInt8(ascii: "-"), UInt8(ascii: "+"),
@@ -202,6 +228,11 @@ enum ConfigurationKeyValidator {
             return outsideRange
         }
         return nil
+    }
+
+    private static func invalidSpellingCoordinate(in bytes: Data, from start: Data.Index) -> String? {
+        invalidInteger(in: bytes, from: start, nonInteger: "spelling coordinate must be an integer token",
+                       outsideRange: "spelling coordinate is outside the integer range")
     }
 
     /// Look up the variety only on failure. Its ID may occur after the repeated field.

@@ -53,6 +53,7 @@ public struct LanguageConfiguration {
     static let grammarPersistenceVersion = 25
     static let morphologyPersistenceVersion = 26
     static let wholeFormCoverageVersion = 27
+    static let writingPersistenceVersion = 29
 
     public init(entries: [Entry]) throws {
         if entries.isEmpty {
@@ -129,6 +130,9 @@ fileprivate extension LanguageConfiguration.Entry {
 
     var minimumSchemaVersion: Int {
         guard let description else { return language.minimumSchemaVersion }
+        if let writing = description.writing, !writing.alignments.isEmpty || !writing.conventions.isEmpty {
+            return max(language.minimumSchemaVersion, LanguageConfiguration.writingPersistenceVersion)
+        }
         if description.hasStoredConstructions {
             return max(language.minimumSchemaVersion, LanguageConfiguration.constructionPersistenceVersion)
         }
@@ -169,7 +173,7 @@ private struct ConfigurationFile: Codable {
         case language, languages
     }
 
-    static let currentVersion = LanguageConfiguration.constructionPersistenceVersion
+    static let currentVersion = LanguageConfiguration.writingPersistenceVersion
     let entries: [LanguageConfiguration.Entry]
 
     init(entries: [LanguageConfiguration.Entry]) {

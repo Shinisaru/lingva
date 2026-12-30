@@ -194,7 +194,7 @@ Only S03 changed storage. E02 uses the existing detailed E01 API.
 
 ### Parallel assignments for schema 29
 
-**Approved, 2026-12-30.** The [developer handoff](schema29-parallel-handoff.md) defines ownership and acceptance checks under [D52–D55](architecture.md#decision-register). All four tasks start on the integrated schema 28 package at `a387072`.
+**Integrated, 2026-12-30.** The [four assignments](schema29-parallel-handoff.md) started at `36e2f54` under [D52–D55](architecture.md#decision-register). [Saved spelling](../lingvakit/saved-spelling.md) completes W03. [Mixed events](../lingvakit/mixed-events.md) complete E02. [Meaning scope](../lingvakit/meaning-scope.md) covers detailed E03 readings. [Register and politeness](../lingvakit/register-politeness.md) cover P01 in memory.
 
 | Developer | Assignment | Evidence |
 | --- | --- | --- |
