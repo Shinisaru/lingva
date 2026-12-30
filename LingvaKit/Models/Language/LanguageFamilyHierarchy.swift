@@ -34,19 +34,20 @@ public struct LanguageFamilyHierarchy {
         }
     }
 
+    /// The original flat entries, including any variety-local descriptions.
+    public let configuration: LanguageConfiguration
     public let legacyGroups: [LegacyGroup]
 
     private let directEntryIndices: [[Int]]
-    private let entries: [LanguageConfiguration.Entry]
     private let graph: FamilyHierarchyGraph
     private var records: [Family]
 
     public init(configuration: LanguageConfiguration, families: [Family], legacyGroups: [LegacyGroup]) throws {
         let graph = try FamilyHierarchyGraph(families)
         let familyByLabel = try Self.indexLegacyGroups(legacyGroups, indices: graph.indices)
+        self.configuration = configuration
         self.legacyGroups = legacyGroups
         self.directEntryIndices = try Self.linkedMembers(in: configuration, familyByLabel: familyByLabel, familyCount: families.count)
-        self.entries = configuration.entries
         self.graph = graph
         self.records = families
     }
@@ -69,7 +70,7 @@ public extension LanguageFamilyHierarchy {
 
     /// Returns the original entries linked directly to this family, in configuration order.
     func directMembers(of familyID: String) -> [LanguageConfiguration.Entry]? {
-        graph.indices[familyID].map { directEntryIndices[$0].map { entries[$0] } }
+        graph.indices[familyID].map { directEntryIndices[$0].map { configuration.entries[$0] } }
     }
 
     /// The authored families in stable ID order.
@@ -85,7 +86,7 @@ public extension LanguageFamilyHierarchy {
     func members(of familyID: String) -> [LanguageConfiguration.Entry]? {
         graph.indices[familyID].map { index in
             let descendants = graph.reachable(from: index, along: graph.children)
-            return descendants.union([index]).flatMap { directEntryIndices[$0] }.sorted().map { entries[$0] }
+            return descendants.union([index]).flatMap { directEntryIndices[$0] }.sorted().map { configuration.entries[$0] }
         }
     }
 
@@ -98,6 +99,27 @@ public extension LanguageFamilyHierarchy {
         var renamed = self
         renamed.records[index] = .init(id: family.id, name: name, parentIDs: family.parentIDs)
         return renamed
+    }
+
+    /// Retains the selected varieties in source order and all of their family ancestry.
+    func selectingVarieties(_ languageIDs: [Language.ID]) throws -> Self {
+        let knownIDs = Set(configuration.entries.map(\.language.id))
+        let selected = try languageIDs.enumerated().reduce(into: Set<Language.ID>()) { selected, row in
+            let field = ["languageIDs", String(row.offset)]
+            if !knownIDs.contains(row.element) {
+                throw ValidationError(path: field, reason: "unknown variety `\(row.element)`")
+            }
+            if !selected.insert(row.element).inserted {
+                throw ValidationError(path: field, reason: "duplicate selected variety `\(row.element)`")
+            }
+        }
+        let entries = configuration.entries.filter { selected.contains($0.language.id) }
+        let split = try LanguageConfiguration(entries: entries)
+        let labels = Set(entries.map(\.familyName))
+        let groups = legacyGroups.filter { labels.contains($0.familyName) }
+        let direct = Set(groups.compactMap { graph.indices[$0.familyID] })
+        let families = sortedFamilies(graph.reachable(including: direct, along: graph.parents))
+        return try Self(configuration: split, families: families, legacyGroups: groups)
     }
 }
 
@@ -168,14 +190,19 @@ private struct FamilyHierarchyGraph {
     }
 
     func reachable(from root: Int, along edges: [[Int]]) -> Set<Int> {
-        var seen: Set<Int> = [root]
-        var pending = [root]
+        var seen = reachable(including: [root], along: edges)
+        seen.remove(root)
+        return seen
+    }
+
+    func reachable(including roots: Set<Int>, along edges: [[Int]]) -> Set<Int> {
+        var seen = roots
+        var pending = Array(roots)
         while let index = pending.popLast() {
             edges[index].forEach { next in
                 if seen.insert(next).inserted { pending.append(next) }
             }
         }
-        seen.remove(root)
         return seen
     }
 }

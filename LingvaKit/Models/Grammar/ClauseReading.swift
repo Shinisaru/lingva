@@ -124,6 +124,7 @@ public struct ClauseReading: Equatable, Sendable {
     public let phrases: [Phrase]
     public let scopeBindings: [MeaningScope.Binding]
     public let speechActs: [SpeechAct.Assignment]
+    public let usageSelections: [UsageRestriction.Selection]
     /// Overt grammatical word occurrence IDs in surface order, when known.
     public let wordOrder: [String]?
 
@@ -131,14 +132,14 @@ public struct ClauseReading: Equatable, Sendable {
                 participants: [Participant] = [], wordOrder: [String]? = nil) {
         self.init(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
                   participants: participants, wordOrder: wordOrder, constructionSelections: [], expressionUses: [], eventBindings: [],
-                  scopeBindings: [], speechActs: [])
+                  scopeBindings: [], speechActs: [], usageSelections: [])
     }
 
     private init(
         grammarReading: PreparedGrammaticalReading, clauses: [Clause], phrases: [Phrase], events: [Event],
         participants: [Participant], wordOrder: [String]?, constructionSelections: [ConstructionSelection],
         expressionUses: [MultiwordExpression.Use], eventBindings: [EventMeaning.Binding],
-        scopeBindings: [MeaningScope.Binding], speechActs: [SpeechAct.Assignment]
+        scopeBindings: [MeaningScope.Binding], speechActs: [SpeechAct.Assignment], usageSelections: [UsageRestriction.Selection]
     ) {
         self.clauses = clauses
         self.constructionSelections = constructionSelections
@@ -150,6 +151,7 @@ public struct ClauseReading: Equatable, Sendable {
         self.phrases = phrases
         self.scopeBindings = scopeBindings
         self.speechActs = speechActs
+        self.usageSelections = usageSelections
         self.wordOrder = wordOrder
     }
 }
@@ -162,7 +164,7 @@ public extension ClauseReading {
     ) -> Self {
         Self(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
              participants: participants, wordOrder: wordOrder, constructionSelections: constructionSelections,
-             expressionUses: [], eventBindings: [], scopeBindings: [], speechActs: [])
+             expressionUses: [], eventBindings: [], scopeBindings: [], speechActs: [], usageSelections: [])
     }
 
     /// Attaches explicit meaning selections to this interpretation. A language description validates the selections.
@@ -171,13 +173,23 @@ public extension ClauseReading {
     ) -> Self {
         Self(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
              participants: participants, wordOrder: wordOrder, constructionSelections: constructionSelections,
-             expressionUses: expressionUses, eventBindings: eventBindings, scopeBindings: scopeBindings, speechActs: speechActs)
+             expressionUses: expressionUses, eventBindings: eventBindings, scopeBindings: scopeBindings, speechActs: speechActs,
+             usageSelections: usageSelections)
     }
 
     /// Attaches explicit scope and primary acts to this interpretation. A language description validates the selections.
     func withScopeAndActs(scopeBindings: [MeaningScope.Binding] = [], speechActs: [SpeechAct.Assignment] = []) -> Self {
         Self(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
              participants: participants, wordOrder: wordOrder, constructionSelections: constructionSelections,
-             expressionUses: expressionUses, eventBindings: eventBindings, scopeBindings: scopeBindings, speechActs: speechActs)
+             expressionUses: expressionUses, eventBindings: eventBindings, scopeBindings: scopeBindings, speechActs: speechActs,
+             usageSelections: usageSelections)
+    }
+
+    /// Attaches explicit usage selections to this interpretation. A language description validates the selections.
+    func withUsageSelections(_ selections: [UsageRestriction.Selection]) -> Self {
+        Self(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
+             participants: participants, wordOrder: wordOrder, constructionSelections: constructionSelections,
+             expressionUses: expressionUses, eventBindings: eventBindings, scopeBindings: scopeBindings, speechActs: speechActs,
+             usageSelections: selections)
     }
 }

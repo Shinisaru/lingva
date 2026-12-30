@@ -28,4 +28,4 @@ A query for an unknown family ID returns nil. A known family with no matching en
 
 Invalid references throw `LanguageFamilyHierarchy.ValidationError` with an authored path. A missing parent, self-link or cycle-closing edge reports its `families/<index>/parentIDs/<index>` field. An unmapped populated label points to the owning entry's `familyName`.
 
-The hierarchy is in memory. Load and save the underlying configuration through the flat API as usual. The [runnable example](examples/FamilyHierarchy.swift) uses a synthetic diamond and a separate root to show inheritance, renaming and typed variety relations. See [configuration files](README.md#configuration-files) for the flat format.
+The hierarchy is in memory. [Split and reassemble selections](family-splits.md) to keep all ancestor paths for selected varieties and detect conflicting declarations. Load and save the underlying configuration through the flat API as usual. The [runnable example](examples/FamilyHierarchy.swift) uses a synthetic diamond and a separate root to show inheritance, renaming and typed variety relations. See [configuration files](README.md#configuration-files) for the flat format.

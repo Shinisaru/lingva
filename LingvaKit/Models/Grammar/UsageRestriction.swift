@@ -16,6 +16,19 @@ public struct UsageRestriction: Equatable, Identifiable, Sendable {
         }
     }
 
+    /// One explicitly selected restriction and its context on a word in an interpretation.
+    public struct Selection: Equatable, Sendable {
+        public let context: UsageContext
+        public let restrictionID: String
+        public let wordID: String
+
+        public init(restrictionID: String, wordID: String, context: UsageContext) {
+            self.context = context
+            self.restrictionID = restrictionID
+            self.wordID = wordID
+        }
+    }
+
     public let id: String
     public let languageID: Language.ID
     public let requirements: [UsageCondition.Requirement]

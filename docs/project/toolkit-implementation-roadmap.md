@@ -233,7 +233,7 @@ Only E04 changed storage in this round. Saving scope, usage and speech acts and 
 
 ### Parallel assignments for schema 32
 
-**Approved, 2026-12-30.** The [developer handoff](schema32-parallel-handoff.md) defines independent ownership and checks on package baseline `817cba3` under [D65–D67](architecture.md#decision-register).
+**Integrated, 2026-12-30.** The [four assignments](schema32-parallel-handoff.md) under [D65–D67](architecture.md#decision-register) started on planning revision `e84a21a` and package baseline `817cba3`. See [verification](status.md).
 
 | Developer | Assignment | Evidence |
 | --- | --- | --- |
@@ -242,7 +242,7 @@ Only E04 changed storage in this round. Saving scope, usage and speech acts and 
 | 3 | R5 · Family splits and reassembly | Carry all ancestors along both paths to a shared family. Reject incompatible definitions. |
 | 4 | L01–L02 · Dictionary usage links | Inspect entry and exact-form restrictions against a direct scan, with no automatic judgment. |
 
-Only Developer 1 changes storage. Developers 2 and 4 supply existing D61 inputs. Developer 3 works in memory. The lead will repeat the combined checks with reopened v32 evidence. Hierarchy storage and full I01 acceptance remain open.
+The [two-variety client](../lingvakit/integrated-usage.md) demonstrates revisions under v31. Integration checked [saved v32 inputs](../lingvakit/saved-usage.md) with the [dictionary usage view](../lingvakit/dictionary-usage.md) and [family splits](../lingvakit/family-splits.md). Hierarchy storage, automatic access to saved links in ordinary dictionary queries and full I01 acceptance remain open.
 
 ## 3. Whole forms in readings
 
@@ -323,7 +323,7 @@ The linguist reviewed the [German and Japanese examples and their analysis](sche
 
 **Language metadata under R5.** Verify that US English and UK English can both carry the optional `Language.alias` value *English* and that a language can omit it. Keep the field purely descriptive under [D64](architecture.md#decision-register).
 
-**Family hierarchy follow-up under R5.** The [current family view](swift-model-proposal.md#implemented-root-and-file-format) groups varieties by a single name. D62 added stable family IDs, editable names and multiple parents in memory, with tests for renaming and shared ancestors reached by two paths. D66–D67 cover in-memory splits and reassembly. Agree on backward-compatible storage before saving the hierarchy. Verify that two sibling varieties remain independent after saving and reopening a hierarchy, and that existing flat configurations still load.
+**Family hierarchy follow-up under R5.** The [current family view](swift-model-proposal.md#implemented-root-and-file-format) groups varieties by a single name. D62 added stable family IDs, editable names and multiple parents in memory, with tests for renaming and shared ancestors reached by two paths. D66–D67 added in-memory splits and reassembly with conflict detection. Agree on backward-compatible storage before saving the hierarchy. Verify that two sibling varieties remain independent after saving and reopening a hierarchy, and that existing flat configurations still load.
 
 | ID | Needs | Owner and work | Exit evidence |
 | --- | --- | --- | --- |

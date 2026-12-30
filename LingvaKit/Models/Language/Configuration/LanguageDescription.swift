@@ -68,6 +68,19 @@ public extension LanguageDescription {
         return try clauses.selectedConstructionChecks(in: reading, evidence: evidence)
     }
 
+    /// Recomputes the explicitly selected usage checks of a registered interpretation in their authored order.
+    func checkSavedUsage(in reading: ClauseReading, language: Language) throws -> [UsageRestrictionCheck] {
+        if languageID != language.id {
+            throw invalid([], "the description requires the same nonempty variety ID as its language")
+        }
+        guard let clauses, clauseReadings.contains(reading) else {
+            throw invalid(["clauseReadings"], "unknown clause interpretation")
+        }
+        _ = try clauseEvidence(for: reading, with: clauses, in: language)
+        guard !reading.usageSelections.isEmpty else { return [] }
+        return try clauses.checkStoredUsage(in: reading, index: clauses.storedUsageRestrictionIndex())
+    }
+
     /// Checks a saved convention using one word in the linked reading and the description's registered coverage.
     func checkStoredReadingSpellingConvention(
         _ conventionID: String, on linkID: String, grammaticalWordID: String, unitPositions: [Int], in language: Language
@@ -144,6 +157,11 @@ extension LanguageDescription {
         clauseReadings.contains { !$0.scopeBindings.isEmpty || !$0.speechActs.isEmpty }
     }
 
+    var hasStoredUsage: Bool {
+        clauses?.usageRestrictions.isEmpty == false || clauses?.usageRestrictionLinks.isEmpty == false ||
+            clauseReadings.contains { !$0.usageSelections.isEmpty }
+    }
+
     func validate(in language: Language) throws {
         if languageID != language.id || languageID.isEmpty {
             throw invalid([], "the description requires the same nonempty variety ID as its language")
@@ -177,6 +195,7 @@ extension LanguageDescription {
         }
         if let clauses {
             let meaningIndex = clauseReadings.contains(where: \.hasMeaningSelections) ? ClauseStructure.StoredMeaningIndex(clauses) : nil
+            let usageIndex = try clauseReadings.contains { !$0.usageSelections.isEmpty } ? clauses.storedUsageRestrictionIndex() : nil
             try clauseReadings.enumerated().forEach { index, reading in
                 let path = ["clauseReadings", String(index)]
                 try validateSharedReading(reading.grammarReading, readingsByID: readingsByID, path: path + ["readingID"])
@@ -192,6 +211,9 @@ extension LanguageDescription {
                     }
                     if !reading.speechActs.isEmpty {
                         _ = try ClauseStructure.resolveValidatedSpeechActs(reading.speechActs, in: reading, constructions: constructions)
+                    }
+                    if let usageIndex, !reading.usageSelections.isEmpty {
+                        _ = try clauses.checkStoredUsage(in: reading, index: usageIndex)
                     }
                 } catch let error as Grammar.ValidationError {
                     throw invalid(path + error.path, error.reason)

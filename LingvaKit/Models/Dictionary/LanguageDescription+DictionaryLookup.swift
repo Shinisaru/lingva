@@ -1,8 +1,30 @@
 public extension LanguageDescription {
     /// Inspects one entry and its explicitly linked uses. An unknown ID returns nil.
     func inspectDictionaryEntry(_ entryID: String) -> DictionaryEntryInspection? {
+        dictionaryEntryMatch(entryID, usageByEntry: [:])
+    }
+
+    /// Inspects the lexical references in one registered reading.
+    func inspectDictionaryReading(_ readingID: String) -> DictionaryReadingMatch? {
+        dictionaryReadingMatch(readingID, usageByEntry: [:])
+    }
+
+    /// Finds exact whole spoken sequences on stored forms, registered readings and writing links.
+    /// The three result collections retain their separate evidence paths.
+    func lookupDictionarySpeech(_ formIDs: [PhonologicalForm.ID]) -> DictionarySpokenLookup {
+        dictionarySpeechMatches(formIDs, usageByEntry: [:])
+    }
+
+    /// Finds all spellings with canonically equivalent text in the selected system, including unlinked spellings.
+    func lookupDictionarySpelling(_ text: String, in systemID: String) -> [DictionarySpellingMatch] {
+        dictionarySpellingMatches(text, in: systemID, usageByEntry: [:])
+    }
+}
+
+extension LanguageDescription {
+    func dictionaryEntryMatch(_ entryID: String, usageByEntry: [String: [DictionaryUsageLink]]) -> DictionaryEntryInspection? {
         guard let words, let entry = words.entries.first(where: { $0.id == entryID }) else { return nil }
-        let scan = DictionaryScan(description: self)
+        let scan = DictionaryScan(description: self, usageByEntry: usageByEntry)
         let base = words.derivations.first { $0.derivedEntryID == entryID }.flatMap { scan.entries[$0.baseEntryID] }
         let derivatives = words.derivations.filter { $0.baseEntryID == entryID }.compactMap { scan.entries[$0.derivedEntryID] }
         let readings = self.readings.filter { reading in
@@ -14,26 +36,28 @@ public extension LanguageDescription {
                 scan.spellingLink(link, reading: reading, matchingWordIDs: Set(reading.uses.map(\.word.id)))
             }
         }
-        return .withExpressions(languageID: languageID, entry: entry, directBase: base, directDerivatives: derivatives,
-                                uses: readings.flatMap(\.uses), spellings: spellings,
-                                expressions: scan.expressions.inspections(for: entryID, matches: readings))
+        return .withEvidence(languageID: languageID, entry: entry, directBase: base, directDerivatives: derivatives,
+                             uses: readings.flatMap(\.uses), spellings: spellings,
+                             expressions: scan.expressions.inspections(for: entryID, matches: readings),
+                             usageLinks: usageByEntry[entryID, default: []])
     }
 
-    /// Inspects the lexical references in one registered reading.
-    func inspectDictionaryReading(_ readingID: String) -> DictionaryReadingMatch? {
-        let scan = DictionaryScan(description: self, includeSpellingEvidence: false)
+    func dictionaryReadingMatch(_ readingID: String, usageByEntry: [String: [DictionaryUsageLink]]) -> DictionaryReadingMatch? {
+        let scan = DictionaryScan(description: self, includeSpellingEvidence: false, usageByEntry: usageByEntry)
         return scan.readings[readingID].map { scan.readingMatch($0) }
     }
 
-    /// Finds exact whole spoken sequences on stored forms, registered readings and writing links.
-    /// The three result collections retain their separate evidence paths.
-    func lookupDictionarySpeech(_ formIDs: [PhonologicalForm.ID]) -> DictionarySpokenLookup {
+    func dictionarySpeechMatches(
+        _ formIDs: [PhonologicalForm.ID], usageByEntry: [String: [DictionaryUsageLink]]
+    ) -> DictionarySpokenLookup {
         if formIDs.isEmpty { return .init(languageID: languageID, forms: [], readings: [], spellings: []) }
-        let scan = DictionaryScan(description: self)
+        let scan = DictionaryScan(description: self, usageByEntry: usageByEntry)
         let forms = words?.entries.flatMap { entry in
             entry.forms.filter { $0.phonologicalFormIDs == formIDs }.map { form in
-                DictionaryFormMatch(entryID: entry.id, form: form,
-                                    candidateCells: entry.paradigm?.filter { $0.formIDs.contains(form.id) }, candidateSenses: entry.senses)
+                DictionaryFormMatch.withUsageLinks(
+                    entryID: entry.id, form: form, candidateCells: entry.paradigm?.filter { $0.formIDs.contains(form.id) },
+                    candidateSenses: entry.senses, usageLinks: scan.usageLinks(for: entry.id, formID: form.id)
+                )
             }
         } ?? []
         let readings = self.readings.filter { $0.phrase.forms == formIDs }.map { scan.readingMatch($0) }
@@ -46,9 +70,10 @@ public extension LanguageDescription {
         return .init(languageID: languageID, forms: forms, readings: readings, spellings: spellings)
     }
 
-    /// Finds all spellings with canonically equivalent text in the selected system, including unlinked spellings.
-    func lookupDictionarySpelling(_ text: String, in systemID: String) -> [DictionarySpellingMatch] {
-        let scan = DictionaryScan(description: self)
+    func dictionarySpellingMatches(
+        _ text: String, in systemID: String, usageByEntry: [String: [DictionaryUsageLink]]
+    ) -> [DictionarySpellingMatch] {
+        let scan = DictionaryScan(description: self, usageByEntry: usageByEntry)
         guard let writing, let system = writing.systems.first(where: { $0.id == systemID }) else { return [] }
         let linksBySpelling = Dictionary(grouping: writing.links.filter { $0.systemID == systemID }, by: \.spellingID)
         var matchesByID: [String: DictionaryReadingMatch] = [:]
@@ -79,7 +104,12 @@ private struct DictionaryScan {
     private let conventionsBySystem: [String: [WritingDescription.SpellingConvention]]
     private let exceptionsByConvention: [String: [String: [WritingDescription.SpellingConvention.Exception]]]
 
-    init(description: LanguageDescription, includeSpellingEvidence: Bool = true) {
+    private let usageByEntry: [String: [LanguageDescription.DictionaryUsageLink]]
+
+    init(
+        description: LanguageDescription, includeSpellingEvidence: Bool = true,
+        usageByEntry: [String: [LanguageDescription.DictionaryUsageLink]]
+    ) {
         let writing = includeSpellingEvidence ? description.writing : nil
         let conventions = writing?.conventions ?? []
         self.alignmentsByLink = Dictionary(grouping: writing?.alignments ?? [], by: \.alignment.linkID)
@@ -92,6 +122,7 @@ private struct DictionaryScan {
         })
         self.expressions = DictionaryExpressionScan(description: description)
         self.readings = Dictionary(uniqueKeysWithValues: description.readings.map { ($0.id, $0) })
+        self.usageByEntry = usageByEntry
     }
 
     func readingMatch(_ reading: PreparedGrammaticalReading, entryID: String? = nil) -> LanguageDescription.DictionaryReadingMatch {
@@ -106,8 +137,9 @@ private struct DictionaryScan {
             let cell = reference.cellID.flatMap { id in entry.paradigm?.first { $0.id == id } }
             let selectedSense = reference.senseID.flatMap { id in entry.senses.first { $0.id == id } }
             let senses = selectedSense.map(LanguageDescription.DictionarySenseEvidence.selected) ?? .candidates(entry.senses)
-            return .init(entryID: entry.id, readingID: reading.id, word: word, form: form, cell: cell, senses: senses,
-                         morphemes: morphemes[word.id, default: []], wholeForm: coverage[word.id])
+            return .withUsageLinks(entryID: entry.id, readingID: reading.id, word: word, form: form, cell: cell, senses: senses,
+                                   morphemes: morphemes[word.id, default: []], wholeForm: coverage[word.id],
+                                   usageLinks: usageLinks(for: entry.id, formID: reference.formID))
         }
         let expressionUses = expressions.recordedUses(for: reading, wordUses: uses, wholeForms: wholeForms,
                                                       entryID: entryID, entriesByID: entries)
@@ -160,5 +192,9 @@ private struct DictionaryScan {
                 linksBySpelling[spelling.id].map { spellingMatch(spelling, in: system, links: $0) }
             }
         }
+    }
+
+    func usageLinks(for entryID: String, formID: String?) -> [LanguageDescription.DictionaryUsageLink] {
+        usageByEntry[entryID, default: []].filter { $0.includes(formID: formID) }
     }
 }

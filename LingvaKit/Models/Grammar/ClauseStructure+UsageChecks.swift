@@ -20,9 +20,12 @@ public extension ClauseStructure {
 extension ClauseStructure {
     func usageCheck(
         _ condition: UsageCondition, word: PreparedGrammaticalReading.Word, reference: PreparedGrammaticalReading.Word.LexicalReference,
-        entry: WordEntry, context: UsageContext, in reading: ClauseReading
+        entry: WordEntry, context: UsageContext, in reading: ClauseReading,
+        participantsByID: [String: ClauseReading.Participant]? = nil
     ) throws -> UsageCheck {
-        let participants = try usageParticipants(in: reading, context: context)
+        let participants = try usageParticipants(
+            in: participantsByID ?? Dictionary(uniqueKeysWithValues: reading.participants.map { ($0.id, $0) }), context: context
+        )
         let checks = condition.requirements.map {
             UsageCheck.RequirementCheck(requirement: $0, observedValue: usageValue(for: $0.dimension, context: context))
         }
@@ -37,7 +40,13 @@ extension ClauseStructure {
     func usageWord(
         for wordID: String, in reading: ClauseReading
     ) throws -> (PreparedGrammaticalReading.Word, PreparedGrammaticalReading.Word.LexicalReference) {
-        guard let word = reading.grammarReading.words.first(where: { $0.id == wordID }) else {
+        try usageWord(reading.grammarReading.words.first { $0.id == wordID })
+    }
+
+    func usageWord(
+        _ supplied: PreparedGrammaticalReading.Word?
+    ) throws -> (PreparedGrammaticalReading.Word, PreparedGrammaticalReading.Word.LexicalReference) {
+        guard let word = supplied else {
             throw Grammar.ValidationError(path: ["wordID"], reason: "unknown word occurrence")
         }
         guard let reference = word.lexicalReference else {
@@ -89,8 +98,9 @@ private extension ClauseStructure {
         return entry
     }
 
-    func usageParticipants(in reading: ClauseReading, context: UsageContext) throws -> [UsageContext.Role: ClauseReading.Participant] {
-        let index = Dictionary(uniqueKeysWithValues: reading.participants.map { ($0.id, $0) })
+    func usageParticipants(
+        in index: [String: ClauseReading.Participant], context: UsageContext
+    ) throws -> [UsageContext.Role: ClauseReading.Participant] {
         if context.register == "" {
             throw Grammar.ValidationError(path: ["context", "register"], reason: "empty register value")
         }
