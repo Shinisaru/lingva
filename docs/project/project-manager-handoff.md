@@ -4,9 +4,11 @@ The user is Product Manager and final decision-maker. You are Project Manager an
 
 ## Where to resume
 
-The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R37](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D59](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
+The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R37](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D64](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-**Where to resume.** The [schema 30 round](toolkit-implementation-roadmap.md#parallel-assignments-for-schema-30) is integrated. Discuss the next parallel assignments with the Product Manager before implementation. Scope, usage and speech act storage, dictionary links to expressions and usage conditions, and nested families remain open. See [status](status.md) for the separate fractional schema version issue.
+**Where to resume.** Schema 30 is integrated. The Product Manager approved [D60–D63](architecture.md#decision-register) for the next four assignments. D64 limits `Language.alias` to an optional, nonunique string with no associated behavior. Use the [schema 31 handoff](schema31-parallel-handoff.md) on package baseline `2169ad2`. Collect the four cleared submissions and verify them together.
+
+For future discussions, separate product choices from technical defaults and deferred issues. Show each option’s benefit and downside briefly. Mark the recommended option with ⭐ and give its reason alongside it. Cover all open decisions without a fixed count.
 
 ## Starting points in the package
 
@@ -17,7 +19,7 @@ The user wants a Swift language modeling toolkit before generation. The eventual
 
 ## Working arrangements
 
-Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Start new assignment branches from the same approved planning commit. Reviewed schema 29 copies are archived under `.build/schema29-integrated/reviewed-copies/`. After integration, verify the committed blobs, preserve developer files and remove stale local assignment branches once their work is safely included in `develop`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
+Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Start new assignment branches from the same approved planning commit. Developer 1 uses `dev/e04-p02-scope-acts`, Developer 2 uses `dev/p01-shared-restrictions`, Developer 3 uses `dev/r5-family-hierarchy` and Developer 4 uses `dev/l01-l02-expression-lookup`. Reviewed schema 30 copies are archived under `.build/schema30-integrated/reviewed-copies/`. After integration, verify the committed blobs, preserve developer files and remove stale local assignment branches once their work is safely included in `develop`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
 
 Consult the linguist before model proposals. Keep edits and build outputs inside the project folder. Swift and Xcode builds there are allowed. Every Git commit needs explicit manual approval. Never push or reset. Preserve pending documentation edits. The latest test evidence is in [status](status.md).
 
