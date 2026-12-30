@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**Schema 32 assignments approved, 2026-12-30.** The Product Manager approved 1A, 2A and 3A under [D65–D67](architecture.md#decision-register) and authorized [four parallel assignments](schema32-parallel-handoff.md) on package baseline `817cba3`. Developer 1 saves usage rules, links and example context. Developer 2 prepares the I01 public client. Developer 3 implements family splits with complete ancestry and rejects conflicting definitions on reassembly. Developer 4 exposes dictionary usage links. Only Developer 1 changes the file format. Independent review and combined verification are pending.
+
 **Schema 31 and three parallel features integrated, 2026-12-30.** All [four assignments](toolkit-implementation-roadmap.md#parallel-assignments-for-schema-31) cleared independent review on their first submissions. The lead matched all 29 distinct files to the reviewed manifests on planning revision `f297894`. Linguistic review found no blocking discrepancies.
 
 - [E04 and P02](../lingvakit/saved-scope-and-acts.md) save scope and primary speech acts per interpretation. D64 adds one optional descriptive `Language.alias`. The same text can appear on several varieties without affecting identity, lookup or family membership.
