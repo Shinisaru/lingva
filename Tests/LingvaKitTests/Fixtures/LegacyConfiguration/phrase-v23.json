@@ -1,0 +1,511 @@
+{
+  "data" : {
+    "familyName" : "",
+    "id" : "phrase-demo",
+    "name" : "Synthetic phrase demonstration",
+    "phonologicalForms" : {
+      "ak" : {
+        "id" : "ak",
+        "moraTones" : [
+
+        ],
+        "phoneExceptions" : [
+
+        ],
+        "syllableTones" : [
+
+        ],
+        "syllables" : [
+          {
+            "coda" : [
+              "k"
+            ],
+            "nucleus" : [
+              "a"
+            ],
+            "onset" : [
+
+            ],
+            "stress" : "unstressed"
+          }
+        ]
+      },
+      "at" : {
+        "id" : "at",
+        "moraTones" : [
+          {
+            "kind" : "specified",
+            "moraIndex" : 0,
+            "syllableIndex" : 0,
+            "toneID" : "H"
+          },
+          {
+            "kind" : "specified",
+            "moraIndex" : 1,
+            "syllableIndex" : 0,
+            "toneID" : "L"
+          }
+        ],
+        "phoneExceptions" : [
+
+        ],
+        "syllableTones" : [
+
+        ],
+        "syllables" : [
+          {
+            "coda" : [
+              "t"
+            ],
+            "nucleus" : [
+              "a"
+            ],
+            "onset" : [
+
+            ],
+            "stress" : "unstressed"
+          }
+        ]
+      },
+      "ba" : {
+        "id" : "ba",
+        "moraTones" : [
+
+        ],
+        "phoneExceptions" : [
+
+        ],
+        "syllableTones" : [
+
+        ],
+        "syllables" : [
+          {
+            "coda" : [
+
+            ],
+            "nucleus" : [
+              "a"
+            ],
+            "onset" : [
+              "b"
+            ],
+            "stress" : "unstressed"
+          }
+        ]
+      },
+      "ta" : {
+        "id" : "ta",
+        "moraTones" : [
+
+        ],
+        "phoneExceptions" : [
+
+        ],
+        "syllableTones" : [
+          {
+            "kind" : "specified",
+            "syllableIndex" : 0,
+            "toneID" : "T3"
+          }
+        ],
+        "syllables" : [
+          {
+            "coda" : [
+
+            ],
+            "nucleus" : [
+              "a"
+            ],
+            "onset" : [
+              "t"
+            ],
+            "stress" : "unstressed"
+          }
+        ]
+      },
+      "vowel" : {
+        "id" : "vowel",
+        "moraTones" : [
+
+        ],
+        "phoneExceptions" : [
+
+        ],
+        "syllableTones" : [
+          {
+            "kind" : "toneless",
+            "syllableIndex" : 0
+          }
+        ],
+        "syllables" : [
+          {
+            "coda" : [
+
+            ],
+            "nucleus" : [
+              "a"
+            ],
+            "onset" : [
+
+            ],
+            "stress" : "unstressed"
+          }
+        ]
+      }
+    },
+    "phonologicalPhrases" : {
+      "grouped" : {
+        "boundaries" : [
+          "word"
+        ],
+        "forms" : [
+          "ak",
+          "ta"
+        ],
+        "id" : "grouped",
+        "intonation" : [
+          {
+            "anchor" : {
+              "kind" : "syllable",
+              "syllable" : 0,
+              "word" : 1
+            },
+            "label" : "H*"
+          },
+          {
+            "anchor" : {
+              "index" : 2,
+              "kind" : "prosodicEdge",
+              "level" : "IP"
+            },
+            "label" : "L%"
+          }
+        ],
+        "phrasing" : [
+          {
+            "breaks" : [
+
+            ],
+            "id" : "AP"
+          },
+          {
+            "breaks" : [
+
+            ],
+            "id" : "IP"
+          }
+        ]
+      }
+    },
+    "phonology" : {
+      "alternatingSecondaryStress" : false,
+      "classRules" : {
+
+      },
+      "elsewherePhones" : {
+
+      },
+      "forbiddenJunctures" : [
+
+      ],
+      "grammaticalRules" : [
+
+      ],
+      "moraicAnalysis" : {
+        "moraicCodas" : [
+          "t"
+        ],
+        "nucleusMoras" : {
+          "a" : 1
+        }
+      },
+      "nonlocalRules" : [
+
+      ],
+      "phonemeClasses" : {
+
+      },
+      "phonemeRules" : {
+        "a" : [
+          {
+            "conditions" : [
+
+            ],
+            "output" : {
+              "id" : "a"
+            }
+          }
+        ],
+        "b" : [
+          {
+            "conditions" : [
+
+            ],
+            "output" : {
+              "id" : "b"
+            }
+          }
+        ],
+        "k" : [
+          {
+            "conditions" : [
+
+            ],
+            "output" : {
+              "id" : "k"
+            }
+          }
+        ],
+        "t" : [
+          {
+            "conditions" : [
+
+            ],
+            "output" : {
+              "id" : "t"
+            }
+          }
+        ]
+      },
+      "phonemes" : {
+        "a" : {
+          "id" : "a",
+          "kind" : {
+            "vowel" : {
+              "initialQuality" : {
+                "backness" : "central",
+                "height" : "open",
+                "rounding" : "unrounded",
+                "tongueRoot" : "unmarked"
+              },
+              "subsequentQualities" : [
+
+              ]
+            }
+          },
+          "nasality" : "oral",
+          "phonation" : "modal",
+          "quantity" : "unmarked"
+        },
+        "b" : {
+          "id" : "b",
+          "kind" : {
+            "consonant" : {
+              "airstream" : "pulmonicEgressive",
+              "aspiration" : "unaspirated",
+              "manner" : "stop",
+              "primaryPlaces" : [
+                "bilabial"
+              ],
+              "secondaryArticulations" : [
+
+              ]
+            }
+          },
+          "nasality" : "oral",
+          "phonation" : "modal",
+          "quantity" : "unmarked"
+        },
+        "k" : {
+          "id" : "k",
+          "kind" : {
+            "consonant" : {
+              "airstream" : "pulmonicEgressive",
+              "aspiration" : "unaspirated",
+              "manner" : "stop",
+              "primaryPlaces" : [
+                "velar"
+              ],
+              "secondaryArticulations" : [
+
+              ]
+            }
+          },
+          "nasality" : "oral",
+          "phonation" : "voiceless",
+          "quantity" : "unmarked"
+        },
+        "t" : {
+          "id" : "t",
+          "kind" : {
+            "consonant" : {
+              "airstream" : "pulmonicEgressive",
+              "aspiration" : "unaspirated",
+              "manner" : "stop",
+              "primaryPlaces" : [
+                "alveolar"
+              ],
+              "secondaryArticulations" : [
+
+              ]
+            }
+          },
+          "nasality" : "oral",
+          "phonation" : "voiceless",
+          "quantity" : "unmarked"
+        }
+      },
+      "phrasePhonology" : {
+        "accentLabels" : [
+          "H*"
+        ],
+        "boundaryLabels" : [
+          "L%"
+        ],
+        "connectedSpeechRules" : [
+          {
+            "edit" : {
+              "kind" : "moveCoda",
+              "phone" : {
+                "id" : "t"
+              }
+            },
+            "following" : {
+              "forms" : [
+                "vowel"
+              ],
+              "kind" : "only"
+            },
+            "id" : "move-t",
+            "preceding" : {
+              "forms" : [
+                "at"
+              ],
+              "kind" : "only"
+            }
+          },
+          {
+            "edit" : {
+              "kind" : "insertOnset",
+              "phone" : {
+                "id" : "z"
+              }
+            },
+            "following" : {
+              "forms" : [
+                "vowel"
+              ],
+              "kind" : "only"
+            },
+            "id" : "insert-z",
+            "preceding" : {
+              "forms" : [
+                "ak"
+              ],
+              "kind" : "only"
+            }
+          },
+          {
+            "edit" : {
+              "kind" : "elideNucleus",
+              "phone" : {
+                "id" : "a"
+              }
+            },
+            "following" : {
+              "forms" : [
+                "vowel"
+              ],
+              "kind" : "only"
+            },
+            "id" : "elide-a",
+            "preceding" : {
+              "forms" : [
+                "ta"
+              ],
+              "kind" : "only"
+            }
+          }
+        ],
+        "scopedSegmentRules" : [
+          {
+            "level" : "AP",
+            "output" : {
+              "id" : "tʰ"
+            },
+            "preceding" : {
+              "id" : "k"
+            },
+            "target" : {
+              "id" : "t"
+            }
+          }
+        ],
+        "segmentRules" : [
+          {
+            "following" : {
+              "id" : "t"
+            },
+            "output" : {
+              "id" : "ɡ"
+            },
+            "target" : {
+              "id" : "k"
+            }
+          }
+        ],
+        "toneRules" : [
+          {
+            "following" : "T3",
+            "output" : "S",
+            "target" : "T3"
+          }
+        ],
+        "voicingAssimilation" : {
+          "pairs" : [
+            {
+              "voiced" : {
+                "id" : "d"
+              },
+              "voiceless" : {
+                "id" : "t"
+              }
+            }
+          ],
+          "unspecifiedDonors" : [
+
+          ],
+          "voicedDonors" : [
+            {
+              "id" : "b"
+            }
+          ],
+          "voicelessDonors" : [
+            {
+              "id" : "t"
+            }
+          ]
+        }
+      },
+      "primaryStressRule" : null,
+      "processStages" : [
+
+      ],
+      "sequenceRules" : [
+
+      ],
+      "surfaceProfiles" : {
+
+      },
+      "syllabificationPreference" : "unranked",
+      "syllablePatterns" : {
+
+      },
+      "toneIDs" : [
+        "H",
+        "L",
+        "S",
+        "T3"
+      ],
+      "variationRules" : {
+
+      },
+      "weightCriterion" : null
+    },
+    "relations" : [
+
+    ]
+  },
+  "kind" : "language",
+  "schemaVersion" : 23
+}

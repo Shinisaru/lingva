@@ -1,0 +1,30 @@
+{
+  "lj": {
+    "title": "Leipzig–Jakarta list of basic vocabulary",
+    "citation": "Tadmor, Uri. 2009. Loanwords in the world's languages: Findings and results. In Martin Haspelmath and Uri Tadmor (eds.), Loanwords in the World's Languages: A Comparative Handbook, 55–75. De Gruyter Mouton.",
+    "publication_url": "https://doi.org/10.1515/9783110218442.55",
+    "release": "Concepticon 3.5.0, Tadmor-2009-100",
+    "release_url": "https://github.com/concepticon/concepticon-data/releases/tag/v3.5.0",
+    "table_url": "https://raw.githubusercontent.com/concepticon/concepticon-data/v3.5.0/concepticondata/conceptlists/Tadmor-2009-100.tsv",
+    "entry_url": "https://concepticon.clld.org/values/{entry}"
+  },
+  "ids": {
+    "title": "Intercontinental Dictionary Series",
+    "citation": "Key, Mary Ritchie and Bernard Comrie (eds.). 2023. The Intercontinental Dictionary Series. Leipzig: Max Planck Institute for Evolutionary Anthropology.",
+    "publication_url": "https://ids.clld.org/providers/ids",
+    "release": "IDS CLDF v4.4",
+    "release_url": "https://github.com/intercontinental-dictionary-series/ids/releases/tag/v4.4",
+    "table_url": "https://raw.githubusercontent.com/intercontinental-dictionary-series/ids/v4.4/cldf/parameters.csv",
+    "entry_url": "https://ids.clld.org/parameters/{entry}",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "concepticon": {
+    "title": "CLLD Concepticon",
+    "citation": "List, Johann Mattis, Annika Tjuka, Frederic Blum, Alžběta Kučerová, Carlos Barrientos Ugarte, Mira Ahmedović, Christoph Rzymski, Simon J. Greenhill and Robert Forkel (eds.). CLLD Concepticon 3.5.0.",
+    "release": "3.5.0",
+    "release_url": "https://github.com/concepticon/concepticon-data/releases/tag/v3.5.0",
+    "table_url": "https://raw.githubusercontent.com/concepticon/concepticon-data/v3.5.0/concepticondata/concepticon.tsv",
+    "entry_url": "https://concepticon.clld.org/parameters/{entry}",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+  }
+}

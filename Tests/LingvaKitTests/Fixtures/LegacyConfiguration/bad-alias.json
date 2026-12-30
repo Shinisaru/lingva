@@ -1,0 +1,571 @@
+{
+  "data": {
+    "description": {
+      "clauseReadings": [
+        {
+          "clauses": [
+            {
+              "arguments": [
+                {
+                  "features": {},
+                  "id": "subject-argument",
+                  "realization": {
+                    "kind": "overt",
+                    "member": {
+                      "id": "cats",
+                      "kind": "word"
+                    }
+                  },
+                  "relationID": "subject"
+                }
+              ],
+              "argumentsComplete": true,
+              "constructionID": "plural-agreement",
+              "id": "arrival-clause",
+              "phraseID": "sentence",
+              "predicateWordID": "arrive"
+            }
+          ],
+          "events": [
+            {
+              "clauseID": "arrival-clause",
+              "id": "arrival",
+              "roles": [
+                {
+                  "argumentID": "subject-argument",
+                  "participantID": "cat-group",
+                  "roleID": "theme"
+                }
+              ]
+            }
+          ],
+          "participants": [
+            {
+              "id": "cat-group",
+              "label": "the cats"
+            }
+          ],
+          "phrases": [
+            {
+              "headWordID": "cats",
+              "id": "subject-phrase",
+              "members": [
+                {
+                  "id": "cats",
+                  "kind": "word"
+                }
+              ]
+            },
+            {
+              "headWordID": "arrive",
+              "id": "sentence",
+              "members": [
+                {
+                  "id": "subject-phrase",
+                  "kind": "phrase"
+                },
+                {
+                  "id": "arrive",
+                  "kind": "word"
+                }
+              ]
+            }
+          ],
+          "readingID": "cats-arrive",
+          "wordOrder": [
+            "cats",
+            "arrive"
+          ]
+        }
+      ],
+      "clauses": {
+        "constructions": [
+          {
+            "agreement": {
+              "categories": [
+                "number"
+              ],
+              "controllers": [
+                {
+                  "relationID": "subject",
+                  "when": {}
+                }
+              ]
+            },
+            "id": "plural-agreement"
+          }
+        ],
+        "relationIDs": [
+          "subject"
+        ],
+        "roleIDs": [
+          "theme"
+        ]
+      },
+      "readings": [
+        {
+          "id": "cats-arrive",
+          "morphemes": [
+            {
+              "grammaticalWordID": "cats",
+              "id": "cats-plural",
+              "morphemeID": "plural-affix",
+              "spans": [
+                {
+                  "segments": [
+                    0,
+                    1
+                  ],
+                  "wordIndex": 0
+                }
+              ]
+            },
+            {
+              "grammaticalWordID": "cats",
+              "id": "cats-stem",
+              "morphemeID": "cat-stem",
+              "spans": [
+                {
+                  "segments": [
+                    1,
+                    3
+                  ],
+                  "wordIndex": 0
+                }
+              ]
+            },
+            {
+              "grammaticalWordID": "arrive",
+              "id": "arrive-stem",
+              "morphemeID": "arrive-stem",
+              "spans": [
+                {
+                  "segments": [
+                    0,
+                    2
+                  ],
+                  "wordIndex": 1
+                }
+              ]
+            }
+          ],
+          "phrase": {
+            "boundaries": [
+              "word"
+            ],
+            "forms": [
+              "sta",
+              "ma"
+            ],
+            "id": "sta-ma",
+            "intonation": []
+          },
+          "words": [
+            {
+              "features": {
+                "number": {
+                  "realization": {
+                    "kind": "morpheme",
+                    "morphemeID": "cats-plural"
+                  },
+                  "value": {
+                    "kind": "specified",
+                    "value": "plural"
+                  }
+                }
+              },
+              "id": "cats",
+              "lexicalReference": {
+                "entryID": "cat",
+                "formID": "exceptional-plural",
+                "senseID": "cat-animal"
+              }
+            },
+            {
+              "features": {
+                "number": {
+                  "realization": {
+                    "kind": "zero"
+                  },
+                  "value": {
+                    "kind": "specified",
+                    "value": "plural"
+                  }
+                }
+              },
+              "id": "arrive",
+              "lexicalReference": {
+                "entryID": "arrive",
+                "formID": "arrive-plural",
+                "senseID": "arrive-motion"
+              }
+            }
+          ]
+        }
+      ],
+      "words": {
+        "entries": [
+          {
+            "forms": [
+              {
+                "features": {
+                  "number": {
+                    "realization": {
+                      "kind": "morpheme",
+                      "morphemeID": "plural-part"
+                    },
+                    "value": {
+                      "kind": "specified",
+                      "value": "plural"
+                    }
+                  }
+                },
+                "id": "regular-plural",
+                "morphemes": [
+                  {
+                    "id": "stem-part",
+                    "morphemeID": "cat-stem"
+                  },
+                  {
+                    "id": "plural-part",
+                    "morphemeID": "plural-affix"
+                  }
+                ],
+                "order": [
+                  "stem-part",
+                  "plural-part"
+                ],
+                "phonologicalFormIDs": [
+                  "tas"
+                ]
+              },
+              {
+                "features": {
+                  "number": {
+                    "realization": {
+                      "kind": "morpheme",
+                      "morphemeID": "plural-part"
+                    },
+                    "value": {
+                      "kind": "specified",
+                      "value": "plural"
+                    }
+                  }
+                },
+                "id": "exceptional-plural",
+                "morphemes": [
+                  {
+                    "id": "stem-part",
+                    "morphemeID": "cat-stem"
+                  },
+                  {
+                    "id": "plural-part",
+                    "morphemeID": "plural-affix"
+                  }
+                ],
+                "order": [
+                  "plural-part",
+                  "stem-part"
+                ],
+                "phonologicalFormIDs": [
+                  "sta"
+                ]
+              },
+              {
+                "features": {
+                  "number": {
+                    "realization": {
+                      "kind": "unasserted"
+                    },
+                    "value": {
+                      "kind": "unknown"
+                    }
+                  }
+                },
+                "id": "unrecorded"
+              }
+            ],
+            "id": "cat",
+            "senses": [
+              {
+                "gloss": "cat",
+                "id": "cat-animal"
+              }
+            ]
+          },
+          {
+            "forms": [
+              {
+                "features": {
+                  "number": {
+                    "realization": {
+                      "kind": "zero"
+                    },
+                    "value": {
+                      "kind": "specified",
+                      "value": "plural"
+                    }
+                  }
+                },
+                "id": "arrive-plural",
+                "morphemes": [
+                  {
+                    "id": "stem-part",
+                    "morphemeID": "arrive-stem"
+                  }
+                ],
+                "phonologicalFormIDs": [
+                  "ma"
+                ]
+              }
+            ],
+            "id": "arrive",
+            "senses": [
+              {
+                "gloss": "arrive",
+                "id": "arrive-motion"
+              }
+            ]
+          }
+        ],
+        "exceptions": [
+          {
+            "effect": "replacement",
+            "entryID": "cat",
+            "formID": "exceptional-plural",
+            "id": "replace-plural",
+            "patternID": "plural-order"
+          }
+        ],
+        "grammar": {
+          "categories": {
+            "number": [
+              "plural"
+            ]
+          },
+          "morphemes": [
+            {
+              "id": "arrive-stem",
+              "licensedBundles": []
+            },
+            {
+              "id": "cat-stem",
+              "licensedBundles": []
+            },
+            {
+              "id": "plural-affix",
+              "licensedBundles": [
+                {
+                  "number": "plural"
+                }
+              ]
+            }
+          ]
+        },
+        "patterns": [
+          {
+            "entryIDs": [
+              "cat"
+            ],
+            "id": "plural-order",
+            "order": {
+              "first": "cat-stem",
+              "kind": "before",
+              "second": "plural-affix"
+            },
+            "when": {
+              "number": "plural"
+            }
+          }
+        ]
+      },
+      "writing": {
+        "links": [
+          {
+            "grammaticalReadingID": "cats-arrive",
+            "id": "write-cats-arrive",
+            "spellingId": "sta-ma",
+            "spokenFormIDs": [
+              "sta",
+              "ma"
+            ],
+            "systemID": "latin"
+          }
+        ],
+        "readingIDs": [
+          "cats-arrive"
+        ],
+        "systems": [
+          {
+            "direction": "leftToRight",
+            "id": "latin",
+            "spellings": [
+              {
+                "id": "sta-ma",
+                "text": "sta ma"
+              }
+            ],
+            "units": []
+          }
+        ]
+      }
+    },
+    "familyName": "",
+    "id": "example-grammar",
+    "name": "Synthetic grammar example",
+    "phonologicalForms": {
+      "ma": {
+        "id": "ma",
+        "moraTones": [],
+        "phoneExceptions": [],
+        "syllableTones": [],
+        "syllables": [
+          {
+            "coda": [],
+            "nucleus": [
+              "a"
+            ],
+            "onset": [
+              "m"
+            ],
+            "stress": "unannotated"
+          }
+        ]
+      },
+      "sta": {
+        "id": "sta",
+        "moraTones": [],
+        "phoneExceptions": [],
+        "syllableTones": [],
+        "syllables": [
+          {
+            "coda": [],
+            "nucleus": [
+              "a"
+            ],
+            "onset": [
+              "s",
+              "t"
+            ],
+            "stress": "unannotated"
+          }
+        ]
+      },
+      "tas": {
+        "id": "tas",
+        "moraTones": [],
+        "phoneExceptions": [],
+        "syllableTones": [],
+        "syllables": [
+          {
+            "coda": [
+              "s"
+            ],
+            "nucleus": [
+              "a"
+            ],
+            "onset": [
+              "t"
+            ],
+            "stress": "unannotated"
+          }
+        ]
+      }
+    },
+    "phonologicalPhrases": {},
+    "phonology": {
+      "alternatingSecondaryStress": false,
+      "classRules": {},
+      "elsewherePhones": {},
+      "forbiddenJunctures": [],
+      "grammaticalRules": [],
+      "moraicAnalysis": null,
+      "nonlocalRules": [],
+      "phonemeClasses": {},
+      "phonemeRules": {},
+      "phonemes": {
+        "a": {
+          "id": "a",
+          "kind": {
+            "vowel": {
+              "initialQuality": {
+                "backness": "front",
+                "height": "open",
+                "rounding": "unrounded",
+                "tongueRoot": "unmarked"
+              },
+              "subsequentQualities": []
+            }
+          },
+          "nasality": "oral",
+          "phonation": "modal",
+          "quantity": "unmarked"
+        },
+        "m": {
+          "id": "m",
+          "kind": {
+            "consonant": {
+              "airstream": "pulmonicEgressive",
+              "aspiration": "unaspirated",
+              "manner": "stop",
+              "primaryPlaces": [
+                "bilabial"
+              ],
+              "secondaryArticulations": []
+            }
+          },
+          "nasality": "nasal",
+          "phonation": "modal",
+          "quantity": "unmarked"
+        },
+        "s": {
+          "id": "s",
+          "kind": {
+            "consonant": {
+              "airstream": "pulmonicEgressive",
+              "aspiration": "unaspirated",
+              "manner": "fricative",
+              "primaryPlaces": [
+                "alveolar"
+              ],
+              "secondaryArticulations": []
+            }
+          },
+          "nasality": "oral",
+          "phonation": "voiceless",
+          "quantity": "unmarked"
+        },
+        "t": {
+          "id": "t",
+          "kind": {
+            "consonant": {
+              "airstream": "pulmonicEgressive",
+              "aspiration": "unaspirated",
+              "manner": "stop",
+              "primaryPlaces": [
+                "alveolar"
+              ],
+              "secondaryArticulations": []
+            }
+          },
+          "nasality": "oral",
+          "phonation": "voiceless",
+          "quantity": "unmarked"
+        }
+      },
+      "phrasePhonology": null,
+      "primaryStressRule": null,
+      "processStages": [],
+      "sequenceRules": [],
+      "surfaceProfiles": {},
+      "syllabificationPreference": "unranked",
+      "syllablePatterns": {},
+      "toneIDs": [],
+      "variationRules": {},
+      "weightCriterion": null
+    },
+    "relations": []
+  },
+  "kind": "language",
+  "schemaVersion": 24
+}

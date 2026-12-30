@@ -1,0 +1,92 @@
+id	domain	gloss	everyday_use	source	entry	concepticon_id
+m3-001	people	the speaker referring to themself alone	Identify who will carry the load.	lj	Tadmor-2009-100-14	1209
+m3-002	people	one person being addressed	Ask the person in front of you to wait.	lj	Tadmor-2009-100-9	1215
+m3-003	people	a person in relation to a biological parent, at any age	Explain how two people are related.	lj	Tadmor-2009-100-51	1801
+m3-004	needs-and-actions	water as a substance	Ask for water to drink.	lj	Tadmor-2009-100-4	948
+m3-005	needs-and-actions	eat food	Suggest eating before leaving.	lj	Tadmor-2009-100-75	1336
+m3-006	needs-and-actions	give something to someone	Ask someone to give you a share.	lj	Tadmor-2009-100-53	1447
+m3-007	place-and-time	a dwelling used as someone’s home	Describe where someone lives.	lj	Tadmor-2009-100-26	1252
+m3-008	place-and-time	the dark part of a daily cycle	Arrange to take turns watching through the night.	lj	Tadmor-2009-100-21	1233
+m3-009	place-and-time	the previous calendar day	Say when someone arrived.	lj	Tadmor-2009-100-41	1174
+m3-010	interaction	say something in words	Report what a visitor said.	lj	Tadmor-2009-100-29	1458
+m3-011	interaction	which person	Ask who left the bundle.	lj	Tadmor-2009-100-34	1235
+m3-012	interaction	which thing	Ask what someone needs.	lj	Tadmor-2009-100-50	1236
+m3-013	people	one person or thing being spoken about	Tell someone that a third participant is coming.	lj	Tadmor-2009-100-35	262
+m3-014	people	a designation used to identify someone or something	Tell a newcomer what the settlement is called.	lj	Tadmor-2009-100-15	1405
+m3-015	people	an individual human	Report that a person is approaching.	ids	2-100	683
+m3-016	people	a person in the years before puberty	Ask whether there is a child in the group.	ids	2-270	1304
+m3-017	people	a male parent	Explain someone's relationship to their father.	ids	2-350	1217
+m3-018	people	a female parent	Identify someone's mother.	ids	2-360	1216
+m3-019	people	a male sibling	Tell a visitor which of two people is your brother.	ids	2-440	1262
+m3-020	people	a female sibling	Tell a visitor which of two people is your sister.	ids	2-450	1263
+m3-021	people	a group linked by close family relationships	Arrange supplies for a visiting family.	ids	2-820	194
+m3-022	people	a person one has a friendly relationship with	Explain whom you came to visit.	ids	19-510	1325
+m3-023	people	a person who lives nearby	Ask a neighbor to watch for a returning traveler.	ids	19-540	1332
+m3-024	people	the speaker together with one or more others	Say that your group is leaving.	ids	2-940	1212
+m3-025	people	two or more people being addressed	Ask the whole group to come inside.	ids	2-950	1213
+m3-026	needs-and-actions	active burning that gives off heat	Ask someone to keep the fire going.	lj	Tadmor-2009-100-1	221
+m3-027	needs-and-actions	take liquid into the body by swallowing	Offer someone a chance to drink before walking farther.	lj	Tadmor-2009-100-42	1401
+m3-028	needs-and-actions	bear a load while moving it	Share the work of moving supplies.	lj	Tadmor-2009-100-70	700
+m3-029	needs-and-actions	grasp something with a hand	Tell someone where to grip a bundle.	lj	Tadmor-2009-100-73	1749
+m3-030	needs-and-actions	be upright on one's feet	Ask a seated person to stand.	lj	Tadmor-2009-100-45	1442
+m3-031	needs-and-actions	move on foot with running strides	Tell someone to run for help.	lj	Tadmor-2009-100-81	1519
+m3-032	needs-and-actions	move downward after losing support	Describe what happened when a person slipped.	lj	Tadmor-2009-100-82	1280
+m3-033	needs-and-actions	having substantial weight	Warn that a load may need two people.	lj	Tadmor-2009-100-72	1210
+m3-034	needs-and-actions	large in physical size	Pick the larger container.	lj	Tadmor-2009-100-32	1202
+m3-035	needs-and-actions	small in physical size	Ask for a container that fits in a bag.	lj	Tadmor-2009-100-95	1246
+m3-036	needs-and-actions	a quantity of exactly one	Specify the number of people needed.	lj	Tadmor-2009-100-33	1493
+m3-037	needs-and-actions	a quantity of exactly two	Ask for two portions.	ids	13-20	1498
+m3-038	needs-and-actions	as much as a situation requires	Check whether there is sufficient water for the group.	ids	13-180	1881
+m3-039	needs-and-actions	something eaten for nourishment	Ask whether there is anything to eat.	ids	5-120	256
+m3-040	needs-and-actions	the sensation of needing food	Explain why a child is asking to eat.	ids	5-140	1864
+m3-041	needs-and-actions	the sensation of needing something to drink	Explain why a traveler is seeking water.	ids	5-150	848
+m3-042	needs-and-actions	prepare food by heating it	Ask whether the food still needs cooking.	ids	5-210	1100
+m3-043	needs-and-actions	be in a natural state of sleep	Ask the group to be quiet while someone sleeps.	ids	4-610	1585
+m3-044	needs-and-actions	remove dirt by cleaning with water	Ask someone to clean their hands before a meal.	ids	9-360	1453
+m3-045	needs-and-actions	in poor health	Explain why someone needs to rest.	ids	4-840	1847
+m3-046	needs-and-actions	an unpleasant physical sensation	Describe a symptom after a fall.	ids	16-310	1783
+m3-047	needs-and-actions	the part of the upper limb from the wrist toward the fingertips	Show where someone cut themselves while working.	ids	4-330	1277
+m3-048	needs-and-actions	the upper limb from the shoulder to the wrist	Show where someone was bruised above the wrist.	ids	4-310	1673
+m3-049	needs-and-actions	try to locate something	Ask someone to search for water.	ids	11-310	1468
+m3-050	needs-and-actions	succeed in locating something	Report that the search for water succeeded.	ids	11-320	719
+m3-051	needs-and-actions	pause activity to recover strength	Suggest a break during a long journey.	ids	4-912	168
+m3-052	needs-and-actions	items people wear as coverings	Ask for dry things to wear after rain.	ids	6-120	1895
+m3-053	needs-and-actions	a lack felt by someone	State what the group is in need of.	ids	17-450	643
+m3-054	needs-and-actions	having a high temperature	Warn someone before they touch a hot vessel.	ids	15-850	1286
+m3-055	needs-and-actions	having a low temperature	Explain why someone needs a covering.	ids	15-860	1287
+m3-056	place-and-time	move from one place to another	Tell someone to go to the next dwelling.	lj	Tadmor-2009-100-3	695
+m3-057	place-and-time	move toward a participant or the place under discussion	Ask someone to come closer.	lj	Tadmor-2009-100-11	1446
+m3-058	place-and-time	at a great distance	Decide whether a water source is too far to reach before dark.	lj	Tadmor-2009-100-24	1406
+m3-059	place-and-time	the particular thing indicated close to the speaker	Point out a nearby item among several.	lj	Tadmor-2009-100-39	1214
+m3-060	place-and-time	within something that contains it	Explain that the supplies are in a basket.	lj	Tadmor-2009-100-98	1460
+m3-061	place-and-time	a narrow trail used for travel on foot	Tell someone which trail to follow.	ids	10-720	2252
+m3-062	place-and-time	at a short spatial distance	Explain that water is close by.	ids	12-430	1942
+m3-063	place-and-time	on the outer side of a boundary	Tell someone where to leave a load.	ids	12-60	762
+m3-064	place-and-time	the side opposite the left side	Orient someone at a fork in a path.	ids	12-410	1019
+m3-065	place-and-time	the side opposite the right side	Tell someone which side of a shelter to approach.	ids	12-420	244
+m3-066	place-and-time	at the present moment	Say whether to leave immediately.	ids	14-180	1376
+m3-067	place-and-time	during the current day	Arrange a meeting for the current day.	ids	14-470	1283
+m3-068	place-and-time	the day following today	Suggest meeting the next day.	ids	14-480	1329
+m3-069	place-and-time	the light part of a daily cycle	Decide how long to travel before night.	ids	14-410	1225
+m3-070	place-and-time	the part of the day before noon	Suggest leaving in the early hours of daylight.	ids	14-440	1339
+m3-071	place-and-time	at an earlier time than a reference event	Ask someone to return before the meal.	ids	12-40	1882
+m3-072	place-and-time	later than a reference event	Suggest leaving after eating.	ids	12-10	1685
+m3-073	place-and-time	at which location	Ask where a missing person was last seen.	ids	17-660	1237
+m3-074	place-and-time	at which time	Ask when the group will depart.	ids	17-650	1238
+m3-075	interaction	negation applied to a statement	Deny that the group is leaving.	lj	Tadmor-2009-100-56	1240
+m3-076	interaction	having desirable qualities	Say that a proposed route is suitable.	lj	Tadmor-2009-100-57	1035
+m3-077	interaction	perceive a sound	Report hearing someone outside.	lj	Tadmor-2009-100-62	1408
+m3-078	interaction	perceive something by sight	Report seeing a familiar person approaching.	lj	Tadmor-2009-100-89	1409
+m3-079	interaction	an affirmative response	Agree to come at the proposed time.	ids	17-550	1268
+m3-080	interaction	a negative response	Decline a suggestion to leave today.	ids	17-560	1269
+m3-081	interaction	seek information by putting a question	Ask a traveler where the path leads.	ids	18-310	1309
+m3-082	interaction	request an action or thing	Ask someone to bring water.	ids	18-350	1828
+m3-083	interaction	respond to a question or message	Respond when someone asks where the food is.	ids	18-320	1275
+m3-084	interaction	give assistance	Ask for help carrying a heavy load.	ids	19-580	1897
+m3-085	interaction	grasp the meaning of something	Confirm that the directions are clear.	ids	17-160	1536
+m3-086	interaction	pay attention to sound	Ask someone to listen for approaching footsteps.	ids	15-420	1608
+m3-087	interaction	make something visible to someone	Ask someone to point out the right trail.	ids	15-550	1039
+m3-088	interaction	by what means or in what manner	Ask how to get to a nearby dwelling.	ids	17-610	1239
+m3-089	interaction	what reason explains something	Ask why a planned departure was delayed.	ids	17-690	1270
+m3-090	interaction	one more time	Ask someone to say the directions a second time.	ids	14-350	204
+m3-091	needs-and-actions	wish to have or do something	Ask what someone would like to eat.	ids	16-620	1784
