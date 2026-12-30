@@ -2,7 +2,9 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
-**Step 6.1.1 size choice approved, 2026-12-31.** [R48](requirements.md#approved-scope-from-the-project-owner) and [D84](architecture.md#decision-register) cover flexible consonant counts, manual edits and survey guidance. The [example preview](sound-inventory-research.md#editing-a-consonant-inventory) compares one specific contrast before and after an edit. Selecting the consonants remains open.
+**Step 6.1.2 selection approach approved, 2026-12-31.** [R49–R50](requirements.md#approved-scope-from-the-project-owner) and [D85–D86](architecture.md#decision-register) allow recombining observed consonant patterns across groups. Authors can disallow, allow or require [unseen combinations within a group](sound-inventory-research.md#an-unseen-combination-within-one-group). Disallow is the default.
+
+**Step 6.1.1 size choice approved, 2026-12-31.** [R48](requirements.md#approved-scope-from-the-project-owner) and [D84](architecture.md#decision-register) cover flexible consonant counts, manual edits and survey guidance. The [example preview](sound-inventory-research.md#editing-a-consonant-inventory) compares one specific contrast before and after an edit.
 
 **Step 6 inventory research complete.** Two linguists compared findings and the lead [checked the counts and associations](sound-inventory-research.md) against WALS and PHOIBLE. [R46–R47](requirements.md#approved-scope-from-the-project-owner) and [D81–D82](architecture.md#decision-register) cover automatic generation with optional preferences and adjustable variation. The default gives less common patterns a modest boost. The [selection proposal](sound-inventory-research.md#proposed-selection-process) and numerical calibration remain open.
 

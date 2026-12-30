@@ -130,7 +130,19 @@ Under [R46](requirements.md#approved-scope-from-the-project-owner), generate a s
 
 The [inventory research](sound-inventory-research.md) proposes selecting related groups of sounds together, allowing gaps and adjusting how often uncommon patterns occur. The exact algorithm and calibration remain open. See the [guided choice](sound-inventory-research.md#a-guided-choice) for an example that assumes basic linguistic knowledge.
 
-**Step 6.1.1 · Consonant inventory size.** Under [R48](requirements.md#approved-scope-from-the-project-owner), choose an approximate range automatically or use the author's preference. Show the [observed frequencies and example edit](sound-inventory-research.md#editing-a-consonant-inventory). Crossing a boundary through a manual edit must not trigger automatic additions or removals elsewhere. Next, decide how to select the consonants within the range.
+**Step 6.1.1 · Consonant inventory size.** Under [R48](requirements.md#approved-scope-from-the-project-owner), choose an approximate range automatically or use the author's preference. Show the [observed frequencies and example edit](sound-inventory-research.md#editing-a-consonant-inventory). Crossing a boundary through a manual edit must not trigger automatic additions or removals elsewhere. Retain compatible edits under R39.
+
+**Step 6.1.2 · Consonant selection.** [R49](requirements.md#approved-scope-from-the-project-owner) allows the engine to combine a stop pattern from one language with a fricative pattern from another. It can therefore produce an inventory absent from the source sample. [R50](requirements.md#approved-scope-from-the-project-owner) separately controls [combinations unseen within one group](sound-inventory-research.md#an-unseen-combination-within-one-group).
+
+**May a consonant group contain a combination missing from the reference sample?**
+
+| Setting | What the engine generates |
+| --- | --- |
+| ⭐ Disallow (default) | Each group uses a documented pattern. |
+| Allow | An unseen but plausible pattern may appear. All groups may still use documented patterns. |
+| Require | At least one group must contain an unseen but plausible pattern. |
+
+**Proposed checks.** Keep Disallow in force even at the highest R47 variety setting. Verify that Require cannot be satisfied solely by combining familiar groups into an unfamiliar whole. Show which group satisfies Require. If the author's fixed choices make the requirement impossible, explain the conflict and offer alternatives without overriding manual edits or silently relaxing the setting.
 
 #### How much of an ancestor to generate
 
