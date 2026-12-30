@@ -4,9 +4,9 @@ The user is Product Manager and final decision-maker. You are Project Manager an
 
 ## Where to resume
 
-The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R37](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D64](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
+The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R37](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D67](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-**Where to resume.** The [schema 31 round](toolkit-implementation-roadmap.md#parallel-assignments-for-schema-31) is integrated. D64 keeps `Language.alias` purely descriptive. Discuss the next parallel assignments with the Product Manager before handoff. Storage for usage restrictions and family hierarchies, dictionary access to usage conditions and integrated acceptance remain open.
+**Where to resume.** Schema 31 is integrated. The Product Manager approved [D65–D67](architecture.md#decision-register) and the [schema 32 assignments](schema32-parallel-handoff.md) on package baseline `817cba3`. Collect the four independently cleared submissions. Verify the public client, family splits and dictionary queries with reopened usage evidence. Family storage and final toolkit acceptance remain separate.
 
 For future discussions, separate product choices from technical defaults and deferred issues. Show each option’s benefit and downside briefly. Mark the recommended option with ⭐ and give its reason alongside it. Cover all open decisions without a fixed count.
 
@@ -19,7 +19,7 @@ For future discussions, separate product choices from technical defaults and def
 
 ## Working arrangements
 
-Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Start new assignment branches from the same approved planning commit. Reviewed schema 30 copies are archived under `.build/schema30-integrated/reviewed-copies/`. After integration, verify the committed blobs, preserve developer files and remove stale local assignment branches once their work is safely included in `develop`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
+Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Start new assignment branches from the same approved planning commit. Developer 1 uses `dev/p01-usage-storage`, Developer 2 uses `dev/i01-public-client`, Developer 3 uses `dev/r5-family-splits` and Developer 4 uses `dev/l01-l02-usage-lookup`. Reviewed schema 31 copies are archived under `.build/schema31-integrated/reviewed-copies/`. After integration, verify the committed blobs, preserve developer files and remove stale local assignment branches once their work is safely included in `develop`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
 
 Consult the linguist before model proposals. Keep edits and build outputs inside the project folder. Swift and Xcode builds there are allowed. Every Git commit needs explicit manual approval. Never push or reset. Preserve pending documentation edits. The latest test evidence is in [status](status.md).
 
