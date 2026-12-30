@@ -24,6 +24,6 @@ In *the child opened the door* and *the door was opened by the child*, the child
 
 Reading and expression validation keep their existing diagnostic paths. Invalid event bindings throw `Grammar.ValidationError` at the supplied index, such as `eventBindings/0/eventID` or `eventBindings/0/predicate/senseID`. An unknown or wrong-clause use reports `eventBindings/0/predicate/useID`. The resolver returns successful bindings in input order.
 
-For a whole word alongside detailed spans, use [mixed event meaning](mixed-events.md). On a detailed reading, use [meaning scope](meaning-scope.md) to inspect negation and obligation. Supply bindings again after reopening.
+For a whole word alongside detailed spans, use [mixed event meaning](mixed-events.md). Inspect negation and obligation with [detailed scope](meaning-scope.md) or [mixed scope](mixed-scope.md). To retain bindings across saves, [attach them to the interpretation](saved-meanings.md).
 
 The [runnable example](examples/EventMeaning.swift) covers the active and passive pair, the shorter passive with two actor interpretations, and GIVE UP. See the [multiword expressions guide](multiword-expressions.md) for how to declare a reusable expression and supply its use.

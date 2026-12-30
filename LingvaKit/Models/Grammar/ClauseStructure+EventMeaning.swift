@@ -12,8 +12,8 @@ public extension ClauseStructure {
         } else {
             expressions = try resolveExpressionUses(expressionUses, declarations: expressionDeclarations, in: reading)
         }
-        let resolver = EventMeaningReading(reading: reading, entries: words.entries, expressions: expressions)
-        return try resolver.resolve(bindings)
+        return try resolveValidatedEventBindings(bindings, in: reading, expressions: expressions,
+                                                 entriesByID: Dictionary(uniqueKeysWithValues: words.entries.map { ($0.id, $0) }))
     }
 
     /// Resolves explicit event bindings after validating whole-form positions and detailed spans.
@@ -26,8 +26,18 @@ public extension ClauseStructure {
         let expressions = try resolveExpressionUsesWithCoverage(
             expressionUses, declarations: expressionDeclarations, in: reading, language: language, wholeForms: wholeForms
         )
-        let resolver = EventMeaningReading(reading: reading, entries: words.entries, expressions: expressions)
-        return try resolver.resolve(bindings)
+        return try resolveValidatedEventBindings(bindings, in: reading, expressions: expressions,
+                                                 entriesByID: Dictionary(uniqueKeysWithValues: words.entries.map { ($0.id, $0) }))
+    }
+}
+
+extension ClauseStructure {
+    func resolveValidatedEventBindings(
+        _ bindings: [EventMeaning.Binding], in reading: ClauseReading, expressions: [MultiwordExpression.ResolvedUse],
+        entriesByID: [String: WordEntry]
+    ) throws -> [EventMeaning] {
+        guard !bindings.isEmpty else { return [] }
+        return try EventMeaningReading(reading: reading, entries: entriesByID, expressions: expressions).resolve(bindings)
     }
 }
 
@@ -44,9 +54,9 @@ private struct EventMeaningReading {
     let participants: [String: ClauseReading.Participant]
     let words: [String: PreparedGrammaticalReading.Word]
 
-    init(reading: ClauseReading, entries: [WordEntry], expressions: [MultiwordExpression.ResolvedUse]) {
+    init(reading: ClauseReading, entries: [String: WordEntry], expressions: [MultiwordExpression.ResolvedUse]) {
         self.clauses = Dictionary(uniqueKeysWithValues: reading.clauses.map { ($0.id, $0) })
-        self.entries = Dictionary(uniqueKeysWithValues: entries.map { ($0.id, $0) })
+        self.entries = entries
         self.events = Dictionary(uniqueKeysWithValues: reading.events.enumerated().map { ($0.element.id, $0) })
         self.expressions = Dictionary(uniqueKeysWithValues: expressions.map {
             (ExpressionAddress(clauseID: $0.clause.id, useID: $0.use.id), $0)

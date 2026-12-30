@@ -91,6 +91,16 @@ public struct ClauseReading: Equatable, Sendable {
         }
     }
 
+    public struct ResolvedMeanings: Equatable, Sendable {
+        public let eventMeanings: [EventMeaning]
+        public let expressionUses: [MultiwordExpression.ResolvedUse]
+
+        public init(expressionUses: [MultiwordExpression.ResolvedUse], eventMeanings: [EventMeaning]) {
+            self.eventMeanings = eventMeanings
+            self.expressionUses = expressionUses
+        }
+    }
+
     public struct Role: Equatable, Sendable {
         /// When supplied, this addresses an argument local to the event's clause.
         public let argumentID: String?
@@ -106,7 +116,9 @@ public struct ClauseReading: Equatable, Sendable {
 
     public let clauses: [Clause]
     public let constructionSelections: [ConstructionSelection]
+    public let eventBindings: [EventMeaning.Binding]
     public let events: [Event]
+    public let expressionUses: [MultiwordExpression.Use]
     public let grammarReading: PreparedGrammaticalReading
     public let participants: [Participant]
     public let phrases: [Phrase]
@@ -116,16 +128,19 @@ public struct ClauseReading: Equatable, Sendable {
     public init(grammarReading: PreparedGrammaticalReading, clauses: [Clause], phrases: [Phrase] = [], events: [Event] = [],
                 participants: [Participant] = [], wordOrder: [String]? = nil) {
         self.init(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
-                  participants: participants, wordOrder: wordOrder, constructionSelections: [])
+                  participants: participants, wordOrder: wordOrder, constructionSelections: [], expressionUses: [], eventBindings: [])
     }
 
     private init(
         grammarReading: PreparedGrammaticalReading, clauses: [Clause], phrases: [Phrase], events: [Event],
-        participants: [Participant], wordOrder: [String]?, constructionSelections: [ConstructionSelection]
+        participants: [Participant], wordOrder: [String]?, constructionSelections: [ConstructionSelection],
+        expressionUses: [MultiwordExpression.Use], eventBindings: [EventMeaning.Binding]
     ) {
         self.clauses = clauses
         self.constructionSelections = constructionSelections
+        self.eventBindings = eventBindings
         self.events = events
+        self.expressionUses = expressionUses
         self.grammarReading = grammarReading
         self.participants = participants
         self.phrases = phrases
@@ -140,6 +155,16 @@ public extension ClauseReading {
         participants: [Participant] = [], wordOrder: [String]? = nil, constructionSelections: [ConstructionSelection]
     ) -> Self {
         Self(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
-             participants: participants, wordOrder: wordOrder, constructionSelections: constructionSelections)
+             participants: participants, wordOrder: wordOrder, constructionSelections: constructionSelections,
+             expressionUses: [], eventBindings: [])
+    }
+
+    /// Attaches explicit meaning selections to this interpretation. A language description validates the selections.
+    func withMeaningSelections(
+        expressionUses: [MultiwordExpression.Use] = [], eventBindings: [EventMeaning.Binding] = []
+    ) -> Self {
+        Self(grammarReading: grammarReading, clauses: clauses, phrases: phrases, events: events,
+             participants: participants, wordOrder: wordOrder, constructionSelections: constructionSelections,
+             expressionUses: expressionUses, eventBindings: eventBindings)
     }
 }

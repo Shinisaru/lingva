@@ -30,6 +30,10 @@ Use LingvaKit to describe a variety’s word forms, check a selected reading, at
 | Follow an event when a word has no internal analysis | [MixedEvents.swift](examples/MixedEvents.swift) |
 | Distinguish a prohibition from the absence of an obligation | [MeaningScope.swift](examples/MeaningScope.swift) |
 | Check register and politeness toward different participants | [RegisterPoliteness.swift](examples/RegisterPoliteness.swift) |
+| Save the meaning of *gave it up* with each interpretation | [SavedMeanings.swift](examples/SavedMeanings.swift) |
+| Check negation and obligation with whole words | [MixedScope.swift](examples/MixedScope.swift) |
+| Compare a question and a request with the same wording | [SpeechActs.swift](examples/SpeechActs.swift) |
+| Find alignments and exceptions through dictionary lookup | [DictionarySpelling.swift](examples/DictionarySpelling.swift) |
 
 Each example is a standalone Swift program. [Build and run an example](README.md#run-the-examples)
 
@@ -246,9 +250,9 @@ To check whether a proposed pattern is internally consistent, use [construction 
 
 For a reading such as *she went*, [whole-form clause and writing checks](whole-form-readings.md) can use explicit spoken positions. Supply the same coverage to each operation. [Check construction and agreement](mixed-agreement.md) independently. In the present-tense example, *she run* satisfies the word order rule and conflicts with the agreement rule.
 
-Select a multiword expression on a [detailed reading](multiword-expressions.md) or [a reading with whole forms](mixed-expressions.md) to record a meaning for separated components. In *she gave it up*, *gave* remains a form of GIVE and *it* fills the object position. Bind the selected sense to an event on a [detailed reading](event-meaning.md) or a [mixed reading](mixed-events.md) to inspect its participants and roles. On a detailed reading, supply [negation and obligation](meaning-scope.md) in the intended order. An omitted scope leaves the analysis open.
+Select a multiword expression on a [detailed reading](multiword-expressions.md) or [a reading with whole forms](mixed-expressions.md) to record a meaning for separated components. In *she gave it up*, *gave* remains a form of GIVE and *it* fills the object position. Bind the selected sense to an event on a [detailed reading](event-meaning.md) or a [mixed reading](mixed-events.md) to inspect its participants and roles. Supply negation and obligation in the intended order on [detailed readings](meaning-scope.md) or [mixed readings](mixed-scope.md). An omitted scope leaves the analysis open.
 
-Use [register and politeness checks](register-politeness.md) on either kind of reading. Supply a condition on an entry or form and the context for a specific word. Inspect the listener and referent separately even if one person fills both roles.
+Use [register and politeness checks](register-politeness.md) on either kind of reading. Supply a condition on an entry or form and the context for a specific word. Inspect the listener and referent separately even if one person fills both roles. Supply a [primary speech act](speech-acts.md) separately for each clause. An interrogative can express a request, ask a question or leave the intention open.
 
 ## Save and reopen the description
 
@@ -256,7 +260,9 @@ Version 26 saves paradigm cells and their selections, realization rules, realiza
 
 Version 28 stores [sentence patterns and their assignments](saved-constructions.md). Several interpretations can share one prepared reading and select different patterns. Call `checkSavedConstructions(in:language:)` on the reopened description for each interpretation. [Dictionary inspection](dictionary-lookup.md) follows the explicit lexical links on the shared reading.
 
-Version 29 stores [spelling conventions, exceptions and alignments](saved-spelling.md). Recheck the selected word after reopening with `checkStoredReadingSpellingConvention`.
+Version 29 stores [spelling conventions, exceptions and alignments](saved-spelling.md). Inspect the [dictionary spelling evidence](dictionary-spelling.md) and recheck the selected word after reopening with `checkStoredReadingSpellingConvention`.
+
+Version 30 stores [expression declarations and meaning selections](saved-meanings.md). Call `resolveSavedMeanings(in:language:)` on the reopened description for each interpretation. For a scope check, pass that interpretation’s `eventBindings` and `expressionUses`, the clause structure’s `expressions` and the scope analyses you want to check.
 
 The example links the authored spelling `sta ma` to its supplied sound sequence and prepared reading. Use `WritingDescription` and the writing lookup APIs to inspect those links. A spelling can refer to more than one reading when you supply the alternatives. [Writing alongside speech](README.md#describe-writing-alongside-speech)
 

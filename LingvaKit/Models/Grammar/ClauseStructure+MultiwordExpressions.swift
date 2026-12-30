@@ -23,6 +23,16 @@ public extension ClauseStructure {
     }
 }
 
+extension ClauseStructure {
+    func resolveIndexedExpressionUses(
+        _ uses: [MultiwordExpression.Use], expressions: [String: MultiwordExpression], in reading: ClauseReading,
+        overtWords: Set<String>, at path: [String]
+    ) throws -> [MultiwordExpression.ResolvedUse] {
+        guard !uses.isEmpty else { return [] }
+        return try ExpressionReading(reading, overtWords: overtWords).resolve(uses, expressions: expressions, at: path)
+    }
+}
+
 private extension ClauseStructure {
     func expressionIndex(_ declarations: [MultiwordExpression]) throws -> [String: MultiwordExpression] {
         let expressions = try ExpressionReading.uniqueIndex(declarations, path: ["expressions"])
@@ -64,7 +74,7 @@ private extension ClauseStructure {
         overtWords: Set<String>
     ) throws -> [MultiwordExpression.ResolvedUse] {
         let expressions = try expressionIndex(declarations)
-        return try ExpressionReading(reading, overtWords: overtWords).resolve(uses, expressions: expressions)
+        return try resolveIndexedExpressionUses(uses, expressions: expressions, in: reading, overtWords: overtWords, at: ["uses"])
     }
 }
 
@@ -105,13 +115,13 @@ private struct ExpressionReading {
     }
 
     func resolve(
-        _ uses: [MultiwordExpression.Use], expressions: [String: MultiwordExpression]
+        _ uses: [MultiwordExpression.Use], expressions: [String: MultiwordExpression], at path: [String]
     ) throws -> [MultiwordExpression.ResolvedUse] {
         var addresses: Set<UseAddress> = []
         var phraseWords: [String: Set<String>] = [:]
         var scopes: [String: ClauseScope] = [:]
         return try uses.enumerated().map { index, use in
-            let path = ["uses", String(index)]
+            let path = path + [String(index)]
             if use.id.allSatisfy(\.isWhitespace) { throw Grammar.ValidationError(path: path + ["id"], reason: "blank ID") }
             guard let clause = clauses[use.clauseID] else {
                 throw Grammar.ValidationError(path: path + ["clauseID"], reason: "unknown clause `\(use.clauseID)`")
