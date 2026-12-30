@@ -34,4 +34,4 @@ For a small repeat of a scaling comparison, use:
 zsh Benchmarks/run-performance.sh 128,1024 5
 ```
 
-For schema 33 measurements with larger reading registries, repeated operations and process RSS, see the [memory benchmark](Memory.md).
+For schema 33 measurements with larger reading registries, repeated operations and process RSS, see the [memory benchmark](Memory.md). The [reload profile](ReloadProfile.md) varies vocabulary size and reading count independently and counts repeated entry lookups.

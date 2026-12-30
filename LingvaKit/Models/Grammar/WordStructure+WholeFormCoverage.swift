@@ -16,8 +16,8 @@ public extension WordStructure {
     func projectDetailed(
         _ reading: PreparedGrammaticalReading, in language: Language, wholeForms: [WholeFormCoverage]
     ) throws -> Grammar.Projection {
-        let coveredPositions = try validatedWholeFormPositions(in: reading, language: language, wholeForms: wholeForms)
-        if let first = coveredPositions.min() {
+        let coverage = try validatedWholeForms(in: reading, language: language, wholeForms: wholeForms)
+        if let first = coverage.claimedPositions.min() {
             throw AnalyzedPhonologicalPhrase.ValidationError(
                 path: ["forms", String(first)], reason: "whole-form coverage supplies no morpheme segmentation"
             )
@@ -30,7 +30,31 @@ public extension WordStructure {
     func validateCoverage(
         of reading: PreparedGrammaticalReading, in language: Language, wholeForms: [WholeFormCoverage]
     ) throws {
-        _ = try validatedWholeFormPositions(in: reading, language: language, wholeForms: wholeForms)
+        _ = try validatedWholeForms(in: reading, language: language, wholeForms: wholeForms)
+    }
+}
+
+extension WordStructure {
+    func validatedWholeForms(
+        in reading: PreparedGrammaticalReading, language: Language, wholeForms: [WholeFormCoverage]
+    ) throws -> (positionsByWord: [String: [Int]], claimedPositions: Set<Int>) {
+        try grammar.validateReading(reading, requiresOvertMorphemes: false)
+        try grammar.validateBinding(to: language)
+        let forms = try reading.phrase.resolvedForms(in: language.phonologicalForms, profile: language.phonology.phrasePhonology,
+                                                     phonology: language.phonology)
+        let detailedOwners = try AnalyzedPhonologicalPhrase.detailedSegmentOwners(
+            in: forms, morphemes: reading.authoredPhonologyOccurrences
+        )
+        let whole = try Self.indexWholeForms(wholeForms, in: reading, detailedOwners: detailedOwners)
+        try validateReferences(in: reading, wholeFormPositions: whole.positionsByWord)
+        try detailedOwners.enumerated().forEach { index, owners in
+            if !whole.claimedPositions.contains(index), let gap = owners.firstIndex(where: { $0 == nil }) {
+                throw AnalyzedPhonologicalPhrase.ValidationError(
+                    path: ["forms", String(index), "segments", String(gap)], reason: "input segment has no morpheme owner"
+                )
+            }
+        }
+        return whole
     }
 }
 
@@ -75,27 +99,5 @@ private extension WordStructure {
             }
         }
         return (positionsByWord, claimedPositions)
-    }
-
-    func validatedWholeFormPositions(
-        in reading: PreparedGrammaticalReading, language: Language, wholeForms: [WholeFormCoverage]
-    ) throws -> Set<Int> {
-        try grammar.validateReading(reading, requiresOvertMorphemes: false)
-        try grammar.validateBinding(to: language)
-        let forms = try reading.phrase.resolvedForms(in: language.phonologicalForms, profile: language.phonology.phrasePhonology,
-                                                     phonology: language.phonology)
-        let detailedOwners = try AnalyzedPhonologicalPhrase.detailedSegmentOwners(
-            in: forms, morphemes: reading.authoredPhonologyOccurrences
-        )
-        let whole = try Self.indexWholeForms(wholeForms, in: reading, detailedOwners: detailedOwners)
-        try validateReferences(in: reading, wholeFormPositions: whole.positionsByWord)
-        try detailedOwners.enumerated().forEach { index, owners in
-            if !whole.claimedPositions.contains(index), let gap = owners.firstIndex(where: { $0 == nil }) {
-                throw AnalyzedPhonologicalPhrase.ValidationError(
-                    path: ["forms", String(index), "segments", String(gap)], reason: "input segment has no morpheme owner"
-                )
-            }
-        }
-        return whole.claimedPositions
     }
 }

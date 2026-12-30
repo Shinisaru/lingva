@@ -23,27 +23,16 @@ public extension WordStructure {
     /// Reports compatible recorded cells. Even a single candidate does not become a selection.
     func inspectParadigm(on wordID: String, in reading: PreparedGrammaticalReading) throws -> ParadigmInspection {
         try validate(reading)
-        guard let index = reading.words.firstIndex(where: { $0.id == wordID }) else {
-            throw Grammar.ValidationError(path: ["wordID"], reason: "unknown grammatical word `\(wordID)`")
-        }
-        let word = reading.words[index]
-        let site = try featureSite(wordID, in: reading, path: ["wordID"])
-        let cells = site.entry?.paradigm ?? []
-        let selected = site.cell?.definition
-        let candidates: [WordEntry.ParadigmCell]
-        if let selected {
-            candidates = [selected]
-        } else {
-            let form = site.formID.flatMap { id in site.entry?.forms.first(where: { $0.id == id }) }
-            let occurrences = reading.morphemes.filter { $0.grammaticalWordID == wordID }
-            candidates = cells.filter { cell in
-                isCompatible(cell, with: word, form: form, occurrences: occurrences, reading: reading, wordIndex: index)
-            }
-        }
-        let categories = site.categories.union(cells.flatMap { $0.values.keys })
-        let evidence = Dictionary(uniqueKeysWithValues: categories.map { ($0, site.evidence($0)) })
-        return .init(wordID: wordID, entry: site.entry, formID: site.formID, selectedCell: selected,
-                     candidates: candidates, evidence: evidence)
+        return try paradigmInspection(on: wordID, in: reading, wholeFormIndices: nil)
+    }
+
+    /// Reports compatible cells after validating detailed spans and explicit whole-form claims against the language.
+    /// Coverage supplies spoken positions. Only an explicit cell reference selects a cell.
+    func inspectParadigmWithCoverage(
+        on wordID: String, in reading: PreparedGrammaticalReading, language: Language, wholeForms: [WholeFormCoverage]
+    ) throws -> ParadigmInspection {
+        let coverage = try validatedWholeForms(in: reading, language: language, wholeForms: wholeForms)
+        return try paradigmInspection(on: wordID, in: reading, wholeFormIndices: coverage.positionsByWord[wordID])
     }
 }
 
@@ -133,13 +122,40 @@ extension WordStructure {
 private extension WordStructure {
     func isCompatible(
         _ cell: WordEntry.ParadigmCell, with word: PreparedGrammaticalReading.Word, form: WordForm?,
-        occurrences: [PreparedGrammaticalReading.MorphemeOccurrence], reading: PreparedGrammaticalReading, wordIndex: Int
+        occurrences: [PreparedGrammaticalReading.MorphemeOccurrence], reading: PreparedGrammaticalReading,
+        wordIndex: Int, wholeFormIndices: [Int]?
     ) -> Bool {
         if cell.availability == .unavailable || Self.conflictWithCell(word.features, values: cell.values) != nil { return false }
         guard let form else { return true }
         if !cell.formIDs.contains(form.id) { return false }
         return cellCandidateFits(cell, form: form, on: word, occurrences: occurrences, phrase: reading.phrase,
-                                 path: ["words", String(wordIndex)])
+                                 path: ["words", String(wordIndex)], phonologicalWordIndices: wholeFormIndices)
+    }
+
+    func paradigmInspection(
+        on wordID: String, in reading: PreparedGrammaticalReading, wholeFormIndices: [Int]?
+    ) throws -> ParadigmInspection {
+        guard let index = reading.words.firstIndex(where: { $0.id == wordID }) else {
+            throw Grammar.ValidationError(path: ["wordID"], reason: "unknown grammatical word `\(wordID)`")
+        }
+        let word = reading.words[index]
+        let site = try featureSite(wordID, in: reading, path: ["wordID"])
+        let cells = site.entry?.paradigm ?? []
+        let selected = site.cell?.definition
+        let candidates: [WordEntry.ParadigmCell]
+        if let selected {
+            candidates = [selected]
+        } else {
+            let occurrences = reading.morphemes.filter { $0.grammaticalWordID == wordID }
+            candidates = cells.filter { cell in
+                isCompatible(cell, with: word, form: site.form?.definition, occurrences: occurrences, reading: reading,
+                             wordIndex: index, wholeFormIndices: wholeFormIndices)
+            }
+        }
+        let categories = site.categories.union(cells.flatMap { $0.values.keys })
+        let evidence = Dictionary(uniqueKeysWithValues: categories.map { ($0, site.evidence($0)) })
+        return .init(wordID: wordID, entry: site.entry, formID: site.formID, selectedCell: selected,
+                     candidates: candidates, evidence: evidence)
     }
 
     func validateCellForm(_ cell: WordEntry.ParadigmCell, form: WordForm, path: [String]) throws {
