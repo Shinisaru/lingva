@@ -28,6 +28,29 @@ The [approved direction](requirements.md#approved-scope-from-the-project-owner) 
 
 The example uses invented meanings and temporary pronunciation cues. It creates no vocabulary or spelling. Let the author compare previews, ask for a simpler explanation, accept, revise or regenerate. If an edit affects established descendants, explain which ones and show the consequences before applying it.
 
+### Editing a consonant inventory
+
+Show the current count alongside the ranges in [WALS 1A](https://wals.info/chapter/1). These frequencies describe the survey of 563 languages. The author's variety setting leaves them unchanged.
+
+| Consonants | Languages in the survey | Observed share |
+| --- | ---: | ---: |
+| 6–14 | 89 | 15.8% |
+| 15–18 | 122 | 21.7% |
+| 19–25 | 201 | 35.7% |
+| 26–33 | 94 | 16.7% |
+| 34 or more | 57 | 10.1% |
+
+**Example preview.** Your ancestor already has *p, t, k, b* and *d*. Adding *g* brings the total from 18 to 19. If both syllables are allowed, *ka* and *ga* can now be different words.
+
+| Choice | Comparable pattern | Languages with this pattern among the 289 that have the other five sounds |
+| --- | --- | ---: |
+| Keep *g* out | [Thai](https://wals.info/valuesets/5A-tha) has *k* without a matching *g*. | 34 (11.8%) |
+| Add *g* | [English](https://wals.info/valuesets/5A-eng) has the three pairs *p/b*, *t/d* and *k/g*. | 255 (88.2%) |
+
+This comparison covers six consonants. [WALS 5A](https://wals.info/chapter/5) describes whether these sounds occur in each inventory. It cannot tell us how often languages gain or lose *g* or how similar two languages sound overall.
+
+**Proposed checks.** Removing *g* reverses the preview. If *p* is also removed, withdraw the 289-language comparison because its premise no longer holds. When a matching sample is unavailable, explain the change without guessing a frequency. If an edit affects existing words or rules, identify them before applying the edit.
+
 ## What the evidence supports
 
 Two linguists examined consonants and vowels separately, then challenged each other’s conclusions. They agreed that a larger consonant inventory need not mean fewer vowels, and that increasing every unusual sound independently could pile several rare patterns into one language. The following counts were checked against downloadable data. They describe samples of documented languages. They do not measure ancestral languages directly.

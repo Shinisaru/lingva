@@ -130,6 +130,8 @@ Under [R46](requirements.md#approved-scope-from-the-project-owner), generate a s
 
 The [inventory research](sound-inventory-research.md) proposes selecting related groups of sounds together, allowing gaps and adjusting how often uncommon patterns occur. The exact algorithm and calibration remain open. See the [guided choice](sound-inventory-research.md#a-guided-choice) for an example that assumes basic linguistic knowledge.
 
+**Step 6.1.1 · Consonant inventory size.** Under [R48](requirements.md#approved-scope-from-the-project-owner), choose an approximate range automatically or use the author's preference. Show the [observed frequencies and example edit](sound-inventory-research.md#editing-a-consonant-inventory). Crossing a boundary through a manual edit must not trigger automatic additions or removals elsewhere. Next, decide how to select the consonants within the range.
+
 #### How much of an ancestor to generate
 
 | When | Material |
