@@ -64,7 +64,8 @@ public extension LanguageDescription {
         guard let clauses, clauseReadings.contains(reading) else {
             throw invalid(["clauseReadings"], "unknown clause interpretation")
         }
-        return try constructionChecks(for: reading, with: clauses, in: language)
+        let evidence = try clauseEvidence(for: reading, with: clauses, in: language)
+        return try clauses.selectedConstructionChecks(in: reading, evidence: evidence)
     }
 
     /// Checks a saved convention using one word in the linked reading and the description's registered coverage.
@@ -81,6 +82,19 @@ public extension LanguageDescription {
             conventionID, on: linkID, grammaticalWordID: grammaticalWordID, unitPositions: unitPositions,
             in: language, words: words, wholeFormsByReadingID: wholeFormsByReadingID
         )
+    }
+
+    /// Resolves the expression uses and event predicates saved with a registered interpretation.
+    func resolveSavedMeanings(in reading: ClauseReading, language: Language) throws -> ClauseReading.ResolvedMeanings {
+        if languageID != language.id {
+            throw invalid([], "the description requires the same nonempty variety ID as its language")
+        }
+        guard let clauses, clauseReadings.contains(reading) else {
+            throw invalid(["clauseReadings"], "unknown clause interpretation")
+        }
+        let evidence = try clauseEvidence(for: reading, with: clauses, in: language)
+        guard reading.hasMeaningSelections else { return .init(expressionUses: [], eventMeanings: []) }
+        return try clauses.resolveStoredMeanings(in: reading, evidence: evidence, index: .init(clauses))
     }
 }
 
@@ -101,6 +115,10 @@ extension LanguageDescription {
     var hasStoredConstructions: Bool {
         clauses?.clausePatterns.isEmpty == false || clauses?.phrasePatterns.isEmpty == false ||
             clauseReadings.contains { !$0.constructionSelections.isEmpty }
+    }
+
+    var hasStoredMeanings: Bool {
+        clauses?.expressions.isEmpty == false || clauseReadings.contains(where: \.hasMeaningSelections)
     }
 
     func validate(in language: Language) throws {
@@ -135,11 +153,16 @@ extension LanguageDescription {
             }
         }
         if let clauses {
+            let meaningIndex = clauseReadings.contains(where: \.hasMeaningSelections) ? ClauseStructure.StoredMeaningIndex(clauses) : nil
             try clauseReadings.enumerated().forEach { index, reading in
                 let path = ["clauseReadings", String(index)]
                 try validateSharedReading(reading.grammarReading, readingsByID: readingsByID, path: path + ["readingID"])
                 do {
-                    _ = try constructionChecks(for: reading, with: clauses, in: language)
+                    let evidence = try clauseEvidence(for: reading, with: clauses, in: language)
+                    _ = try clauses.selectedConstructionChecks(in: reading, evidence: evidence)
+                    if let meaningIndex, reading.hasMeaningSelections {
+                        _ = try clauses.resolveStoredMeanings(in: reading, evidence: evidence, index: meaningIndex)
+                    }
                 } catch let error as Grammar.ValidationError {
                     throw invalid(path + error.path, error.reason)
                 }
@@ -167,16 +190,13 @@ extension LanguageDescription {
 }
 
 private extension LanguageDescription {
-    func constructionChecks(
+    func clauseEvidence(
         for reading: ClauseReading, with clauses: ClauseStructure, in language: Language
-    ) throws -> [ClauseStructure.SelectedConstructionCheck] {
-        let evidence: ClauseStructure.ReadingEvidence
+    ) throws -> ClauseStructure.ReadingEvidence {
         if let wholeForms = wholeFormsByReadingID[reading.grammarReading.id] {
-            evidence = try clauses.validatedReadingEvidence(in: reading, language: language, wholeForms: wholeForms)
-        } else {
-            evidence = try clauses.validatedReadingEvidence(in: reading)
+            return try clauses.validatedReadingEvidence(in: reading, language: language, wholeForms: wholeForms)
         }
-        return try clauses.selectedConstructionChecks(in: reading, evidence: evidence)
+        return try clauses.validatedReadingEvidence(in: reading)
     }
 
     func invalid(_ path: [String], _ reason: String) -> LanguageConfigurationError {

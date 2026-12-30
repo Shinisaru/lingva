@@ -9,7 +9,7 @@ A `MeaningScope.Analysis` starts at a root. The root can be the bound event itse
 | Supplied example | Root to event | Reading |
 | --- | --- | --- |
 | *You must not leave* | Obligation → negation → leaving | Leaving is prohibited. |
-| *You don’t have to leave* | Negation → obligation → leaving | Leaving is optional with respect to the stated obligation. |
+| *You don’t have to leave* | Negation → obligation → leaving | The stated obligation does not require leaving. |
 
 Neither sentence establishes whether you left. The resolver preserves the analysis the caller supplies. It derives no scope from the words or their order. [British Council, permission and obligation](https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/modals-permission-obligation)
 
@@ -31,4 +31,4 @@ Each scope binding must address one event with a resolved predicate in the suppl
 
 Invalid readings and event bindings retain their existing diagnostics. Scope errors throw `Grammar.ValidationError` at the authored field. For example, a cycle reports the operand that closes it at a path such as `scopeBindings/0/scope/analyses/1/operators/2/operand`. A missing operand in an explicit analysis reports its operand path as well.
 
-The [runnable example](examples/MeaningScope.swift) shows both nesting orders alongside alternatives, an explicit bare event and unspecified scope. See [event meaning](event-meaning.md) for the predicate and participant evidence in the result. E03 scope is in memory on detailed readings.
+The [runnable example](examples/MeaningScope.swift) shows both nesting orders alongside alternatives, an explicit bare event and unspecified scope. See [event meaning](event-meaning.md) for the predicate and participant evidence in the result. Use [mixed scope](mixed-scope.md) when a word has whole-form coverage. The example’s list of alternatives demonstrates how the resolver retains supplied analyses. The caller decides which readings are plausible for a sentence.

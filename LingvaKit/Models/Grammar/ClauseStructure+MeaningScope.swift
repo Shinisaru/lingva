@@ -9,6 +9,26 @@ public extension ClauseStructure {
         let events = try resolveEventMeanings(
             eventBindings, expressionUses: expressionUses, expressionDeclarations: expressionDeclarations, in: reading
         )
+        return try resolveValidatedScopes(scopeBindings, events: events)
+    }
+
+    /// Resolves supplied scope after validating whole-form positions and detailed spans for the reading.
+    /// Results follow event binding order. An event without scope evidence has unspecified scope.
+    func resolveMeaningScopesWithCoverage(
+        _ scopeBindings: [MeaningScope.Binding], eventBindings: [EventMeaning.Binding],
+        expressionUses: [MultiwordExpression.Use] = [], expressionDeclarations: [MultiwordExpression] = [],
+        in reading: ClauseReading, language: Language, wholeForms: [WordStructure.WholeFormCoverage]
+    ) throws -> [MeaningScope] {
+        let events = try resolveEventMeaningsWithCoverage(
+            eventBindings, expressionUses: expressionUses, expressionDeclarations: expressionDeclarations,
+            in: reading, language: language, wholeForms: wholeForms
+        )
+        return try resolveValidatedScopes(scopeBindings, events: events)
+    }
+}
+
+private extension ClauseStructure {
+    func resolveValidatedScopes(_ scopeBindings: [MeaningScope.Binding], events: [EventMeaning]) throws -> [MeaningScope] {
         let eventIDs = Set(events.map(\.event.id))
         var selections: [String: MeaningScope.Selection] = [:]
         try scopeBindings.enumerated().forEach { index, binding in

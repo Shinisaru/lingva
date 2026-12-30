@@ -8,7 +8,9 @@ public extension LanguageDescription {
         let readings = self.readings.map { scan.readingMatch($0, entryID: entryID) }.filter { !$0.uses.isEmpty }
         let matchesByID = Dictionary(uniqueKeysWithValues: readings.map { ($0.reading.id, $0) })
         let spellings = scan.spellingMatches { link in
-            link.grammaticalReadingID.flatMap { matchesByID[$0] }.map { scan.spellingLink(link, reading: $0) }
+            link.grammaticalReadingID.flatMap { matchesByID[$0] }.map { reading in
+                scan.spellingLink(link, reading: reading, matchingWordIDs: Set(reading.uses.map(\.word.id)))
+            }
         }
         return .init(languageID: languageID, entry: entry, directBase: base, directDerivatives: derivatives,
                      uses: readings.flatMap(\.uses), spellings: spellings)
@@ -16,7 +18,7 @@ public extension LanguageDescription {
 
     /// Inspects the lexical references in one registered reading.
     func inspectDictionaryReading(_ readingID: String) -> DictionaryReadingMatch? {
-        let scan = DictionaryScan(description: self)
+        let scan = DictionaryScan(description: self, includeSpellingEvidence: false)
         return scan.readings[readingID].map { scan.readingMatch($0) }
     }
 
@@ -69,10 +71,21 @@ private struct DictionaryScan {
     let entries: [String: WordEntry]
     let readings: [String: PreparedGrammaticalReading]
 
-    init(description: LanguageDescription) {
+    private let alignmentsByLink: [String: [WritingDescription.StoredAlignment]]
+    private let conventionsBySystem: [String: [WritingDescription.SpellingConvention]]
+    private let exceptionsByConvention: [String: [String: [WritingDescription.SpellingConvention.Exception]]]
+
+    init(description: LanguageDescription, includeSpellingEvidence: Bool = true) {
+        let writing = includeSpellingEvidence ? description.writing : nil
+        let conventions = writing?.conventions ?? []
+        self.alignmentsByLink = Dictionary(grouping: writing?.alignments ?? [], by: \.alignment.linkID)
         self.clauseReadingIDs = Set(description.clauseReadings.filter { !$0.clauses.isEmpty }.map(\.grammarReading.id))
+        self.conventionsBySystem = Dictionary(grouping: conventions, by: \.systemID)
         self.description = description
         self.entries = Dictionary(uniqueKeysWithValues: (description.words?.entries ?? []).map { ($0.id, $0) })
+        self.exceptionsByConvention = Dictionary(uniqueKeysWithValues: conventions.map {
+            ($0.id, Dictionary(grouping: $0.exceptions, by: \.linkID))
+        })
         self.readings = Dictionary(uniqueKeysWithValues: description.readings.map { ($0.id, $0) })
     }
 
@@ -95,12 +108,31 @@ private struct DictionaryScan {
     }
 
     func spellingLink(
-        _ link: WritingDescription.Link, reading: LanguageDescription.DictionaryReadingMatch?
+        _ link: WritingDescription.Link, reading: LanguageDescription.DictionaryReadingMatch?, matchingWordIDs: Set<String>? = nil
     ) -> LanguageDescription.DictionarySpellingLink {
-        guard let reading else { return .init(link: link, reading: nil, scope: .speechOnly) }
-        let isolatedForm = reading.reading.words.count == 1 && reading.uses.first?.form != nil &&
-            !clauseReadingIDs.contains(reading.reading.id)
-        return .init(link: link, reading: reading, scope: isolatedForm ? .form : .reading)
+        let alignments = alignmentsByLink[link.id, default: []].filter { record in
+            guard let matchingWordIDs else { return true }
+            switch record.target {
+            case .direct: return true
+            case let .reading(_, wordID): return matchingWordIDs.contains(wordID)
+            }
+        }
+        let conventions = conventionsBySystem[link.systemID, default: []].map { convention in
+            LanguageDescription.DictionarySpellingConvention(
+                id: convention.id, languageID: convention.languageID, systemID: convention.systemID,
+                entryIDs: convention.entryIDs, conditions: convention.conditions, alternatives: convention.alternatives,
+                exceptions: exceptionsByConvention[convention.id]?[link.id] ?? []
+            )
+        }
+        let scope: LanguageDescription.DictionarySpellingLink.Scope
+        if let reading {
+            let isolatedForm = reading.reading.words.count == 1 && reading.uses.first?.form != nil &&
+                !clauseReadingIDs.contains(reading.reading.id)
+            scope = isolatedForm ? .form : .reading
+        } else {
+            scope = .speechOnly
+        }
+        return .withSpellingEvidence(link: link, reading: reading, scope: scope, alignments: alignments, conventions: conventions)
     }
 
     func spellingMatch(

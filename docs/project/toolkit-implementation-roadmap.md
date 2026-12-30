@@ -207,7 +207,7 @@ Only W03 changes storage. E03 uses the existing detailed E02 API. P01 uses curre
 
 ### Parallel assignments for schema 30
 
-**Approved, 2026-12-30.** The [developer handoff](schema30-parallel-handoff.md) defines ownership and checks under [D56–D59](architecture.md#decision-register). All four tasks start on package baseline `f8dacbd`.
+**Integrated, 2026-12-30.** The [four assignments](schema30-parallel-handoff.md) started at `77cdc6d` under [D56–D59](architecture.md#decision-register). [Saved meanings](../lingvakit/saved-meanings.md) cover E04 expression and event storage. [Mixed scope](../lingvakit/mixed-scope.md) completes E03. [Primary speech acts](../lingvakit/speech-acts.md) cover P02 in memory. [Dictionary spelling evidence](../lingvakit/dictionary-spelling.md) extends L01–L02.
 
 | Developer | Assignment | Evidence |
 | --- | --- | --- |
@@ -216,7 +216,7 @@ Only W03 changes storage. E03 uses the existing detailed E02 API. P01 uses curre
 | 3 | P02 · Primary speech act | Compare an ability question, a request and an unspecified intent while holding interrogative form fixed. |
 | 4 | L01–L02 · Dictionary spelling evidence | Inspect a saved exception and distinguish a silent letter from a missing alignment after reload. |
 
-Only Developer 1 changes storage. Developers 2–4 use the existing event resolver, clause readings and schema 29 writing evidence respectively. Saving scope, usage and speech acts and inspecting stored expression and usage links in the dictionary remain later work.
+Only E04 changed storage in this round. Saving scope, usage and speech acts and inspecting stored expression and usage links in the dictionary remain later work.
 
 ## 3. Whole forms in readings
 

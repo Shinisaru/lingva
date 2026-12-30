@@ -60,6 +60,7 @@ public struct ClauseStructure: Equatable, Sendable {
 
     public let clausePatterns: [ClausePattern]
     public let constructions: [Construction]
+    public let expressions: [MultiwordExpression]
     public let phrasePatterns: [PhrasePattern]
     public let relationIDs: Set<String>
     public let roleIDs: Set<String>
@@ -67,15 +68,16 @@ public struct ClauseStructure: Equatable, Sendable {
 
     public init(words: WordStructure, relationIDs: Set<String>, roleIDs: Set<String>, constructions: [Construction] = []) throws {
         try self.init(words: words, relationIDs: relationIDs, roleIDs: roleIDs, constructions: constructions,
-                      phrasePatterns: [], clausePatterns: [])
+                      phrasePatterns: [], clausePatterns: [], expressions: [])
     }
 
-    private init(
+    init(
         words: WordStructure, relationIDs: Set<String>, roleIDs: Set<String>, constructions: [Construction],
-        phrasePatterns: [PhrasePattern], clausePatterns: [ClausePattern]
+        phrasePatterns: [PhrasePattern], clausePatterns: [ClausePattern], expressions: [MultiwordExpression]
     ) throws {
         self.clausePatterns = clausePatterns
         self.constructions = constructions
+        self.expressions = expressions
         self.phrasePatterns = phrasePatterns
         self.relationIDs = relationIDs
         self.roleIDs = roleIDs
@@ -83,6 +85,9 @@ public struct ClauseStructure: Equatable, Sendable {
         try validateDeclarations()
         if !phrasePatterns.isEmpty || !clausePatterns.isEmpty {
             try validateConstructionDeclarations(phrasePatterns: phrasePatterns, clausePatterns: clausePatterns)
+        }
+        if !expressions.isEmpty {
+            try validateExpressionDeclarations(expressions)
         }
     }
 }
@@ -94,6 +99,12 @@ public extension ClauseStructure {
         phrasePatterns: [PhrasePattern] = [], clausePatterns: [ClausePattern] = []
     ) throws -> Self {
         try Self(words: words, relationIDs: relationIDs, roleIDs: roleIDs, constructions: constructions,
-                 phrasePatterns: phrasePatterns, clausePatterns: clausePatterns)
+                 phrasePatterns: phrasePatterns, clausePatterns: clausePatterns, expressions: [])
+    }
+
+    /// Validates and retains reusable expression declarations alongside this variety's existing clause structure.
+    func withExpressionDeclarations(_ declarations: [MultiwordExpression]) throws -> Self {
+        try Self(words: words, relationIDs: relationIDs, roleIDs: roleIDs, constructions: constructions,
+                 phrasePatterns: phrasePatterns, clausePatterns: clausePatterns, expressions: declarations)
     }
 }

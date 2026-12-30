@@ -616,6 +616,8 @@ In version 28, [reusable sentence patterns](../lingvakit/saved-constructions.md)
 
 In version 29, [spelling evidence](../lingvakit/saved-spelling.md) appears in `description.writing.conventions` and `description.writing.alignments`. Each alignment targets direct speech or a word in a registered reading. Reading targets reuse the reading’s stored coverage. Check results are recomputed. Either field requires version 29, and entries without these fields retain their earlier minimum.
 
+In version 30, [expression declarations](../lingvakit/saved-meanings.md) appear in `description.clauses.expressions`. Each interpretation in `description.clauseReadings` can carry `expressionUses` and `eventBindings`. The loader resolves references within the owning variety, interpretation and clause. Any of the three fields requires version 30. Entries without them retain their earlier minimum.
+
 ## Earlier sketch for later review
 
 These snippets were exploratory. In particular, the shared `LinguisticUnit` collection and the identifiers proposed below are open for review and are not part of the implemented root.

@@ -51,6 +51,30 @@ public extension LanguageDescription {
         case selected(WordEntry.Sense)
     }
 
+    /// Authored system-wide alternatives and restrictions, with exceptions scoped to one link.
+    struct DictionarySpellingConvention: Equatable, Sendable {
+        public let alternatives: [WritingDescription.SpellingConvention.Alternative]
+        public let conditions: [String: String]
+        public let entryIDs: Set<String>?
+        public let exceptions: [WritingDescription.SpellingConvention.Exception]
+        public let id: String
+        public let languageID: Language.ID
+        public let systemID: String
+
+        public init(
+            id: String, languageID: Language.ID, systemID: String, entryIDs: Set<String>?, conditions: [String: String],
+            alternatives: [WritingDescription.SpellingConvention.Alternative], exceptions: [WritingDescription.SpellingConvention.Exception]
+        ) {
+            self.alternatives = alternatives
+            self.conditions = conditions
+            self.entryIDs = entryIDs
+            self.exceptions = exceptions
+            self.id = id
+            self.languageID = languageID
+            self.systemID = systemID
+        }
+    }
+
     struct DictionarySpellingLink: Equatable, Sendable {
         public enum Scope: Equatable, Sendable {
             case form
@@ -58,11 +82,24 @@ public extension LanguageDescription {
             case speechOnly
         }
 
+        /// Stored alignments in authored order. Entry inspection limits reading targets to its word uses.
+        public let alignments: [WritingDescription.StoredAlignment]
+        /// Stored declarations in this link's writing system. Applicability requires a separate context check.
+        public let conventions: [DictionarySpellingConvention]
         public let link: WritingDescription.Link
         public let reading: DictionaryReadingMatch?
         public let scope: Scope
 
         public init(link: WritingDescription.Link, reading: DictionaryReadingMatch?, scope: Scope) {
+            self.init(link: link, reading: reading, scope: scope, alignments: [], conventions: [])
+        }
+
+        private init(
+            link: WritingDescription.Link, reading: DictionaryReadingMatch?, scope: Scope,
+            alignments: [WritingDescription.StoredAlignment], conventions: [DictionarySpellingConvention]
+        ) {
+            self.alignments = alignments
+            self.conventions = conventions
             self.link = link
             self.reading = reading
             self.scope = scope
@@ -132,6 +169,18 @@ public extension LanguageDescription {
 }
 
 public extension LanguageDescription.DictionarySpellingLink {
+    static func withSpellingEvidence(
+        link: WritingDescription.Link, reading: LanguageDescription.DictionaryReadingMatch?, scope: Scope,
+        alignments: [WritingDescription.StoredAlignment], conventions: [LanguageDescription.DictionarySpellingConvention]
+    ) -> Self {
+        Self(link: link, reading: reading, scope: scope, alignments: alignments, conventions: conventions)
+    }
+
+    /// The stored alignment visible on this result for the specified target. An omitted unit has no group.
+    func alignment(for target: WritingDescription.StoredAlignment.Target) -> WritingDescription.SpellingAlignment? {
+        alignments.first { $0.target == target }?.alignment
+    }
+
     /// Uses the explicit speech target when supplied, otherwise the linked reading's full spoken sequence.
     var spokenFormIDs: [PhonologicalForm.ID]? { link.spokenFormIDs ?? reading?.reading.phrase.forms }
 }
