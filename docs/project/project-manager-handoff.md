@@ -4,9 +4,9 @@ The user is Product Manager and final decision-maker. You are Project Manager an
 
 ## Where to resume
 
-The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R37](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D55](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
+The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R37](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D59](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-**Where to resume.** The [schema 29 round](toolkit-implementation-roadmap.md#parallel-assignments-for-schema-29) is integrated. Discuss the next parallel assignments with the Product Manager before implementation. Mixed scope, meaning storage, speech acts, usage storage and further dictionary links remain open. See [status](status.md) for the separate fractional schema version issue.
+**Where to resume.** The Product Manager approved the [schema 30 handoff](schema30-parallel-handoff.md) on the integrated schema 29 package at `f8dacbd`. Developer 1 saves meaning selections inside each interpretation. Developers 2–4 use existing APIs for mixed scope, speech acts and dictionary spelling evidence. Collect all four cleared submissions and verify them together. Scope, usage and speech act storage remain separate. See [status](status.md) for the inherited fractional schema version issue.
 
 ## Starting points in the package
 
@@ -17,7 +17,7 @@ The user wants a Swift language modeling toolkit before generation. The eventual
 
 ## Working arrangements
 
-Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Start new assignment branches from the same approved planning commit. Reviewed schema 28 copies are archived under `.build/schema28-integrated/reviewed-copies/`. After integration, verify the committed blobs, preserve developer files and remove stale local assignment branches once their work is safely included in `develop`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
+Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Start new assignment branches from the same approved planning commit. Developer 1 uses `dev/e04-meaning-storage`, Developer 2 uses `dev/e03-mixed-scope`, Developer 3 uses `dev/p02-speech-acts` and Developer 4 uses `dev/l01-l02-spelling-evidence`. Reviewed schema 29 copies are archived under `.build/schema29-integrated/reviewed-copies/`. After integration, verify the committed blobs, preserve developer files and remove stale local assignment branches once their work is safely included in `develop`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
 
 Consult the linguist before model proposals. Keep edits and build outputs inside the project folder. Swift and Xcode builds there are allowed. Every Git commit needs explicit manual approval. Never push or reset. Preserve pending documentation edits. The latest test evidence is in [status](status.md).
 
