@@ -4,6 +4,7 @@ LingvaKit describes one spoken-language variety at a time. Supply the variety’
 
 | What you want to do | Where to start |
 | --- | --- |
+| Open a saved example with two related varieties or two readings of one sentence | [Sample files](#open-a-saved-example) |
 | Build a variety and pronounce a stored form | [Quick start](#quick-start) |
 | Save languages, families, and variety relations | [Configuration files](#configuration-files) |
 | Find legal syllabifications, assign stress and tone, or apply word rules | [Word phonology](word-phonology.md) |
@@ -66,6 +67,29 @@ swiftc -swift-version 6 -parse-as-library \
 Set `example` to `WordPhonology`, `PhrasePhonology`, `AnalyzedPhrase`, `GrammaticalReading`, `GrammarConfiguration`, `CatalogUsage`, `FeatureChecks`, `SavedFeatureRules`, `ParadigmCells`, `RealizationRules`, `RealizationExceptions`, `Derivations`, `WholeFormCoverage`, `WholeFormQueries`, `ConstructionDeclarations`, `SpellingAlignment`, `SavedMorphology`, `WholeFormReadings`, `ConstructionChecks`, `SpellingConventions`, `SavedWholeForms`, `MixedAgreement`, `MultiwordExpressions`, `ReadingSpelling`, `SavedConstructions`, `MixedExpressions`, `EventMeaning`, `DictionaryLookup`, `SavedSpelling`, `MixedEvents`, `MeaningScope`, `RegisterPoliteness`, `SavedMeanings`, `MixedScope`, `SpeechActs`, `DictionarySpelling`, `SavedScopeAndActs`, `SharedUsageRestrictions`, `FamilyHierarchy`, `DictionaryExpressions`, `SavedUsage`, `IntegratedUsage`, `FamilySplits`, `DictionaryUsage`, `SavedFamilies`, `IntegratedSavedUsage` or `SavedDictionaryUsage` to run a different example. Each is a standalone Swift program that imports the public library.
 
 In another Swift package, add LingvaKit as a package dependency and include its `LingvaKit` library product in the consuming target. For a local checkout, for example, add `.package(name: "LingvaKit", path: "../lingva")` to your package dependencies and `.product(name: "LingvaKit", package: "LingvaKit")` to the target’s dependencies. Then `import LingvaKit`.
+
+## Open a saved example
+
+Download or open either sample directly from this checkout. Both files contain deliberately small descriptions. The sound IDs and segment positions illustrate the links among records.
+
+- [English varieties](samples/english-varieties.json) contains two varieties with the same alias, *English*. Each has its own entry for GIVE. One has the expression *give up* in *Could you give it up?* and three interpretations. The [revision example](integrated-saved-usage.md) changes the last interpretation from unspecified intent to a request. This file shows the result after that edit, with family ancestry attached.
+- [Basque readings](samples/basque-readings.json) contains one spelling and two analyses. Subject and object change places between readings. The nouns have whole-form coverage. The [independent check](../project/toolkit-review/Acceptance.swift) exercises both readings with varying amounts of internal word structure.
+
+From the repository root, use the public loader to read the English collection. Keep the configuration when saving so that its ancestry survives.
+
+```swift
+import Foundation
+import LingvaKit
+
+let url = URL(fileURLWithPath: "docs/lingvakit/samples/english-varieties.json")
+let collection = try LanguageConfiguration.load(from: url)
+collection.entries.forEach { entry in
+    let uses = entry.description?.clauseReadings.count ?? 0
+    print(entry.language.id, entry.language.alias ?? "", uses)
+}
+```
+
+The two lines should read `en-us-i01 English 3` and `en-gb-i01 English 1`. Switch the path to `docs/lingvakit/samples/basque-readings.json` for one variety with two interpretations. To regenerate both samples, split and reassemble the collection, and compare the files byte for byte, run the [acceptance replay](../project/toolkit-review/report.md#replay-the-three-findings). It writes to a new directory under `.build` and leaves these samples untouched.
 
 ## Quick start
 

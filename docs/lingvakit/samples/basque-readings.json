@@ -1,0 +1,1541 @@
+{
+  "data" : {
+    "description" : {
+      "clauseReadings" : [
+        {
+          "clauses" : [
+            {
+              "arguments" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "aFirst",
+                  "realization" : {
+                    "kind" : "overt",
+                    "member" : {
+                      "id" : "first",
+                      "kind" : "word"
+                    }
+                  },
+                  "relationID" : "subject"
+                },
+                {
+                  "features" : {
+
+                  },
+                  "id" : "aSecond",
+                  "realization" : {
+                    "kind" : "overt",
+                    "member" : {
+                      "id" : "second",
+                      "kind" : "word"
+                    }
+                  },
+                  "relationID" : "object"
+                }
+              ],
+              "argumentsComplete" : true,
+              "id" : "clause",
+              "phraseID" : "sentence",
+              "predicateWordID" : "predicate"
+            }
+          ],
+          "constructionSelections" : [
+            {
+              "assignment" : {
+                "clauseID" : "clause",
+                "form" : "declarative",
+                "phraseAssignments" : [
+
+                ],
+                "slots" : [
+                  {
+                    "occurrences" : [
+                      {
+                        "id" : "aFirst",
+                        "kind" : "argument"
+                      }
+                    ],
+                    "slotID" : "subject"
+                  },
+                  {
+                    "occurrences" : [
+                      {
+                        "id" : "aSecond",
+                        "kind" : "argument"
+                      }
+                    ],
+                    "slotID" : "object"
+                  },
+                  {
+                    "occurrences" : [
+                      {
+                        "id" : "predicate",
+                        "kind" : "word"
+                      }
+                    ],
+                    "slotID" : "predicate"
+                  },
+                  {
+                    "occurrences" : [
+                      {
+                        "id" : "auxiliary",
+                        "kind" : "word"
+                      }
+                    ],
+                    "slotID" : "auxiliary"
+                  }
+                ]
+              },
+              "patternID" : "see"
+            }
+          ],
+          "eventBindings" : [
+            {
+              "eventID" : "event",
+              "predicate" : {
+                "kind" : "word",
+                "senseID" : "visual",
+                "wordID" : "predicate"
+              }
+            }
+          ],
+          "events" : [
+            {
+              "clauseID" : "clause",
+              "id" : "event",
+              "roles" : [
+                {
+                  "argumentID" : "aFirst",
+                  "participantID" : "one",
+                  "roleID" : "perceiver"
+                },
+                {
+                  "argumentID" : "aSecond",
+                  "participantID" : "group",
+                  "roleID" : "perceived"
+                }
+              ]
+            }
+          ],
+          "participants" : [
+            {
+              "id" : "one",
+              "label" : "woman"
+            },
+            {
+              "id" : "group",
+              "label" : "men"
+            }
+          ],
+          "phrases" : [
+            {
+              "id" : "sentence",
+              "members" : [
+                {
+                  "id" : "first",
+                  "kind" : "word"
+                },
+                {
+                  "id" : "second",
+                  "kind" : "word"
+                },
+                {
+                  "id" : "predicate",
+                  "kind" : "word"
+                },
+                {
+                  "id" : "auxiliary",
+                  "kind" : "word"
+                }
+              ]
+            }
+          ],
+          "readingID" : "A",
+          "wordOrder" : [
+            "first",
+            "second",
+            "predicate",
+            "auxiliary"
+          ]
+        },
+        {
+          "clauses" : [
+            {
+              "arguments" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "bFirst",
+                  "realization" : {
+                    "kind" : "overt",
+                    "member" : {
+                      "id" : "first",
+                      "kind" : "word"
+                    }
+                  },
+                  "relationID" : "object"
+                },
+                {
+                  "features" : {
+
+                  },
+                  "id" : "bSecond",
+                  "realization" : {
+                    "kind" : "overt",
+                    "member" : {
+                      "id" : "second",
+                      "kind" : "word"
+                    }
+                  },
+                  "relationID" : "subject"
+                }
+              ],
+              "argumentsComplete" : true,
+              "id" : "clause",
+              "phraseID" : "sentence",
+              "predicateWordID" : "predicate"
+            }
+          ],
+          "constructionSelections" : [
+            {
+              "assignment" : {
+                "clauseID" : "clause",
+                "form" : "declarative",
+                "phraseAssignments" : [
+
+                ],
+                "slots" : [
+                  {
+                    "occurrences" : [
+                      {
+                        "id" : "bSecond",
+                        "kind" : "argument"
+                      }
+                    ],
+                    "slotID" : "subject"
+                  },
+                  {
+                    "occurrences" : [
+                      {
+                        "id" : "bFirst",
+                        "kind" : "argument"
+                      }
+                    ],
+                    "slotID" : "object"
+                  },
+                  {
+                    "occurrences" : [
+                      {
+                        "id" : "predicate",
+                        "kind" : "word"
+                      }
+                    ],
+                    "slotID" : "predicate"
+                  },
+                  {
+                    "occurrences" : [
+                      {
+                        "id" : "auxiliary",
+                        "kind" : "word"
+                      }
+                    ],
+                    "slotID" : "auxiliary"
+                  }
+                ]
+              },
+              "patternID" : "see"
+            }
+          ],
+          "eventBindings" : [
+            {
+              "eventID" : "event",
+              "predicate" : {
+                "kind" : "word",
+                "senseID" : "visual",
+                "wordID" : "predicate"
+              }
+            }
+          ],
+          "events" : [
+            {
+              "clauseID" : "clause",
+              "id" : "event",
+              "roles" : [
+                {
+                  "argumentID" : "bSecond",
+                  "participantID" : "one",
+                  "roleID" : "perceiver"
+                },
+                {
+                  "argumentID" : "bFirst",
+                  "participantID" : "group",
+                  "roleID" : "perceived"
+                }
+              ]
+            }
+          ],
+          "participants" : [
+            {
+              "id" : "one",
+              "label" : "man"
+            },
+            {
+              "id" : "group",
+              "label" : "women"
+            }
+          ],
+          "phrases" : [
+            {
+              "id" : "sentence",
+              "members" : [
+                {
+                  "id" : "first",
+                  "kind" : "word"
+                },
+                {
+                  "id" : "second",
+                  "kind" : "word"
+                },
+                {
+                  "id" : "predicate",
+                  "kind" : "word"
+                },
+                {
+                  "id" : "auxiliary",
+                  "kind" : "word"
+                }
+              ]
+            }
+          ],
+          "readingID" : "B",
+          "wordOrder" : [
+            "first",
+            "second",
+            "predicate",
+            "auxiliary"
+          ]
+        }
+      ],
+      "clauses" : {
+        "clausePatterns" : [
+          {
+            "form" : "declarative",
+            "id" : "see",
+            "orderAlternatives" : [
+              {
+                "constraints" : [
+                  {
+                    "earlierSlotID" : "subject",
+                    "laterSlotID" : "object"
+                  },
+                  {
+                    "earlierSlotID" : "object",
+                    "laterSlotID" : "predicate"
+                  },
+                  {
+                    "earlierSlotID" : "predicate",
+                    "laterSlotID" : "auxiliary"
+                  }
+                ],
+                "id" : "SOV"
+              },
+              {
+                "constraints" : [
+                  {
+                    "earlierSlotID" : "object",
+                    "laterSlotID" : "subject"
+                  },
+                  {
+                    "earlierSlotID" : "subject",
+                    "laterSlotID" : "predicate"
+                  },
+                  {
+                    "earlierSlotID" : "predicate",
+                    "laterSlotID" : "auxiliary"
+                  }
+                ],
+                "id" : "OSV"
+              }
+            ],
+            "slots" : [
+              {
+                "allowedFillers" : [
+                  {
+                    "id" : "MAN",
+                    "kind" : "lexicalEntry"
+                  },
+                  {
+                    "id" : "WOMAN",
+                    "kind" : "lexicalEntry"
+                  }
+                ],
+                "cardinality" : {
+                  "maximum" : 1,
+                  "minimum" : 1
+                },
+                "expression" : "overt",
+                "id" : "subject",
+                "relationID" : "subject"
+              },
+              {
+                "allowedFillers" : [
+                  {
+                    "id" : "MAN",
+                    "kind" : "lexicalEntry"
+                  },
+                  {
+                    "id" : "WOMAN",
+                    "kind" : "lexicalEntry"
+                  }
+                ],
+                "cardinality" : {
+                  "maximum" : 1,
+                  "minimum" : 1
+                },
+                "expression" : "overt",
+                "id" : "object",
+                "relationID" : "object"
+              },
+              {
+                "allowedFillers" : [
+                  {
+                    "id" : "SEE",
+                    "kind" : "lexicalEntry"
+                  }
+                ],
+                "cardinality" : {
+                  "maximum" : 1,
+                  "minimum" : 1
+                },
+                "expression" : "overt",
+                "id" : "predicate"
+              },
+              {
+                "allowedFillers" : [
+                  {
+                    "id" : "AUX",
+                    "kind" : "lexicalEntry"
+                  }
+                ],
+                "cardinality" : {
+                  "maximum" : 1,
+                  "minimum" : 1
+                },
+                "expression" : "overt",
+                "id" : "auxiliary"
+              }
+            ]
+          }
+        ],
+        "constructions" : [
+
+        ],
+        "relationIDs" : [
+          "object",
+          "subject"
+        ],
+        "roleIDs" : [
+          "perceived",
+          "perceiver"
+        ]
+      },
+      "readings" : [
+        {
+          "id" : "A",
+          "morphemes" : [
+            {
+              "grammaticalWordID" : "predicate",
+              "id" : "predicate-see",
+              "morphemeID" : "see",
+              "spans" : [
+                {
+                  "segments" : [
+                    0,
+                    1
+                  ],
+                  "wordIndex" : 2
+                }
+              ]
+            },
+            {
+              "grammaticalWordID" : "auxiliary",
+              "id" : "auxiliary-aux",
+              "morphemeID" : "aux",
+              "spans" : [
+                {
+                  "segments" : [
+                    0,
+                    1
+                  ],
+                  "wordIndex" : 3
+                }
+              ]
+            }
+          ],
+          "phrase" : {
+            "boundaries" : [
+              "word",
+              "word",
+              "word"
+            ],
+            "forms" : [
+              "emakumeak",
+              "gizonak",
+              "ikusi",
+              "aux-material"
+            ],
+            "id" : "sample",
+            "intonation" : [
+
+            ]
+          },
+          "wholeForms" : [
+            {
+              "grammaticalWordID" : "first",
+              "spokenPositions" : [
+                {
+                  "readingID" : "A",
+                  "wordIndex" : 0
+                }
+              ]
+            },
+            {
+              "grammaticalWordID" : "second",
+              "spokenPositions" : [
+                {
+                  "readingID" : "A",
+                  "wordIndex" : 1
+                }
+              ]
+            }
+          ],
+          "words" : [
+            {
+              "features" : {
+
+              },
+              "id" : "first",
+              "lexicalReference" : {
+                "cellID" : "sg.erg",
+                "entryID" : "WOMAN",
+                "formID" : "emakumeak"
+              }
+            },
+            {
+              "features" : {
+
+              },
+              "id" : "second",
+              "lexicalReference" : {
+                "cellID" : "pl.abs",
+                "entryID" : "MAN",
+                "formID" : "gizonak"
+              }
+            },
+            {
+              "features" : {
+
+              },
+              "id" : "predicate",
+              "lexicalReference" : {
+                "entryID" : "SEE",
+                "formID" : "ikusi",
+                "senseID" : "visual"
+              }
+            },
+            {
+              "features" : {
+
+              },
+              "id" : "auxiliary",
+              "lexicalReference" : {
+                "entryID" : "AUX",
+                "formID" : "ditu"
+              }
+            }
+          ]
+        },
+        {
+          "id" : "B",
+          "morphemes" : [
+            {
+              "grammaticalWordID" : "predicate",
+              "id" : "predicate-see",
+              "morphemeID" : "see",
+              "spans" : [
+                {
+                  "segments" : [
+                    0,
+                    1
+                  ],
+                  "wordIndex" : 2
+                }
+              ]
+            },
+            {
+              "grammaticalWordID" : "auxiliary",
+              "id" : "auxiliary-aux",
+              "morphemeID" : "aux",
+              "spans" : [
+                {
+                  "segments" : [
+                    0,
+                    1
+                  ],
+                  "wordIndex" : 3
+                }
+              ]
+            }
+          ],
+          "phrase" : {
+            "boundaries" : [
+              "word",
+              "word",
+              "word"
+            ],
+            "forms" : [
+              "emakumeak",
+              "gizonak",
+              "ikusi",
+              "aux-material"
+            ],
+            "id" : "sample",
+            "intonation" : [
+
+            ]
+          },
+          "wholeForms" : [
+            {
+              "grammaticalWordID" : "first",
+              "spokenPositions" : [
+                {
+                  "readingID" : "B",
+                  "wordIndex" : 0
+                }
+              ]
+            },
+            {
+              "grammaticalWordID" : "second",
+              "spokenPositions" : [
+                {
+                  "readingID" : "B",
+                  "wordIndex" : 1
+                }
+              ]
+            }
+          ],
+          "words" : [
+            {
+              "features" : {
+
+              },
+              "id" : "first",
+              "lexicalReference" : {
+                "cellID" : "pl.abs",
+                "entryID" : "WOMAN",
+                "formID" : "emakumeak"
+              }
+            },
+            {
+              "features" : {
+
+              },
+              "id" : "second",
+              "lexicalReference" : {
+                "cellID" : "sg.erg",
+                "entryID" : "MAN",
+                "formID" : "gizonak"
+              }
+            },
+            {
+              "features" : {
+
+              },
+              "id" : "predicate",
+              "lexicalReference" : {
+                "entryID" : "SEE",
+                "formID" : "ikusi",
+                "senseID" : "visual"
+              }
+            },
+            {
+              "features" : {
+
+              },
+              "id" : "auxiliary",
+              "lexicalReference" : {
+                "entryID" : "AUX",
+                "formID" : "ditu"
+              }
+            }
+          ]
+        }
+      ],
+      "words" : {
+        "entries" : [
+          {
+            "forms" : [
+              {
+                "features" : {
+
+                },
+                "id" : "emakumeak",
+                "phonologicalFormIDs" : [
+                  "emakumeak"
+                ]
+              }
+            ],
+            "id" : "WOMAN",
+            "paradigm" : [
+              {
+                "availability" : "available",
+                "formIDs" : [
+                  "emakumeak"
+                ],
+                "id" : "sg.erg",
+                "values" : {
+                  "case" : "ergative",
+                  "number" : "singular",
+                  "person" : "third"
+                }
+              },
+              {
+                "availability" : "available",
+                "formIDs" : [
+                  "emakumeak"
+                ],
+                "id" : "pl.abs",
+                "values" : {
+                  "case" : "absolutive",
+                  "number" : "plural",
+                  "person" : "third"
+                }
+              }
+            ],
+            "senses" : [
+              {
+                "gloss" : "woman",
+                "id" : "noun"
+              }
+            ]
+          },
+          {
+            "forms" : [
+              {
+                "features" : {
+
+                },
+                "id" : "gizonak",
+                "phonologicalFormIDs" : [
+                  "gizonak"
+                ]
+              }
+            ],
+            "id" : "MAN",
+            "paradigm" : [
+              {
+                "availability" : "available",
+                "formIDs" : [
+                  "gizonak"
+                ],
+                "id" : "sg.erg",
+                "values" : {
+                  "case" : "ergative",
+                  "number" : "singular",
+                  "person" : "third"
+                }
+              },
+              {
+                "availability" : "available",
+                "formIDs" : [
+                  "gizonak"
+                ],
+                "id" : "pl.abs",
+                "values" : {
+                  "case" : "absolutive",
+                  "number" : "plural",
+                  "person" : "third"
+                }
+              }
+            ],
+            "senses" : [
+              {
+                "gloss" : "man",
+                "id" : "noun"
+              }
+            ]
+          },
+          {
+            "forms" : [
+              {
+                "features" : {
+
+                },
+                "id" : "ikusi",
+                "phonologicalFormIDs" : [
+                  "ikusi"
+                ]
+              }
+            ],
+            "id" : "SEE",
+            "senses" : [
+              {
+                "gloss" : "see",
+                "id" : "visual"
+              }
+            ]
+          },
+          {
+            "forms" : [
+              {
+                "features" : {
+                  "object-number" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "plural"
+                    }
+                  },
+                  "object-person" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "third"
+                    }
+                  },
+                  "subject-number" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "singular"
+                    }
+                  },
+                  "subject-person" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "third"
+                    }
+                  }
+                },
+                "id" : "ditu"
+              },
+              {
+                "features" : {
+                  "object-number" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "plural"
+                    }
+                  },
+                  "object-person" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "third"
+                    }
+                  },
+                  "subject-number" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "plural"
+                    }
+                  },
+                  "subject-person" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "third"
+                    }
+                  }
+                },
+                "id" : "dituzte"
+              },
+              {
+                "features" : {
+                  "object-number" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "singular"
+                    }
+                  },
+                  "object-person" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "third"
+                    }
+                  },
+                  "subject-number" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "singular"
+                    }
+                  },
+                  "subject-person" : {
+                    "realization" : {
+                      "kind" : "unasserted"
+                    },
+                    "value" : {
+                      "kind" : "specified",
+                      "value" : "third"
+                    }
+                  }
+                },
+                "id" : "synthetic-3sg-3sg"
+              }
+            ],
+            "id" : "AUX",
+            "senses" : [
+
+            ]
+          }
+        ],
+        "exceptions" : [
+
+        ],
+        "featureRules" : [
+          {
+            "id" : "has-case",
+            "require" : "case",
+            "when" : {
+
+            }
+          },
+          {
+            "id" : "has-number",
+            "require" : "number",
+            "when" : {
+
+            }
+          },
+          {
+            "id" : "has-object-number",
+            "require" : "object-number",
+            "when" : {
+
+            }
+          },
+          {
+            "id" : "has-object-person",
+            "require" : "object-person",
+            "when" : {
+
+            }
+          },
+          {
+            "id" : "has-person",
+            "require" : "person",
+            "when" : {
+
+            }
+          },
+          {
+            "id" : "has-subject-number",
+            "require" : "subject-number",
+            "when" : {
+
+            }
+          },
+          {
+            "id" : "has-subject-person",
+            "require" : "subject-person",
+            "when" : {
+
+            }
+          }
+        ],
+        "grammar" : {
+          "catalogUsage" : {
+            "builtInRevision" : 1,
+            "extensions" : [
+
+            ],
+            "selections" : [
+              {
+                "localID" : "case",
+                "role" : "nominal",
+                "scope" : "see",
+                "shared" : {
+                  "id" : "case",
+                  "namespace" : "built-in"
+                },
+                "values" : [
+                  {
+                    "localID" : "ergative",
+                    "shared" : {
+                      "category" : {
+                        "id" : "case",
+                        "namespace" : "built-in"
+                      },
+                      "id" : "ergative",
+                      "namespace" : "built-in"
+                    }
+                  },
+                  {
+                    "localID" : "absolutive",
+                    "shared" : {
+                      "category" : {
+                        "id" : "case",
+                        "namespace" : "built-in"
+                      },
+                      "id" : "absolutive",
+                      "namespace" : "built-in"
+                    }
+                  }
+                ]
+              },
+              {
+                "localID" : "number",
+                "role" : "nominal",
+                "scope" : "see",
+                "shared" : {
+                  "id" : "number",
+                  "namespace" : "built-in"
+                },
+                "values" : [
+                  {
+                    "localID" : "singular",
+                    "shared" : {
+                      "category" : {
+                        "id" : "number",
+                        "namespace" : "built-in"
+                      },
+                      "id" : "singular",
+                      "namespace" : "built-in"
+                    }
+                  },
+                  {
+                    "localID" : "plural",
+                    "shared" : {
+                      "category" : {
+                        "id" : "number",
+                        "namespace" : "built-in"
+                      },
+                      "id" : "plural",
+                      "namespace" : "built-in"
+                    }
+                  }
+                ]
+              },
+              {
+                "localID" : "object-number",
+                "role" : "object",
+                "scope" : "see",
+                "shared" : {
+                  "id" : "number",
+                  "namespace" : "built-in"
+                },
+                "values" : [
+                  {
+                    "localID" : "singular",
+                    "shared" : {
+                      "category" : {
+                        "id" : "number",
+                        "namespace" : "built-in"
+                      },
+                      "id" : "singular",
+                      "namespace" : "built-in"
+                    }
+                  },
+                  {
+                    "localID" : "plural",
+                    "shared" : {
+                      "category" : {
+                        "id" : "number",
+                        "namespace" : "built-in"
+                      },
+                      "id" : "plural",
+                      "namespace" : "built-in"
+                    }
+                  }
+                ]
+              },
+              {
+                "localID" : "object-person",
+                "role" : "object",
+                "scope" : "see",
+                "shared" : {
+                  "id" : "person",
+                  "namespace" : "built-in"
+                },
+                "values" : [
+                  {
+                    "localID" : "third",
+                    "shared" : {
+                      "category" : {
+                        "id" : "person",
+                        "namespace" : "built-in"
+                      },
+                      "id" : "third",
+                      "namespace" : "built-in"
+                    }
+                  }
+                ]
+              },
+              {
+                "localID" : "person",
+                "role" : "nominal",
+                "scope" : "see",
+                "shared" : {
+                  "id" : "person",
+                  "namespace" : "built-in"
+                },
+                "values" : [
+                  {
+                    "localID" : "third",
+                    "shared" : {
+                      "category" : {
+                        "id" : "person",
+                        "namespace" : "built-in"
+                      },
+                      "id" : "third",
+                      "namespace" : "built-in"
+                    }
+                  }
+                ]
+              },
+              {
+                "localID" : "subject-number",
+                "role" : "subject",
+                "scope" : "see",
+                "shared" : {
+                  "id" : "number",
+                  "namespace" : "built-in"
+                },
+                "values" : [
+                  {
+                    "localID" : "singular",
+                    "shared" : {
+                      "category" : {
+                        "id" : "number",
+                        "namespace" : "built-in"
+                      },
+                      "id" : "singular",
+                      "namespace" : "built-in"
+                    }
+                  },
+                  {
+                    "localID" : "plural",
+                    "shared" : {
+                      "category" : {
+                        "id" : "number",
+                        "namespace" : "built-in"
+                      },
+                      "id" : "plural",
+                      "namespace" : "built-in"
+                    }
+                  }
+                ]
+              },
+              {
+                "localID" : "subject-person",
+                "role" : "subject",
+                "scope" : "see",
+                "shared" : {
+                  "id" : "person",
+                  "namespace" : "built-in"
+                },
+                "values" : [
+                  {
+                    "localID" : "third",
+                    "shared" : {
+                      "category" : {
+                        "id" : "person",
+                        "namespace" : "built-in"
+                      },
+                      "id" : "third",
+                      "namespace" : "built-in"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "categories" : {
+            "case" : [
+              "absolutive",
+              "ergative"
+            ],
+            "number" : [
+              "plural",
+              "singular"
+            ],
+            "object-number" : [
+              "plural",
+              "singular"
+            ],
+            "object-person" : [
+              "third"
+            ],
+            "person" : [
+              "third"
+            ],
+            "subject-number" : [
+              "plural",
+              "singular"
+            ],
+            "subject-person" : [
+              "third"
+            ]
+          },
+          "morphemes" : [
+            {
+              "id" : "aux",
+              "licensedBundles" : [
+
+              ]
+            },
+            {
+              "id" : "det.pl",
+              "licensedBundles" : [
+
+              ]
+            },
+            {
+              "id" : "det.sg",
+              "licensedBundles" : [
+
+              ]
+            },
+            {
+              "id" : "erg",
+              "licensedBundles" : [
+
+              ]
+            },
+            {
+              "id" : "man",
+              "licensedBundles" : [
+
+              ]
+            },
+            {
+              "id" : "see",
+              "licensedBundles" : [
+
+              ]
+            },
+            {
+              "id" : "woman",
+              "licensedBundles" : [
+
+              ]
+            }
+          ]
+        },
+        "patterns" : [
+
+        ]
+      },
+      "writing" : {
+        "links" : [
+          {
+            "grammaticalReadingID" : "A",
+            "id" : "link-A",
+            "spellingID" : "one",
+            "spokenFormIDs" : [
+              "emakumeak",
+              "gizonak",
+              "ikusi",
+              "aux-material"
+            ],
+            "systemID" : "latin"
+          },
+          {
+            "grammaticalReadingID" : "B",
+            "id" : "link-B",
+            "spellingID" : "one",
+            "spokenFormIDs" : [
+              "emakumeak",
+              "gizonak",
+              "ikusi",
+              "aux-material"
+            ],
+            "systemID" : "latin"
+          }
+        ],
+        "readingIDs" : [
+          "A",
+          "B"
+        ],
+        "systems" : [
+          {
+            "id" : "latin",
+            "spellings" : [
+              {
+                "id" : "one",
+                "text" : "Emakumeak gizonak ikusi ditu"
+              }
+            ],
+            "units" : [
+
+            ]
+          }
+        ]
+      }
+    },
+    "familyName" : "",
+    "id" : "eu-source-9-10",
+    "name" : "Basque ambiguity excerpt",
+    "phonologicalForms" : {
+      "aux-material" : {
+        "id" : "aux-material",
+        "moraTones" : [
+
+        ],
+        "phoneExceptions" : [
+
+        ],
+        "syllableTones" : [
+
+        ],
+        "syllables" : [
+          {
+            "coda" : [
+
+            ],
+            "nucleus" : [
+              "X"
+            ],
+            "onset" : [
+
+            ],
+            "stress" : "unannotated"
+          }
+        ]
+      },
+      "emakumeak" : {
+        "id" : "emakumeak",
+        "moraTones" : [
+
+        ],
+        "phoneExceptions" : [
+
+        ],
+        "syllableTones" : [
+
+        ],
+        "syllables" : [
+          {
+            "coda" : [
+
+            ],
+            "nucleus" : [
+              "X"
+            ],
+            "onset" : [
+
+            ],
+            "stress" : "unannotated"
+          },
+          {
+            "coda" : [
+
+            ],
+            "nucleus" : [
+              "X"
+            ],
+            "onset" : [
+
+            ],
+            "stress" : "unannotated"
+          },
+          {
+            "coda" : [
+
+            ],
+            "nucleus" : [
+              "X"
+            ],
+            "onset" : [
+
+            ],
+            "stress" : "unannotated"
+          }
+        ]
+      },
+      "gizonak" : {
+        "id" : "gizonak",
+        "moraTones" : [
+
+        ],
+        "phoneExceptions" : [
+
+        ],
+        "syllableTones" : [
+
+        ],
+        "syllables" : [
+          {
+            "coda" : [
+
+            ],
+            "nucleus" : [
+              "X"
+            ],
+            "onset" : [
+
+            ],
+            "stress" : "unannotated"
+          },
+          {
+            "coda" : [
+
+            ],
+            "nucleus" : [
+              "X"
+            ],
+            "onset" : [
+
+            ],
+            "stress" : "unannotated"
+          },
+          {
+            "coda" : [
+
+            ],
+            "nucleus" : [
+              "X"
+            ],
+            "onset" : [
+
+            ],
+            "stress" : "unannotated"
+          }
+        ]
+      },
+      "ikusi" : {
+        "id" : "ikusi",
+        "moraTones" : [
+
+        ],
+        "phoneExceptions" : [
+
+        ],
+        "syllableTones" : [
+
+        ],
+        "syllables" : [
+          {
+            "coda" : [
+
+            ],
+            "nucleus" : [
+              "X"
+            ],
+            "onset" : [
+
+            ],
+            "stress" : "unannotated"
+          }
+        ]
+      }
+    },
+    "phonologicalPhrases" : {
+
+    },
+    "phonology" : {
+      "alternatingSecondaryStress" : false,
+      "classRules" : {
+
+      },
+      "elsewherePhones" : {
+
+      },
+      "forbiddenJunctures" : [
+
+      ],
+      "grammaticalRules" : [
+
+      ],
+      "moraicAnalysis" : null,
+      "nonlocalRules" : [
+
+      ],
+      "phonemeClasses" : {
+
+      },
+      "phonemeRules" : {
+
+      },
+      "phonemes" : {
+        "X" : {
+          "id" : "X",
+          "kind" : {
+            "vowel" : {
+              "initialQuality" : {
+                "backness" : "front",
+                "height" : "open",
+                "rounding" : "unrounded",
+                "tongueRoot" : "unmarked"
+              },
+              "subsequentQualities" : [
+
+              ]
+            }
+          },
+          "nasality" : "oral",
+          "phonation" : "modal",
+          "quantity" : "unmarked"
+        }
+      },
+      "phrasePhonology" : null,
+      "primaryStressRule" : null,
+      "processStages" : [
+
+      ],
+      "sequenceRules" : [
+
+      ],
+      "surfaceProfiles" : {
+
+      },
+      "syllabificationPreference" : "unranked",
+      "syllablePatterns" : {
+
+      },
+      "toneIDs" : [
+
+      ],
+      "variationRules" : {
+
+      },
+      "weightCriterion" : null
+    },
+    "relations" : [
+
+    ]
+  },
+  "kind" : "language",
+  "schemaVersion" : 30
+}

@@ -1,0 +1,1721 @@
+{
+  "data" : [
+    {
+      "alias" : "English",
+      "description" : {
+        "clauseReadings" : [
+          {
+            "clauses" : [
+              {
+                "arguments" : [
+                  {
+                    "features" : {
+
+                    },
+                    "id" : "subject",
+                    "realization" : {
+                      "kind" : "overt",
+                      "member" : {
+                        "id" : "you",
+                        "kind" : "word"
+                      }
+                    },
+                    "relationID" : "subject"
+                  },
+                  {
+                    "features" : {
+
+                    },
+                    "id" : "object",
+                    "realization" : {
+                      "kind" : "overt",
+                      "member" : {
+                        "id" : "it",
+                        "kind" : "word"
+                      }
+                    },
+                    "relationID" : "object"
+                  }
+                ],
+                "argumentsComplete" : true,
+                "id" : "main",
+                "phraseID" : "sentence",
+                "predicateWordID" : "give"
+              }
+            ],
+            "constructionSelections" : [
+              {
+                "assignment" : {
+                  "clauseID" : "main",
+                  "form" : "interrogative",
+                  "phraseAssignments" : [
+
+                  ],
+                  "slots" : [
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "could",
+                          "kind" : "word"
+                        }
+                      ],
+                      "slotID" : "modal"
+                    },
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "subject",
+                          "kind" : "argument"
+                        }
+                      ],
+                      "slotID" : "subject"
+                    },
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "give",
+                          "kind" : "word"
+                        }
+                      ],
+                      "slotID" : "predicate"
+                    },
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "object",
+                          "kind" : "argument"
+                        }
+                      ],
+                      "slotID" : "object"
+                    },
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "up",
+                          "kind" : "word"
+                        }
+                      ],
+                      "slotID" : "particle"
+                    }
+                  ]
+                },
+                "patternID" : "modal-question"
+              }
+            ],
+            "eventBindings" : [
+              {
+                "eventID" : "event",
+                "predicate" : {
+                  "kind" : "expression",
+                  "useID" : "use"
+                }
+              }
+            ],
+            "events" : [
+              {
+                "clauseID" : "main",
+                "id" : "event",
+                "roles" : [
+                  {
+                    "argumentID" : "subject",
+                    "participantID" : "listener",
+                    "roleID" : "actor"
+                  },
+                  {
+                    "argumentID" : "object",
+                    "participantID" : "possession",
+                    "roleID" : "affected"
+                  }
+                ]
+              }
+            ],
+            "expressionUses" : [
+              {
+                "arguments" : [
+                  {
+                    "argumentID" : "object",
+                    "positionID" : "object"
+                  }
+                ],
+                "clauseID" : "main",
+                "components" : [
+                  {
+                    "componentID" : "verb",
+                    "wordID" : "give"
+                  },
+                  {
+                    "componentID" : "particle",
+                    "wordID" : "up"
+                  }
+                ],
+                "expressionID" : "give-up",
+                "id" : "use",
+                "senseID" : "relinquish"
+              }
+            ],
+            "participants" : [
+              {
+                "id" : "listener"
+              },
+              {
+                "id" : "possession"
+              }
+            ],
+            "phrases" : [
+              {
+                "id" : "sentence",
+                "members" : [
+                  {
+                    "id" : "could",
+                    "kind" : "word"
+                  },
+                  {
+                    "id" : "you",
+                    "kind" : "word"
+                  },
+                  {
+                    "id" : "give",
+                    "kind" : "word"
+                  },
+                  {
+                    "id" : "it",
+                    "kind" : "word"
+                  },
+                  {
+                    "id" : "up",
+                    "kind" : "word"
+                  }
+                ]
+              }
+            ],
+            "readingID" : "utterance",
+            "speechActs" : [
+              {
+                "clauseID" : "main",
+                "primary" : "question"
+              }
+            ],
+            "usageSelections" : [
+              {
+                "context" : {
+                  "participants" : {
+                    "addressee" : "listener"
+                  },
+                  "register" : "conversation"
+                },
+                "restrictionID" : "setting",
+                "wordID" : "give"
+              },
+              {
+                "context" : {
+
+                },
+                "restrictionID" : "particle",
+                "wordID" : "up"
+              }
+            ],
+            "wordOrder" : [
+              "could",
+              "you",
+              "give",
+              "it",
+              "up"
+            ]
+          },
+          {
+            "clauses" : [
+              {
+                "arguments" : [
+                  {
+                    "features" : {
+
+                    },
+                    "id" : "subject",
+                    "realization" : {
+                      "kind" : "overt",
+                      "member" : {
+                        "id" : "you",
+                        "kind" : "word"
+                      }
+                    },
+                    "relationID" : "subject"
+                  },
+                  {
+                    "features" : {
+
+                    },
+                    "id" : "object",
+                    "realization" : {
+                      "kind" : "overt",
+                      "member" : {
+                        "id" : "it",
+                        "kind" : "word"
+                      }
+                    },
+                    "relationID" : "object"
+                  }
+                ],
+                "argumentsComplete" : true,
+                "id" : "main",
+                "phraseID" : "sentence",
+                "predicateWordID" : "give"
+              }
+            ],
+            "constructionSelections" : [
+              {
+                "assignment" : {
+                  "clauseID" : "main",
+                  "form" : "interrogative",
+                  "phraseAssignments" : [
+
+                  ],
+                  "slots" : [
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "could",
+                          "kind" : "word"
+                        }
+                      ],
+                      "slotID" : "modal"
+                    },
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "subject",
+                          "kind" : "argument"
+                        }
+                      ],
+                      "slotID" : "subject"
+                    },
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "give",
+                          "kind" : "word"
+                        }
+                      ],
+                      "slotID" : "predicate"
+                    },
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "object",
+                          "kind" : "argument"
+                        }
+                      ],
+                      "slotID" : "object"
+                    },
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "up",
+                          "kind" : "word"
+                        }
+                      ],
+                      "slotID" : "particle"
+                    }
+                  ]
+                },
+                "patternID" : "modal-question"
+              }
+            ],
+            "eventBindings" : [
+              {
+                "eventID" : "event",
+                "predicate" : {
+                  "kind" : "expression",
+                  "useID" : "use"
+                }
+              }
+            ],
+            "events" : [
+              {
+                "clauseID" : "main",
+                "id" : "event",
+                "roles" : [
+                  {
+                    "argumentID" : "subject",
+                    "participantID" : "listener",
+                    "roleID" : "actor"
+                  },
+                  {
+                    "argumentID" : "object",
+                    "participantID" : "possession",
+                    "roleID" : "affected"
+                  }
+                ]
+              }
+            ],
+            "expressionUses" : [
+              {
+                "arguments" : [
+                  {
+                    "argumentID" : "object",
+                    "positionID" : "object"
+                  }
+                ],
+                "clauseID" : "main",
+                "components" : [
+                  {
+                    "componentID" : "verb",
+                    "wordID" : "give"
+                  },
+                  {
+                    "componentID" : "particle",
+                    "wordID" : "up"
+                  }
+                ],
+                "expressionID" : "give-up",
+                "id" : "use",
+                "senseID" : "relinquish"
+              }
+            ],
+            "participants" : [
+              {
+                "id" : "listener"
+              },
+              {
+                "id" : "possession"
+              }
+            ],
+            "phrases" : [
+              {
+                "id" : "sentence",
+                "members" : [
+                  {
+                    "id" : "could",
+                    "kind" : "word"
+                  },
+                  {
+                    "id" : "you",
+                    "kind" : "word"
+                  },
+                  {
+                    "id" : "give",
+                    "kind" : "word"
+                  },
+                  {
+                    "id" : "it",
+                    "kind" : "word"
+                  },
+                  {
+                    "id" : "up",
+                    "kind" : "word"
+                  }
+                ]
+              }
+            ],
+            "readingID" : "utterance",
+            "speechActs" : [
+              {
+                "clauseID" : "main",
+                "primary" : "request"
+              }
+            ],
+            "usageSelections" : [
+              {
+                "context" : {
+                  "participants" : {
+                    "addressee" : "listener"
+                  },
+                  "register" : "ceremony"
+                },
+                "restrictionID" : "setting",
+                "wordID" : "give"
+              },
+              {
+                "context" : {
+
+                },
+                "restrictionID" : "particle",
+                "wordID" : "up"
+              }
+            ],
+            "wordOrder" : [
+              "could",
+              "you",
+              "give",
+              "it",
+              "up"
+            ]
+          },
+          {
+            "clauses" : [
+              {
+                "arguments" : [
+                  {
+                    "features" : {
+
+                    },
+                    "id" : "subject",
+                    "realization" : {
+                      "kind" : "overt",
+                      "member" : {
+                        "id" : "you",
+                        "kind" : "word"
+                      }
+                    },
+                    "relationID" : "subject"
+                  },
+                  {
+                    "features" : {
+
+                    },
+                    "id" : "object",
+                    "realization" : {
+                      "kind" : "overt",
+                      "member" : {
+                        "id" : "it",
+                        "kind" : "word"
+                      }
+                    },
+                    "relationID" : "object"
+                  }
+                ],
+                "argumentsComplete" : true,
+                "id" : "main",
+                "phraseID" : "sentence",
+                "predicateWordID" : "give"
+              }
+            ],
+            "constructionSelections" : [
+              {
+                "assignment" : {
+                  "clauseID" : "main",
+                  "form" : "interrogative",
+                  "phraseAssignments" : [
+
+                  ],
+                  "slots" : [
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "could",
+                          "kind" : "word"
+                        }
+                      ],
+                      "slotID" : "modal"
+                    },
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "subject",
+                          "kind" : "argument"
+                        }
+                      ],
+                      "slotID" : "subject"
+                    },
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "give",
+                          "kind" : "word"
+                        }
+                      ],
+                      "slotID" : "predicate"
+                    },
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "object",
+                          "kind" : "argument"
+                        }
+                      ],
+                      "slotID" : "object"
+                    },
+                    {
+                      "occurrences" : [
+                        {
+                          "id" : "up",
+                          "kind" : "word"
+                        }
+                      ],
+                      "slotID" : "particle"
+                    }
+                  ]
+                },
+                "patternID" : "modal-question"
+              }
+            ],
+            "eventBindings" : [
+              {
+                "eventID" : "event",
+                "predicate" : {
+                  "kind" : "expression",
+                  "useID" : "use"
+                }
+              }
+            ],
+            "events" : [
+              {
+                "clauseID" : "main",
+                "id" : "event",
+                "roles" : [
+                  {
+                    "argumentID" : "subject",
+                    "participantID" : "listener",
+                    "roleID" : "actor"
+                  },
+                  {
+                    "argumentID" : "object",
+                    "participantID" : "possession",
+                    "roleID" : "affected"
+                  }
+                ]
+              }
+            ],
+            "expressionUses" : [
+              {
+                "arguments" : [
+                  {
+                    "argumentID" : "object",
+                    "positionID" : "object"
+                  }
+                ],
+                "clauseID" : "main",
+                "components" : [
+                  {
+                    "componentID" : "verb",
+                    "wordID" : "give"
+                  },
+                  {
+                    "componentID" : "particle",
+                    "wordID" : "up"
+                  }
+                ],
+                "expressionID" : "give-up",
+                "id" : "use",
+                "senseID" : "relinquish"
+              }
+            ],
+            "participants" : [
+              {
+                "id" : "listener"
+              },
+              {
+                "id" : "possession"
+              }
+            ],
+            "phrases" : [
+              {
+                "id" : "sentence",
+                "members" : [
+                  {
+                    "id" : "could",
+                    "kind" : "word"
+                  },
+                  {
+                    "id" : "you",
+                    "kind" : "word"
+                  },
+                  {
+                    "id" : "give",
+                    "kind" : "word"
+                  },
+                  {
+                    "id" : "it",
+                    "kind" : "word"
+                  },
+                  {
+                    "id" : "up",
+                    "kind" : "word"
+                  }
+                ]
+              }
+            ],
+            "readingID" : "utterance",
+            "speechActs" : [
+              {
+                "clauseID" : "main",
+                "primary" : "request"
+              }
+            ],
+            "usageSelections" : [
+              {
+                "context" : {
+                  "participants" : {
+                    "addressee" : "listener"
+                  }
+                },
+                "restrictionID" : "setting",
+                "wordID" : "give"
+              },
+              {
+                "context" : {
+
+                },
+                "restrictionID" : "particle",
+                "wordID" : "up"
+              }
+            ],
+            "wordOrder" : [
+              "could",
+              "you",
+              "give",
+              "it",
+              "up"
+            ]
+          }
+        ],
+        "clauses" : {
+          "clausePatterns" : [
+            {
+              "form" : "interrogative",
+              "id" : "modal-question",
+              "orderAlternatives" : [
+                {
+                  "constraints" : [
+                    {
+                      "earlierSlotID" : "modal",
+                      "laterSlotID" : "subject"
+                    },
+                    {
+                      "earlierSlotID" : "subject",
+                      "laterSlotID" : "predicate"
+                    },
+                    {
+                      "earlierSlotID" : "predicate",
+                      "laterSlotID" : "object"
+                    },
+                    {
+                      "earlierSlotID" : "object",
+                      "laterSlotID" : "particle"
+                    }
+                  ],
+                  "id" : "modal-before-subject"
+                }
+              ],
+              "slots" : [
+                {
+                  "allowedFillers" : [
+                    {
+                      "kind" : "word"
+                    }
+                  ],
+                  "cardinality" : {
+                    "maximum" : 1,
+                    "minimum" : 1
+                  },
+                  "expression" : "overt",
+                  "id" : "modal"
+                },
+                {
+                  "allowedFillers" : [
+                    {
+                      "kind" : "word"
+                    }
+                  ],
+                  "cardinality" : {
+                    "maximum" : 1,
+                    "minimum" : 1
+                  },
+                  "expression" : "overt",
+                  "id" : "subject",
+                  "relationID" : "subject"
+                },
+                {
+                  "allowedFillers" : [
+                    {
+                      "id" : "give",
+                      "kind" : "lexicalEntry"
+                    }
+                  ],
+                  "cardinality" : {
+                    "maximum" : 1,
+                    "minimum" : 1
+                  },
+                  "expression" : "overt",
+                  "id" : "predicate"
+                },
+                {
+                  "allowedFillers" : [
+                    {
+                      "kind" : "word"
+                    }
+                  ],
+                  "cardinality" : {
+                    "maximum" : 1,
+                    "minimum" : 1
+                  },
+                  "expression" : "overt",
+                  "id" : "object",
+                  "relationID" : "object"
+                },
+                {
+                  "allowedFillers" : [
+                    {
+                      "id" : "up",
+                      "kind" : "lexicalEntry"
+                    }
+                  ],
+                  "cardinality" : {
+                    "maximum" : 1,
+                    "minimum" : 1
+                  },
+                  "expression" : "overt",
+                  "id" : "particle"
+                }
+              ]
+            }
+          ],
+          "constructions" : [
+
+          ],
+          "expressions" : [
+            {
+              "argumentPositions" : [
+                {
+                  "id" : "object",
+                  "relationID" : "object"
+                }
+              ],
+              "components" : [
+                {
+                  "entryID" : "give",
+                  "id" : "verb"
+                },
+                {
+                  "entryID" : "up",
+                  "id" : "particle"
+                }
+              ],
+              "id" : "give-up",
+              "senses" : [
+                {
+                  "gloss" : "give up possession",
+                  "id" : "relinquish"
+                }
+              ]
+            }
+          ],
+          "relationIDs" : [
+            "object",
+            "subject"
+          ],
+          "roleIDs" : [
+            "actor",
+            "affected"
+          ],
+          "usageRestrictionLinks" : [
+            {
+              "entryID" : "give",
+              "formID" : "base",
+              "restrictionID" : "setting"
+            },
+            {
+              "entryID" : "give",
+              "restrictionID" : "setting"
+            },
+            {
+              "entryID" : "up",
+              "restrictionID" : "particle"
+            }
+          ],
+          "usageRestrictions" : [
+            {
+              "id" : "setting",
+              "requirements" : [
+                {
+                  "allowedValues" : [
+                    "ceremony"
+                  ],
+                  "dimension" : {
+                    "kind" : "register"
+                  }
+                }
+              ]
+            },
+            {
+              "id" : "particle",
+              "requirements" : [
+
+              ]
+            }
+          ]
+        },
+        "readings" : [
+          {
+            "id" : "utterance",
+            "morphemes" : [
+              {
+                "grammaticalWordID" : "could",
+                "id" : "unit-could",
+                "morphemeID" : "unit",
+                "spans" : [
+                  {
+                    "segments" : [
+                      0,
+                      1
+                    ],
+                    "wordIndex" : 0
+                  }
+                ]
+              },
+              {
+                "grammaticalWordID" : "you",
+                "id" : "unit-you",
+                "morphemeID" : "unit",
+                "spans" : [
+                  {
+                    "segments" : [
+                      0,
+                      1
+                    ],
+                    "wordIndex" : 1
+                  }
+                ]
+              },
+              {
+                "grammaticalWordID" : "it",
+                "id" : "unit-it",
+                "morphemeID" : "unit",
+                "spans" : [
+                  {
+                    "segments" : [
+                      0,
+                      1
+                    ],
+                    "wordIndex" : 3
+                  }
+                ]
+              },
+              {
+                "grammaticalWordID" : "up",
+                "id" : "unit-up",
+                "morphemeID" : "unit",
+                "spans" : [
+                  {
+                    "segments" : [
+                      0,
+                      1
+                    ],
+                    "wordIndex" : 4
+                  }
+                ]
+              }
+            ],
+            "phrase" : {
+              "boundaries" : [
+                "word",
+                "word",
+                "word",
+                "word"
+              ],
+              "forms" : [
+                "could",
+                "you",
+                "give",
+                "it",
+                "up"
+              ],
+              "id" : "spoken",
+              "intonation" : [
+
+              ]
+            },
+            "wholeForms" : [
+              {
+                "grammaticalWordID" : "give",
+                "spokenPositions" : [
+                  {
+                    "readingID" : "utterance",
+                    "wordIndex" : 2
+                  }
+                ]
+              }
+            ],
+            "words" : [
+              {
+                "features" : {
+
+                },
+                "id" : "could"
+              },
+              {
+                "features" : {
+
+                },
+                "id" : "you"
+              },
+              {
+                "features" : {
+
+                },
+                "id" : "give",
+                "lexicalReference" : {
+                  "cellID" : "bare",
+                  "entryID" : "give",
+                  "formID" : "base",
+                  "senseID" : "transfer"
+                }
+              },
+              {
+                "features" : {
+
+                },
+                "id" : "it"
+              },
+              {
+                "features" : {
+
+                },
+                "id" : "up",
+                "lexicalReference" : {
+                  "entryID" : "up",
+                  "formID" : "particle"
+                }
+              }
+            ]
+          }
+        ],
+        "words" : {
+          "entries" : [
+            {
+              "forms" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "base",
+                  "phonologicalFormIDs" : [
+                    "give"
+                  ]
+                }
+              ],
+              "id" : "give",
+              "paradigm" : [
+                {
+                  "availability" : "available",
+                  "formIDs" : [
+                    "base"
+                  ],
+                  "id" : "bare",
+                  "values" : {
+                    "verb-form" : "base"
+                  }
+                }
+              ],
+              "senses" : [
+                {
+                  "gloss" : "transfer possession",
+                  "id" : "transfer"
+                }
+              ]
+            },
+            {
+              "forms" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "particle",
+                  "phonologicalFormIDs" : [
+                    "up"
+                  ]
+                }
+              ],
+              "id" : "up",
+              "senses" : [
+
+              ]
+            }
+          ],
+          "exceptions" : [
+
+          ],
+          "grammar" : {
+            "categories" : {
+              "verb-form" : [
+                "base"
+              ]
+            },
+            "morphemes" : [
+              {
+                "id" : "unit",
+                "licensedBundles" : [
+
+                ]
+              }
+            ]
+          },
+          "patterns" : [
+
+          ]
+        },
+        "writing" : {
+          "links" : [
+            {
+              "grammaticalReadingID" : "utterance",
+              "id" : "sentence-link",
+              "spellingID" : "sentence",
+              "spokenFormIDs" : [
+                "could",
+                "you",
+                "give",
+                "it",
+                "up"
+              ],
+              "systemID" : "latin"
+            }
+          ],
+          "readingIDs" : [
+            "utterance"
+          ],
+          "systems" : [
+            {
+              "direction" : "leftToRight",
+              "id" : "latin",
+              "spellings" : [
+                {
+                  "id" : "sentence",
+                  "text" : "Could you give it up?"
+                }
+              ],
+              "units" : [
+
+              ]
+            }
+          ]
+        }
+      },
+      "familyName" : "English examples",
+      "id" : "en-us-i01",
+      "name" : "US English example",
+      "phonologicalForms" : {
+        "could" : {
+          "id" : "could",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "token"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "give" : {
+          "id" : "give",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "token"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "it" : {
+          "id" : "it",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "token"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "up" : {
+          "id" : "up",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "token"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "you" : {
+          "id" : "you",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "token"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        }
+      },
+      "phonologicalPhrases" : {
+
+      },
+      "phonology" : {
+        "alternatingSecondaryStress" : false,
+        "classRules" : {
+
+        },
+        "elsewherePhones" : {
+
+        },
+        "forbiddenJunctures" : [
+
+        ],
+        "grammaticalRules" : [
+
+        ],
+        "moraicAnalysis" : null,
+        "nonlocalRules" : [
+
+        ],
+        "phonemeClasses" : {
+
+        },
+        "phonemeRules" : {
+
+        },
+        "phonemes" : {
+          "token" : {
+            "id" : "token",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "open",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          }
+        },
+        "phrasePhonology" : null,
+        "primaryStressRule" : null,
+        "processStages" : [
+
+        ],
+        "sequenceRules" : [
+
+        ],
+        "surfaceProfiles" : {
+
+        },
+        "syllabificationPreference" : "unranked",
+        "syllablePatterns" : {
+
+        },
+        "toneIDs" : [
+
+        ],
+        "variationRules" : {
+
+        },
+        "weightCriterion" : null
+      },
+      "relations" : [
+        {
+          "kind" : "dialectOf",
+          "targetLanguageID" : "en"
+        }
+      ]
+    },
+    {
+      "alias" : "English",
+      "description" : {
+        "clauseReadings" : [
+          {
+            "clauses" : [
+              {
+                "arguments" : [
+                  {
+                    "features" : {
+
+                    },
+                    "id" : "object",
+                    "realization" : {
+                      "kind" : "overt",
+                      "member" : {
+                        "id" : "it",
+                        "kind" : "word"
+                      }
+                    },
+                    "relationID" : "object"
+                  }
+                ],
+                "argumentsComplete" : false,
+                "id" : "neighbor",
+                "predicateWordID" : "give"
+              }
+            ],
+            "events" : [
+
+            ],
+            "participants" : [
+              {
+                "id" : "neighbor-listener"
+              }
+            ],
+            "phrases" : [
+
+            ],
+            "readingID" : "utterance",
+            "usageSelections" : [
+              {
+                "context" : {
+                  "participants" : {
+                    "addressee" : "neighbor-listener"
+                  },
+                  "register" : "neighbor"
+                },
+                "restrictionID" : "setting",
+                "wordID" : "give"
+              }
+            ],
+            "wordOrder" : [
+              "give",
+              "it"
+            ]
+          }
+        ],
+        "clauses" : {
+          "constructions" : [
+
+          ],
+          "relationIDs" : [
+            "object"
+          ],
+          "roleIDs" : [
+
+          ],
+          "usageRestrictionLinks" : [
+            {
+              "entryID" : "give",
+              "formID" : "base",
+              "restrictionID" : "setting"
+            }
+          ],
+          "usageRestrictions" : [
+            {
+              "id" : "setting",
+              "requirements" : [
+                {
+                  "allowedValues" : [
+                    "neighbor"
+                  ],
+                  "dimension" : {
+                    "kind" : "register"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "readings" : [
+          {
+            "id" : "utterance",
+            "morphemes" : [
+              {
+                "grammaticalWordID" : "give",
+                "id" : "unit-give",
+                "morphemeID" : "unit",
+                "spans" : [
+                  {
+                    "segments" : [
+                      0,
+                      1
+                    ],
+                    "wordIndex" : 0
+                  }
+                ]
+              },
+              {
+                "grammaticalWordID" : "it",
+                "id" : "unit-it",
+                "morphemeID" : "unit",
+                "spans" : [
+                  {
+                    "segments" : [
+                      0,
+                      1
+                    ],
+                    "wordIndex" : 1
+                  }
+                ]
+              }
+            ],
+            "phrase" : {
+              "boundaries" : [
+                "word"
+              ],
+              "forms" : [
+                "give",
+                "it"
+              ],
+              "id" : "spoken",
+              "intonation" : [
+
+              ]
+            },
+            "words" : [
+              {
+                "features" : {
+
+                },
+                "id" : "give",
+                "lexicalReference" : {
+                  "cellID" : "imperative",
+                  "entryID" : "give",
+                  "formID" : "base",
+                  "senseID" : "transfer"
+                }
+              },
+              {
+                "features" : {
+
+                },
+                "id" : "it"
+              }
+            ]
+          }
+        ],
+        "words" : {
+          "entries" : [
+            {
+              "forms" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "base",
+                  "phonologicalFormIDs" : [
+                    "give"
+                  ]
+                }
+              ],
+              "id" : "give",
+              "paradigm" : [
+                {
+                  "availability" : "available",
+                  "formIDs" : [
+                    "base"
+                  ],
+                  "id" : "imperative",
+                  "values" : {
+                    "verb-form" : "base"
+                  }
+                }
+              ],
+              "senses" : [
+                {
+                  "gloss" : "hand over",
+                  "id" : "transfer"
+                }
+              ]
+            }
+          ],
+          "exceptions" : [
+
+          ],
+          "grammar" : {
+            "categories" : {
+              "verb-form" : [
+                "base"
+              ]
+            },
+            "morphemes" : [
+              {
+                "id" : "unit",
+                "licensedBundles" : [
+
+                ]
+              }
+            ]
+          },
+          "patterns" : [
+
+          ]
+        },
+        "writing" : {
+          "links" : [
+            {
+              "grammaticalReadingID" : "utterance",
+              "id" : "sentence-link",
+              "spellingID" : "sentence",
+              "spokenFormIDs" : [
+                "give",
+                "it"
+              ],
+              "systemID" : "latin"
+            }
+          ],
+          "readingIDs" : [
+            "utterance"
+          ],
+          "systems" : [
+            {
+              "direction" : "leftToRight",
+              "id" : "latin",
+              "spellings" : [
+                {
+                  "id" : "sentence",
+                  "text" : "Give it."
+                }
+              ],
+              "units" : [
+
+              ]
+            }
+          ]
+        }
+      },
+      "familyName" : "English examples",
+      "id" : "en-gb-i01",
+      "name" : "UK English example",
+      "phonologicalForms" : {
+        "give" : {
+          "id" : "give",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "token"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "it" : {
+          "id" : "it",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "token"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        }
+      },
+      "phonologicalPhrases" : {
+
+      },
+      "phonology" : {
+        "alternatingSecondaryStress" : false,
+        "classRules" : {
+
+        },
+        "elsewherePhones" : {
+
+        },
+        "forbiddenJunctures" : [
+
+        ],
+        "grammaticalRules" : [
+
+        ],
+        "moraicAnalysis" : null,
+        "nonlocalRules" : [
+
+        ],
+        "phonemeClasses" : {
+
+        },
+        "phonemeRules" : {
+
+        },
+        "phonemes" : {
+          "token" : {
+            "id" : "token",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "open",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          }
+        },
+        "phrasePhonology" : null,
+        "primaryStressRule" : null,
+        "processStages" : [
+
+        ],
+        "sequenceRules" : [
+
+        ],
+        "surfaceProfiles" : {
+
+        },
+        "syllabificationPreference" : "unranked",
+        "syllablePatterns" : {
+
+        },
+        "toneIDs" : [
+
+        ],
+        "variationRules" : {
+
+        },
+        "weightCriterion" : null
+      },
+      "relations" : [
+        {
+          "kind" : "dialectOf",
+          "targetLanguageID" : "en"
+        }
+      ]
+    }
+  ],
+  "familyHierarchy" : {
+    "families" : [
+      {
+        "id" : "east",
+        "name" : "Eastern",
+        "parentIDs" : [
+          "root"
+        ]
+      },
+      {
+        "id" : "english",
+        "name" : "English examples",
+        "parentIDs" : [
+          "west",
+          "east"
+        ]
+      },
+      {
+        "id" : "root",
+        "name" : "Common",
+        "parentIDs" : [
+
+        ]
+      },
+      {
+        "id" : "west",
+        "name" : "Western",
+        "parentIDs" : [
+          "root"
+        ]
+      }
+    ],
+    "legacyGroups" : [
+      {
+        "familyID" : "english",
+        "familyName" : "English examples"
+      }
+    ]
+  },
+  "kind" : "languages",
+  "schemaVersion" : 33
+}

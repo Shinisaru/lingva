@@ -1,6 +1,8 @@
 # Independent toolkit reviews, 2026-12-30
 
-**Changes requested on `d71dc9a`.** The [I02 and I03 reviewers](../toolkit-implementation-roadmap.md#9-integrated-acceptance) worked independently on the same candidate. The lead reproduced all three P2 findings using clean builds. Both reviews remain open. The Product Manager authorized the [parallel follow-up](#parallel-follow-up) after reviewing the findings. Schema 33 remains current.
+**Cleared on `2784d49`.** See the [I04 decision record](../toolkit-acceptance.md) for the scope, compatibility results, disposition of each finding and remaining limitations. The Product Manager accepted the toolkit under R29 on 30 December 2026.
+
+**First review on `d71dc9a`.** The [I02 and I03 reviewers](../toolkit-implementation-roadmap.md#9-integrated-acceptance) worked independently on the same candidate. The lead reproduced all three P2 findings using clean builds. Both reviewers requested corrections. The Product Manager authorized the [parallel follow-up](#parallel-follow-up) after reviewing the findings. Schema 33 remains current.
 
 ## I02 · Numeric positions and counts
 
@@ -55,11 +57,17 @@ The Product Manager approved the following work on 2026-12-30. All four develope
 | 3 | `dev/i03-whole-form-queries` | Extend paradigm inspection and feature checks to accept explicit whole-form coverage. Keep the existing detailed operations available. Supply dedicated tests and a runnable public example. |
 | 4 | `dev/i02-reload-profile` | Investigate reload scaling with independent variations of vocabulary size and reading count. Own separate benchmark files, controls and a report. Measure the causes before recommending production changes. |
 
-Each developer follows the [review workflow](../project-manager-handoff.md#review-and-reporting). The lead will repeat the relevant software and linguistic checks against the combined corrections. A separate approval is required to commit the results.
+Each developer follows the [review workflow](../project-manager-handoff.md#review-and-reporting). The lead verified the combined corrections and committed them with Product Manager approval.
 
 ## Integration follow-up
 
-The [integration record](../status.md) covers the three corrections and the [reload investigation](../../../Benchmarks/ReloadProfile.md). The observations above describe `d71dc9a`. The original clients remain unchanged. The linguistic client exercises the original detailed calls and prints its historical gap message unconditionally. Use the [new whole-form queries](../../lingvakit/whole-form-queries.md) to evaluate an unsegmented reading. The acceptance replay tests those operations separately.
+The [integration record](../status.md) covers the three corrections and the [reload investigation](../../../Benchmarks/ReloadProfile.md). The observations above describe `d71dc9a`. The original clients remain unchanged. The linguistic client exercises the original detailed calls and prints its historical gap message unconditionally. Use the [new whole-form queries](../../lingvakit/whole-form-queries.md) to evaluate an unsegmented reading. The [independent client](Acceptance.swift) tests those operations separately.
+
+**I02 cleared.** Both modes passed 90 targeted numeric controls, a 706-input sweep and 288 further multi-field cases. A separate reference matched 3,375 partial forms and 6,912 ordered comparisons under two hashing modes. All three slow-case variants ran through 256 choices. Checks also covered 1,944 usage judgments, 4,096 family graphs, a chain of 65,536 families, 12 saved files and 38 standalone entry encodings. The Product Manager accepted the roughly 3.3-second reload for the [measured workload](../../../Benchmarks/ReloadProfile.md).
+
+**I03 cleared.** The original 19 inputs and the prior expectations were unchanged. Each build passed 179 valid round trips, 2,752 agreement comparisons and the damaged controls. A noun with no supplied number or case retained both candidates. Explicit unknown and omission kept different evidence. Plural alone left one candidate, no selection and unresolved case. All 16 combinations of whole and detailed material passed in both orders. The test compares subject and object explicitly. The same ending could be analyzed at phrase level, and this result does not require the caller to choose an internal segmentation.
+
+**I01 reproduction.** The [saved usage client](../../lingvakit/examples/IntegratedSavedUsage.swift) creates and revises two varieties in schema 32. The [collection client](Collection.swift) adds the example family graph, reopens both exports, rejects a conflicting name, recombines the original exports, and compares ordinary dictionary lookup with explicit views in schema 33. The reviewed integration exercised all three context rotations. This shorter replay uses the first revised collection for the export checks.
 
 ## Replay the three findings
 
@@ -74,6 +82,6 @@ swift build -c release "${options[@]}"
 bash docs/project/toolkit-review/replay.sh "$(swift build -c release "${options[@]}" --show-bin-path)"
 ```
 
-On `d71dc9a` the linguistic client prints the detailed outcomes and the whole-form query errors. The timings are observational. The numeric regression runs last and exits 1 with 20 failed expectations across the two orders. On the integrated package the numeric regression should exit 0. The [whole-form query tests](../../../Tests/LingvaKitTests/WholeFormQueryTests.swift) cover the new calls and the detailed operations remain strict.
+On the candidate, the last line should say `PASS Both published samples matched byte for byte.` The script regenerates the [sample files](../../lingvakit/README.md#open-a-saved-example), runs the original partial-form timing example, expects precise numeric rejections and reruns the independent linguistic checks. Inspect `holdout.log` for the historical detailed-only probes and `coverage.log` for the corrected queries. The earlier script at `d71dc9a` reproduces the original numeric failures.
 
-Full local evidence is in `.build/i02-review/` and `.build/i03-review/`. The lead's clean builds, replays and verification logs are in `.build/acceptance-d71dc9a/` and `.build/i02-lead-d71dc9a/`.
+The [package tests](../toolkit-implementation-roadmap.md#completion-checks) include permanent regressions. The script replays the main examples. The larger independent sweeps and original controls are preserved locally under `.build/i02-acceptance/` and `.build/i03-acceptance/`, each with a report and commands. The first reviews remain under `.build/i02-review/` and `.build/i03-review/`.
