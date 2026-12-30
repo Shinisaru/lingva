@@ -8,7 +8,7 @@ The project’s end goal is English-to-fictional-language translation for use in
 | M2 | Grammatical model | Build the grammar model on the framework. Define how it represents and relates grammatical units, patterns, features, and exceptions. |
 | M3 | Common-word dictionary · postponed | Preserve the shared concept list and its verification as reference material. Revisit vocabulary sourcing after the modeling toolkit is accepted. |
 | M4 | Language inheritance and dialects · transformations postponed | Describing related varieties and their relationships belongs to the toolkit. Recording lexical borrowing is a proposed modeling follow-up. Revisit transformations that produce derived varieties after toolkit acceptance. [Borrowing provenance](#borrowing-provenance) |
-| M5 | Generation · postponed | Generate languages that the English translator can use. [Generation notes](#language-generation) |
+| M5 | Generation · design in progress | Generate languages that the English translator can use. [Generation notes](#language-generation) |
 | M6 | Native macOS configuration UI · cancelled | The Product Manager cancelled the app. Its build and integration tasks are retired. |
 
 Aldisch's status as the first reference language remains open. See [requirements](requirements.md).
@@ -34,7 +34,7 @@ The [verified baseline](status.md) covers supplied word and clause descriptions,
 
 **Open design question.** Which lexical relationships are needed before generation? The [borrowing proposal](#borrowing-provenance) remains a candidate for later work alongside language history.
 
-With R29 accepted, discuss the first [generation](#language-generation) example and what the [translation profile](#english-to-lingvakit-translation) will need from it. The English interpreter, vocabulary generation and transformations remain postponed.
+The first [generation steps](#language-generation) cover dialect geography and family placement. The English interpreter, vocabulary generation and transformations remain postponed.
 
 ## Borrowing provenance
 
@@ -46,7 +46,49 @@ With R29 accepted, discuss the first [generation](#language-generation) example 
 
 ## Language generation
 
-Generation starts after toolkit acceptance under R29. Design it alongside the translation profile and the format returned by the pretrained English interpreter. [Translation roadmap](#english-to-lingvakit-translation)
+The author is creating a particular spoken variety. Begin with its surroundings and family. Later, generate only the ancestral material needed to explain the descendants in scope. Earlier history can remain unspecified. The following example uses the Product Manager’s simplified game setting.
+
+### Step 1 · Dialect geography
+
+**Approved for design, 30 December 2026.** [R38–R39](requirements.md#approved-scope-from-the-project-owner) and [D72](architecture.md#decision-register) define the scope and reproducibility contract. No implementation has started.
+
+1. The author supplies the spatial layout, such as a north–south sequence, an east–west sequence or islands. The engine can fill in unspecified groups, population shares and counts within that layout.
+2. Subdivide groups recursively to varying depths. Each percentage describes the share of speakers in the immediate parent group. For example, a subgroup with 60% of a group containing 30% of the target population has 18% of the total. These are illustrative figures. Population affects the likelihood of subdivision. It does not fix a dialect count.
+3. Identify neighbouring varieties across internal boundaries and generate immediate external neighbours. In the example, Low, Central and Upper German divide the target speaker population. Frisian and Low Franconian are external neighbours with separate populations. Stop at the immediate neighbours.
+4. Present the result for review. The author can add, remove, rename or reorganize groups and dialects, change shares or geography, edit neighbours and regenerate selected subdivisions. Validate the edits before advancing. Preserve the accepted result when revisiting an earlier step until the author accepts the revision.
+
+**Proposed checks.** Replaying the same version, seed, inputs and edits reproduces the accepted map. Regenerating a subdivision of Upper German leaves unrelated Low German dialects unchanged. Flag a set of sibling shares that fails to account for the parent population. Flag links to a removed neighbour. Step 1 needs no vocabulary, grammar or phonology.
+
+### Step 2 · Language families and branches
+
+**Approved for design, 30 December 2026.** [R40](requirements.md#approved-scope-from-the-project-owner) and [D73](architecture.md#decision-register) cover family placement. The Step 1 boundary on immediate neighbours limits the geographic map only. The genealogy may extend well beyond it.
+
+1. Place every mapped variety in a family branch, including external neighbours. Preserve each variety’s identity, population and geographic links.
+2. Generate enough of the family trees to show shared ancestry or separate families. Leave other branches named but unexplored for as long as the author wishes. No phonology, grammar or vocabulary is needed at either step.
+3. Let the author review, edit and selectively expand the tree. Before accepting it, check that every Step 1 variety still has a placement.
+
+One possible result in the simplified game example places Frisian alongside Low German.
+
+```text
+Germanic
+├── West Germanic
+│   ├── North Sea Germanic
+│   │   ├── Frisian
+│   │   └── Low German
+│   ├── Low Franconian
+│   └── High German
+│       ├── Upper German
+│       └── Central German
+└── North Germanic (author may expand later)
+```
+
+Low German shares the target geography with Central and Upper German, yet only the latter two are grouped under High German. Low Franconian remains outside the target population while sharing the West Germanic branch. North Germanic exists with its contents deferred. The example omits the extinct East Germanic branch at this step. Frisian also remains outside the target population despite sharing a branch with Low German.
+
+**Proposed checks.** An unplaced external neighbour fails validation. A neighbour assigned to a separate family passes. Expanding North Germanic preserves the West Germanic placements, population shares and neighbourhoods. An unexpanded branch remains valid even if the author never returns to it.
+
+### Later generation and translation
+
+Design the links to the translation profile alongside the format returned by the pretrained English interpreter. [Translation roadmap](#english-to-lingvakit-translation)
 
 - Use the same sense identifiers and participant roles that the English interpreter can return. Agree on how its output represents distinctions such as past time and negation before implementing generation.
 - Generate the translation profile alongside the language. When creating a word for a meaning, record the link to the new entry and sense IDs. When creating a construction, record how its slots and local grammatical features express the participants and distinctions in the English reading. Reuse these mappings across entries that use the same construction. A profile builder collects and validates the links.
