@@ -38,7 +38,7 @@ The [generation plan](#language-generation) begins with a complete abstract taxo
 
 ## Borrowing provenance
 
-**Deferred proposal.** Let an author record and inspect the origin of a loanword or a specific borrowed sense or form. This describes the word's history independently of the translator and of transformations that produce new varieties. Sound and grammar borrowing can be considered separately.
+**Deferred proposal.** Let an author record and inspect the origin of a loanword or a specific borrowed sense or form. This describes the word's history independently of the translator and of transformations that produce new varieties. This proposal concerns the record of an actual loan. [Step 4](#step-4--language-contact) covers opportunities for influence.
 
 1. **Define the record.** Attach each claim to the recipient variety's local word entry, with a sense or form reference when the claim is that specific. Distinguish the immediate donor from earlier sources. Keep the citation and locator for a documented claim, and identify an authored assertion for a fictional history. Preserve uncertainty, competing accounts, and unknown donors. Use scoped IDs for a donor stored in LingvaKit or a cited description for an external donor. [World Loanword Database terminology](https://wold.clld.org/terms)
 2. **Load, save, and inspect it.** Add optional borrowing records to the recipient's language description. Validate recipient references against its word structure and resolve in-configuration donor references against the loaded collection. Report invalid IDs at their file fields. Support querying the claims for a word by its local ID. Preserve older configuration loading and use the minimum writable schema for files without borrowing records.
@@ -89,17 +89,36 @@ Low, Central and Upper German divide the target speaker population. Frisian and 
 
 **Proposed checks.** Replaying the same version, seed, inputs and edits reproduces the map. Rerolling Upper German preserves unrelated Low German dialects. Flag invalid population totals, missing placements and links to removed neighbours. Accept an isolate with several dialects and unrelated neighbours. Every target must reuse existing identities for shared relatives and contacts.
 
+### Step 4 · Language contact
+
+**Approved for design, 30 December 2026.** [R44](requirements.md#approved-scope-from-the-project-owner) and [D79](architecture.md#decision-register) cover vocabulary, sounds and word formation. The result is a network of possible influences. No words, sound inventories or affixes have been generated yet.
+
+1. Use the Step 3 neighbourhoods, isolation and relative populations to suggest contacts. Allow occasional distant contacts and contacts across families. Preserve the existing genealogy.
+2. Record who can influence whom, whether influence is mutual, its strength and relevant areas such as trade or religion. Place earlier contacts relative to lineage splits without requiring calendar dates.
+3. Let the author add, remove, edit or selectively regenerate contacts under [R39](requirements.md#approved-scope-from-the-project-owner). A contact can remain unused.
+4. During Step 7, resolve individual borrowings against the relevant historical stages. A borrowed word may adapt to existing sounds or introduce a sound. A borrowed prefix or suffix may become available to form new words. Preserve the shared outcome when generating another descendant later.
+
+**Proposed check.** Suppose a coastal community supplies a word for salt. If the common ancestor borrows it before a split, both descendants can inherit it. If one descendant borrows it after the split, its sibling should receive no automatic loan. Repeat with contact but no borrowing. The coastal community needs only the relevant donor material unless selected as a full target.
+
+**Future writing-system influence.** Allow a variety to adopt another community’s writing system, adapt it to local needs or borrow individual conventions while keeping its own system. Writing can spread independently of spoken vocabulary. Revisit this distinction when considering writing systems beyond letter-based scripts. The first release’s [R32 scope](requirements.md#approved-scope-from-the-project-owner) remains in force.
+
 ### Targets and ancestral languages
 
 **Approved direction, 30 December 2026.** [R42–R43](requirements.md#approved-scope-from-the-project-owner) and [D77–D78](architecture.md#decision-register) cover target selection, partial ancestors and the principle of linguistic evolution. The sequence below identifies the work still under discussion.
 
 | Step | Scope | Status |
 | --- | --- | --- |
-| 4 · Contact | Suggest contacts within and across families. Authors could add or remove relationships. Contact could permit borrowing without requiring it. | Proposed |
-| 5 · Targets | Select one or more languages or dialects. Identify the ancestors shared by related targets. | Approved for design |
-| 6 · Ancestors | Establish the shared foundation for the selected lineages. Leave unrelated branches as taxonomy alone. | Approved for design |
-| 7 · Evolution | Apply shared changes once before a split and allow independent changes afterwards. A single lineage can pass through several historical stages. | Principle approved. Specific transformations and borrowing policy remain open. |
+| 4 · Contact | [Map possible influences](#step-4--language-contact) before generating any linguistic content. | Approved for design |
+| 5 · Targets | [Choose targets explicitly](#step-5--targets). Identify the ancestors shared by related targets. | Approved for design |
+| 6 · Ancestors | Establish the shared foundation for the selected lineages. Leave unselected branches as taxonomy alone unless their material is needed for inheritance or borrowing. | Approved for design |
+| 7 · Evolution | Apply shared changes once before a split and allow independent changes afterwards. A single lineage can pass through several historical stages. | Principle approved. Specific transformations and the choice of individual loans remain open. |
 | 8 · Validation and output | Check and save the resulting descriptions, preserve their shared history and prepare links for future translation. | Proposed |
+
+#### Step 5 · Targets
+
+The author can select related or unrelated targets. For a language with multiple dialects, offer one, several or all dialects. Never preselect the most widely spoken dialect or create a standard variety automatically. Only selected targets receive full descriptions.
+
+**Proposed check.** Select two of eight dialects. Leave the other six on the map with only the material needed for inheritance or contact. Edit one selected dialect, then add a third target. Reuse the shared history up to each split and verify that both earlier descriptions, including the edit, remain unchanged.
 
 #### How much of an ancestor to generate
 
@@ -115,7 +134,7 @@ Low, Central and Upper German divide the target speaker population. Frisian and 
 
 #### Open questions
 
-The size and coverage of the initial vocabulary are undecided. The [91 everyday concepts](../../data/common-concepts/README.md) are a candidate for review. One meaning need not correspond to one root. The scope of extinct branches, contact and borrowing, the level of chronological detail beyond event order, and the precise mechanisms of change remain open.
+The size and coverage of the initial vocabulary are undecided. The [91 everyday concepts](../../data/common-concepts/README.md) are a candidate for review. One meaning need not correspond to one root. The scope of extinct branches, how contact strength affects individual loans, chronological detail beyond event order and specific mechanisms of change remain open.
 
 ### Later generation and translation
 
