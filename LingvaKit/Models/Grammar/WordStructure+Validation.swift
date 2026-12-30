@@ -1,10 +1,12 @@
 extension WordStructure {
     func cellCandidateFits(
         _ cell: WordEntry.ParadigmCell, form: WordForm, on word: PreparedGrammaticalReading.Word,
-        occurrences: [PreparedGrammaticalReading.MorphemeOccurrence], phrase: PhonologicalPhrase, path: [String]
+        occurrences: [PreparedGrammaticalReading.MorphemeOccurrence], phrase: PhonologicalPhrase, path: [String],
+        phonologicalWordIndices: [Int]?
     ) -> Bool {
         do {
-            try validateReference(form, on: word, occurrences: occurrences, phrase: phrase, path: path, cellValues: cell.values)
+            try validateReference(form, on: word, occurrences: occurrences, phrase: phrase, path: path,
+                                  cellValues: cell.values, phonologicalWordIndices: phonologicalWordIndices)
             return true
         } catch {
             return false

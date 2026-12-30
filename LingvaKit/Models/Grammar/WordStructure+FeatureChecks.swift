@@ -158,16 +158,17 @@ public extension WordStructure {
         _ rule: FeatureRule, on wordID: String, in reading: PreparedGrammaticalReading, comparison: FeatureComparison? = nil
     ) throws -> FeatureCheck {
         try validate(reading)
-        try validateFeatureRule(rule, at: ["rule"])
-        let site = try featureSite(wordID, in: reading, path: ["wordID"])
-        let conditions = rule.when.sorted { $0.key < $1.key }.map { category, allowed in
-            Self.featureMatch(site.evidence(category), allowed: allowed, outsideScopeOnMismatch: true)
-        }
-        let requirement = Self.featureMatch(site.evidence(rule.require), allowed: rule.allowedValues, outsideScopeOnMismatch: false)
-        let compared = try comparison.map { try compareFeatures($0, in: reading) }
-        let outcome = Self.featureOutcome(conditions: conditions, requirement: requirement, comparison: compared)
-        return FeatureCheck(ruleID: rule.id, wordID: wordID, readingID: reading.id, conditions: conditions,
-                            requirement: requirement, comparison: compared, outcome: outcome)
+        return try evaluateFeatureCheck(rule, on: wordID, in: reading, comparison: comparison)
+    }
+
+    /// Validates detailed spans and explicit whole-form claims before evaluating the rule and comparison.
+    /// The result uses authored feature evidence, including values from any explicitly selected form or cell.
+    func checkFeaturesWithCoverage(
+        _ rule: FeatureRule, on wordID: String, in reading: PreparedGrammaticalReading, comparison: FeatureComparison? = nil,
+        language: Language, wholeForms: [WholeFormCoverage]
+    ) throws -> FeatureCheck {
+        try validateCoverage(of: reading, in: language, wholeForms: wholeForms)
+        return try evaluateFeatureCheck(rule, on: wordID, in: reading, comparison: comparison)
     }
 }
 
@@ -334,6 +335,21 @@ private extension WordStructure {
         }
         return FeatureComparisonCheck(comparison: comparison, left: left, right: right,
                                       outcome: Self.sameGroupOutcome(comparison, left: left, right: right))
+    }
+
+    func evaluateFeatureCheck(
+        _ rule: FeatureRule, on wordID: String, in reading: PreparedGrammaticalReading, comparison: FeatureComparison?
+    ) throws -> FeatureCheck {
+        try validateFeatureRule(rule, at: ["rule"])
+        let site = try featureSite(wordID, in: reading, path: ["wordID"])
+        let conditions = rule.when.sorted { $0.key < $1.key }.map { category, allowed in
+            Self.featureMatch(site.evidence(category), allowed: allowed, outsideScopeOnMismatch: true)
+        }
+        let requirement = Self.featureMatch(site.evidence(rule.require), allowed: rule.allowedValues, outsideScopeOnMismatch: false)
+        let compared = try comparison.map { try compareFeatures($0, in: reading) }
+        let outcome = Self.featureOutcome(conditions: conditions, requirement: requirement, comparison: compared)
+        return FeatureCheck(ruleID: rule.id, wordID: wordID, readingID: reading.id, conditions: conditions,
+                            requirement: requirement, comparison: compared, outcome: outcome)
     }
 
     func featureSite(for word: PreparedGrammaticalReading.Word, at index: Int, entryIndex: Int?) -> FeatureSite {

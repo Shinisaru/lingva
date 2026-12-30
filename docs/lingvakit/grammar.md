@@ -112,7 +112,7 @@ let triggers = trace.applications.map {
 
 `trace.phraseTrace.syllables` contains the resulting phones grouped by word and syllable. The projection preserves the original reading. `morphemeOccurrenceIDs` maps the overlay order used by the trace back to reading-local IDs. To look up the overlay index from an occurrence ID, use `projection.overlayIndex(for:)`. The [phrase phonology guide](phrase-phonology.md) covers alignment after word and phrase rules.
 
-When a selected form has no recorded segmentation, use [whole-form coverage](whole-form-coverage.md). Supply its positions in the phrase explicitly. Detailed projection still requires the missing segmentation. The *she went* example illustrates coverage with a simplified inventory. Its `w` records only the velar component of articulation.
+When a selected form has no recorded segmentation, use [whole-form coverage](whole-form-coverage.md). Supply its positions in the phrase explicitly. Use [whole-form queries](whole-form-queries.md) to inspect compatible cells and evaluate feature rules on that reading. Detailed projection still requires the missing segmentation. The *she went* example illustrates coverage with a simplified inventory. Its `w` records only the velar component of articulation.
 
 ## Describe reusable word forms
 
@@ -165,7 +165,7 @@ Use `entry.formState(for:)` to check a particular bundle.
 
 Use `LexicalReference.selectingCell` to select an available cell, with or without a form. Supply a form ID only when the cell links to that form. Inspection through `words.inspectParadigm(on:in:)` reports the explicit selection, the form ID, and the evidence and candidates. With no cell selected, the supplied form and values can narrow the candidates. Even if only one candidate remains, the selection stays open. Selecting a cell with several forms also leaves the form open until the reading explicitly chooses one.
 
-The selected cell supplies its values to feature checks and agreement. On feature-check results, inspect `evidence.cell` to see the cell value and its path. Form and occurrence claims remain separately inspectable. A cell declares a grammatical use. The reading still supplies its morpheme links and segment ownership. Existing exact-bundle and projection checks apply.
+The selected cell supplies its values to feature checks and agreement. On feature-check results, inspect `evidence.cell` to see the cell value and its path. Form and occurrence claims remain separately inspectable. A cell declares a grammatical use. Detailed analysis still requires morpheme links and segment ownership. For an unsegmented form, `inspectParadigmWithCoverage` and `checkFeaturesWithCoverage` validate the spoken positions before checking the evidence. A single compatible cell remains unselected until the caller selects it.
 
 ## Check required features on a word
 

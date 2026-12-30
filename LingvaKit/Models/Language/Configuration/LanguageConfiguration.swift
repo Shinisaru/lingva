@@ -92,9 +92,9 @@ public struct LanguageConfiguration {
         let bytes = try Data(contentsOf: url)
         let decoder = JSONDecoder()
         do {
-            let version = try ConfigurationKeyValidator.validate(in: bytes, supportedVersions: 1...ConfigurationFile.currentVersion)
-            decoder.userInfo[.languageConfigurationVersion] = version
-            let file = try decoder.decode(ConfigurationFile.self, from: bytes)
+            let validated = try ConfigurationKeyValidator.validate(in: bytes, supportedVersions: 1...ConfigurationFile.currentVersion)
+            decoder.userInfo[.languageConfigurationVersion] = validated.version
+            let file = try decoder.decode(ConfigurationFile.self, from: validated.bytes)
             return try file.makeConfiguration()
         } catch let error as DecodingError {
             throw LanguageConfigurationError(error, languageID: nil)

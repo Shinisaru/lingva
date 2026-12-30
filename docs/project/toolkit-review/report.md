@@ -57,6 +57,10 @@ The Product Manager approved the following work on 2026-12-30. All four develope
 
 Each developer follows the [review workflow](../project-manager-handoff.md#review-and-reporting). The lead will repeat the relevant software and linguistic checks against the combined corrections. A separate approval is required to commit the results.
 
+## Integration follow-up
+
+The [integration record](../status.md) covers the three corrections and the [reload investigation](../../../Benchmarks/ReloadProfile.md). The observations above describe `d71dc9a`. The original clients remain unchanged. The linguistic client exercises the original detailed calls and prints its historical gap message unconditionally. Use the [new whole-form queries](../../lingvakit/whole-form-queries.md) to evaluate an unsegmented reading. The acceptance replay tests those operations separately.
+
 ## Replay the three findings
 
 Run from the root on macOS with the Swift toolchain used for the package. The standalone programs import the public library and write their outputs to a fresh directory inside `.build`.
@@ -70,6 +74,6 @@ swift build -c release "${options[@]}"
 bash docs/project/toolkit-review/replay.sh "$(swift build -c release "${options[@]}" --show-bin-path)"
 ```
 
-On this candidate the linguistic client prints the detailed outcomes and the whole-form query errors. The timings are observational. The numeric regression runs last and exits 1 with 20 failed expectations across the two orders. The existing detailed calls should remain strict after a correction. Add tests against the new public query path when it is approved.
+On `d71dc9a` the linguistic client prints the detailed outcomes and the whole-form query errors. The timings are observational. The numeric regression runs last and exits 1 with 20 failed expectations across the two orders. On the integrated package the numeric regression should exit 0. The [whole-form query tests](../../../Tests/LingvaKitTests/WholeFormQueryTests.swift) cover the new calls and the detailed operations remain strict.
 
 Full local evidence is in `.build/i02-review/` and `.build/i03-review/`. The lead's clean builds, replays and verification logs are in `.build/acceptance-d71dc9a/` and `.build/i02-lead-d71dc9a/`.

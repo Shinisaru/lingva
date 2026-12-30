@@ -6,7 +6,7 @@ The user is Product Manager and final decision-maker. You are Project Manager an
 
 The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R37](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D71](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-**Where to resume.** The Product Manager authorized [four parallel follow-ups](toolkit-review/report.md#parallel-follow-up) after I02 and I03 reviewed `d71dc9a`. Collect the independently cleared submissions, verify the reviewed files, then rerun the affected software and linguistic checks together. Preserve the original B01 record. I04 follows clearance of both reviews. Acceptance under R29 remains with the Product Manager.
+**Where to resume.** The [four review follow-ups](toolkit-review/report.md#integration-follow-up) are integrated. The Product Manager authorized independent I02 and I03 replays in parallel on the integration revision. Check the latest verdicts in [status](status.md) before I04. Keep the original B01 record intact. Only the Product Manager can accept the toolkit under R29.
 
 For future discussions, separate product choices from technical defaults and deferred issues. Show each option’s benefit and downside briefly. Mark the recommended option with ⭐ and give its reason alongside it. Cover all open decisions without a fixed count.
 
@@ -19,7 +19,7 @@ For future discussions, separate product choices from technical defaults and def
 
 ## Working arrangements
 
-Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Start new assignment branches from the same approved planning commit. Reviewed schema 33 copies are archived under `.build/schema33-integrated/reviewed-copies/`. After integration, verify the committed blobs, preserve developer files and remove stale local assignment branches once their work is safely included in `develop`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
+Keep `develop` for integration. Each standalone developer uses `.worktrees/developer-N` and its own build paths. Start new assignment branches from the same approved planning commit. Previous reviewed copies are archived under `.build/schema33-integrated/reviewed-copies/` and `.build/stabilization-integrated/reviewed-copies/`. After integration, verify the committed blobs, preserve developer files and remove stale local assignment branches once their work is safely included in `develop`. Preserve pending files before reusing a worktree. Only split work when each developer can implement and test independently against the starting revision. Assign dependent work to one developer and look for another ready task for the others.
 
 Consult the linguist before model proposals. Keep edits and build outputs inside the project folder. Swift and Xcode builds there are allowed. Every Git commit needs explicit manual approval. Never push or reset. Preserve pending documentation edits. The latest test evidence is in [status](status.md).
 

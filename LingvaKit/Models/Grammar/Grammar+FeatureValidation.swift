@@ -33,13 +33,140 @@ extension Grammar {
 
 private extension Grammar {
     struct AssignmentFrame {
-        let addedCategories: Set<String>
-        var candidates: Set<Set<String>>.Iterator
+        let addedOptions: Set<Int>
+        let retiredOptions: Set<Int>
+        var candidates: [Int].Iterator
+    }
+
+    struct AssignmentIndex {
+        let categoriesByOption: [Set<String>]
+        let choiceIDs: [[Int]]
+        let lastUse: [Int]
+        let optionIDsByCategory: [String: [Int]]
+        let retiring: [[Int]]
+
+        init(choices: [Set<Set<String>>]) {
+            var categoriesByOption: [Set<String>] = []
+            var lastUse: [Int] = []
+            var optionIDs: [Set<String>: Int] = [:]
+            var optionIDsByCategory: [String: [Int]] = [:]
+            choiceIDs = choices.enumerated().map { depth, group in
+                group.map { option in
+                    if let id = optionIDs[option] {
+                        lastUse[id] = depth
+                        return id
+                    }
+                    let id = categoriesByOption.count
+                    optionIDs[option] = id
+                    categoriesByOption.append(option)
+                    lastUse.append(depth)
+                    option.forEach { optionIDsByCategory[$0, default: []].append(id) }
+                    return id
+                }
+            }
+            self.categoriesByOption = categoriesByOption
+            self.lastUse = lastUse
+            self.optionIDsByCategory = optionIDsByCategory
+            retiring = lastUse.enumerated().reduce(into: [[Int]](repeating: [], count: choices.count)) { retiring, use in
+                retiring[use.element].append(use.offset)
+            }
+        }
     }
 
     struct BundleCompletion {
         let occurrenceID: String
         let options: Set<Set<String>>
+    }
+
+    static func choiceComponents(_ choices: [Set<Set<String>>]) -> [[Set<Set<String>>]] {
+        var parents = Array(choices.indices)
+        var sizes = Array(repeating: 1, count: choices.count)
+        var firstGroupByCategory: [String: Int] = [:]
+
+        func representative(of group: Int) -> Int {
+            var index = group
+            while parents[index] != index {
+                index = parents[index]
+            }
+            return index
+        }
+
+        choices.enumerated().forEach { index, group in
+            group.forEach { option in
+                option.forEach { category in
+                    guard let prior = firstGroupByCategory[category] else {
+                        firstGroupByCategory[category] = index
+                        return
+                    }
+                    let current = representative(of: index)
+                    let other = representative(of: prior)
+                    if current == other { return }
+                    let (larger, smaller) = sizes[current] >= sizes[other] ? (current, other) : (other, current)
+                    parents[smaller] = larger
+                    sizes[larger] += sizes[smaller]
+                }
+            }
+        }
+
+        let groups = Dictionary(grouping: choices.indices) { representative(of: $0) }
+        return groups.values.sorted { $0[0] < $1[0] }.map { $0.map { choices[$0] } }
+    }
+
+    static func completableOptions(
+        _ firstOptions: Set<Set<String>>, choices: [Set<Set<String>>]
+    ) -> Set<Set<String>> {
+        let index = AssignmentIndex(choices: choices)
+        guard let firstChoice = index.choiceIDs.first else { return firstOptions }
+        var failed = choices.map { _ in Set<Set<Int>>() }
+        var successfulInitialStates: Set<Set<Int>> = []
+
+        func blockedOptions(by categories: Set<String>, after depth: Int, excluding blocked: Set<Int> = []) -> Set<Int> {
+            categories.reduce(into: []) { options, category in
+                index.optionIDsByCategory[category]?.forEach { id in
+                    if index.lastUse[id] > depth && !blocked.contains(id) { options.insert(id) }
+                }
+            }
+        }
+
+        func canComplete(using initial: Set<Int>) -> Bool {
+            if failed[0].contains(initial) { return false }
+            var blocked = initial
+            var stack = [AssignmentFrame(addedOptions: [], retiredOptions: [], candidates: firstChoice.makeIterator())]
+            while !stack.isEmpty {
+                let depth = stack.count - 1
+                guard let candidate = stack[depth].candidates.next() else {
+                    failed[depth].insert(blocked)
+                    let frame = stack.removeLast()
+                    blocked.subtract(frame.addedOptions)
+                    blocked.formUnion(frame.retiredOptions)
+                    continue
+                }
+                if blocked.contains(candidate) { continue }
+                let next = depth + 1
+                if next == choices.count { return true }
+
+                // Memoize the alternatives a prefix rules out, irrespective of which categories blocked them.
+                let retired = Set(index.retiring[depth].filter { blocked.contains($0) })
+                let added = blockedOptions(by: index.categoriesByOption[candidate], after: depth, excluding: blocked)
+                blocked.subtract(retired)
+                blocked.formUnion(added)
+                if failed[next].contains(blocked) {
+                    blocked.subtract(added)
+                    blocked.formUnion(retired)
+                } else {
+                    stack.append(AssignmentFrame(addedOptions: added, retiredOptions: retired, candidates: index.choiceIDs[next].makeIterator()))
+                }
+            }
+            return false
+        }
+
+        return firstOptions.filter { option in
+            let initial = blockedOptions(by: option, after: -1)
+            if successfulInitialStates.contains(initial) { return true }
+            guard canComplete(using: initial) else { return false }
+            successfulInitialStates.insert(initial)
+            return true
+        }
     }
 
     static func completionOptions(
@@ -148,35 +275,10 @@ private extension Grammar {
             group.forEach { union.formUnion($0) }
         }
         if minimumCounts.reduce(0, +) > available.count { return [] }
-        var failed = choices.map { _ in Set<Set<String>>() }
-
-        func canComplete(using initial: Set<String>) -> Bool {
-            if choices.isEmpty { return true }
-            if failed[0].contains(initial) { return false }
-            var used = initial
-            var stack = [AssignmentFrame(addedCategories: [], candidates: choices[0].makeIterator())]
-            while !stack.isEmpty {
-                let index = stack.count - 1
-                guard let candidate = stack[index].candidates.next() else {
-                    failed[index].insert(used)
-                    used.subtract(stack.removeLast().addedCategories)
-                    continue
-                }
-                if !candidate.isDisjoint(with: used) { continue }
-                let next = index + 1
-                if next == choices.count { return true }
-                // Only disjoint categories are added, so rolling them back preserves all earlier choices.
-                used.formUnion(candidate)
-                if failed[next].contains(used) {
-                    used.subtract(candidate)
-                } else {
-                    stack.append(AssignmentFrame(addedCategories: candidate, candidates: choices[next].makeIterator()))
-                }
-            }
-            return false
+        // Separate groups that share no categories. Each component can choose independently once the first bundle is fixed.
+        return choiceComponents(choices).reduce(firstOptions) { viable, component in
+            viable.isEmpty ? viable : completableOptions(viable, choices: component)
         }
-
-        return firstOptions.filter { canComplete(using: $0) }
     }
 
     func expressedValues(
