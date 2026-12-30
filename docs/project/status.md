@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**Decisions for the next four assignments, 2026-12-30.** The Product Manager approved 1A, 2A, 3B, 4B, 5A and 6A under [D60–D63](architecture.md#decision-register). Scope and primary speech acts will share schema 31. The other work covers explicit checks of reusable restrictions, families with multiple parents and stable IDs, and dictionary lookup of all linked expressions and their uses. [D64](architecture.md#decision-register) limits the alias to one optional, nonunique field on `Language`. The Product Manager authorized the [four parallel assignments](schema31-parallel-handoff.md) on package baseline `2169ad2`. Only Developer 1 changes storage. Independent review and combined verification are pending.
+
 **Schema 30 and three parallel features integrated, 2026-12-30.** All [four assignments](toolkit-implementation-roadmap.md#parallel-assignments-for-schema-30) cleared independent review on their first submissions. The lead matched all 27 distinct files to the reviewed manifests on planning revision `77cdc6d`. Linguistic review found no blocking discrepancies.
 
 - [E04](../lingvakit/saved-meanings.md) stores expressions per variety and explicit uses and event predicate bindings per interpretation. Each interpretation retains its own selected sense and event roles even when it shares word evidence and local IDs with another.

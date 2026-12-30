@@ -1,10 +1,10 @@
 # LingvaKit implementation roadmap through toolkit acceptance
 
-**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager approved [four parallel assignments](schema30-parallel-handoff.md) on package baseline `f8dacbd` and owns scope, consequential design choices and acceptance. Later tasks remain proposals.
+**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager approved [four parallel assignments](schema31-parallel-handoff.md) on package baseline `2169ad2` and owns scope, consequential design choices and acceptance. Later tasks remain proposals.
 
 **Finish line.** A Swift caller can describe a variety, check its authored forms and readings against reusable rules, inspect the evidence, save and reopen the description, and get the same answers. A reviewer can identify where the evidence is incomplete or contradictory. The last task is the Product Manager's R29 decision.
 
-[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D59](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
+[Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D64](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
 
 ## Delivery order
 
@@ -23,7 +23,7 @@
 
 The 33 toolkit tasks lead to I04. The three A-series tasks cover the separate authoring pilot. Use the table order for one developer in this checkout. The **Needs** column gives the actual prerequisites. Full writing integration needs batch 3. See the [approved parallel work](#independent-assignments-during-m05). Derivation and whole-form work can proceed independently once paradigms exist. Set aside the independent language example in batch 0. Keep it out of implementation fixtures until batch 9.
 
-**Boundary.** D27/R35 approve lexeme-based morphology. D28–D29 and R36 approve the grammatical catalog and its identity rules. The existing supplied-description model is accepted. D30 and D31 approve the [C02 Swift API](catalog-swift-proposal.md) and [C03 feature checks](feature-checks-proposal.md). D32 approves [C04 persistence](catalog-persistence-proposal.md). D33 approves [M01 paradigm cells](paradigm-cells-proposal.md). D34 approves [M02 realization rules](realization-rules-proposal.md). D35 approves [M03 additional and replacement forms](realization-exceptions-proposal.md). D36 approves [M04 single-base derivation](derivation-proposal.md). D37–D39 approve F01–F02, the S01 declarations and W01–W02 direct speech work. D40–D43 approve M05 and the in-memory portions of F03, S02 and W03. D44–D47 approve F03 storage and independent in-memory work on S02–S03, E01 and W01–W03. D48–D51 approve S03 storage, E01 mixed uses, detailed E02 event meaning and the independent part of L01–L02. D52–D55 approve W03 storage, mixed E02, detailed E03 and in-memory P01. D56–D59 approve E04 expression and event storage, mixed E03, in-memory P02 and dictionary spelling evidence. Later implementation contracts and sequencing remain proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
+**Boundary.** D27/R35 approve lexeme-based morphology. D28–D29 and R36 approve the grammatical catalog and its identity rules. The existing supplied-description model is accepted. D30 and D31 approve the [C02 Swift API](catalog-swift-proposal.md) and [C03 feature checks](feature-checks-proposal.md). D32 approves [C04 persistence](catalog-persistence-proposal.md). D33 approves [M01 paradigm cells](paradigm-cells-proposal.md). D34 approves [M02 realization rules](realization-rules-proposal.md). D35 approves [M03 additional and replacement forms](realization-exceptions-proposal.md). D36 approves [M04 single-base derivation](derivation-proposal.md). D37–D39 approve F01–F02, the S01 declarations and W01–W02 direct speech work. D40–D43 approve M05 and the in-memory portions of F03, S02 and W03. D44–D47 approve F03 storage and independent in-memory work on S02–S03, E01 and W01–W03. D48–D51 approve S03 storage, E01 mixed uses, detailed E02 event meaning and the independent part of L01–L02. D52–D55 approve W03 storage, mixed E02, detailed E03 and in-memory P01. D56–D59 approve E04 expression and event storage, mixed E03, in-memory P02 and dictionary spelling evidence. D60–D63 approve combined scope and speech act storage, reusable usage restrictions, family identity and parent links, and dictionary expression lookup. D64 allows a single optional language alias. Later implementation contracts and sequencing remain proposals. Preserve the existing phonology under R31. Leave generation, automatic analysis, translation and profiles, vocabulary sourcing, derived-variety transformations and borrowing history out of these tasks. The [questionnaire](#separate-authoring-workstream) has a separate scheduling decision. No native app work.
 
 ## How to hand off a task
 
@@ -218,6 +218,19 @@ Only W03 changes storage. E03 uses the existing detailed E02 API. P01 uses curre
 
 Only E04 changed storage in this round. Saving scope, usage and speech acts and inspecting stored expression and usage links in the dictionary remain later work.
 
+### Parallel assignments for schema 31
+
+**Approved, 2026-12-30.** The [developer handoff](schema31-parallel-handoff.md) defines ownership and checks under [D60–D64](architecture.md#decision-register). All four tasks start on package baseline `2169ad2`.
+
+| Developer | Assignment | Evidence |
+| --- | --- | --- |
+| 1 | E04 and P02 · Scope and speech act storage, optional language alias | Reopen a prohibition, an absence of obligation and alternative intentions. Allow two varieties to share one alias. |
+| 2 | P01 · Shared usage restrictions | Link one named restriction to several entries or forms and check each occurrence explicitly. |
+| 3 | R5 · Nested families | Rename a family, retain multiple parents and count a shared ancestor once. |
+| 4 | L01–L02 · Dictionary expression lookup | Show expressions without examples and keep two recorded meanings of GIVE UP distinct. |
+
+Developer 1 owns configuration changes. Usage restrictions and family hierarchies stay in memory. The dictionary uses existing schema 30 records.
+
 ## 3. Whole forms in readings
 
 [Prepared reading](../../LingvaKit/Models/Grammar/PreparedGrammaticalReading.swift) · [Lexical validation](../../LingvaKit/Models/Grammar/WordStructure+Validation.swift) · [Projection](../../LingvaKit/Models/Grammar/Grammar+Projection.swift) · [Clause validation](../../LingvaKit/Models/Grammar/ClauseStructure+Validation.swift) · [Writing validation](../../LingvaKit/Models/Writing/WritingDescription+Validation.swift) · [Integrated validation](../../LingvaKit/Models/Language/Configuration/LanguageDescription.swift)
@@ -246,7 +259,7 @@ Only E04 changed storage in this round. Saving scope, usage and speech acts and 
 
 [Entry senses](../../LingvaKit/Models/Grammar/WordEntry.swift) · [Events and participants](../../LingvaKit/Models/Grammar/ClauseReading.swift) · [Description records](../../LingvaKit/Models/Language/Configuration/LanguageDescriptionRecord.swift) · R33
 
-**Decision.** D46 brings explicit expression uses forward on existing detailed clause readings. Give a multiword expression its own sense before attaching meaning to a sentence. Several clause readings can share one prepared reading and reuse local event IDs. Keep expression uses local to the supplied clause interpretation. D49 extends E01 to whole words. D50 starts E02 on detailed readings. D53 adds mixed E02 readings and D54 starts E03 on detailed readings. D56 stores expression uses and event bindings with the interpretation. D57 adds mixed scope checks. Saving scope follows separately. Start with explicit predicate senses, roles, negation and obligation. Leave world knowledge and inference outside R33.
+**Decision.** D46 brings explicit expression uses forward on existing detailed clause readings. Give a multiword expression its own sense before attaching meaning to a sentence. Several clause readings can share one prepared reading and reuse local event IDs. Keep expression uses local to the supplied clause interpretation. D49 extends E01 to whole words. D50 starts E02 on detailed readings. D53 adds mixed E02 readings and D54 starts E03 on detailed readings. D56 stores expression uses and event bindings with the interpretation. D57 adds mixed scope checks. D60 pairs scope storage with speech act storage in schema 31. Start with explicit predicate senses, roles, negation and obligation. Leave world knowledge and inference outside R33.
 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
@@ -264,7 +277,7 @@ Only E04 changed storage in this round. Saving scope, usage and speech acts and 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
 | P01 | Existing entries, forms and clause participants for in-memory checks | Describe local register and politeness conditions. Link the relevant speaker, addressee or referent where known. Distinguish usage restrictions from a claim about a particular utterance. | Test a formal and a familiar use. German polite *Sie* alone leaves addressee count open. In a reviewed Japanese example, distinguish deference toward the listener from deference toward a person discussed. A foreign target fails. Missing required context stays unresolved. |
-| P02 | P01 | Check one supplied primary act per clause while preserving clause form. Later save the usage declarations, target links and acts. | Reopen *Could you close the door?* as an ability question and as a request. Both retain interrogative form. A third use without a stated intent stays open. A register change alone does not choose the act. |
+| P02 | P01 | Check one supplied primary act per clause while preserving clause form. Save acts with scope under D60. Check shared restrictions explicitly under D61. Saving restrictions and their links follows separately. | Reopen *Could you close the door?* as an ability question and as a request. Both retain interrogative form. A third use without a stated intent stays open. A register change alone does not choose the act. |
 
 The linguist reviewed the [German and Japanese examples and their analysis](schema29-parallel-handoff.md#developer-4--p01-register-and-politeness) before implementation.
 
@@ -284,18 +297,20 @@ The linguist reviewed the [German and Japanese examples and their analysis](sche
 
 [WordStructure](../../LingvaKit/Models/Grammar/WordStructure.swift) · [Writing lookups](../../LingvaKit/Models/Writing/WritingDescription.swift) · [LanguageDescription](../../LingvaKit/Models/Language/Configuration/LanguageDescription.swift)
 
-**Decision.** Expose the variety's linked entries as a dictionary using the existing owners of each record. D51 and R37 bring forward deterministic lookup over the links already available. D59 adds inspection of schema 29 spelling evidence. Add a derived index only if measurements justify one. No shared concept list or duplicate source of truth is required.
+**Decision.** Expose the variety's linked entries as a dictionary using the existing owners of each record. D51 and R37 bring forward deterministic lookup over the links already available. D59 adds inspection of schema 29 spelling evidence. D63 adds all linked expression declarations and their recorded uses. Add a derived index only if measurements justify one. No shared concept list or duplicate source of truth is required.
 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
-| L01 | M05 and D47 for basic records, D52 for spelling evidence, P02 and E04 for later links | Inspect an entry by ID and follow senses, cells, forms, variants, derivations, expression uses, spellings and usage conditions. Distinguish a direct form spelling from an occurrence in a longer text. | WRITE leads to *wrote* and the related WRITER entry. *Give up* leads to its discontinuous use. The entire sentence *Could you give it up?* is evidence of use, never a spelling of GIVE. Missing optional information stays absent. An unknown ID and a known entry without uses are distinguishable. |
+| L01 | M05 and D47 for basic records, D52 for spelling evidence, D56 for expressions, later usage storage for usage links | Inspect an entry by ID and follow senses, cells, forms, variants, derivations, expression uses, spellings and usage conditions. Distinguish a direct form spelling from an occurrence in a longer text. | WRITE leads to *wrote* and the related WRITER entry. *Give up* leads to its discontinuous use. The entire sentence *Could you give it up?* is evidence of use, never a spelling of GIVE. Missing optional information stays absent. An unknown ID and a known entry without uses are distinguishable. |
 | L02 | Corresponding L01 records | Trace spelling, spoken sequence and reading matches through explicit lexical references. Return the evidence path, retaining unselected sense alternatives as such. Document ordering and scope. | Spelling lookup for *read* returns base, past and participle. The shared past pronunciation returns past and participle. All authored Arabic alternatives remain accessible. An unlinked spelling yields no sense. A shared sound or local ID cannot import another entry’s senses. Compare with a direct scan before and after reload. Include a standalone Swift example. |
 
 ## 9. Integrated acceptance
 
 [Configuration API](../lingvakit/README.md#save-an-integrated-description) · [Validation history](status.md) · R4, R5, R29
 
-**Family hierarchy follow-up under R5.** The [current family view](swift-model-proposal.md#implemented-root-and-file-format) groups varieties by a single name. Plan nested families separately from M03. Agree on family identity, parent links and backward-compatible storage before implementation. Verify that two sibling varieties remain independent after saving and reopening a hierarchy, and that existing flat configurations still load.
+**Language metadata under R5.** Verify that US English and UK English can both carry the optional `Language.alias` value *English* and that a language can omit it. Keep the field purely descriptive under [D64](architecture.md#decision-register).
+
+**Family hierarchy follow-up under R5.** The [current family view](swift-model-proposal.md#implemented-root-and-file-format) groups varieties by a single name. Under D62, model stable family IDs, editable names and multiple parents in memory. Test renaming and shared ancestors reached by two paths. Agree on backward-compatible storage before saving the hierarchy. Verify that two sibling varieties remain independent after saving and reopening a hierarchy, and that existing flat configurations still load.
 
 | ID | Needs | Owner and work | Exit evidence |
 | --- | --- | --- | --- |
