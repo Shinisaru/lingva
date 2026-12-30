@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**Stabilization assignments approved, 2026-12-30.** The Product Manager approved 1A and 2A under [D70–D71](architecture.md#decision-register) and authorized [four parallel assignments](stabilization-parallel-handoff.md) on package baseline `bf5e2d6`. Developer 1 validates integer schema version tokens. Developer 2 retains the validated usage index. Developer 3 measures memory, larger reading sets and repeated operations. Developer 4 retains dictionary link groupings. Schema 33 stays current. Independent review, combined verification and the comparison of speed and memory use are pending.
+
 **Schema 33 and three parallel assignments integrated, 2026-12-30.** All [four assignments](toolkit-implementation-roadmap.md#parallel-assignments-for-schema-33) cleared independent review on their first submissions. The lead matched all 24 distinct files to the reviewed manifests on planning revision `8fdccc6`. Linguistic review found no blocking discrepancies.
 
 - [R5](../lingvakit/saved-families.md) saves an attached hierarchy once at the configuration root. A full save includes unused families and associations. Exports retain every parent path, including a shared ancestor reached twice. A split of an attached hierarchy containing only unassigned varieties retains explicit empty metadata.
