@@ -2,7 +2,45 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
-**Stabilization assignments approved, 2026-12-30.** The Product Manager approved 1A and 2A under [D70–D71](architecture.md#decision-register) and authorized [four parallel assignments](stabilization-parallel-handoff.md) on package baseline `bf5e2d6`. Developer 1 validates integer schema version tokens. Developer 2 retains the validated usage index. Developer 3 measures memory, larger reading sets and repeated operations. Developer 4 retains dictionary link groupings. Schema 33 stays current. Independent review, combined verification and the comparison of speed and memory use are pending.
+**Stabilization integrated, 2026-12-30.** All [four assignments](toolkit-implementation-roadmap.md#parallel-stabilization-assignments) passed independent review. The lead matched all 20 delivered files byte for byte to the reviewed submissions on planning revision `38d106d`. The [toolkit roadmap](toolkit-implementation-roadmap.md#9-integrated-acceptance) has 30 of 33 core tasks delivered through I01. The independent software and linguistic reviews (I02 and I03) can examine this candidate in parallel. I04 follows both reviews and brings the evidence to the Product Manager for the R29 decision.
+
+- D70 requires integer notation for the root `schemaVersion`. The previous reader rounded both near-integer examples in the schema 33 record to 33. The combined reader rejects both at `/schemaVersion` and still accepts integer 33. Submission 2 also removes repeated scanning on malformed separators.
+- D71 reuses the validated [usage index](../lingvakit/saved-usage.md) and [dictionary link groups](../lingvakit/saved-dictionary-usage.md). Each check evaluates its own context. Caller-supplied views remain independent. Both indexes are rebuilt from authored data. Future additions to the authored properties of `ClauseStructure` need a matching equality check.
+- [I02 preparation](../../Benchmarks/Memory.md) adds repeatable memory and timing measurements. One minor runner issue remains. The shell can treat a malformed workload such as `3::7:2` as `3:7:2`. All measured workloads used valid arguments. This affects only the benchmark script.
+
+Apple Swift 6.4.4 passed 340 focused tests, 986 full package tests, 124 separate Swift 6 client tests, Release and all 47 guide programs. In both builds the independent clients reproduced 595 header controls and 397 additional diagnostics, 512 saved usage comparisons, 876 query and selection checks, and 512 dictionary cases across 128 byte-stable collections. The B02 files and eight diagnostics, B03 ownership, existing API references, both v25 snapshots and v26–33 guide bytes passed.
+
+The combined I01 client again passed three context rotations in both builds. A revised interpretation reopened correctly, a foreign participant failed at the indexed field and the valid file survived. Both exported varieties retained the family paths. Reassembly reproduced the earlier v33 files and rejected a conflicting rename.
+
+**Speed and memory.** The same [Release benchmark](../../Benchmarks/README.md) ran sequentially against `bf5e2d6` and the combined library on one shared host. All 51 comparisons across 128, 1,024 and 4,096 entries per variety matched file sizes and result counts. The table shows medians in milliseconds per operation over nine samples after two warm-ups. Each of the two varieties had 4,096 entries, one rule and two links per entry, and one selected occurrence. The v32 files matched at 15,417,487 bytes.
+
+| Operation | Baseline | Integrated |
+| --- | ---: | ---: |
+| Build both varieties | 95.902 | 71.581 |
+| Save both varieties | 207.836 | 203.209 |
+| Load both varieties | 711.784 | 679.214 |
+| Find an entry | 2.138 | 0.417 |
+| Find a spelling | 2.855 | 1.057 |
+| Find a spoken form | 2.799 | 0.854 |
+| Check saved usage | 6.881 | 0.483 |
+| Build an explicit dictionary view | 7.507 | 8.127 |
+| Find an entry with a prebuilt view | 0.439 | 0.492 |
+
+Ordinary lookups and saved checks were faster in this run. Building an explicit view and finding an entry in a prebuilt view were slightly slower. On that same fixture, median process resident memory after construction rose from 23.98 to 27.16 MiB and immediately after reload from 61.41 to 66.22 MiB. A separate control alternated builds in fresh processes for five measured trials per operation after one warm-up. These readings include the runtime and allocation overhead.
+
+The [v33 workload](../../Benchmarks/Memory.md) uses four shared rules and eight links per entry. All five files matched byte for byte and all 390 rows per build agreed on work performed, including warm-ups. The table gives median process resident memory in MiB immediately after loading both varieties in a fresh process, over five measured trials with eight query batches per trial. Counts are per variety, with selections per reading. Host conditions can affect both timings and memory.
+
+| Entries | Readings | Selections | Baseline | Integrated |
+| ---: | ---: | ---: | ---: | ---: |
+| 128 | 16 | 1 | 13.39 | 13.22 |
+| 1024 | 16 | 1 | 30.12 | 32.36 |
+| 128 | 512 | 1 | 18.61 | 19.06 |
+| 128 | 512 | 4 | 20.55 | 21.00 |
+| 4096 | 16 | 1 | 82.45 | 96.09 |
+
+Local evidence is under `.build/stabilization-integrated/`. Run `verify.zsh` and `verify-external.zsh` with zsh, then `extra.sh`, `verify-combined.sh`, `headers.sh`, `benchmark.sh` and `breadth-memory.sh` with bash from the workspace root. The replays use the retained reviewer and baseline artifacts. The [published reference measurements](../../Benchmarks/MemoryResults.md) describe the pre-integration library.
+
+**Stabilization assignments approved, 2026-12-30.** The Product Manager approved 1A and 2A under [D70–D71](architecture.md#decision-register) and authorized [four parallel assignments](stabilization-parallel-handoff.md) on package baseline `bf5e2d6`. Developer 1 validates integer schema version tokens. Developer 2 retains the validated usage index. Developer 3 measures memory, larger reading sets and repeated operations. Developer 4 retains dictionary link groupings. Schema 33 stays current. The integration record above covers verification and measurements.
 
 **Schema 33 and three parallel assignments integrated, 2026-12-30.** All [four assignments](toolkit-implementation-roadmap.md#parallel-assignments-for-schema-33) cleared independent review on their first submissions. The lead matched all 24 distinct files to the reviewed manifests on planning revision `8fdccc6`. Linguistic review found no blocking discrepancies.
 

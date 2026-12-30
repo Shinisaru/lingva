@@ -1,12 +1,18 @@
 import Foundation
 
-/// Inspect the syntax-checked JSON for information JSONDecoder can discard during decoding.
+/// Inspect configuration JSON for information JSONDecoder can discard during decoding.
 enum ConfigurationKeyValidator {
     private struct Container {
         let scope: Scope
         var arrayIndex: Int?
         var keys: Set<String> = []
         var member: String?
+    }
+
+    private struct Document: Decodable {
+        init(from decoder: Decoder) throws {
+            _ = try decoder.container(keyedBy: FieldName.self)
+        }
     }
 
     private struct EntryOwner: DecodableWithConfiguration {
@@ -40,16 +46,40 @@ enum ConfigurationKeyValidator {
         let reason: String
     }
 
+    private enum KeyIssue {
+        case decoding(DecodingError)
+        case duplicate(FieldIssue)
+    }
+
     private enum Scope {
         case alignment, alignments, alignmentGroup, alignmentGroups, alignmentTarget, cardinality, catalogUsage, clauses, coordinates
         case description, document, entries, entry, grammar, inventory, other, pattern, patterns, phonology, reading, readings
         case slot, slots, span, spans, spokenPosition, spokenPositions, wholeForm, wholeForms, words, writing
     }
 
-    static func validate(in data: Data, version: Int) throws {
-        let bytes = try utf8Bytes(in: data, version: version)
+    static func validate(in data: Data, supportedVersions: ClosedRange<Int>) throws -> Int {
+        let syntaxError: DecodingError?
+        do {
+            // Validate the JSON without converting the version or materializing other values.
+            _ = try JSONDecoder().decode(Document.self, from: data)
+            syntaxError = nil
+        } catch let error as DecodingError {
+            syntaxError = error
+        }
+        let legacyEncoding = data.contains(0)
+        let bytes: Data
+        do {
+            bytes = legacyEncoding ? try legacyUTF8Bytes(in: data) : data
+        } catch {
+            throw syntaxError ?? error
+        }
         var cardinalityIssue: FieldIssue?
         var containers: [Container] = []
+        var keyIssue: KeyIssue?
+        var duplicateVersion = false
+        var fieldVersion = supportedVersions.upperBound
+        var malformedVersionStart: Data.Index?
+        var versionToken: Result<Int, LanguageConfigurationError>?
         var stringStart: Data.Index?
         var escaped = false
         var lastString: ClosedRange<Data.Index>?
@@ -84,19 +114,47 @@ enum ConfigurationKeyValidator {
             case UInt8(ascii: "\""):
                 stringStart = index
             case UInt8(ascii: ":"):
-                // In syntax-checked JSON the string immediately before a colon is an object key.
-                guard let lastString, let container = containers.indices.last else { return }
-                let key = try decodeKey(in: bytes[lastString])
+                guard let keyRange = lastString else { return }
+                // A later colon cannot reuse this key candidate, even in malformed JSON.
+                lastString = nil
+                guard let container = containers.indices.last else { return }
+                let atRoot = container == containers.startIndex && containers[container].arrayIndex == nil
+                let valueStart = bytes.index(after: index)
+                if syntaxError != nil {
+                    // With broken syntax, trust only an actual root key adjacent to its colon.
+                    if atRoot, isRootKey(keyRange, before: index, in: bytes),
+                       (try? decodeKey(in: bytes[keyRange])) == "schemaVersion" {
+                        duplicateVersion = malformedVersionStart != nil
+                        malformedVersionStart = valueStart
+                    }
+                    return
+                }
+
+                let key: String
+                do {
+                    key = try decodeKey(in: bytes[keyRange])
+                } catch let error as DecodingError {
+                    if keyIssue == nil { keyIssue = .decoding(error) }
+                    containers[container].member = nil
+                    return
+                }
+                let isVersion = atRoot && key == "schemaVersion"
                 if !containers[container].keys.insert(key).inserted {
-                    let reason = containers[container].scope == .inventory
-                        ? LanguageConfigurationError.duplicatePhoneme(id: key).message : "duplicate configuration field `\(key)`"
-                    let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
-                    throw LanguageConfigurationError.invalidField(
-                        languageID: languageID(in: bytes, at: path), path: path, reason: reason
-                    )
+                    duplicateVersion = duplicateVersion || isVersion
+                    if keyIssue == nil {
+                        let reason = containers[container].scope == .inventory
+                            ? LanguageConfigurationError.duplicatePhoneme(id: key).message : "duplicate configuration field `\(key)`"
+                        let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
+                        keyIssue = .duplicate(FieldIssue(path: path, reason: reason))
+                    }
                 }
                 containers[container].member = key
-                if version >= LanguageConfiguration.grammarPersistenceVersion, revisionIssue == nil,
+                if isVersion, versionToken == nil {
+                    let token = schemaVersion(in: bytes, from: valueStart)
+                    versionToken = token
+                    if let version = try? token.get() { fieldVersion = version }
+                }
+                if fieldVersion >= LanguageConfiguration.grammarPersistenceVersion, revisionIssue == nil,
                    containers[container].scope == .catalogUsage, key == "builtInRevision",
                    let reason = invalidInteger(
                        in: bytes, from: bytes.index(after: index),
@@ -106,7 +164,7 @@ enum ConfigurationKeyValidator {
                     let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
                     revisionIssue = FieldIssue(path: path, reason: reason)
                 }
-                if version >= LanguageConfiguration.wholeFormCoverageVersion, positionIssue == nil,
+                if fieldVersion >= LanguageConfiguration.wholeFormCoverageVersion, positionIssue == nil,
                    containers[container].scope == .spokenPosition, key == "wordIndex",
                    let reason = invalidInteger(
                        in: bytes, from: bytes.index(after: index),
@@ -116,7 +174,7 @@ enum ConfigurationKeyValidator {
                     let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
                     positionIssue = FieldIssue(path: path, reason: reason)
                 }
-                if version >= LanguageConfiguration.constructionPersistenceVersion, cardinalityIssue == nil,
+                if fieldVersion >= LanguageConfiguration.constructionPersistenceVersion, cardinalityIssue == nil,
                    containers[container].scope == .cardinality, key == "minimum" || key == "maximum",
                    let reason = invalidInteger(
                        in: bytes, from: bytes.index(after: index),
@@ -126,7 +184,7 @@ enum ConfigurationKeyValidator {
                     let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
                     cardinalityIssue = FieldIssue(path: path, reason: reason)
                 }
-                if version >= LanguageConfiguration.writingPersistenceVersion, spellingIssue == nil,
+                if fieldVersion >= LanguageConfiguration.writingPersistenceVersion, spellingIssue == nil,
                    containers[container].scope == .span, key == "formIndex",
                    let reason = invalidSpellingCoordinate(in: bytes, from: bytes.index(after: index)) {
                     let path = containers.dropLast().compactMap { $0.arrayIndex.map(String.init) ?? $0.member } + [key]
@@ -134,7 +192,7 @@ enum ConfigurationKeyValidator {
                 }
             case UInt8(ascii: "-"), UInt8(ascii: "0")...UInt8(ascii: "9"):
                 // In an integer array, inspect each number only at its first byte.
-                if version >= LanguageConfiguration.writingPersistenceVersion, spellingIssue == nil,
+                if syntaxError == nil, fieldVersion >= LanguageConfiguration.writingPersistenceVersion, spellingIssue == nil,
                    containers.last?.scope == .coordinates,
                    [0x20, 0x09, 0x0A, 0x0D, UInt8(ascii: "["), UInt8(ascii: ",")].contains(bytes[bytes.index(before: index)]),
                    let reason = invalidSpellingCoordinate(in: bytes, from: index) {
@@ -145,14 +203,38 @@ enum ConfigurationKeyValidator {
                 break
             }
         }
-        if stringStart != nil {
-            throw invalid("unterminated JSON string")
+        if let syntaxError {
+            if !duplicateVersion, let start = malformedVersionStart {
+                try validateMalformedSchemaVersion(in: bytes, from: start)
+            }
+            throw syntaxError
         }
-        if let issue = revisionIssue ?? positionIssue ?? cardinalityIssue ?? spellingIssue {
-            throw LanguageConfigurationError.invalidField(
-                languageID: languageID(in: bytes, at: issue.path), path: issue.path, reason: issue.reason
-            )
+        guard let versionToken else {
+            throw schemaVersionError("missing schemaVersion")
         }
+        let parsedVersion = try? versionToken.get()
+        if let parsedVersion, !supportedVersions.contains(parsedVersion), !duplicateVersion {
+            throw LanguageConfigurationError.unsupportedVersion(parsedVersion)
+        }
+        if legacyEncoding, let parsedVersion, parsedVersion != 1, supportedVersions.contains(parsedVersion) {
+            throw invalid("this configuration requires UTF-8 JSON")
+        }
+        switch keyIssue {
+        case let .decoding(error): throw error
+        case let .duplicate(issue): throw reported(issue, in: bytes)
+        case nil: break
+        }
+        let version = try versionToken.get()
+        let issues = [
+            (LanguageConfiguration.grammarPersistenceVersion, revisionIssue),
+            (LanguageConfiguration.wholeFormCoverageVersion, positionIssue),
+            (LanguageConfiguration.constructionPersistenceVersion, cardinalityIssue),
+            (LanguageConfiguration.writingPersistenceVersion, spellingIssue)
+        ]
+        if let issue = issues.first(where: { version >= $0.0 && $0.1 != nil })?.1 {
+            throw reported(issue, in: bytes)
+        }
+        return version
     }
 
     private static func childScope(of parent: Container?, array: Bool) -> Scope {
@@ -230,6 +312,16 @@ enum ConfigurationKeyValidator {
         return nil
     }
 
+    private static func isRootKey(_ key: ClosedRange<Data.Index>, before colon: Data.Index, in bytes: Data) -> Bool {
+        guard let previous = bytes[..<key.lowerBound].last(where: { !isWhitespace($0) }),
+              previous == UInt8(ascii: "{") || previous == UInt8(ascii: ",") else { return false }
+        return bytes[bytes.index(after: key.upperBound)..<colon].allSatisfy(isWhitespace)
+    }
+
+    private static func isWhitespace(_ byte: UInt8) -> Bool {
+        byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0D
+    }
+
     private static func invalidSpellingCoordinate(in bytes: Data, from start: Data.Index) -> String? {
         invalidInteger(in: bytes, from: start, nonInteger: "spelling coordinate must be an integer token",
                        outsideRange: "spelling coordinate is outside the integer range")
@@ -248,11 +340,36 @@ enum ConfigurationKeyValidator {
         return try? JSONDecoder().decode(EntryOwner.self, from: bytes, configuration: index).id
     }
 
+    private static func reported(_ issue: FieldIssue, in bytes: Data) -> LanguageConfigurationError {
+        .invalidField(languageID: languageID(in: bytes, at: issue.path), path: issue.path, reason: issue.reason)
+    }
+
+    private static func schemaVersion(in bytes: Data, from start: Data.Index) -> Result<Int, LanguageConfigurationError> {
+        let token = bytes[start...].drop(while: isWhitespace).prefix {
+            !isWhitespace($0) && $0 != UInt8(ascii: ",") && $0 != UInt8(ascii: "}")
+        }
+        return schemaVersion(token)
+    }
+
+    private static func schemaVersion(_ token: Data) -> Result<Int, LanguageConfigurationError> {
+        let digits = token.first == UInt8(ascii: "-") ? token.dropFirst() : token
+        if digits.isEmpty || !digits.allSatisfy({ (0x30...0x39).contains($0) }) || (digits.first == 0x30 && digits.count > 1) {
+            return .failure(schemaVersionError("schemaVersion must be an integer token"))
+        }
+        guard let version = Int(String(decoding: token, as: UTF8.self)) else {
+            return .failure(schemaVersionError("schemaVersion is outside the integer range"))
+        }
+        return .success(version)
+    }
+
+    private static func schemaVersionError(_ reason: String) -> LanguageConfigurationError {
+        .invalidField(languageID: nil, path: ["schemaVersion"], reason: reason)
+    }
+
     /// Version 1 was decoded directly by JSONDecoder, which also accepts UTF-16 and UTF-32.
     /// Transcode the original text so duplicate keys and their escape sequences survive inspection.
-    private static func utf8Bytes(in data: Data, version: Int) throws -> Data {
-        guard data.contains(0) else { return data }
-        guard version == 1, data.count >= 4 else { throw invalid("this configuration requires UTF-8 JSON") }
+    private static func legacyUTF8Bytes(in data: Data) throws -> Data {
+        guard data.count >= 4 else { throw invalid("this configuration requires UTF-8 JSON") }
         let encoding: String.Encoding
         switch (data[0], data[1], data[2], data[3]) {
         case (0, 0, _, _): encoding = .utf32BigEndian
@@ -262,5 +379,25 @@ enum ConfigurationKeyValidator {
         }
         guard let text = String(data: data, encoding: encoding) else { throw invalid("invalid configuration encoding") }
         return Data(text.utf8)
+    }
+
+    private static func validateMalformedSchemaVersion(in bytes: Data, from start: Data.Index) throws {
+        let field = bytes[start...].drop(while: isWhitespace).prefix { $0 != UInt8(ascii: ",") && $0 != UInt8(ascii: "}") }
+        let end = field.lastIndex { !isWhitespace($0) }.map { bytes.index(after: $0) } ?? field.startIndex
+        let token = field[..<end]
+        // Avoid consuming another field or a nested structure to guess at a malformed scalar.
+        if token.contains(where: { [UInt8(ascii: "\""), UInt8(ascii: ":"), UInt8(ascii: "["), UInt8(ascii: "]"), UInt8(ascii: "{")].contains($0) }) {
+            return
+        }
+
+        let error: LanguageConfigurationError
+        switch schemaVersion(token) {
+        case .success: return
+        case let .failure(issue): error = issue
+        }
+        // Attribute the syntax failure to the header only if replacing that scalar repairs the document.
+        var repaired = bytes
+        repaired.replaceSubrange(token.startIndex..<token.endIndex, with: [UInt8(ascii: "0")])
+        if (try? JSONDecoder().decode(Document.self, from: repaired)) != nil { throw error }
     }
 }

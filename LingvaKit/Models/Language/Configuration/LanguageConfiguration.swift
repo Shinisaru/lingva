@@ -92,11 +92,8 @@ public struct LanguageConfiguration {
         let bytes = try Data(contentsOf: url)
         let decoder = JSONDecoder()
         do {
-            let header = try decoder.decode(ConfigurationHeader.self, from: bytes)
-            decoder.userInfo[.languageConfigurationVersion] = header.schemaVersion
-            if (1...ConfigurationFile.currentVersion).contains(header.schemaVersion) {
-                try ConfigurationKeyValidator.validate(in: bytes, version: header.schemaVersion)
-            }
+            let version = try ConfigurationKeyValidator.validate(in: bytes, supportedVersions: 1...ConfigurationFile.currentVersion)
+            decoder.userInfo[.languageConfigurationVersion] = version
             let file = try decoder.decode(ConfigurationFile.self, from: bytes)
             return try file.makeConfiguration()
         } catch let error as DecodingError {
@@ -223,9 +220,8 @@ private struct ConfigurationFile: Codable {
 
     init(from decoder: Decoder) throws {
         let header = try decoder.container(keyedBy: CodingKeys.self)
-        let version = try header.decode(Int.self, forKey: .schemaVersion)
-        if !(1...Self.currentVersion).contains(version) {
-            throw LanguageConfigurationError.unsupportedVersion(version)
+        guard let version = decoder.userInfo[.languageConfigurationVersion] as? Int else {
+            throw DecodingError.dataCorruptedError(forKey: .schemaVersion, in: header, debugDescription: "missing validated schemaVersion")
         }
         let rawKind = try header.decode(String.self, forKey: .kind)
         guard let kind = Kind(rawValue: rawKind) else {
@@ -306,10 +302,6 @@ private struct ConfigurationFile: Codable {
         let entryVersion = entries.lazy.map(\.minimumSchemaVersion).max() ?? Self.currentVersion
         return familyHierarchy == nil ? entryVersion : max(entryVersion, LanguageConfiguration.familyHierarchyPersistenceVersion)
     }
-}
-
-private struct ConfigurationHeader: Decodable {
-    let schemaVersion: Int
 }
 
 /// Version 1 placed an optional array of full phoneme descriptions on the language itself.

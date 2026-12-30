@@ -48,11 +48,6 @@ extension LanguageDescription {
         }
         return Dictionary(grouping: evidence, by: \.link.entryID)
     }
-
-    var savedDictionaryUsageByEntry: [String: [DictionaryUsageLink]] {
-        guard let clauses else { return [:] }
-        return Self.dictionaryUsageByEntry(clauses.usageRestrictions, links: clauses.usageRestrictionLinks)
-    }
 }
 
 private extension LanguageDescription.DictionaryUsage {

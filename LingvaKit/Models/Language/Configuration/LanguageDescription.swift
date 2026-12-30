@@ -9,6 +9,9 @@ public struct LanguageDescription: Equatable, Sendable {
     public let words: WordStructure?
     public let writing: WritingDescription?
 
+    /// Derived once from this description's validated clause declarations.
+    let savedDictionaryUsageByEntry: [String: [DictionaryUsageLink]]
+
     /// Clause and writing records refer to the prepared readings in `readings`.
     /// If `clauses` supplies the word structure, `words` can be omitted.
     public init(
@@ -35,6 +38,9 @@ public struct LanguageDescription: Equatable, Sendable {
         self.wholeFormsByReadingID = wholeFormsByReadingID.filter { !$0.value.isEmpty }
         self.words = clauses?.words ?? words
         self.writing = writing
+        self.savedDictionaryUsageByEntry = clauses.map {
+            Self.dictionaryUsageByEntry($0.usageRestrictions, links: $0.usageRestrictionLinks)
+        } ?? [:]
         if !wholeFormsByReadingID.isEmpty {
             let readingIDs = Set(readings.map(\.id))
             if let foreign = wholeFormsByReadingID.keys.filter({ !readingIDs.contains($0) }).min() {

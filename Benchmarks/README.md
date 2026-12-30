@@ -33,3 +33,5 @@ For a small repeat of a scaling comparison, use:
 ```sh
 zsh Benchmarks/run-performance.sh 128,1024 5
 ```
+
+For schema 33 measurements with larger reading registries, repeated operations and process RSS, see the [memory benchmark](Memory.md).
