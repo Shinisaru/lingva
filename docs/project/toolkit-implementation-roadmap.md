@@ -1,8 +1,8 @@
 # LingvaKit implementation roadmap through toolkit acceptance
 
-**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager owns scope, consequential design choices and acceptance. The [stabilization round](#parallel-stabilization-assignments) is integrated. The package has passed I01, with 30 of the 33 core tasks delivered. I02–I04 remain open.
+**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager owns scope, consequential design choices and acceptance. The [stabilization round](#parallel-stabilization-assignments) is integrated. I01 passed and the independent reviewers cleared I02 and I03 on `2784d49`. The Product Manager accepted the [I04 delivery](toolkit-acceptance.md) under R29 on 30 December 2026. All 33 toolkit tasks are complete.
 
-**Finish line.** A Swift caller can describe a variety, check its authored forms and readings against reusable rules, inspect the evidence, save and reopen the description, and get the same answers. A reviewer can identify where the evidence is incomplete or contradictory. The last task is the Product Manager's R29 decision.
+**Finish line.** A Swift caller can describe a variety, check its authored forms and readings against reusable rules, inspect the evidence, save and reopen the description, and get the same answers. A reviewer can identify where the evidence is incomplete or contradictory. The accepted scope ends with the Swift modeling toolkit.
 
 [Approved requirements](requirements.md#approved-scope-from-the-project-owner) · [Decisions D22–D71](architecture.md#decision-register) · [Existing evidence](status.md) · [Public grammar guide](../lingvakit/grammar.md)
 
@@ -268,7 +268,7 @@ The lead verified the [saved usage workflow](../lingvakit/integrated-saved-usage
 | 3 | I02 preparation · Memory and performance | Extend the baseline to memory, larger reading sets and repeated calls. Compare evidence with direct scans. |
 | 4 | L01–L02 · Dictionary link index | Reuse saved link groupings across ordinary queries. Keep explicit views independent and preserve order and scope. |
 
-The [integration record](status.md) compares setup, reload, repeated calls and [memory use](../../Benchmarks/Memory.md) with the baseline. The combined package passed I01 again. Independent software review (I02) and linguistic review (I03) ran in parallel on `d71dc9a`. The [three findings](toolkit-review/report.md) require correction and independent replay before I04. The [integrated follow-up](toolkit-review/report.md#integration-follow-up) includes the three corrections and the large-file reload investigation. The original software and linguistic reviewers will examine the same integration revision independently.
+The [integration record](status.md) compares setup, reload, repeated calls and [memory use](../../Benchmarks/Memory.md) with the baseline. The combined package passed I01 again. Independent software review (I02) and linguistic review (I03) ran in parallel on `d71dc9a`. The [integrated follow-up](toolkit-review/report.md#integration-follow-up) resolved the three findings and profiled large-file reloads. Both original reviewers independently cleared `2784d49`.
 
 ## 3. Whole forms in readings
 
@@ -316,7 +316,7 @@ The [integration record](status.md) compares setup, reload, repeated calls and [
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |
 | P01 | Existing entries, forms and clause participants for in-memory checks | Describe local register and politeness conditions. Save shared rules, links and supplied example context under D65. Link the relevant speaker, addressee or referent where known. Distinguish usage restrictions from a claim about a particular utterance. | Test a formal and a familiar use. German polite *Sie* alone leaves addressee count open. In a reviewed Japanese example, distinguish deference toward the listener from deference toward a person discussed. A foreign target fails. Missing required context stays unresolved. |
-| P02 | P01 | Check one supplied primary act per clause while preserving clause form. Save acts with scope under D60. P01 covers explicit usage checks under D61 and their saved inputs under D65. | Reopen *Could you close the door?* as an ability question and as a request. Both retain interrogative form. A third use without a stated intent stays open. A register change alone does not choose the act. |
+| P02 | P01 | Check one supplied primary act per clause while preserving clause form. Save acts with scope under D60. P01 covers explicit usage checks under D61 and their saved inputs under D65. | Check [*Could you close the door?*](../lingvakit/examples/SpeechActs.swift) in memory and reopen [*Could you give it up?*](../lingvakit/examples/SavedScopeAndActs.swift) as an ability question and as a request. Both retain interrogative form. A third use without a stated intent stays open. A register change alone does not choose the act. |
 
 The linguist reviewed the [German and Japanese examples and their analysis](schema29-parallel-handoff.md#developer-4--p01-register-and-politeness) before implementation.
 
@@ -382,7 +382,7 @@ Compile and run the [guide examples](../lingvakit/README.md#run-the-examples) us
 
 ## Separate authoring workstream
 
-R11 and D7 establish questionnaire-based authoring over MCP. The delivery date and [Q3](requirements.md#product-questions) remain open. Recommend proving the Swift operations in I01 and scheduling the live pilot separately. If the Product Manager includes the pilot in R29, add A03 as a prerequisite to I04.
+R11 and D7 establish questionnaire-based authoring over MCP. The delivery date and [Q3](requirements.md#product-questions) remain open. I01 demonstrated the Swift operations. The Product Manager accepted the toolkit separately from the live pilot. A01–A03 remain open.
 
 | ID | Needs | Work | Exit evidence |
 | --- | --- | --- | --- |

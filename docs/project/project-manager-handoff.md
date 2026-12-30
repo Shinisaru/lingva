@@ -4,9 +4,9 @@ The user is Product Manager and final decision-maker. You are Project Manager an
 
 ## Where to resume
 
-The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R37](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D71](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
+The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R37](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D71](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The Product Manager accepted the [Swift modeling toolkit under R29](toolkit-acceptance.md) on 30 December 2026.
 
-**Where to resume.** The [four review follow-ups](toolkit-review/report.md#integration-follow-up) are integrated. The Product Manager authorized independent I02 and I03 replays in parallel on the integration revision. Check the latest verdicts in [status](status.md) before I04. Keep the original B01 record intact. Only the Product Manager can accept the toolkit under R29.
+**Where to resume.** I02 and I03 independently cleared `2784d49`. All 33 tasks are complete. The Product Manager accepted the measured 3.3-second reload and requested release advice and next steps. Package versioning and publication remain undecided. Keep the original B01 record intact. Guided authoring and finalization remain separate. Discuss generation and translation with the Product Manager before implementing them.
 
 For future discussions, separate product choices from technical defaults and deferred issues. Show each option’s benefit and downside briefly. Mark the recommended option with ⭐ and give its reason alongside it. Cover all open decisions without a fixed count.
 
