@@ -1,14 +1,18 @@
 struct DescriptionClausesRecord: ConfigurationRecord {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case clausePatterns, constructions, expressions, phrasePatterns, relationIDs, roleIDs
+        case clausePatterns, constructions, expressions, phrasePatterns, relationIDs, roleIDs, usageRestrictionLinks, usageRestrictions
     }
 
     static let introducedFields: [(CodingKeys, Int)] = [
         (.clausePatterns, LanguageConfiguration.constructionPersistenceVersion),
         (.phrasePatterns, LanguageConfiguration.constructionPersistenceVersion),
-        (.expressions, LanguageConfiguration.meaningPersistenceVersion)
+        (.expressions, LanguageConfiguration.meaningPersistenceVersion),
+        (.usageRestrictionLinks, LanguageConfiguration.usagePersistenceVersion),
+        (.usageRestrictions, LanguageConfiguration.usagePersistenceVersion)
     ]
-    static let nonnullOptionalFields: [CodingKeys] = [.clausePatterns, .expressions, .phrasePatterns]
+    static let nonnullOptionalFields: [CodingKeys] = [
+        .clausePatterns, .expressions, .phrasePatterns, .usageRestrictionLinks, .usageRestrictions
+    ]
 
     private let clausePatterns: [StrictConfigurationRecord<DescriptionClausePatternRecord>]?
     private let constructions: [StrictConfigurationRecord<DescriptionClauseConstructionRecord>]
@@ -16,6 +20,8 @@ struct DescriptionClausesRecord: ConfigurationRecord {
     private let phrasePatterns: [StrictConfigurationRecord<DescriptionPhrasePatternRecord>]?
     private let relationIDs: Set<String>
     private let roleIDs: Set<String>
+    private let usageRestrictionLinks: [StrictConfigurationRecord<DescriptionUsageRestrictionLinkRecord>]?
+    private let usageRestrictions: [StrictConfigurationRecord<DescriptionUsageRestrictionRecord>]?
 
     init(_ structure: ClauseStructure) {
         clausePatterns = structure.clausePatterns.isEmpty ? nil : structure.clausePatterns.map { .init(.init($0)) }
@@ -24,6 +30,8 @@ struct DescriptionClausesRecord: ConfigurationRecord {
         phrasePatterns = structure.phrasePatterns.isEmpty ? nil : structure.phrasePatterns.map { .init(.init($0)) }
         relationIDs = structure.relationIDs
         roleIDs = structure.roleIDs
+        usageRestrictionLinks = structure.usageRestrictionLinks.isEmpty ? nil : structure.usageRestrictionLinks.map { .init(.init($0)) }
+        usageRestrictions = structure.usageRestrictions.isEmpty ? nil : structure.usageRestrictions.map { .init(.init($0)) }
     }
 
     init(from decoder: Decoder) throws {
@@ -34,6 +42,12 @@ struct DescriptionClausesRecord: ConfigurationRecord {
         phrasePatterns = try fields.decodeIfPresent([StrictConfigurationRecord<DescriptionPhrasePatternRecord>].self, forKey: .phrasePatterns)
         relationIDs = try fields.decodeUniqueSet(of: String.self, forKey: .relationIDs)
         roleIDs = try fields.decodeUniqueSet(of: String.self, forKey: .roleIDs)
+        usageRestrictionLinks = try fields.decodeIfPresent(
+            [StrictConfigurationRecord<DescriptionUsageRestrictionLinkRecord>].self, forKey: .usageRestrictionLinks
+        )
+        usageRestrictions = try fields.decodeIfPresent(
+            [StrictConfigurationRecord<DescriptionUsageRestrictionRecord>].self, forKey: .usageRestrictions
+        )
     }
 
     func encode(to encoder: Encoder) throws {
@@ -44,6 +58,8 @@ struct DescriptionClausesRecord: ConfigurationRecord {
         try fields.encodeIfPresent(phrasePatterns, forKey: .phrasePatterns)
         try fields.encode(relationIDs.sorted(), forKey: .relationIDs)
         try fields.encode(roleIDs.sorted(), forKey: .roleIDs)
+        try fields.encodeIfPresent(usageRestrictionLinks, forKey: .usageRestrictionLinks)
+        try fields.encodeIfPresent(usageRestrictions, forKey: .usageRestrictions)
     }
 
     func makeClauses(words: WordStructure) throws -> ClauseStructure {
@@ -52,7 +68,9 @@ struct DescriptionClausesRecord: ConfigurationRecord {
             constructions: constructions.map { $0.value.makeConstruction() },
             phrasePatterns: phrasePatterns?.map { $0.value.makePattern() } ?? [],
             clausePatterns: clausePatterns?.map { $0.value.makePattern() } ?? [],
-            expressions: expressions?.map { $0.value.makeExpression() } ?? []
+            expressions: expressions?.map { $0.value.makeExpression() } ?? [],
+            usageRestrictions: usageRestrictions?.map { $0.value.makeRestriction(languageID: words.grammar.languageID) } ?? [],
+            usageRestrictionLinks: usageRestrictionLinks?.map { $0.value.makeLink(languageID: words.grammar.languageID) } ?? []
         )
     }
 }
@@ -60,7 +78,7 @@ struct DescriptionClausesRecord: ConfigurationRecord {
 struct DescriptionClauseReadingRecord: ConfigurationRecord {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case clauses, constructionSelections, eventBindings, events, expressionUses, participants, phrases, readingID
-        case scopeBindings, speechActs, wordOrder
+        case scopeBindings, speechActs, usageSelections, wordOrder
     }
 
     static let introducedFields: [(CodingKeys, Int)] = [
@@ -68,10 +86,11 @@ struct DescriptionClauseReadingRecord: ConfigurationRecord {
         (.eventBindings, LanguageConfiguration.meaningPersistenceVersion),
         (.expressionUses, LanguageConfiguration.meaningPersistenceVersion),
         (.scopeBindings, LanguageConfiguration.scopeAndActsPersistenceVersion),
-        (.speechActs, LanguageConfiguration.scopeAndActsPersistenceVersion)
+        (.speechActs, LanguageConfiguration.scopeAndActsPersistenceVersion),
+        (.usageSelections, LanguageConfiguration.usagePersistenceVersion)
     ]
     static let nonnullOptionalFields: [CodingKeys] = [
-        .constructionSelections, .eventBindings, .expressionUses, .scopeBindings, .speechActs
+        .constructionSelections, .eventBindings, .expressionUses, .scopeBindings, .speechActs, .usageSelections
     ]
 
     let readingID: String
@@ -85,6 +104,7 @@ struct DescriptionClauseReadingRecord: ConfigurationRecord {
     private let phrases: [StrictConfigurationRecord<DescriptionClausePhraseRecord>]
     private let scopeBindings: [StrictConfigurationRecord<DescriptionScopeBindingRecord>]?
     private let speechActs: [StrictConfigurationRecord<DescriptionSpeechActRecord>]?
+    private let usageSelections: [StrictConfigurationRecord<DescriptionUsageSelectionRecord>]?
     private let wordOrder: [String]?
 
     init(_ reading: ClauseReading) {
@@ -98,6 +118,7 @@ struct DescriptionClauseReadingRecord: ConfigurationRecord {
         readingID = reading.grammarReading.id
         scopeBindings = reading.scopeBindings.isEmpty ? nil : reading.scopeBindings.map { .init(.init($0)) }
         speechActs = reading.speechActs.isEmpty ? nil : reading.speechActs.map { .init(.init($0)) }
+        usageSelections = reading.usageSelections.isEmpty ? nil : reading.usageSelections.map { .init(.init($0)) }
         wordOrder = reading.wordOrder
     }
 
@@ -113,7 +134,7 @@ struct DescriptionClauseReadingRecord: ConfigurationRecord {
         ).withScopeAndActs(
             scopeBindings: scopeBindings?.map { $0.value.makeBinding() } ?? [],
             speechActs: speechActs?.map { $0.value.makeAssignment() } ?? []
-        )
+        ).withUsageSelections(usageSelections?.map { $0.value.makeSelection() } ?? [])
     }
 }
 

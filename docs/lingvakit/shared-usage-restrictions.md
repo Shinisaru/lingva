@@ -33,4 +33,4 @@ The German control shares one familiar-address requirement across *du* and *ihr*
 
 The Japanese control links the listener-politeness requirement to *食べます* and *召し上がります*. A separate referent-honorific restriction applies to the latter’s entry. The listener cue can fit while referent evidence is missing, even when both roles name one person. These checks use the positive markings and independently supplied labels in the [register and politeness controls](register-politeness.md).
 
-Shared definitions and links are caller inputs in memory. The original `checkUsage` remains available for an individual authored condition.
+Supply definitions and links directly or [save them with the description](saved-usage.md). Use the [dictionary view](dictionary-usage.md) to inspect their targets. The original `checkUsage` remains available for an individual authored condition.

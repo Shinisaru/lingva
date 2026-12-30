@@ -31,6 +31,22 @@ Follow a [spelling link to its saved evidence](dictionary-spelling.md) to inspec
 
 Use [dictionary expression lookup](dictionary-expressions.md) to follow GIVE to GIVE UP. In *she gave it up*, *it* fills the object position. The expression’s components are *gave* and *up*. Inspect the selected sense of the expression separately from the lexical sense of GIVE.
 
+## Inspect usage links after reopening
+
+Pass [saved restrictions](saved-usage.md) and their links to the [dictionary usage view](dictionary-usage.md). For example, given a reopened `LanguageDescription` named `description`, you can inspect both entry-wide and exact-form links for GIVE.
+
+```swift
+if let clauses = description.clauses {
+    let dictionary = try description.dictionaryWithUsageRestrictions(
+        clauses.usageRestrictions, links: clauses.usageRestrictionLinks
+    )
+    let links = dictionary.inspectDictionaryEntry("give")?.usageLinks(forFormID: "base")
+    if let links { print(links.count) }
+}
+```
+
+The caller chooses which restrictions to check against a context. Ordinary dictionary calls on the description omit usage links.
+
 ## Ordering and examples
 
 Stored form matches follow entry order and then form order. Reading matches follow the registered reading order, and their uses follow the grammatical word array. Spelling results follow writing system order and spelling order, with links within each spelling in their authored order. Candidate senses and cells keep their entry’s declaration order. Direct derivatives follow entry ID order. A word’s spoken coordinates remain available as evidence separately from its position in the grammatical word array.

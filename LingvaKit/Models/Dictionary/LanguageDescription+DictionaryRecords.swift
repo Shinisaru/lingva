@@ -7,6 +7,8 @@ public extension LanguageDescription {
         public let expressions: [DictionaryExpressionInspection]
         public let languageID: Language.ID
         public let spellings: [DictionarySpellingMatch]
+        /// All supplied links to this entry, in authored link order.
+        public let usageLinks: [DictionaryUsageLink]
         public let uses: [DictionaryWordUse]
 
         public init(
@@ -14,12 +16,13 @@ public extension LanguageDescription {
             uses: [DictionaryWordUse], spellings: [DictionarySpellingMatch]
         ) {
             self.init(languageID: languageID, entry: entry, directBase: directBase, directDerivatives: directDerivatives,
-                      uses: uses, spellings: spellings, expressions: [])
+                      uses: uses, spellings: spellings, expressions: [], usageLinks: [])
         }
 
         private init(
             languageID: Language.ID, entry: WordEntry, directBase: WordEntry?, directDerivatives: [WordEntry],
-            uses: [DictionaryWordUse], spellings: [DictionarySpellingMatch], expressions: [DictionaryExpressionInspection]
+            uses: [DictionaryWordUse], spellings: [DictionarySpellingMatch], expressions: [DictionaryExpressionInspection],
+            usageLinks: [DictionaryUsageLink]
         ) {
             self.directBase = directBase
             self.directDerivatives = directDerivatives
@@ -27,6 +30,7 @@ public extension LanguageDescription {
             self.expressions = expressions
             self.languageID = languageID
             self.spellings = spellings
+            self.usageLinks = usageLinks
             self.uses = uses
         }
     }
@@ -70,12 +74,22 @@ public extension LanguageDescription {
         public let candidateSenses: [WordEntry.Sense]
         public let entryID: String
         public let form: WordForm
+        /// Links to this candidate's entry and exact form, in authored link order.
+        public let usageLinks: [DictionaryUsageLink]
 
         public init(entryID: String, form: WordForm, candidateCells: [WordEntry.ParadigmCell]?, candidateSenses: [WordEntry.Sense]) {
+            self.init(entryID: entryID, form: form, candidateCells: candidateCells, candidateSenses: candidateSenses, usageLinks: [])
+        }
+
+        private init(
+            entryID: String, form: WordForm, candidateCells: [WordEntry.ParadigmCell]?,
+            candidateSenses: [WordEntry.Sense], usageLinks: [DictionaryUsageLink]
+        ) {
             self.candidateCells = candidateCells
             self.candidateSenses = candidateSenses
             self.entryID = entryID
             self.form = form
+            self.usageLinks = usageLinks
         }
     }
 
@@ -192,6 +206,17 @@ public extension LanguageDescription {
         }
     }
 
+    /// The authored link and the supplied definition it names.
+    struct DictionaryUsageLink: Equatable, Sendable {
+        public let link: UsageRestriction.Link
+        public let restriction: UsageRestriction
+
+        public init(link: UsageRestriction.Link, restriction: UsageRestriction) {
+            self.link = link
+            self.restriction = restriction
+        }
+    }
+
     struct DictionaryWordUse: Equatable, Sendable {
         public let cell: WordEntry.ParadigmCell?
         public let entryID: String
@@ -199,6 +224,8 @@ public extension LanguageDescription {
         public let morphemes: [PreparedGrammaticalReading.MorphemeOccurrence]
         public let readingID: String
         public let senses: DictionarySenseEvidence
+        /// Links to the selected entry and any explicitly selected form, in authored link order.
+        public let usageLinks: [DictionaryUsageLink]
         public let wholeForm: WordStructure.WholeFormCoverage?
         public let word: PreparedGrammaticalReading.Word
 
@@ -207,15 +234,33 @@ public extension LanguageDescription {
             senses: DictionarySenseEvidence, morphemes: [PreparedGrammaticalReading.MorphemeOccurrence],
             wholeForm: WordStructure.WholeFormCoverage?
         ) {
+            self.init(entryID: entryID, readingID: readingID, word: word, form: form, cell: cell, senses: senses,
+                      morphemes: morphemes, wholeForm: wholeForm, usageLinks: [])
+        }
+
+        private init(
+            entryID: String, readingID: String, word: PreparedGrammaticalReading.Word, form: WordForm?, cell: WordEntry.ParadigmCell?,
+            senses: DictionarySenseEvidence, morphemes: [PreparedGrammaticalReading.MorphemeOccurrence],
+            wholeForm: WordStructure.WholeFormCoverage?, usageLinks: [DictionaryUsageLink]
+        ) {
             self.cell = cell
             self.entryID = entryID
             self.form = form
             self.morphemes = morphemes
             self.readingID = readingID
             self.senses = senses
+            self.usageLinks = usageLinks
             self.wholeForm = wholeForm
             self.word = word
         }
+    }
+}
+
+public extension LanguageDescription.DictionaryEntryInspection {
+    /// Returns both scopes for a known form, or nil if that form is absent from this entry.
+    func usageLinks(forFormID formID: String) -> [LanguageDescription.DictionaryUsageLink]? {
+        guard entry.forms.contains(where: { $0.id == formID }) else { return nil }
+        return usageLinks.filter { $0.includes(formID: formID) }
     }
 }
 
@@ -237,13 +282,22 @@ public extension LanguageDescription.DictionarySpellingLink {
 }
 
 extension LanguageDescription.DictionaryEntryInspection {
-    static func withExpressions(
+    static func withEvidence(
         languageID: Language.ID, entry: WordEntry, directBase: WordEntry?, directDerivatives: [WordEntry],
         uses: [LanguageDescription.DictionaryWordUse], spellings: [LanguageDescription.DictionarySpellingMatch],
-        expressions: [LanguageDescription.DictionaryExpressionInspection]
+        expressions: [LanguageDescription.DictionaryExpressionInspection], usageLinks: [LanguageDescription.DictionaryUsageLink]
     ) -> Self {
         Self(languageID: languageID, entry: entry, directBase: directBase, directDerivatives: directDerivatives,
-             uses: uses, spellings: spellings, expressions: expressions)
+             uses: uses, spellings: spellings, expressions: expressions, usageLinks: usageLinks)
+    }
+}
+
+extension LanguageDescription.DictionaryFormMatch {
+    static func withUsageLinks(
+        entryID: String, form: WordForm, candidateCells: [WordEntry.ParadigmCell]?,
+        candidateSenses: [WordEntry.Sense], usageLinks: [LanguageDescription.DictionaryUsageLink]
+    ) -> Self {
+        Self(entryID: entryID, form: form, candidateCells: candidateCells, candidateSenses: candidateSenses, usageLinks: usageLinks)
     }
 }
 
@@ -253,5 +307,23 @@ extension LanguageDescription.DictionaryReadingMatch {
         expressionUses: [LanguageDescription.DictionaryExpressionUse]
     ) -> Self {
         Self(reading: reading, uses: uses, expressionUses: expressionUses)
+    }
+}
+
+extension LanguageDescription.DictionaryUsageLink {
+    /// The caller has already restricted the candidates to one entry.
+    func includes(formID: String?) -> Bool {
+        link.formID == nil || link.formID == formID
+    }
+}
+
+extension LanguageDescription.DictionaryWordUse {
+    static func withUsageLinks(
+        entryID: String, readingID: String, word: PreparedGrammaticalReading.Word, form: WordForm?, cell: WordEntry.ParadigmCell?,
+        senses: LanguageDescription.DictionarySenseEvidence, morphemes: [PreparedGrammaticalReading.MorphemeOccurrence],
+        wholeForm: WordStructure.WholeFormCoverage?, usageLinks: [LanguageDescription.DictionaryUsageLink]
+    ) -> Self {
+        Self(entryID: entryID, readingID: readingID, word: word, form: form, cell: cell, senses: senses,
+             morphemes: morphemes, wholeForm: wholeForm, usageLinks: usageLinks)
     }
 }

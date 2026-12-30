@@ -620,6 +620,8 @@ In version 30, [expression declarations](../lingvakit/saved-meanings.md) appear 
 
 In version 31, each interpretation in `description.clauseReadings` can carry [`scopeBindings` and `speechActs`](../lingvakit/saved-scope-and-acts.md). A scope binding targets a local event with a bound predicate. A primary act targets a local clause. The language can also carry one optional descriptive `alias`, which can repeat across varieties. Each new field requires version 31. Entries without them retain their earlier minimum.
 
+In version 32, [usage definitions and links](../lingvakit/saved-usage.md) appear as `usageRestrictions` and `usageRestrictionLinks` under `description.clauses`. Each interpretation in `description.clauseReadings` can carry `usageSelections` with the selected word, restriction and supplied context. Checks are recomputed on request. The new fields require version 32. Entries without them keep their earlier minimum.
+
 ## Earlier sketch for later review
 
 These snippets were exploratory. In particular, the shared `LinguisticUnit` collection and the identifiers proposed below are open for review and are not part of the implemented root.

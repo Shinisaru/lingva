@@ -38,6 +38,10 @@ Use LingvaKit to describe a variety’s word forms, check a selected reading, at
 | Check one usage condition across entries and forms | [SharedUsageRestrictions.swift](examples/SharedUsageRestrictions.swift) |
 | Trace family membership through multiple parents | [FamilyHierarchy.swift](examples/FamilyHierarchy.swift) |
 | Inspect expression declarations and recorded uses | [DictionaryExpressions.swift](examples/DictionaryExpressions.swift) |
+| Save rules and example context for usage checks | [SavedUsage.swift](examples/SavedUsage.swift) |
+| Reopen and revise an example across two varieties | [IntegratedUsage.swift](examples/IntegratedUsage.swift) |
+| Split and recombine a family hierarchy | [FamilySplits.swift](examples/FamilySplits.swift) |
+| Inspect restrictions linked to entries and forms | [DictionaryUsage.swift](examples/DictionaryUsage.swift) |
 
 Each example is a standalone Swift program. [Build and run an example](README.md#run-the-examples)
 
@@ -271,6 +275,10 @@ Version 30 stores [expression declarations and meaning selections](saved-meaning
 Use [dictionary expression lookup](dictionary-expressions.md) to see declarations linked to an entry, including ones with no recorded uses.
 
 Version 31 stores [scope and primary speech acts](saved-scope-and-acts.md). Attach them to each interpretation with `ClauseReading.withScopeAndActs`. After reopening, call `resolveSavedScopes(in:language:)` and `resolveSavedSpeechActs(in:language:)` on the description.
+
+Version 32 stores [usage restrictions and examples](saved-usage.md). Add rules and links with `ClauseStructure.withUsageRestrictions` and record selections with `ClauseReading.withUsageSelections`. Call `checkSavedUsage(in:language:)` after reopening. Missing evidence can still leave a requirement unresolved. To inspect the links without checking the context, pass the clause structure’s `usageRestrictions` and `usageRestrictionLinks` to the [dictionary view](dictionary-usage.md).
+
+The [two-variety example](integrated-usage.md) uses version 31 and supplies its usage rules after reopening. It demonstrates how to validate an edited interpretation before replacing the file.
 
 The example links the authored spelling `sta ma` to its supplied sound sequence and prepared reading. Use `WritingDescription` and the writing lookup APIs to inspect those links. A spelling can refer to more than one reading when you supply the alternatives. [Writing alongside speech](README.md#describe-writing-alongside-speech)
 

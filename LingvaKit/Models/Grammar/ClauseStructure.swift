@@ -64,6 +64,8 @@ public struct ClauseStructure: Equatable, Sendable {
     public let phrasePatterns: [PhrasePattern]
     public let relationIDs: Set<String>
     public let roleIDs: Set<String>
+    public let usageRestrictionLinks: [UsageRestriction.Link]
+    public let usageRestrictions: [UsageRestriction]
     public let words: WordStructure
 
     public init(words: WordStructure, relationIDs: Set<String>, roleIDs: Set<String>, constructions: [Construction] = []) throws {
@@ -73,7 +75,8 @@ public struct ClauseStructure: Equatable, Sendable {
 
     init(
         words: WordStructure, relationIDs: Set<String>, roleIDs: Set<String>, constructions: [Construction],
-        phrasePatterns: [PhrasePattern], clausePatterns: [ClausePattern], expressions: [MultiwordExpression]
+        phrasePatterns: [PhrasePattern], clausePatterns: [ClausePattern], expressions: [MultiwordExpression],
+        usageRestrictions: [UsageRestriction] = [], usageRestrictionLinks: [UsageRestriction.Link] = []
     ) throws {
         self.clausePatterns = clausePatterns
         self.constructions = constructions
@@ -81,6 +84,8 @@ public struct ClauseStructure: Equatable, Sendable {
         self.phrasePatterns = phrasePatterns
         self.relationIDs = relationIDs
         self.roleIDs = roleIDs
+        self.usageRestrictionLinks = usageRestrictionLinks
+        self.usageRestrictions = usageRestrictions
         self.words = words
         try validateDeclarations()
         if !phrasePatterns.isEmpty || !clausePatterns.isEmpty {
@@ -88,6 +93,9 @@ public struct ClauseStructure: Equatable, Sendable {
         }
         if !expressions.isEmpty {
             try validateExpressionDeclarations(expressions)
+        }
+        if !usageRestrictions.isEmpty || !usageRestrictionLinks.isEmpty {
+            _ = try storedUsageRestrictionIndex()
         }
     }
 }
@@ -105,6 +113,14 @@ public extension ClauseStructure {
     /// Validates and retains reusable expression declarations alongside this variety's existing clause structure.
     func withExpressionDeclarations(_ declarations: [MultiwordExpression]) throws -> Self {
         try Self(words: words, relationIDs: relationIDs, roleIDs: roleIDs, constructions: constructions,
-                 phrasePatterns: phrasePatterns, clausePatterns: clausePatterns, expressions: declarations)
+                 phrasePatterns: phrasePatterns, clausePatterns: clausePatterns, expressions: declarations,
+                 usageRestrictions: usageRestrictions, usageRestrictionLinks: usageRestrictionLinks)
+    }
+
+    /// Validates and retains shared usage definitions and links for this structure's variety.
+    func withUsageRestrictions(_ restrictions: [UsageRestriction], links: [UsageRestriction.Link]) throws -> Self {
+        try Self(words: words, relationIDs: relationIDs, roleIDs: roleIDs, constructions: constructions,
+                 phrasePatterns: phrasePatterns, clausePatterns: clausePatterns, expressions: expressions,
+                 usageRestrictions: restrictions, usageRestrictionLinks: links)
     }
 }
