@@ -2,6 +2,8 @@
 
 A variety can store named usage restrictions and their ordered links to lexical entries or exact forms. An interpretation can explicitly select several linked restrictions for a word occurrence. Each selection retains its supplied context, including participant IDs local to that interpretation. [Shared usage restrictions](shared-usage-restrictions.md)
 
+The clause structure indexes saved restrictions and links during construction and reload. Each check still evaluates the selected word in its own interpretation and context. Only the authored data goes into the file.
+
 ## Save the definitions and selections
 
 ```swift

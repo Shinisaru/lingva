@@ -68,6 +68,9 @@ public struct ClauseStructure: Equatable, Sendable {
     public let usageRestrictions: [UsageRestriction]
     public let words: WordStructure
 
+    // Assigned once after the declaration checks establish the existing error precedence.
+    private var retainedUsageIndex: UsageRestrictionIndex?
+
     public init(words: WordStructure, relationIDs: Set<String>, roleIDs: Set<String>, constructions: [Construction] = []) throws {
         try self.init(words: words, relationIDs: relationIDs, roleIDs: roleIDs, constructions: constructions,
                       phrasePatterns: [], clausePatterns: [], expressions: [])
@@ -95,12 +98,24 @@ public struct ClauseStructure: Equatable, Sendable {
             try validateExpressionDeclarations(expressions)
         }
         if !usageRestrictions.isEmpty || !usageRestrictionLinks.isEmpty {
-            _ = try storedUsageRestrictionIndex()
+            retainedUsageIndex = try buildStoredUsageRestrictionIndex()
         }
     }
 }
 
 public extension ClauseStructure {
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.clausePatterns == rhs.clausePatterns &&
+            lhs.constructions == rhs.constructions &&
+            lhs.expressions == rhs.expressions &&
+            lhs.phrasePatterns == rhs.phrasePatterns &&
+            lhs.relationIDs == rhs.relationIDs &&
+            lhs.roleIDs == rhs.roleIDs &&
+            lhs.usageRestrictionLinks == rhs.usageRestrictionLinks &&
+            lhs.usageRestrictions == rhs.usageRestrictions &&
+            lhs.words == rhs.words
+    }
+
     /// Validates and retains the reusable phrase and clause patterns owned by this structure's variety.
     static func withPatterns(
         words: WordStructure, relationIDs: Set<String>, roleIDs: Set<String>, constructions: [Construction] = [],
@@ -122,5 +137,11 @@ public extension ClauseStructure {
         try Self(words: words, relationIDs: relationIDs, roleIDs: roleIDs, constructions: constructions,
                  phrasePatterns: phrasePatterns, clausePatterns: clausePatterns, expressions: expressions,
                  usageRestrictions: restrictions, usageRestrictionLinks: links)
+    }
+}
+
+extension ClauseStructure {
+    func storedUsageRestrictionIndex() throws -> UsageRestrictionIndex {
+        try retainedUsageIndex ?? buildStoredUsageRestrictionIndex()
     }
 }

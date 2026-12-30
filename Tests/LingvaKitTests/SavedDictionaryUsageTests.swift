@@ -45,6 +45,60 @@ final class SavedDictionaryUsageTests: XCTestCase {
         }
     }
 
+    func testRetainedEvidenceFollowsRebuiltDescriptionsAndAuthoredLinkOrder() throws {
+        let saved = try makeEntry(id: "retained", label: "original")
+        let original = try XCTUnwrap(saved.description)
+        let copy = original
+        let clauses = try XCTUnwrap(original.clauses)
+        let rules = clauses.usageRestrictions.map { rule in
+            rule.id == "register"
+                ? UsageRestriction(id: rule.id, languageID: rule.languageID,
+                                   requirements: [.init(.register, allowedValues: ["revised"])])
+                : rule
+        }
+        let links = Array(clauses.usageRestrictionLinks.reversed()).filter { $0.entryID != "open" }
+        let revisedClauses = try clauses.withUsageRestrictions(Array(rules.reversed()), links: links)
+        let revised = try LanguageDescription.withWholeFormCoverage(
+            language: saved.language, clauses: revisedClauses, readings: original.readings,
+            clauseReadings: original.clauseReadings, writing: original.writing,
+            wholeFormsByReadingID: original.wholeFormsByReadingID
+        )
+        let edited = try LanguageConfiguration.Entry(language: saved.language, description: revised)
+        try withReopened([edited], version: 32) { entries in
+            let reopened = try XCTUnwrap(entries.first?.description)
+            XCTAssertEqual(reopened, revised)
+            XCTAssertNotEqual(reopened, original)
+            try assertMatchesScan(reopened)
+            let editedGive = try XCTUnwrap(reopened.inspectDictionaryEntry("give"))
+            XCTAssertEqual(editedGive.usageLinks.map(\.link.formID), [nil, "gave"])
+            XCTAssertEqual(editedGive.usageLinks.map { $0.restriction.requirements.first?.allowedValues }, [["revised"], ["revised"]])
+            let open = try XCTUnwrap(reopened.inspectDictionaryEntry("open"))
+            XCTAssertEqual(open.usageLinks, [])
+            XCTAssertEqual(open.usageLinks(forFormID: "past"), [])
+            XCTAssertNil(open.usageLinks(forFormID: "unknown"))
+
+            let explicit = try reopened.dictionaryWithUsageRestrictions(revisedClauses.usageRestrictions, links: links)
+            XCTAssertEqual(reopened.inspectDictionaryEntry("unknown"), explicit.inspectDictionaryEntry("unknown"))
+            XCTAssertNil(reopened.inspectDictionaryEntry("unknown"))
+            XCTAssertEqual(reopened.inspectDictionaryReading("unknown"), explicit.inspectDictionaryReading("unknown"))
+            XCTAssertNil(reopened.inspectDictionaryReading("unknown"))
+            XCTAssertEqual(reopened.lookupDictionarySpelling("unknown", in: "latin"),
+                           explicit.lookupDictionarySpelling("unknown", in: "latin"))
+            XCTAssertEqual(reopened.lookupDictionarySpelling("unknown", in: "latin"), [])
+            XCTAssertEqual(reopened.lookupDictionarySpeech(["unknown"]), explicit.lookupDictionarySpeech(["unknown"]))
+            XCTAssertEqual(reopened.lookupDictionarySpeech(["unknown"]).forms, [])
+            XCTAssertEqual(reopened.lookupDictionarySpeech(["unknown"]).readings, [])
+            XCTAssertEqual(reopened.lookupDictionarySpeech(["unknown"]).spellings, [])
+
+            let empty = try reopened.dictionaryWithUsageRestrictions([], links: [])
+            XCTAssertEqual(empty.inspectDictionaryEntry("give")?.usageLinks, [])
+            XCTAssertEqual(reopened.inspectDictionaryEntry("give")?.usageLinks, editedGive.usageLinks)
+            XCTAssertEqual(copy, original)
+            XCTAssertEqual(copy.inspectDictionaryEntry("give")?.usageLinks.map(\.link.formID), ["gave", nil])
+            XCTAssertEqual(copy.inspectDictionaryEntry("give")?.usageLinks.first?.restriction.requirements.first?.allowedValues, ["original"])
+        }
+    }
+
     func testSavedRevisionsAndExplicitInputsStayIndependent() throws {
         let versions = try ["original", "revised"].map { try makeEntry(id: "revision", label: $0) }
         try versions.forEach { entry in

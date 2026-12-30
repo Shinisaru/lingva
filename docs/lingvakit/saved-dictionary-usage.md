@@ -1,6 +1,6 @@
 # Find saved usage links in the dictionary
 
-Ordinary dictionary queries expose usage definitions and links saved in schema 32. Entry inspection lists every link for the entry, including forms without examples. Reading and spelling results follow explicit lexical selections. Speech results report links separately for stored form candidates and for each reading's selected words. [Dictionary lookup](dictionary-lookup.md) · [Saved usage](saved-usage.md)
+Ordinary dictionary queries expose usage definitions and links saved in schema 32. The description groups these links by entry when it is created or reopened. Ordinary queries reuse those groups. Entry inspection lists every link for the entry, including forms without examples. Reading and spelling results follow explicit lexical selections. Speech results report links separately for stored form candidates and for each reading's selected words. [Dictionary lookup](dictionary-lookup.md) · [Saved usage](saved-usage.md)
 
 ```swift
 let entry = description.inspectDictionaryEntry("entry")

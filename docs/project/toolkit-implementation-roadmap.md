@@ -1,6 +1,6 @@
 # LingvaKit implementation roadmap through toolkit acceptance
 
-**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager approved [four parallel assignments](stabilization-parallel-handoff.md) on package baseline `bf5e2d6` and owns scope, consequential design choices and acceptance. Later tasks remain proposals.
+**Developer handoff · package baseline `develop` at `8b668e8` plus D27 and R35.** Two linguists and two Swift architects contributed the linguistic analyses, Swift design options and compatibility checks. The Product Manager owns scope, consequential design choices and acceptance. The [stabilization round](#parallel-stabilization-assignments) is integrated. The package has passed I01, with 30 of the 33 core tasks delivered. I02–I04 remain open.
 
 **Finish line.** A Swift caller can describe a variety, check its authored forms and readings against reusable rules, inspect the evidence, save and reopen the description, and get the same answers. A reviewer can identify where the evidence is incomplete or contradictory. The last task is the Product Manager's R29 decision.
 
@@ -259,7 +259,7 @@ The lead verified the [saved usage workflow](../lingvakit/integrated-saved-usage
 
 ### Parallel stabilization assignments
 
-**Approved, 2026-12-30.** The [developer handoff](stabilization-parallel-handoff.md) defines independent ownership and verification on package baseline `bf5e2d6` under [D70–D71](architecture.md#decision-register). Schema 33 stays current.
+**Integrated, 2026-12-30.** The [developer handoff](stabilization-parallel-handoff.md) defines independent ownership and verification on package baseline `bf5e2d6` under [D70–D71](architecture.md#decision-register). Schema 33 stays current.
 
 | Developer | Assignment | Evidence |
 | --- | --- | --- |
@@ -268,7 +268,7 @@ The lead verified the [saved usage workflow](../lingvakit/integrated-saved-usage
 | 3 | I02 preparation · Memory and performance | Extend the baseline to memory, larger reading sets and repeated calls. Compare evidence with direct scans. |
 | 4 | L01–L02 · Dictionary link index | Reuse saved link groupings across ordinary queries. Keep explicit views independent and preserve order and scope. |
 
-The lead will repeat the same workloads on the baseline and combined packages, check memory and setup costs, and rerun I01. The independent I02 and I03 reviewers can then examine the same candidate in parallel.
+The [integration record](status.md) compares setup, reload, repeated calls and [memory use](../../Benchmarks/Memory.md) with the baseline. The combined package passed I01 again. Independent software review (I02) and linguistic review (I03) can proceed in parallel on this candidate. I04 follows both reviews.
 
 ## 3. Whole forms in readings
 

@@ -139,6 +139,71 @@ final class SavedUsageTests: XCTestCase {
         }
     }
 
+    func testRevisingStoredLinkOrderAndScopePreservesOriginalChecks() throws {
+        let fixture = try SavedUsageFixture.german()
+        let polite = fixture.restriction("polite", [.init(.politeness(.addressee), allowedValues: ["polite"])])
+        let changed = fixture.restriction(polite.id, [.init(.politeness(.addressee), allowedValues: ["familiar"])])
+        let free = fixture.restriction("unconstrained", [])
+        let exact = fixture.link(polite.id, "formal", "Sie")
+        let wide = fixture.link(polite.id, "formal")
+        let unchanged = fixture.link(free.id, "formal")
+        let context = UsageContext(participants: [.addressee: "person"], politeness: [.addressee: "polite"])
+        let detailed = try fixture.reading(entry: "formal", form: "Sie").selecting([
+            selection(polite.id, context: context), selection(free.id)
+        ])
+        let mixed = try fixture.reading(entry: "formal", form: "Sie", mixed: true).selecting([
+            selection(polite.id, context: .init(participants: [.addressee: "person"])), selection(free.id)
+        ])
+        let original = try fixture.entry([polite, free], links: [exact, unchanged, wide], samples: [detailed, mixed])
+        let description = try XCTUnwrap(original.description)
+        let clauses = try XCTUnwrap(description.clauses)
+        XCTAssertEqual(try clauses.withExpressionDeclarations([]), clauses)
+
+        let originalChecks = try description.clauseReadings.flatMap { try assertAdHocParity(in: original, reading: $0) }
+        XCTAssertEqual(originalChecks.map(\.check.outcome), [.fits, .unconstrained, .insufficientInformation, .unconstrained])
+        XCTAssertEqual(originalChecks.map(\.links), [[exact, wide], [unchanged], [exact, wide], [unchanged]])
+
+        let callerOnly = try clauses.checkUsageRestriction(
+            polite.id, restrictions: [changed], links: [exact], for: "word", context: context, in: detailed.reading
+        )
+        XCTAssertEqual(callerOnly.check.outcome, .conflicts)
+        XCTAssertEqual(callerOnly.links, [exact])
+        XCTAssertThrowsError(try clauses.checkUsageRestriction(
+            polite.id, restrictions: [changed], links: [exact, exact], for: "word", context: context, in: detailed.reading
+        )) {
+            XCTAssertEqual(($0 as? Grammar.ValidationError)?.path, ["links", "1"])
+        }
+
+        try [[wide, unchanged, exact], [wide, unchanged]].forEach { links in
+            let revisedClauses = try clauses.withUsageRestrictions([changed, free], links: links)
+            XCTAssertNotEqual(revisedClauses, clauses)
+            let revisedDescription = try LanguageDescription.withWholeFormCoverage(
+                language: fixture.language, clauses: revisedClauses, readings: description.readings, clauseReadings: description.clauseReadings,
+                wholeFormsByReadingID: description.wholeFormsByReadingID
+            )
+            let edited = try LanguageConfiguration.Entry(language: fixture.language, description: revisedDescription)
+            let expectedLinks = links.filter { $0.restrictionID == polite.id }
+            let checks = try revisedDescription.clauseReadings.flatMap { try assertAdHocParity(in: edited, reading: $0) }
+            XCTAssertEqual(checks.map(\.check.outcome), [.conflicts, .unconstrained, .insufficientInformation, .unconstrained])
+            XCTAssertEqual(checks.map(\.links), [expectedLinks, [unchanged], expectedLinks, [unchanged]])
+            XCTAssertEqual(checks.map(\.check.word), originalChecks.map(\.check.word))
+            XCTAssertEqual(checks.map(\.check.participants), originalChecks.map(\.check.participants))
+            XCTAssertEqual(checks[1], originalChecks[1])
+            XCTAssertEqual(checks[3], originalChecks[3])
+            try withReopened([edited]) { entries in
+                let reopened = try XCTUnwrap(entries.first)
+                let readings = try XCTUnwrap(reopened.description).clauseReadings
+                XCTAssertEqual(try readings.flatMap { try assertAdHocParity(in: reopened, reading: $0) }, checks)
+            }
+            XCTAssertEqual(try description.clauseReadings.flatMap { try assertAdHocParity(in: original, reading: $0) }, originalChecks)
+        }
+        try withReopened([original]) { entries in
+            let reopened = try XCTUnwrap(entries.first)
+            let readings = try XCTUnwrap(reopened.description).clauseReadings
+            XCTAssertEqual(try readings.flatMap { try assertAdHocParity(in: reopened, reading: $0) }, originalChecks)
+        }
+    }
+
     func testSelectionsValidateTheirWordFormAndInterpretationLocalParticipants() throws {
         let fixture = try SavedUsageFixture.japanese()
         let rule = fixture.restriction("polite", [.init(.politeness(.addressee), allowedValues: ["polite"])])

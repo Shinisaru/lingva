@@ -27,11 +27,16 @@ public extension ClauseStructure {
 }
 
 extension ClauseStructure {
-    struct UsageRestrictionIndex {
+    struct UsageRestrictionIndex: Sendable {
         let entries: [String: WordEntry]
         let linkOrder: [UsageRestriction.Link: Int]
         let links: [UsageRestriction.Link]
         let restrictions: [String: UsageRestriction]
+    }
+
+    func buildStoredUsageRestrictionIndex() throws -> UsageRestrictionIndex {
+        try usageRestrictionIndex(usageRestrictions, links: usageRestrictionLinks,
+                                  restrictionsField: "usageRestrictions", linksField: "usageRestrictionLinks")
     }
 
     func checkStoredUsage(in reading: ClauseReading, index: UsageRestrictionIndex) throws -> [UsageRestrictionCheck] {
@@ -53,11 +58,6 @@ extension ClauseStructure {
                 throw Grammar.ValidationError(path: path + error.path, reason: error.reason)
             }
         }
-    }
-
-    func storedUsageRestrictionIndex() throws -> UsageRestrictionIndex {
-        try usageRestrictionIndex(usageRestrictions, links: usageRestrictionLinks,
-                                  restrictionsField: "usageRestrictions", linksField: "usageRestrictionLinks")
     }
 }
 
