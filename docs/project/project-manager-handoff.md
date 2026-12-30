@@ -6,7 +6,7 @@ The user is Product Manager and final decision-maker. You are Project Manager an
 
 The user wants a Swift language modeling toolkit before generation. The eventual consumer is an English-to-fictional-language translator. Use [R29–R37](requirements.md#approved-scope-from-the-project-owner) for scope, [D22–D71](architecture.md#decision-register) for decisions and the [toolkit roadmap](roadmap.md#modeling-toolkit-roadmap) for the proposed order. The existing supplied-description work is accepted within its stated limits. The full toolkit still awaits acceptance.
 
-**Where to resume.** The [stabilization round](toolkit-implementation-roadmap.md#parallel-stabilization-assignments) is integrated. I01 passed on the combined package. The next proposed handoff is independent software review (I02) and linguistic review (I03) in parallel on the same candidate, pending Product Manager approval. Keep the reserved B01 evidence sealed for I03. I04 and the Product Manager’s R29 decision must precede generation.
+**Where to resume.** The Product Manager authorized [four parallel follow-ups](toolkit-review/report.md#parallel-follow-up) after I02 and I03 reviewed `d71dc9a`. Collect the independently cleared submissions, verify the reviewed files, then rerun the affected software and linguistic checks together. Preserve the original B01 record. I04 follows clearance of both reviews. Acceptance under R29 remains with the Product Manager.
 
 For future discussions, separate product choices from technical defaults and deferred issues. Show each option’s benefit and downside briefly. Mark the recommended option with ⭐ and give its reason alongside it. Cover all open decisions without a fixed count.
 
