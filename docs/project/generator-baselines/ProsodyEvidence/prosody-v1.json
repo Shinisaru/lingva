@@ -1,0 +1,505 @@
+{
+  "code_definitions": {
+    "12A-1": {
+      "description": "Simple syllable structure",
+      "label": "Simple"
+    },
+    "12A-2": {
+      "description": "Moderately complex syllable structure",
+      "label": "Moderately complex"
+    },
+    "12A-3": {
+      "description": "Complex syllable structure",
+      "label": "Complex"
+    },
+    "13A-1": {
+      "description": "No tones",
+      "label": "No tones"
+    },
+    "13A-2": {
+      "description": "Simple tone system",
+      "label": "Simple tone system"
+    },
+    "13A-3": {
+      "description": "Complex tone system",
+      "label": "Complex tone system"
+    },
+    "14A-1": {
+      "description": "No fixed stress (mostly weight-sensitive stress)",
+      "label": "No fixed stress"
+    },
+    "14A-2": {
+      "description": "Initial: stress is on the first syllable",
+      "label": "Initial"
+    },
+    "14A-3": {
+      "description": "Second: stress is on the second syllable",
+      "label": "Second"
+    },
+    "14A-4": {
+      "description": "Third: stress is on the third syllable",
+      "label": "Third"
+    },
+    "14A-5": {
+      "description": "Antepenultimate: stress is on the antepenultimate (third from the right) syllable",
+      "label": "Antepenultimate"
+    },
+    "14A-6": {
+      "description": "Penultimate: stress is on the penultimate (second from the right) syllable",
+      "label": "Penultimate"
+    },
+    "14A-7": {
+      "description": "Ultimate: stress is on the ultimate (last) syllable",
+      "label": "Ultimate"
+    },
+    "15A-1": {
+      "description": "Left-edge: Stress is on the first or second syllable",
+      "label": "Left-edge: First or second"
+    },
+    "15A-2": {
+      "description": "Left-oriented: The third syllable is involved",
+      "label": "Left-oriented: One of the first three"
+    },
+    "15A-3": {
+      "description": "Right-edge: Stress on ultimate or penultimate syllable",
+      "label": "Right-edge: Ultimate or penultimate"
+    },
+    "15A-4": {
+      "description": "Right-oriented: The antepenultimate is involved",
+      "label": "Right-oriented: One of the last three"
+    },
+    "15A-5": {
+      "description": "Unbounded: Stress can be anywhere in the word",
+      "label": "Unbounded: Stress can be anywhere"
+    },
+    "15A-6": {
+      "description": "Combined: Both Right-edge and unbounded",
+      "label": "Combined: Right-edge and unbounded"
+    },
+    "15A-7": {
+      "description": "Not predictable",
+      "label": "Not predictable"
+    },
+    "15A-8": {
+      "description": "Fixed stress (no weight-sensitivity)",
+      "label": "Fixed stress (no weight-sensitivity)"
+    },
+    "16A-1": {
+      "description": "No weight, or weight factor unknown",
+      "label": "No weight"
+    },
+    "16A-2": {
+      "description": "Long vowel: long vowels are heavy for stress",
+      "label": "Long vowel"
+    },
+    "16A-3": {
+      "description": "Coda consonant: closed syllables are heavy for stress",
+      "label": "Coda consonant"
+    },
+    "16A-4": {
+      "description": "Long vowel + Coda: long vowels or closed syllables",
+      "label": "Long vowel or coda consonant"
+    },
+    "16A-5": {
+      "description": "Prominence: other factors are heavy for stress",
+      "label": "Prominence"
+    },
+    "16A-6": {
+      "description": "Lexical: lexical stress, diacritic weight",
+      "label": "Lexical stress"
+    },
+    "16A-7": {
+      "description": "Combined: two of the above factors determine weight",
+      "label": "Combined"
+    },
+    "17A-1": {
+      "description": "Trochaic: left-hand syllable in the foot is strong",
+      "label": "Trochaic"
+    },
+    "17A-2": {
+      "description": "Iambic: right-hand syllable in the foot is strong",
+      "label": "Iambic"
+    },
+    "17A-3": {
+      "description": "Dual: system has both trochaic and iambic feet",
+      "label": "Dual: both trochaic and iambic"
+    },
+    "17A-4": {
+      "description": "Undetermined: no clear foot type",
+      "label": "Undetermined"
+    },
+    "17A-5": {
+      "description": "Absent: no rhythmic stress",
+      "label": "No rhythmic stress"
+    }
+  },
+  "features": {
+    "12A": {
+      "code_counts": {
+        "12A-1": 61,
+        "12A-2": 274,
+        "12A-3": 151
+      },
+      "missing_in_c01_phonology_cohort": 376,
+      "missing_in_language_registry": 3087,
+      "observed": 486
+    },
+    "13A": {
+      "code_counts": {
+        "13A-1": 307,
+        "13A-2": 132,
+        "13A-3": 88
+      },
+      "missing_in_c01_phonology_cohort": 335,
+      "missing_in_language_registry": 3046,
+      "observed": 527
+    },
+    "14A": {
+      "code_counts": {
+        "14A-1": 220,
+        "14A-2": 92,
+        "14A-3": 16,
+        "14A-4": 1,
+        "14A-5": 12,
+        "14A-6": 110,
+        "14A-7": 51
+      },
+      "missing_in_c01_phonology_cohort": 360,
+      "missing_in_language_registry": 3071,
+      "observed": 502
+    },
+    "15A": {
+      "code_counts": {
+        "15A-1": 37,
+        "15A-2": 2,
+        "15A-3": 65,
+        "15A-4": 27,
+        "15A-5": 54,
+        "15A-6": 8,
+        "15A-7": 26,
+        "15A-8": 281
+      },
+      "missing_in_c01_phonology_cohort": 362,
+      "missing_in_language_registry": 3073,
+      "observed": 500
+    },
+    "16A": {
+      "code_counts": {
+        "16A-1": 261,
+        "16A-2": 65,
+        "16A-3": 18,
+        "16A-4": 35,
+        "16A-5": 41,
+        "16A-6": 38,
+        "16A-7": 42
+      },
+      "missing_in_c01_phonology_cohort": 362,
+      "missing_in_language_registry": 3073,
+      "observed": 500
+    },
+    "17A": {
+      "code_counts": {
+        "17A-1": 153,
+        "17A-2": 31,
+        "17A-3": 4,
+        "17A-4": 37,
+        "17A-5": 98
+      },
+      "missing_in_c01_phonology_cohort": 539,
+      "missing_in_language_registry": 3250,
+      "observed": 323
+    }
+  },
+  "fixed_stress": {
+    "feature": "14A",
+    "fixed_position_denominator": 282,
+    "nonfixed_placement_count": 220,
+    "observed_placement_denominator": 502,
+    "positions": {
+      "14A-2": {
+        "count": 92,
+        "edge": "left",
+        "label": "Initial",
+        "ordinal": 1
+      },
+      "14A-3": {
+        "count": 16,
+        "edge": "left",
+        "label": "Second",
+        "ordinal": 2
+      },
+      "14A-4": {
+        "count": 1,
+        "edge": "left",
+        "label": "Third",
+        "ordinal": 3
+      },
+      "14A-5": {
+        "count": 12,
+        "edge": "right",
+        "label": "Antepenultimate",
+        "ordinal": 3
+      },
+      "14A-6": {
+        "count": 110,
+        "edge": "right",
+        "label": "Penultimate",
+        "ordinal": 2
+      },
+      "14A-7": {
+        "count": 51,
+        "edge": "right",
+        "label": "Ultimate",
+        "ordinal": 1
+      }
+    }
+  },
+  "interpretation_codes": {
+    "15A_fixed_no_weight_sensitivity": "15A-8",
+    "15A_not_predictable": "15A-7",
+    "16A_no_weight_or_unknown": "16A-1",
+    "17A_explicit_no_rhythmic_stress": "17A-5",
+    "17A_undetermined_rhythm": "17A-4",
+    "explicit_no_tone": "13A-1",
+    "nonfixed_stress_placement": "14A-1"
+  },
+  "joins": {
+    "12A/13A": {
+      "coverage": {
+        "left_only": 14,
+        "matched": 472,
+        "neither_in_c01_phonology_cohort": 321,
+        "neither_in_registry": 3032,
+        "right_only": 55
+      },
+      "left_feature": "12A",
+      "left_rows": {
+        "12A-1": {
+          "counts": {
+            "13A-1": 28,
+            "13A-2": 21,
+            "13A-3": 11
+          },
+          "matched_denominator": 60,
+          "missing_counterpart": 1,
+          "observed": 61
+        },
+        "12A-2": {
+          "counts": {
+            "13A-1": 135,
+            "13A-2": 75,
+            "13A-3": 58
+          },
+          "matched_denominator": 268,
+          "missing_counterpart": 6,
+          "observed": 274
+        },
+        "12A-3": {
+          "counts": {
+            "13A-1": 113,
+            "13A-2": 23,
+            "13A-3": 8
+          },
+          "matched_denominator": 144,
+          "missing_counterpart": 7,
+          "observed": 151
+        }
+      },
+      "right_denominators": {
+        "13A-1": {
+          "matched_denominator": 276,
+          "missing_counterpart": 31,
+          "observed": 307
+        },
+        "13A-2": {
+          "matched_denominator": 119,
+          "missing_counterpart": 13,
+          "observed": 132
+        },
+        "13A-3": {
+          "matched_denominator": 77,
+          "missing_counterpart": 11,
+          "observed": 88
+        }
+      },
+      "right_feature": "13A"
+    },
+    "13A/14A": {
+      "coverage": {
+        "left_only": 326,
+        "matched": 201,
+        "neither_in_c01_phonology_cohort": 34,
+        "neither_in_registry": 2745,
+        "right_only": 301
+      },
+      "left_feature": "13A",
+      "left_rows": {
+        "13A-1": {
+          "counts": {
+            "14A-1": 65,
+            "14A-2": 35,
+            "14A-3": 3,
+            "14A-4": 0,
+            "14A-5": 7,
+            "14A-6": 32,
+            "14A-7": 23
+          },
+          "matched_denominator": 165,
+          "missing_counterpart": 142,
+          "observed": 307
+        },
+        "13A-2": {
+          "counts": {
+            "14A-1": 17,
+            "14A-2": 4,
+            "14A-3": 0,
+            "14A-4": 0,
+            "14A-5": 0,
+            "14A-6": 3,
+            "14A-7": 4
+          },
+          "matched_denominator": 28,
+          "missing_counterpart": 104,
+          "observed": 132
+        },
+        "13A-3": {
+          "counts": {
+            "14A-1": 5,
+            "14A-2": 1,
+            "14A-3": 0,
+            "14A-4": 0,
+            "14A-5": 0,
+            "14A-6": 0,
+            "14A-7": 2
+          },
+          "matched_denominator": 8,
+          "missing_counterpart": 80,
+          "observed": 88
+        }
+      },
+      "right_denominators": {
+        "14A-1": {
+          "matched_denominator": 87,
+          "missing_counterpart": 133,
+          "observed": 220
+        },
+        "14A-2": {
+          "matched_denominator": 40,
+          "missing_counterpart": 52,
+          "observed": 92
+        },
+        "14A-3": {
+          "matched_denominator": 3,
+          "missing_counterpart": 13,
+          "observed": 16
+        },
+        "14A-4": {
+          "matched_denominator": 0,
+          "missing_counterpart": 1,
+          "observed": 1
+        },
+        "14A-5": {
+          "matched_denominator": 7,
+          "missing_counterpart": 5,
+          "observed": 12
+        },
+        "14A-6": {
+          "matched_denominator": 35,
+          "missing_counterpart": 75,
+          "observed": 110
+        },
+        "14A-7": {
+          "matched_denominator": 29,
+          "missing_counterpart": 22,
+          "observed": 51
+        }
+      },
+      "right_feature": "14A"
+    }
+  },
+  "sample": {
+    "c01_phonology_cohort_denominator": 862,
+    "join_key": "Language_ID",
+    "language_registry_denominator": 3573
+  },
+  "source": {
+    "chapters": {
+      "12A": "https://wals.info/chapter/12",
+      "13A": "https://wals.info/chapter/13",
+      "14A": "https://wals.info/chapter/14",
+      "15A": "https://wals.info/chapter/15",
+      "16A": "https://wals.info/chapter/16",
+      "17A": "https://wals.info/chapter/17"
+    },
+    "citation": "Matthew S. Dryer and Martin Haspelmath (eds.), The World Atlas of Language Structures Online.",
+    "inputs": {
+      "codes.csv": {
+        "row_identity": [
+          "ID"
+        ],
+        "sha256": "88c402d840ddeaf08545aea8395b593e9a1c44fe18353306a01dc839ea6a49b9",
+        "table_url": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/codes.csv"
+      },
+      "languages.csv": {
+        "row_identity": [
+          "ID"
+        ],
+        "sha256": "10e0742f158dadd4ef9484797ef7606a337306ee49a110a58c8e658826d3290e",
+        "table_url": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/languages.csv"
+      },
+      "values.csv": {
+        "row_identity": [
+          "ID",
+          "Language_ID + Parameter_ID"
+        ],
+        "sha256": "2d672f80dbe8cf1839061af0301650bde60c326bbb486835c93ab7304b5b06cd",
+        "table_url": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/values.csv"
+      }
+    },
+    "phonology_sources_manifest_sha256": "ad52a563cf77b51bd8fc3371fb6df07117ae4bad741975c03a719cbb0d6b53e9",
+    "phonology_sources_verifier_sha256": "98f0c41e4518cf922f69f046c853b28dd8338f056b3241efa3e7a4f0b6640108",
+    "snapshot_url": "https://github.com/cldf-datasets/wals/tree/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd",
+    "sound_sources_manifest_sha256": "7494a7324a25ee300e51c84fed83e0ef66cb8af137532de6be3cbf6d523f2096",
+    "sound_sources_verifier_sha256": "9eb3c5330dd41fc1dde52184076ec9c6f16b6468c5d03c7bc354661731dc01a9",
+    "wals_revision": "81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd"
+  },
+  "tone_genus_sensitivity": {
+    "equal_genus_denominator": 335,
+    "equal_genus_masses": {
+      "13A-1": "133831/720",
+      "13A-2": "17093/180",
+      "13A-3": "4333/80"
+    },
+    "equal_genus_proportions": {
+      "13A-1": "133831/241200",
+      "13A-2": "17093/60300",
+      "13A-3": "4333/26800"
+    },
+    "genus_field": "Parent_ID",
+    "observed_13A_denominator": 527
+  },
+  "tone_group_and_stress_placement": {
+    "no-tone": {
+      "fixed": 100,
+      "matched_denominator": 165,
+      "missing_counterpart": 142,
+      "nonfixed": 65,
+      "observed": 307,
+      "tone_codes": [
+        "13A-1"
+      ]
+    },
+    "tone": {
+      "fixed": 14,
+      "matched_denominator": 36,
+      "missing_counterpart": 184,
+      "nonfixed": 22,
+      "observed": 220,
+      "tone_codes": [
+        "13A-2",
+        "13A-3"
+      ]
+    }
+  },
+  "version": 1
+}
