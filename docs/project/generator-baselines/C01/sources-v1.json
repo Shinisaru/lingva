@@ -1,0 +1,198 @@
+{
+  "attribution_index": {
+    "path": "data/common-concepts/sources.json",
+    "sha256": "207800cc356b13e193f7d0a65bd128b7b5640dac7067c14e02f4996245d3333e"
+  },
+  "comparison_id_namespace": "Concepticon 3.5.0",
+  "expected": {
+    "comparison_ids": {
+      "count": 1317,
+      "membership_profiles": {
+        "ids": 1160,
+        "ids+lingva": 57,
+        "ids+lingva+lj": 31,
+        "ids+lj": 60,
+        "lingva+lj": 3,
+        "lj": 6
+      },
+      "repeated_exact_label_groups": 50,
+      "repeated_exact_label_groups_with_distinct_ids": 0,
+      "sha256": "15abe06ffcf1bdb422f74ce65115a53aa03aa53428ea2f08c8b0e88ef383f164"
+    },
+    "ids_key_crosswalk": {
+      "matched_rows": 1310,
+      "without_ids": 0,
+      "without_key": 0
+    },
+    "lingva_source_rows": {
+      "ids": 57,
+      "lj": 34
+    },
+    "provenance": {
+      "rows": 6977,
+      "sha256": "d7c373b220279ea95f79f8492d66388eb922b8854119b05a8fd4a952f5f5bcf1"
+    },
+    "registry": {
+      "active_ids": 4100,
+      "omitted_replacement_fields": 56,
+      "retired_ids": 66
+    },
+    "sources": {
+      "concepticon": {
+        "distinct_comparison_ids": 4166,
+        "missing_comparison_ids": 0,
+        "repeated_comparison_ids": {},
+        "rows": 4166
+      },
+      "ids": {
+        "distinct_comparison_ids": 1308,
+        "missing_comparison_ids": 0,
+        "repeated_comparison_ids": {
+          "1833": [
+            "5-440",
+            "5-450"
+          ],
+          "906": [
+            "1-420",
+            "8-600"
+          ]
+        },
+        "rows": 1310
+      },
+      "key": {
+        "distinct_comparison_ids": 1308,
+        "missing_comparison_ids": 0,
+        "repeated_comparison_ids": {
+          "1833": [
+            "Key-2016-1310-537",
+            "Key-2016-1310-538"
+          ],
+          "906": [
+            "Key-2016-1310-357",
+            "Key-2016-1310-930"
+          ]
+        },
+        "rows": 1310
+      },
+      "lingva": {
+        "distinct_comparison_ids": 91,
+        "missing_comparison_ids": 0,
+        "repeated_comparison_ids": {},
+        "rows": 91
+      },
+      "lj": {
+        "distinct_comparison_ids": 100,
+        "missing_comparison_ids": 0,
+        "repeated_comparison_ids": {},
+        "rows": 100
+      }
+    }
+  },
+  "membership_sources": [
+    "ids",
+    "lingva",
+    "lj"
+  ],
+  "sources": {
+    "concepticon": {
+      "attribution_keys": [
+        "concepticon"
+      ],
+      "comparison_id": "ID",
+      "delimiter": "\t",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "link_fields": [
+        "REPLACEMENT_ID"
+      ],
+      "path": ".build/m3-sources/concepticon.tsv",
+      "prompt_label": "GLOSS",
+      "release": "Concepticon 3.5.0",
+      "release_url": "https://github.com/concepticon/concepticon-data/releases/tag/v3.5.0",
+      "row_key": "ID",
+      "row_namespace": "Concepticon concept set",
+      "sha256": "442f0842c19903ac9c27d0125ea94d9a4e174837c0f0cca217da4b82830868e8",
+      "table_url": "https://raw.githubusercontent.com/concepticon/concepticon-data/v3.5.0/concepticondata/concepticon.tsv"
+    },
+    "ids": {
+      "attribution_keys": [
+        "ids"
+      ],
+      "comparison_gloss": "Concepticon_Gloss",
+      "comparison_id": "Concepticon_ID",
+      "delimiter": ",",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "link_fields": [
+        "Concepticon_Gloss"
+      ],
+      "path": ".build/m3-sources/ids.csv",
+      "prompt_label": "Name",
+      "release": "IDS CLDF v4.4",
+      "release_url": "https://github.com/intercontinental-dictionary-series/ids/releases/tag/v4.4",
+      "row_key": "ID",
+      "row_namespace": "IDS CLDF parameter",
+      "sha256": "5eee0676fbea15c7b0a25e52d321a31cc0f23cd6aab68aeb9e51c10be9b976ff",
+      "table_url": "https://raw.githubusercontent.com/intercontinental-dictionary-series/ids/v4.4/cldf/parameters.csv"
+    },
+    "key": {
+      "attribution_keys": [
+        "ids",
+        "concepticon"
+      ],
+      "comparison_gloss": "CONCEPTICON_GLOSS",
+      "comparison_id": "CONCEPTICON_ID",
+      "delimiter": "\t",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "link_fields": [
+        "IDS_ID",
+        "CONCEPTICON_GLOSS"
+      ],
+      "path": ".build/m3-sources/key.tsv",
+      "prompt_label": "ENGLISH",
+      "release": "Concepticon 3.5.0, Key-2016-1310",
+      "release_url": "https://github.com/concepticon/concepticon-data/releases/tag/v3.5.0",
+      "row_key": "ID",
+      "row_namespace": "Concepticon Key-2016-1310 prompt",
+      "sha256": "5011f9a27087a561919b1fa273215df3e11ab7a05bc9da07797554a2c81cff24",
+      "table_url": "https://raw.githubusercontent.com/concepticon/concepticon-data/v3.5.0/concepticondata/conceptlists/Key-2016-1310.tsv"
+    },
+    "lingva": {
+      "attribution_path": "data/common-concepts/README.md",
+      "comparison_id": "concepticon_id",
+      "delimiter": "\t",
+      "link_fields": [
+        "source",
+        "entry",
+        "domain",
+        "everyday_use"
+      ],
+      "path": "data/common-concepts/concepts.tsv",
+      "prompt_label": "gloss",
+      "release": "fd47f7aa146de46d94c0a698a9a773d895a80c55",
+      "row_key": "id",
+      "row_namespace": "Lingva M3 editorial concept",
+      "sha256": "c438a8ccd26133187d1486e11fd38a6cb12dfc229f50d6c0aceeab5a049a64ff"
+    },
+    "lj": {
+      "attribution_keys": [
+        "lj",
+        "concepticon"
+      ],
+      "comparison_gloss": "CONCEPTICON_GLOSS",
+      "comparison_id": "CONCEPTICON_ID",
+      "delimiter": "\t",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "link_fields": [
+        "CONCEPTICON_GLOSS"
+      ],
+      "path": ".build/m3-sources/lj.tsv",
+      "prompt_label": "ENGLISH",
+      "release": "Concepticon 3.5.0, Tadmor-2009-100",
+      "release_url": "https://github.com/concepticon/concepticon-data/releases/tag/v3.5.0",
+      "row_key": "ID",
+      "row_namespace": "Concepticon Tadmor-2009-100 prompt",
+      "sha256": "669d45c92b9a06a3831280aed2cb7488c3d99e836144f8e49b0a4116b6513348",
+      "table_url": "https://raw.githubusercontent.com/concepticon/concepticon-data/v3.5.0/concepticondata/conceptlists/Tadmor-2009-100.tsv"
+    }
+  },
+  "version": 1
+}
