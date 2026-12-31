@@ -1,0 +1,117 @@
+{
+  "attribution": {
+    "grambank": {
+      "citation": "Grambank v1.0.3, the Grambank team.",
+      "parameter_index": "https://grambank.clld.org/parameters",
+      "release_url": "https://github.com/grambank/grambank/tree/v1.0.3",
+      "revision": "v1.0.3"
+    },
+    "wals": {
+      "chapter_index": "https://wals.info/chapter",
+      "citation": "Matthew S. Dryer and Martin Haspelmath (eds.), The World Atlas of Language Structures Online.",
+      "release_url": "https://github.com/cldf-datasets/wals/tree/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd",
+      "revision": "81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd"
+    }
+  },
+  "expected": {
+    "selected_union": {
+      "grambank": {
+        "explicit_absence": 51781,
+        "fallback_languages": 101,
+        "families": 316,
+        "missing_registry_cells": 7029,
+        "observations": 101519,
+        "present": 33287,
+        "registry_languages": 2467,
+        "selected_features": 44,
+        "selected_languages": 2465,
+        "uncertain": 16451
+      },
+      "wals": {
+        "fallback_languages": 0,
+        "families": 238,
+        "missing_registry_cells": 170589,
+        "observations": 29499,
+        "registry_languages": 3573,
+        "selected_features": 56,
+        "selected_languages": 1972
+      }
+    },
+    "studies": {
+      "category-selection": {
+        "family_assignments_sha256": {
+          "grambank": "c6e3ae191a63f5ad79d4b10679b69f0d7e16583cc0fa586d2c39a97b7995f517",
+          "wals": "ad4ef799ee252b884666a1b56915aee14770e815ac143b839055c0923d058680"
+        },
+        "holdouts_sha256": "0cd039f418bb0143c9bb5c70a750e7ae60896309167e9a0b2ec621d11feec685",
+        "join_samples_sha256": "c804f645188a3f5f3c8e1871727076a3f64f2ed46717c806e5ed002df2d28555",
+        "published_audit_stdout_sha256": "0969b0d3b10ebd09716138e1eb70e2c007067325b3582cb21877d2ed73b4258a",
+        "selection_sha256": {
+          "grambank": "140360802a06af1c2947158b387027381540731144d952b5cae336b89ade87d2",
+          "wals": "d6f0dc6dc3456b725ee17e4cb41b10a1ba15a069c6e063f673b86157086bbfd4"
+        },
+        "summary_sha256": "8137b7e48606db49d9c6bb760e33a28a541fd777622147a428651913f92bf13d"
+      },
+      "morphology": {
+        "family_assignments_sha256": {
+          "grambank": "17b353433757d0146bc875131e6c968b942b8eaef61fb5c9838a751dc76a19f9",
+          "wals": "ba67fe99ac584ed414d4bf8900a7b802566f0b243b572c7cfbc996b79c088f92"
+        },
+        "holdouts_sha256": "75ea38c0cfd3ba0f80f427be45a1b40414c6ab0a3930a849c185d5451ebbfd65",
+        "join_samples_sha256": "4a352009e610a4ade2ab96f5c219fb270c616b0a7fd3a932c38338f68a992f11",
+        "published_audit_stdout_sha256": "ac3020c2e7209761c36fede7d3f9f9603acb99496e3ed13b353518393c2d9e33",
+        "selection_sha256": {
+          "grambank": "2d2cc8bc4af65301b3c9ed164cb435e32f0ab99a7e8f6d2f501f6bc4e5e421ff",
+          "wals": "49b6b312bd6904c26640decb632c47c20f1f6f9e70e36960722e4497ed11170c"
+        },
+        "summary_sha256": "5118320fa6b6aedf624553e73edf805e4c8d8678a9506c1b7a9b4b6f8e8ca9a7"
+      },
+      "syntax": {
+        "family_assignments_sha256": {
+          "grambank": "335a691f58891490f1c191dac2ff04bfc8f408f296ef81130fd30a70dfa3f7a2",
+          "wals": "d25d8fa9c47a58a74d0d42aa661d5de85096d6d795e8ae061adf382636a10917"
+        },
+        "holdouts_sha256": "abc5546e77c2c2badcee5f5c8808dac27df76a916531389a63a235faf3c770da",
+        "join_samples_sha256": "145cad910a97a93e4258490cf1f70eb88a9bcd17b8a7b1183b86f2a5a75d2612",
+        "published_audit_stdout_sha256": "2e2ea27948562337a9073c38f3ab719475e1876da23f15fa11a1ea654d52247d",
+        "selection_sha256": {
+          "grambank": "a3c82c7af282ff330cf37148b863e8c451bb6b5a8ae1cb2e84105b0be8b9ed6d",
+          "wals": "34b69cf9a5fcf27468be7403ef19b20ca5565dc73e827515f0b8966f477ae4fe"
+        },
+        "summary_sha256": "446a0c4a1e7b0c11fe69b87597303975ea13073eb86369368929850499686f79"
+      }
+    }
+  },
+  "inputs": {
+    "grambank": {
+      "languages": {
+        "path": ".build/category-selection/gb-languages.csv",
+        "sha256": "25042195d5fb84806fba3877fd47ad47b4946c84e32a822adcf5bb4832a5b416",
+        "table_url": "https://raw.githubusercontent.com/grambank/grambank/v1.0.3/cldf/languages.csv"
+      },
+      "values": {
+        "path": ".build/morphology-research/gb-values.csv",
+        "sha256": "b5ad64804fb092496c4447938a1a5143f502c95e0799833db97b064c13d22363",
+        "table_url": "https://raw.githubusercontent.com/grambank/grambank/v1.0.3/cldf/values.csv"
+      }
+    },
+    "wals": {
+      "languages": {
+        "path": ".build/inventory-research/pinned-languages.csv",
+        "sha256": "10e0742f158dadd4ef9484797ef7606a337306ee49a110a58c8e658826d3290e",
+        "table_url": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/languages.csv"
+      },
+      "values": {
+        "path": ".build/inventory-research/pinned-values.csv",
+        "sha256": "2d672f80dbe8cf1839061af0301650bde60c326bbb486835c93ab7304b5b06cd",
+        "table_url": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/values.csv"
+      }
+    }
+  },
+  "study_scripts": {
+    "category-selection": "1aaaf9b61e2b4bc6f30c5c78d79d530b0f1a4626469893ab212a4b54883b5d66",
+    "morphology": "657b62b5648d3c3612893bd6d67155b723d83864dbb3b800e99d94b4a986b014",
+    "syntax": "952fd0112dd9d64756f6e1c0ebf37f9e5af75c8371ba2c401a7726900eb0642f"
+  },
+  "version": 1
+}
