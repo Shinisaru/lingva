@@ -238,6 +238,10 @@ The [proposed procedure](sound-change-generation.md) distinguishes a single word
 
 **Direction approved, 31 December 2026.** Under [R75–R76](requirements.md#approved-scope-from-the-project-owner) and [D112–D113](architecture.md#decision-register), allow new local distinctions and changes in the meaning of inherited words. Scale vocabulary opportunities by active lexemes. See the [research](vocabulary-change-research.md) and [generation proposal](vocabulary-change-generation.md).
 
+#### Step 7.6 · Historical changes in morphology
+
+**Proposed, 31 December 2026.** The [research](morphology-change-research.md) compares changes to individual words, reusable patterns and grammatical markers. The [procedure](morphology-change-generation.md) uses branch intensity to schedule changes and the eligible vocabulary to choose local targets. Test whether a pattern extends to new words and whether grammatical distinctions still matter elsewhere after endings coincide.
+
 #### Open questions
 
 The procedure for deciding cultural and historical applicability and the calibration of root, morphology and syntax choices remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how contact strength affects individual loans, and how to calibrate the frequency presets and test the provisional scope weights remain open.
