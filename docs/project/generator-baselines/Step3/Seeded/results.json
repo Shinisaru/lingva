@@ -1,0 +1,781 @@
+{
+  "seeds": [
+    0,
+    4095
+  ],
+  "coordinates": {
+    "fixed": 1,
+    "automatic": 2,
+    "overlap-small": 3,
+    "overlap-large": 4
+  },
+  "variant": 0,
+  "rows": 73728,
+  "cell_order": [
+    "1/1",
+    "1/2",
+    "2/2",
+    "2/3",
+    "2/4",
+    "3/3",
+    "3/4",
+    "3/5",
+    "3/6"
+  ],
+  "fixed_profiles": {
+    "small/compact": {
+      "observed_counts": [
+        2767,
+        377,
+        679,
+        202,
+        15,
+        35,
+        18,
+        2,
+        1
+      ],
+      "reference_probabilities": [
+        "343/512",
+        "49/512",
+        "343/2048",
+        "49/1024",
+        "7/2048",
+        "343/32768",
+        "147/32768",
+        "21/32768",
+        "1/32768"
+      ],
+      "observed_means": [
+        "319/256",
+        "2869/2048"
+      ],
+      "reference_means": [
+        "5/4",
+        "45/32"
+      ]
+    },
+    "small/continuous": {
+      "observed_counts": [
+        2767,
+        377,
+        679,
+        202,
+        15,
+        35,
+        18,
+        2,
+        1
+      ],
+      "reference_probabilities": [
+        "343/512",
+        "49/512",
+        "343/2048",
+        "49/1024",
+        "7/2048",
+        "343/32768",
+        "147/32768",
+        "21/32768",
+        "1/32768"
+      ],
+      "observed_means": [
+        "319/256",
+        "2869/2048"
+      ],
+      "reference_means": [
+        "5/4",
+        "45/32"
+      ]
+    },
+    "small/mountainous": {
+      "observed_counts": [
+        1402,
+        196,
+        1453,
+        436,
+        33,
+        391,
+        154,
+        30,
+        1
+      ],
+      "reference_probabilities": [
+        "175/512",
+        "25/512",
+        "735/2048",
+        "105/1024",
+        "15/2048",
+        "3087/32768",
+        "1323/32768",
+        "189/32768",
+        "9/32768"
+      ],
+      "observed_means": [
+        "3585/2048",
+        "8085/4096"
+      ],
+      "reference_means": [
+        "7/4",
+        "63/32"
+      ]
+    },
+    "small/archipelago": {
+      "observed_counts": [
+        1402,
+        196,
+        1453,
+        436,
+        33,
+        391,
+        154,
+        30,
+        1
+      ],
+      "reference_probabilities": [
+        "175/512",
+        "25/512",
+        "735/2048",
+        "105/1024",
+        "15/2048",
+        "3087/32768",
+        "1323/32768",
+        "189/32768",
+        "9/32768"
+      ],
+      "observed_means": [
+        "3585/2048",
+        "8085/4096"
+      ],
+      "reference_means": [
+        "7/4",
+        "63/32"
+      ]
+    },
+    "small/dispersed": {
+      "observed_counts": [
+        1402,
+        196,
+        1453,
+        436,
+        33,
+        391,
+        154,
+        30,
+        1
+      ],
+      "reference_probabilities": [
+        "175/512",
+        "25/512",
+        "735/2048",
+        "105/1024",
+        "15/2048",
+        "3087/32768",
+        "1323/32768",
+        "189/32768",
+        "9/32768"
+      ],
+      "observed_means": [
+        "3585/2048",
+        "8085/4096"
+      ],
+      "reference_means": [
+        "7/4",
+        "63/32"
+      ]
+    },
+    "medium/compact": {
+      "observed_counts": [
+        1402,
+        196,
+        1453,
+        436,
+        33,
+        391,
+        154,
+        30,
+        1
+      ],
+      "reference_probabilities": [
+        "175/512",
+        "25/512",
+        "735/2048",
+        "105/1024",
+        "15/2048",
+        "3087/32768",
+        "1323/32768",
+        "189/32768",
+        "9/32768"
+      ],
+      "observed_means": [
+        "3585/2048",
+        "8085/4096"
+      ],
+      "reference_means": [
+        "7/4",
+        "63/32"
+      ]
+    },
+    "medium/continuous": {
+      "observed_counts": [
+        1402,
+        196,
+        1453,
+        436,
+        33,
+        391,
+        154,
+        30,
+        1
+      ],
+      "reference_probabilities": [
+        "175/512",
+        "25/512",
+        "735/2048",
+        "105/1024",
+        "15/2048",
+        "3087/32768",
+        "1323/32768",
+        "189/32768",
+        "9/32768"
+      ],
+      "observed_means": [
+        "3585/2048",
+        "8085/4096"
+      ],
+      "reference_means": [
+        "7/4",
+        "63/32"
+      ]
+    },
+    "medium/mountainous": {
+      "observed_counts": [
+        518,
+        69,
+        1405,
+        426,
+        30,
+        1081,
+        491,
+        73,
+        3
+      ],
+      "reference_probabilities": [
+        "63/512",
+        "9/512",
+        "735/2048",
+        "105/1024",
+        "15/2048",
+        "8575/32768",
+        "3675/32768",
+        "525/32768",
+        "25/32768"
+      ],
+      "observed_means": [
+        "9253/4096",
+        "5227/2048"
+      ],
+      "reference_means": [
+        "9/4",
+        "81/32"
+      ]
+    },
+    "medium/archipelago": {
+      "observed_counts": [
+        518,
+        69,
+        1405,
+        426,
+        30,
+        1081,
+        491,
+        73,
+        3
+      ],
+      "reference_probabilities": [
+        "63/512",
+        "9/512",
+        "735/2048",
+        "105/1024",
+        "15/2048",
+        "8575/32768",
+        "3675/32768",
+        "525/32768",
+        "25/32768"
+      ],
+      "observed_means": [
+        "9253/4096",
+        "5227/2048"
+      ],
+      "reference_means": [
+        "9/4",
+        "81/32"
+      ]
+    },
+    "medium/dispersed": {
+      "observed_counts": [
+        518,
+        69,
+        1405,
+        426,
+        30,
+        1081,
+        491,
+        73,
+        3
+      ],
+      "reference_probabilities": [
+        "63/512",
+        "9/512",
+        "735/2048",
+        "105/1024",
+        "15/2048",
+        "8575/32768",
+        "3675/32768",
+        "525/32768",
+        "25/32768"
+      ],
+      "observed_means": [
+        "9253/4096",
+        "5227/2048"
+      ],
+      "reference_means": [
+        "9/4",
+        "81/32"
+      ]
+    },
+    "large/compact": {
+      "observed_counts": [
+        518,
+        69,
+        1405,
+        426,
+        30,
+        1081,
+        491,
+        73,
+        3
+      ],
+      "reference_probabilities": [
+        "63/512",
+        "9/512",
+        "735/2048",
+        "105/1024",
+        "15/2048",
+        "8575/32768",
+        "3675/32768",
+        "525/32768",
+        "25/32768"
+      ],
+      "observed_means": [
+        "9253/4096",
+        "5227/2048"
+      ],
+      "reference_means": [
+        "9/4",
+        "81/32"
+      ]
+    },
+    "large/continuous": {
+      "observed_counts": [
+        518,
+        69,
+        1405,
+        426,
+        30,
+        1081,
+        491,
+        73,
+        3
+      ],
+      "reference_probabilities": [
+        "63/512",
+        "9/512",
+        "735/2048",
+        "105/1024",
+        "15/2048",
+        "8575/32768",
+        "3675/32768",
+        "525/32768",
+        "25/32768"
+      ],
+      "observed_means": [
+        "9253/4096",
+        "5227/2048"
+      ],
+      "reference_means": [
+        "9/4",
+        "81/32"
+      ]
+    },
+    "large/mountainous": {
+      "observed_counts": [
+        55,
+        7,
+        688,
+        211,
+        12,
+        2047,
+        928,
+        143,
+        5
+      ],
+      "reference_probabilities": [
+        "7/512",
+        "1/512",
+        "343/2048",
+        "49/1024",
+        "7/2048",
+        "16807/32768",
+        "7203/32768",
+        "1029/32768",
+        "49/32768"
+      ],
+      "observed_means": [
+        "11253/4096",
+        "3181/1024"
+      ],
+      "reference_means": [
+        "11/4",
+        "99/32"
+      ]
+    },
+    "large/archipelago": {
+      "observed_counts": [
+        55,
+        7,
+        688,
+        211,
+        12,
+        2047,
+        928,
+        143,
+        5
+      ],
+      "reference_probabilities": [
+        "7/512",
+        "1/512",
+        "343/2048",
+        "49/1024",
+        "7/2048",
+        "16807/32768",
+        "7203/32768",
+        "1029/32768",
+        "49/32768"
+      ],
+      "observed_means": [
+        "11253/4096",
+        "3181/1024"
+      ],
+      "reference_means": [
+        "11/4",
+        "99/32"
+      ]
+    },
+    "large/dispersed": {
+      "observed_counts": [
+        55,
+        7,
+        688,
+        211,
+        12,
+        2047,
+        928,
+        143,
+        5
+      ],
+      "reference_probabilities": [
+        "7/512",
+        "1/512",
+        "343/2048",
+        "49/1024",
+        "7/2048",
+        "16807/32768",
+        "7203/32768",
+        "1029/32768",
+        "49/32768"
+      ],
+      "observed_means": [
+        "11253/4096",
+        "3181/1024"
+      ],
+      "reference_means": [
+        "11/4",
+        "99/32"
+      ]
+    }
+  },
+  "fixed_equal_profile_mixture": {
+    "observed_counts": [
+      15299,
+      2100,
+      17712,
+      5347,
+      381,
+      13571,
+      6045,
+      948,
+      37
+    ],
+    "reference_probabilities": [
+      "1897/7680",
+      "271/7680",
+      "1813/6144",
+      "259/3072",
+      "37/6144",
+      "109417/491520",
+      "15631/163840",
+      "2233/163840",
+      "319/491520"
+    ],
+    "observed_means": [
+      "63041/30720",
+      "142343/61440"
+    ],
+    "reference_means": [
+      "41/20",
+      "369/160"
+    ]
+  },
+  "automatic_profiles": {
+    "observed_counts": [
+      1018,
+      127,
+      1216,
+      334,
+      22,
+      917,
+      408,
+      47,
+      7
+    ],
+    "reference_probabilities": [
+      "1897/7680",
+      "271/7680",
+      "1813/6144",
+      "259/3072",
+      "37/6144",
+      "109417/491520",
+      "15631/163840",
+      "2233/163840",
+      "319/491520"
+    ],
+    "observed_means": [
+      "4213/2048",
+      "4727/2048"
+    ],
+    "reference_means": [
+      "41/20",
+      "369/160"
+    ],
+    "observed_profile_counts": {
+      "small/compact": 262,
+      "small/continuous": 278,
+      "small/mountainous": 262,
+      "small/archipelago": 279,
+      "small/dispersed": 294,
+      "medium/compact": 264,
+      "medium/continuous": 278,
+      "medium/mountainous": 236,
+      "medium/archipelago": 262,
+      "medium/dispersed": 284,
+      "large/compact": 284,
+      "large/continuous": 278,
+      "large/mountainous": 276,
+      "large/archipelago": 291,
+      "large/dispersed": 268
+    },
+    "reference_profile_probability": "1/15"
+  },
+  "second_extra_only_counts": {
+    "fixed": 12006,
+    "automatic": 751,
+    "overlap-small": 965,
+    "overlap-large": 975
+  },
+  "paired_effects": {
+    "terminal_delta_order": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "reference_terminal_delta_probabilities": [
+      "9/16",
+      "21/64",
+      "97/1024",
+      "7/512",
+      "1/1024"
+    ],
+    "reference_mean_unit_delta": "1/2",
+    "reference_mean_terminal_delta": "9/16",
+    "comparisons": {
+      "small/compact -> medium/compact": {
+        "observed_terminal_delta_counts": [
+          2275,
+          1352,
+          414,
+          53,
+          2
+        ],
+        "observed_mean_unit_delta": "1033/2048",
+        "observed_mean_terminal_delta": "2347/4096"
+      },
+      "small/continuous -> medium/continuous": {
+        "observed_terminal_delta_counts": [
+          2275,
+          1352,
+          414,
+          53,
+          2
+        ],
+        "observed_mean_unit_delta": "1033/2048",
+        "observed_mean_terminal_delta": "2347/4096"
+      },
+      "small/mountainous -> medium/mountainous": {
+        "observed_terminal_delta_counts": [
+          2263,
+          1370,
+          394,
+          65,
+          4
+        ],
+        "observed_mean_unit_delta": "2083/4096",
+        "observed_mean_terminal_delta": "2369/4096"
+      },
+      "small/archipelago -> medium/archipelago": {
+        "observed_terminal_delta_counts": [
+          2263,
+          1370,
+          394,
+          65,
+          4
+        ],
+        "observed_mean_unit_delta": "2083/4096",
+        "observed_mean_terminal_delta": "2369/4096"
+      },
+      "small/dispersed -> medium/dispersed": {
+        "observed_terminal_delta_counts": [
+          2263,
+          1370,
+          394,
+          65,
+          4
+        ],
+        "observed_mean_unit_delta": "2083/4096",
+        "observed_mean_terminal_delta": "2369/4096"
+      },
+      "medium/compact -> large/compact": {
+        "observed_terminal_delta_counts": [
+          2263,
+          1370,
+          394,
+          65,
+          4
+        ],
+        "observed_mean_unit_delta": "2083/4096",
+        "observed_mean_terminal_delta": "2369/4096"
+      },
+      "medium/continuous -> large/continuous": {
+        "observed_terminal_delta_counts": [
+          2263,
+          1370,
+          394,
+          65,
+          4
+        ],
+        "observed_mean_unit_delta": "2083/4096",
+        "observed_mean_terminal_delta": "2369/4096"
+      },
+      "medium/mountainous -> large/mountainous": {
+        "observed_terminal_delta_counts": [
+          2349,
+          1300,
+          379,
+          60,
+          8
+        ],
+        "observed_mean_unit_delta": "125/256",
+        "observed_mean_terminal_delta": "1135/2048"
+      },
+      "medium/archipelago -> large/archipelago": {
+        "observed_terminal_delta_counts": [
+          2349,
+          1300,
+          379,
+          60,
+          8
+        ],
+        "observed_mean_unit_delta": "125/256",
+        "observed_mean_terminal_delta": "1135/2048"
+      },
+      "medium/dispersed -> large/dispersed": {
+        "observed_terminal_delta_counts": [
+          2349,
+          1300,
+          379,
+          60,
+          8
+        ],
+        "observed_mean_unit_delta": "125/256",
+        "observed_mean_terminal_delta": "1135/2048"
+      },
+      "small/compact -> small/mountainous": {
+        "observed_terminal_delta_counts": [
+          2275,
+          1352,
+          414,
+          53,
+          2
+        ],
+        "observed_mean_unit_delta": "1033/2048",
+        "observed_mean_terminal_delta": "2347/4096"
+      },
+      "medium/compact -> medium/mountainous": {
+        "observed_terminal_delta_counts": [
+          2263,
+          1370,
+          394,
+          65,
+          4
+        ],
+        "observed_mean_unit_delta": "2083/4096",
+        "observed_mean_terminal_delta": "2369/4096"
+      },
+      "large/compact -> large/mountainous": {
+        "observed_terminal_delta_counts": [
+          2349,
+          1300,
+          379,
+          60,
+          8
+        ],
+        "observed_mean_unit_delta": "125/256",
+        "observed_mean_terminal_delta": "1135/2048"
+      }
+    }
+  },
+  "independent_coordinate_overlap": {
+    "profiles": [
+      "small/mountainous",
+      "large/compact"
+    ],
+    "comparison_order": [
+      "small_fewer",
+      "tie",
+      "small_more"
+    ],
+    "observed_comparison_counts": [
+      2187,
+      1108,
+      801
+    ],
+    "reference_comparison_probabilities": [
+      "285298715/536870912",
+      "73282725/268435456",
+      "105006747/536870912"
+    ],
+    "observed_shared_terminal_mass": "383/512",
+    "reference_shared_terminal_mass": "3/4"
+  }
+}
