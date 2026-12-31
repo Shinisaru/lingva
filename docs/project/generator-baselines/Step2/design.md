@@ -1,0 +1,69 @@
+# Step 2 branch identity, edits and replay
+
+Proposed design for T01 review under [R39–R42, R65, R82–R83 and R89–R90](../../requirements.md#approved-scope-from-the-project-owner). Step 2 requires an accepted Step 1 lineage and proposes its placement or expansion. It uses the [bounded trial](README.md) for automatic shapes and the project's existing review flow. Registration, API changes and draft changes require separate approval.
+
+## Accepted forest
+
+Use project-scoped typed IDs. A taxon reference is an existing Step 1 `LineageID` or a new, actor-allocated `BranchID`. Reuse the lineage as the family anchor or isolate language placement. A branch record carries its lineage owner, parent, ordered children, label, origin and protection. Represent structural role, placement completeness and authored historical status independently.
+
+Validate the merged forest with [BranchMembership](../../../../Sources/LingvaGenerator/Taxonomy/BranchMembership.swift), adapting typed IDs to disjoint string namespaces. Check roles and ownership separately. Every branch reaches its lineage anchor through one parent per edge. Each ordered child list contains exactly the nodes naming that parent, each once. Retain that authored order for display and replay. The helper supplies ID-sorted membership queries.
+
+- Sola is one isolate language placement. T03 attaches Inlet and Shore under that identity. An unplanned family retains its family kind and still needs expansion.
+- Marsh is unfinished, with its placement and historical status unresolved. Authored extinct Ash can join Stone beside Tari. It enters the Stone and Aven descendant sets and leaves Tari's parent path intact. Its current speaker allocation is absent, and a neighbour or stage requires its own reference.
+- An automatic stop supplies a language placement. The automatic two-to-eight terminal and depth-one-to-three limits belong to the trial. A manual three-way split or deeper subdivision is valid subject to draft resource limits.
+
+The [expanded fixture](../../generator-expanded-tree-fixture.md) and [world-taxonomy examples](../../roadmap.md#world-taxonomy) ground these distinctions. The independent linguistic assessment checked their treatment.
+
+## Identity and draw coordinates
+
+A rename or display reorder retains the ID. A compatible generated node can retain its ID through an existing live binding under a retained parent and role. A replacement gets a fresh ID, even when it occupies a retired route. Retire deleted IDs permanently. A continuation move, or a terminal-to-branch conversion that retains an accepted language placement, needs explicit continuity in review. Otherwise show retirement and fresh placements with their dependency effects.
+
+Use a separately pinned Step 2 draw domain. Key the draw by master seed, the root's permanent source ordinal, birth slot and per-slot birth occurrence, effective variant, immutable trial route and rejection attempt. Derive occurrences from new lineage IDs in successive applied Step 1 source states, including insertions resolved through a replacement decision. Rejected, discarded and reserved IDs consume no occurrence. A retained lineage keeps its birth coordinate. A new accepted lineage at that slot gets the next occurrence. This gives equivalent accepted slot histories the same draw coordinates across projects, independent of IDs, labels, display order or scheduling. Regrowing a route within one root can repeat a draw while creating a fresh branch ID.
+
+Live bindings are one-to-one within the project. Each active root-birth and route pair identifies one reachable branch ID, and each ID has at most one live route. Its immediate bound parent is the root or the bound route prefix. Require that relationship on retry by ID. If approved later, a same-lineage continuation move detaches the moved subtree's live automatic bindings and keeps them as historical provenance. A retry of the detached structure needs an explicit reviewed rebind. A later occupant of the old route gets a new ID with fresh bindings. Defer cross-lineage moves to a separately approved ownership and reclassification design.
+
+Use [BranchTrial](../../../../Sources/LingvaGenerator/Taxonomy/BranchTrial.swift) with the checked bounded draws from [Step 1 replay](../../generator-api-plan.md#replay-and-compatibility) under the new domain. The default profile is one-quarter. For a scoped retry, an adapter can force the selected route's prefixes open and stop off-scope paths to extract just the selected subtree. Record only the real draws forwarded within scope. Merge that projection with compatible authored work. A depth-three leaf has no automatic decision, and an authored subtree can expose its eligible automatic subscopes.
+
+Record the effective rate, variant, pins, real route decisions and accepted output provenance. A current retry reuses live bindings' effective settings. Newly active routes inherit the nearest retained automatic scope's settings or the recorded root default. Retired bindings stay historical. An alternative supplies the proposed variant for eligible decisions in scope, including newly activated routes. Record it for resampled work even when its shape and ID repeat. Preserve the provenance of authored, protected and disjoint work, and commit new settings with their accepted components.
+
+## Review and scope
+
+1. Resolve the requested `LineageID` or `BranchID` and capture immutable read stamps before planning. Include root identity, kind and birth, relevant ancestry edges, settings, protections and the precise node and membership data used. Record absence for a missing scope, child or binding. Stamp a shared child list when the plan depends on it. Let unrelated edits with independent read stamps survive.
+2. Return an ordinary review with typed before and after changes, old and new parent paths and affected IDs. Reuse G05's `GenerationProject(seed:sources:)`, `open(from:)` and review flow, including historical Step 1 context in `Review.sources`. Proposed Step 2 requests and change cases need API approval. Require a coherent decision for a split or retirement with dependent edges. Revalidate the chosen combination.
+3. Recheck reads after suspension before publishing a proposal and again against the project, review version and token before apply. Refresh the token on decisions, retain its context on reopen and require renewed review on stale reads. Apply only the scoped delta to the latest forest. Validate the combined candidate before changing accepted IDs and variants.
+4. Calculate effects from stable IDs and old and new ancestry and follow recorded references into geography, neighbours, contacts, stages, targets and finalized files. Keep affected accepted artifacts available with explicit affected or unresolved status and offer the responsible step's repair or retry. Invalidate pending reviews with changed dependencies. Shared finalized changes follow [R87](../../requirements.md#approved-scope-from-the-project-owner).
+
+Before a Step 1 retirement is presented, stamp the affected forest and downstream references, including their expected absence. Recheck them at apply, including unprotected descendants. A format 1 retirement review carried into a copy requires proven absence of Step 2 state and references for those roots. If that guard fails, mark the token stale and show a new preview. A replacement decision that introduces retirement must also be shown with its full impact before approval.
+
+Recommend blocking removal of protected descendants until a separately reviewed unlock or revised request. Preserve compatible authored attachments during retry, including when a sampled stop would otherwise discard their parent. Block that candidate or offer a separately reviewed structural override recorded as authored. Show unprotected authored retirements and dependent references explicitly, and hold destructive changes with unresolved authored dependencies under the proposed safe default. A replacement root gets new bindings and the retired forest remains in history.
+
+## Minimum handoff between steps
+
+| Owner | Proposed values and responsibility |
+| --- | --- |
+| T01 | Supply an immutable accepted `BranchProjection` keyed by project and typed taxon IDs, with root and parent IDs, sibling order, role, completeness, authored historical status, ancestry queries and dependency stamps. |
+| T02 | Supply population-group IDs, immediate allocation parents, exact shares and geography, with explicit links to placements. Stamp allocation parents independently of genealogical parents. |
+| T03 | Join the views by stable IDs and attach dialect groups and varieties to eligible placements. A group can cross descent branches. Report removed endpoints for review. Review any supported reclassification as continuity of the identified variety. |
+| T05 and T06 | Own stage and target IDs and mappings. Several stages can lie along one lineage and related targets can share an established stage. Completing an identified Stone-to-Tari or authored Ash stage keeps its StageID and preserves existing descendant history. Targeting requires a known stage binding. |
+
+Put the two Ford dialects in one illustrative geographic group and verify that both ancestry paths and endpoints survive a group edit or rename. Verify the cross-root Meadow Ford–Inlet neighbour and the cross-branch Ridge Pass–Tari neighbour. In the [roadmap's simplified German example](../../roadmap.md#world-taxonomy), Low, Central and Upper German divide a target population across the displayed descent groups, while Frisian and Low Franconian remain external neighbours. Change Upper independently of Low and verify that a neighbour update preserves descent. A subgroup with 60% of a 30% allocation has 18% only along that allocation chain.
+
+## Draft compatibility and approval choices
+
+Retain the shipped G05 format 1 codec for Step 1-only work. Opening an old draft preserves accepted IDs and pending Step 1 decisions, exposes Step 2 as unplanned and leaves the archive bytes intact. The [frozen pin comparison](../../../../Sources/LingvaGenerator/Project/ProjectUpgrade.swift) checks the union of key names and the format, engine and seed encoding. Supply format 1 with the shipped Step 1 pin view, including its legacy engine compatibility and exact key set. A supported legacy draft remains writable when the available Step 2 algorithm changes. If a supported old draft lacks verifiable birth evidence, require a reviewed copy upgrade for that provenance.
+
+Recommend generator format 2 for Step 2 data, including pending and historical reviews. Persist flat node, parent and order records, lineage bindings and allocators, per-scope stamps, pins, decisions, accepted deltas and retired IDs. Validate those records and replay their reviewed deltas before exposing the session. Load accepted outcomes directly. Check exact replay against the operation's stored pins, allow compatible inspection when those pins are unavailable and offer the [R89 copy upgrade](../../generator-api-plan.md#replay-and-compatibility). Reject unknown formats or required features and preserve the existing verified archive replacement and disk conflict checks.
+
+- **Product Manager decisions.** Confirm the public request and review compatibility strategy and the format boundary. Recommend a separately approved first Step 2 copy with the format 1 original retained. Decide when continuity reparenting is available, how far locks extend, and the blocking versus reviewed removal policy for unprotected authored dependents. Set a project-wide branch/history resource budget. The maximum binary trial adds 14 nodes per family root, before authored work and history, against the existing 16 MiB draft payload budget.
+- **Routine implementation.** Keep adapters and checked allocation inside LingvaGenerator. Pin the draw encoding once before shipping. Map structural errors to indexed fields and keep display order separate from membership traversal.
+
+## Feasibility and acceptance
+
+| Case | Expected check |
+| --- | --- |
+| Automatic trial | Match [all forced tapes](README.md), preserve isolate identity and exercise the [expanded fixture](../../generator-expanded-tree-fixture.md), including authored Ash, distinct Ford IDs and absent StageIDs. |
+| Retry and replacement | Retry one branch and preserve the other root's IDs and choices. After reopen, change the selected parent or add a previously absent child and reject the stale token. Replace a root at the same slot and verify fresh coordinates and IDs, retained history and explicit dependency impact. |
+| Manual structure and protection | Round-trip an authored three-way split and a deeper branch. Test a protected descendant below a sampled stop, and test protected and unprotected descendant controls for root retirement. |
+| Drafts | A format 2 client opens a nonempty format 1 project, applies a compatible old pending decision and resaves format 1 with the same pins. Copy a pending format 1 removal, add Step 2 descendants under that root and reject the stale removal token. Reject a child of P listed under Q at the indexed child entry. Reject L and R bindings to the same ID at the second binding. |
+
+The scratch probes under `.build/T01Design/` use Swift 6 in Debug and optimized modes. The structural probe exercises the supplied trial and membership helpers, reproduces route aliasing on regrowth, and uses stand-ins for allocation and dependency checks. The compatibility probe exercises the frozen format 1 codec with accepted roots and a pending review through scratch JSON transport. It also checks the effect of a widened available pin set and rejection of an unknown field and newer header. Live Step 2 replay, migration and the operation registry need their own integration tests after approval.
