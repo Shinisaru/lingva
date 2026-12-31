@@ -160,7 +160,13 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 
 **Step 6.1.8 · Diphthong inventory size.** Under [R55](requirements.md#approved-scope-from-the-project-owner), offer Automatic, None (0), Small (1–2), Medium (3–5) and Large (6 or more) with individual edits. Count distinct movements treated as single vowel phonemes. Keep length and nasal variants separate from the movement count. [Research and sensitivity checks](diphthong-inventory-research.md) support these authoring ranges. The automatic probability of None remains open.
 
-**Next discussion.** Decide whether a diphthong can start or end at a quality absent from the standalone vowel inventory.
+**Step 6.1.9 · Diphthong endpoints.** Under [R56](requirements.md#approved-scope-from-the-project-owner), allow either endpoint to be absent as a standalone vowel. For example, adding /aɪ/ and /aʊ/ to an inventory without independent /a/ should add two movements and leave the basic vowel set unchanged.
+
+**Step 6.1.10 · Diphthong selection.** Under [R57](requirements.md#approved-scope-from-the-project-owner), start with a documented set and allow the engine to adapt it using evidence about which movements occur together. Show authors how an edit affects the size and whether the complete set appears in the sample. Keep the controls for consonants and basic vowels unchanged.
+
+**Proposed check.** Start with /ai, au/. Adding /oi/ gives a documented trio. Adding /eu/ instead gives a trio found only within [larger sets](diphthong-inventory-research.md#how-often-do-complete-sets-recur). Of these two candidates, Disallow admits only the first, Allow admits either and Require admits only the second. Changing the order of the list or adding a nasal variant leaves the comparison unchanged.
+
+**Next discussion · Step 6.2 · Phonotactics.** Start with syllable shapes and how authors can guide their generation.
 
 #### How much of an ancestor to generate
 

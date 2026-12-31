@@ -54,4 +54,12 @@ This is a proxy for distinct movements. Removing diacritics can merge genuinely 
 | Keep all distinct qualifying phoneme labels | 321 | 75 | 126 | 120 | 4 |
 | Ordered pairs including marginal entries | 323 | 86 | 135 | 102 | 4 |
 
-Dividing each language code’s weight equally among its positive inventories yields 27.1%, 39.4% and 33.5%. The ranking survives, but shared ancestry, geography and transcription conventions still affect the sample. The counts support a practical starting range. Numerical generation weights and whether the two endpoints must exist as separate vowels remain open.
+Dividing each language code’s weight equally among its positive inventories yields 27.1%, 39.4% and 33.5%. The ranking survives, but shared ancestry, geography and transcription conventions still affect the sample. The counts support a practical starting range. Numerical generation weights remain open.
+
+## How often do complete sets recur?
+
+Using the same ordered base pairs, compare inventories by the complete set of movements, ignoring the order in which the source lists them. The 321 inventories yield **239 distinct sets**, of which 204 appear in just one record. Within the medium range, 133 inventories yield 95 sets. Transcription differences can make similar inventories look distinct.
+
+The movements /ai/ and /au/ occur together in 86 records. Eleven have exactly that pair. Thirty-one include /oi/ as well. One of those records, [inventory 1144](https://phoible.org/inventories/view/1144), lists exactly those three movements. Twenty-five contain /ai/, /au/ and /eu/ together, but all 25 also have other movements. A generator that selects just those three would create a set unseen in this sample even though the three occur together. Under [R57](requirements.md#approved-scope-from-the-project-owner), co-occurrence guides changes while the whole set determines whether the result counts as documented.
+
+**Endpoints.** Under [R56](requirements.md#approved-scope-from-the-project-owner), /aɪ/ and /aʊ/ need no separate /a/. See [English RP, EA 2252](https://phoible.org/inventories/view/2252). In 116 of 321 records at least one endpoint lacked a matching standalone base letter under the same transcription filters. This is a label comparison, and analyses may differ.

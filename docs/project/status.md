@@ -2,7 +2,11 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
-**Step 6.1.8 diphthong ranges approved, 2026-12-31.** Two linguists compared analyses and recommended [size ranges](diphthong-inventory-research.md) using 321 PHOIBLE inventories with detectable entries. The median was four under all four counting rules. [R55](requirements.md#approved-scope-from-the-project-owner) and [D91](architecture.md#decision-register) record the ranges. The sample cannot establish the probability of generating no dedicated diphthongs. Selection of individual diphthongs is next.
+**Step 6.1.10 hybrid diphthong selection approved, 2026-12-31.** [R57](requirements.md#approved-scope-from-the-project-owner) and [D93](architecture.md#decision-register) record selection from documented sets with guided changes. The [research replay](diphthong-inventory-research.md#how-often-do-complete-sets-recur) found 239 distinct sets in 321 inventories with identifiable movements. Next is [Step 6.2 on phonotactics](roadmap.md#step-6--ancestral-phonology). Generation remains in planning.
+
+**Step 6.1.9 diphthong endpoints approved, 2026-12-31.** [R56](requirements.md#approved-scope-from-the-project-owner) and [D92](architecture.md#decision-register) allow qualities that occur only within diphthongs.
+
+**Step 6.1.8 diphthong ranges approved, 2026-12-31.** Two linguists compared analyses and recommended [size ranges](diphthong-inventory-research.md) using 321 PHOIBLE inventories with detectable entries. The median was four under all four counting rules. [R55](requirements.md#approved-scope-from-the-project-owner) and [D91](architecture.md#decision-register) record the ranges. The sample cannot establish the probability of generating no dedicated diphthongs.
 
 **Step 6.1.7 nasal vowel coverage approved, 2026-12-31.** [R54](requirements.md#approved-scope-from-the-project-owner) and [D90](architecture.md#decision-register) cover nasal contrasts, combinations with length and individual edits.
 

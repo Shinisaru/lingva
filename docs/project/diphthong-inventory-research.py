@@ -17,6 +17,7 @@ def load(path):
     if hashlib.sha256(path.read_bytes()).hexdigest() != PHOIBLE_SHA256:
         raise ValueError("Expected the pinned PHOIBLE 2.0 data/phoible.csv")
     codes, sources, labels = {}, {}, {}
+    standalone = defaultdict(set)
     with path.open(encoding="utf-8", newline="") as stream:
         for record in csv.DictReader(stream):
             key = int(record["InventoryID"])
@@ -33,9 +34,11 @@ def load(path):
             letters = "".join(c for c in sound if unicodedata.category(c) == "Ll")
             if not letters or not set(letters) <= VOWELS:
                 raise ValueError(f"Unrecognized vowel label {sound}")
+            if len(letters) == 1 and record["Marginal"] != "TRUE":
+                standalone[key].add(letters)
             if len(letters) == 2 and letters[0] != letters[1]:
                 entries[sound] = (letters, record["Marginal"] == "TRUE")
-    return codes, sources, labels
+    return codes, sources, labels, standalone
 
 
 def counts(labels, mode):
@@ -70,8 +73,24 @@ def report(sizes):
     print("  histogram:", sorted(Counter(positive).items()))
 
 
+def compare_sets(labels, standalone):
+    movements = {key: frozenset(pair for pair, marginal in rows.values() if not marginal)
+                 for key, rows in labels.items()}
+    sets = Counter(group for group in movements.values() if group)
+    print("Distinct sets and singletons:", len(sets), sum(n == 1 for n in sets.values()))
+    medium = [group for group in movements.values() if 3 <= len(group) <= 5]
+    print("Medium records and distinct sets:", len(medium), len(set(medium)))
+    for example in (("ai", "au"), ("ai", "au", "oi"), ("ai", "au", "eu")):
+        subset = frozenset(example)
+        print(example, "containing and exact:",
+              sum(n for group, n in sets.items() if subset <= group), sets[subset])
+    print("Records with an unmatched endpoint:",
+          sum(any(set(pair) - standalone[key] for pair in group)
+              for key, group in movements.items()))
+
+
 def main(path):
-    codes, sources, labels = load(path)
+    codes, sources, labels, standalone = load(path)
     for mode in ("exact", "keep quality marks", "include marginal", "base pairs"):
         print(mode)
         report(counts(labels, mode))
@@ -99,6 +118,8 @@ def main(path):
         print(k, codes[k], sizes[k], " ".join(
             sound + ("*" if marginal else "")
             for sound, (_, marginal) in labels[k].items()))
+
+    compare_sets(labels, standalone)
 
 
 if __name__ == "__main__":
