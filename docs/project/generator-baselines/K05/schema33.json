@@ -1,0 +1,1504 @@
+{
+  "data" : [
+    {
+      "description" : {
+        "clauseReadings" : [
+          {
+            "clauses" : [
+              {
+                "arguments" : [
+
+                ],
+                "argumentsComplete" : false,
+                "id" : "clause",
+                "predicateWordID" : "word"
+              }
+            ],
+            "events" : [
+
+            ],
+            "participants" : [
+
+            ],
+            "phrases" : [
+
+            ],
+            "readingID" : "reading",
+            "usageSelections" : [
+              {
+                "context" : {
+                  "register" : "formal"
+                },
+                "restrictionID" : "register",
+                "wordID" : "word"
+              }
+            ]
+          },
+          {
+            "clauses" : [
+              {
+                "arguments" : [
+
+                ],
+                "argumentsComplete" : false,
+                "id" : "clause",
+                "predicateWordID" : "word"
+              }
+            ],
+            "events" : [
+
+            ],
+            "participants" : [
+
+            ],
+            "phrases" : [
+
+            ],
+            "readingID" : "reading",
+            "usageSelections" : [
+              {
+                "context" : {
+
+                },
+                "restrictionID" : "register",
+                "wordID" : "word"
+              }
+            ]
+          }
+        ],
+        "clauses" : {
+          "constructions" : [
+
+          ],
+          "relationIDs" : [
+
+          ],
+          "roleIDs" : [
+
+          ],
+          "usageRestrictionLinks" : [
+            {
+              "entryID" : "greet",
+              "formID" : "citation",
+              "restrictionID" : "register"
+            }
+          ],
+          "usageRestrictions" : [
+            {
+              "id" : "register",
+              "requirements" : [
+                {
+                  "allowedValues" : [
+                    "formal"
+                  ],
+                  "dimension" : {
+                    "kind" : "register"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "readings" : [
+          {
+            "id" : "reading",
+            "morphemes" : [
+              {
+                "grammaticalWordID" : "word",
+                "id" : "stem-use",
+                "morphemeID" : "stem",
+                "spans" : [
+                  {
+                    "segments" : [
+                      0,
+                      2
+                    ],
+                    "wordIndex" : 0
+                  }
+                ]
+              }
+            ],
+            "phrase" : {
+              "boundaries" : [
+
+              ],
+              "forms" : [
+                "greeting-speech"
+              ],
+              "id" : "phrase",
+              "intonation" : [
+
+              ]
+            },
+            "words" : [
+              {
+                "features" : {
+
+                },
+                "id" : "word",
+                "lexicalReference" : {
+                  "entryID" : "greet",
+                  "formID" : "citation",
+                  "senseID" : "sense"
+                }
+              }
+            ]
+          }
+        ],
+        "words" : {
+          "entries" : [
+            {
+              "forms" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "citation",
+                  "phonologicalFormIDs" : [
+                    "greeting-speech"
+                  ]
+                }
+              ],
+              "id" : "greet",
+              "senses" : [
+                {
+                  "gloss" : "greet",
+                  "id" : "sense"
+                }
+              ]
+            },
+            {
+              "forms" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "citation",
+                  "phonologicalFormIDs" : [
+                    "name-speech"
+                  ]
+                }
+              ],
+              "id" : "name",
+              "senses" : [
+                {
+                  "gloss" : "Na (personal name)",
+                  "id" : "sense"
+                }
+              ]
+            }
+          ],
+          "exceptions" : [
+
+          ],
+          "grammar" : {
+            "categories" : {
+
+            },
+            "morphemes" : [
+              {
+                "id" : "stem",
+                "licensedBundles" : [
+
+                ]
+              }
+            ]
+          },
+          "patterns" : [
+
+          ]
+        },
+        "writing" : {
+          "alignments" : [
+            {
+              "groups" : [
+                {
+                  "target" : {
+                    "kind" : "segments",
+                    "spans" : [
+                      {
+                        "formIndex" : 0,
+                        "linkID" : "linked",
+                        "segments" : [
+                          0,
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  "unitPositions" : [
+                    0
+                  ]
+                }
+              ],
+              "linkID" : "linked",
+              "target" : {
+                "kind" : "direct"
+              }
+            },
+            {
+              "groups" : [
+                {
+                  "target" : {
+                    "kind" : "segments",
+                    "spans" : [
+                      {
+                        "formIndex" : 0,
+                        "linkID" : "linked",
+                        "segments" : [
+                          1,
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  "unitPositions" : [
+                    1
+                  ]
+                }
+              ],
+              "linkID" : "linked",
+              "target" : {
+                "grammaticalWordID" : "word",
+                "kind" : "reading",
+                "readingID" : "reading"
+              }
+            }
+          ],
+          "conventions" : [
+            {
+              "alternatives" : [
+                {
+                  "target" : {
+                    "kind" : "segments",
+                    "phonemeIDs" : [
+                      "a"
+                    ]
+                  },
+                  "unitTexts" : [
+                    "a"
+                  ]
+                }
+              ],
+              "conditions" : {
+
+              },
+              "exceptions" : [
+
+              ],
+              "id" : "vowel",
+              "systemID" : "script"
+            }
+          ],
+          "links" : [
+            {
+              "grammaticalReadingID" : "reading",
+              "id" : "linked",
+              "spellingID" : "token",
+              "spokenFormIDs" : [
+                "greeting-speech"
+              ],
+              "systemID" : "script"
+            },
+            {
+              "id" : "speech-only",
+              "spellingID" : "token",
+              "spokenFormIDs" : [
+                "greeting-speech"
+              ],
+              "systemID" : "script"
+            }
+          ],
+          "readingIDs" : [
+            "reading"
+          ],
+          "systems" : [
+            {
+              "direction" : "leftToRight",
+              "id" : "script",
+              "spellings" : [
+                {
+                  "id" : "token",
+                  "text" : "ma",
+                  "unitIDs" : [
+                    "m",
+                    "a"
+                  ]
+                }
+              ],
+              "units" : [
+                {
+                  "id" : "m",
+                  "text" : "m"
+                },
+                {
+                  "id" : "a",
+                  "text" : "a"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "familyName" : "Daughter",
+      "id" : "north",
+      "name" : "North",
+      "phonologicalForms" : {
+        "greeting-speech" : {
+          "id" : "greeting-speech",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "m"
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "name-speech" : {
+          "id" : "name-speech",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "n"
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        }
+      },
+      "phonologicalPhrases" : {
+
+      },
+      "phonology" : {
+        "alternatingSecondaryStress" : false,
+        "classRules" : {
+
+        },
+        "elsewherePhones" : {
+
+        },
+        "forbiddenJunctures" : [
+
+        ],
+        "grammaticalRules" : [
+
+        ],
+        "moraicAnalysis" : null,
+        "nonlocalRules" : [
+
+        ],
+        "phonemeClasses" : {
+
+        },
+        "phonemeRules" : {
+
+        },
+        "phonemes" : {
+          "a" : {
+            "id" : "a",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "open",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "e" : {
+            "id" : "e",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "closeMid",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "i" : {
+            "id" : "i",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "close",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "m" : {
+            "id" : "m",
+            "kind" : {
+              "consonant" : {
+                "airstream" : "pulmonicEgressive",
+                "aspiration" : "unspecified",
+                "manner" : "stop",
+                "primaryPlaces" : [
+                  "bilabial"
+                ],
+                "secondaryArticulations" : [
+
+                ]
+              }
+            },
+            "nasality" : "nasal",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "n" : {
+            "id" : "n",
+            "kind" : {
+              "consonant" : {
+                "airstream" : "pulmonicEgressive",
+                "aspiration" : "unspecified",
+                "manner" : "stop",
+                "primaryPlaces" : [
+                  "alveolar"
+                ],
+                "secondaryArticulations" : [
+
+                ]
+              }
+            },
+            "nasality" : "nasal",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          }
+        },
+        "phrasePhonology" : null,
+        "primaryStressRule" : null,
+        "processStages" : [
+
+        ],
+        "sequenceRules" : [
+
+        ],
+        "surfaceProfiles" : {
+
+        },
+        "syllabificationPreference" : "unranked",
+        "syllablePatterns" : {
+
+        },
+        "toneIDs" : [
+
+        ],
+        "variationRules" : {
+
+        },
+        "weightCriterion" : null
+      },
+      "relations" : [
+        {
+          "kind" : "descendsFrom",
+          "targetLanguageID" : "river"
+        }
+      ]
+    },
+    {
+      "description" : {
+        "clauseReadings" : [
+          {
+            "clauses" : [
+              {
+                "arguments" : [
+
+                ],
+                "argumentsComplete" : false,
+                "id" : "clause",
+                "predicateWordID" : "word"
+              }
+            ],
+            "events" : [
+
+            ],
+            "participants" : [
+
+            ],
+            "phrases" : [
+
+            ],
+            "readingID" : "reading",
+            "usageSelections" : [
+              {
+                "context" : {
+                  "register" : "formal"
+                },
+                "restrictionID" : "register",
+                "wordID" : "word"
+              }
+            ]
+          },
+          {
+            "clauses" : [
+              {
+                "arguments" : [
+
+                ],
+                "argumentsComplete" : false,
+                "id" : "clause",
+                "predicateWordID" : "word"
+              }
+            ],
+            "events" : [
+
+            ],
+            "participants" : [
+
+            ],
+            "phrases" : [
+
+            ],
+            "readingID" : "reading",
+            "usageSelections" : [
+              {
+                "context" : {
+
+                },
+                "restrictionID" : "register",
+                "wordID" : "word"
+              }
+            ]
+          }
+        ],
+        "clauses" : {
+          "constructions" : [
+
+          ],
+          "relationIDs" : [
+
+          ],
+          "roleIDs" : [
+
+          ],
+          "usageRestrictionLinks" : [
+            {
+              "entryID" : "greet",
+              "formID" : "citation",
+              "restrictionID" : "register"
+            }
+          ],
+          "usageRestrictions" : [
+            {
+              "id" : "register",
+              "requirements" : [
+                {
+                  "allowedValues" : [
+                    "familiar"
+                  ],
+                  "dimension" : {
+                    "kind" : "register"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "readings" : [
+          {
+            "id" : "reading",
+            "morphemes" : [
+              {
+                "grammaticalWordID" : "word",
+                "id" : "stem-use",
+                "morphemeID" : "stem",
+                "spans" : [
+                  {
+                    "segments" : [
+                      0,
+                      2
+                    ],
+                    "wordIndex" : 0
+                  }
+                ]
+              }
+            ],
+            "phrase" : {
+              "boundaries" : [
+
+              ],
+              "forms" : [
+                "greeting-speech"
+              ],
+              "id" : "phrase",
+              "intonation" : [
+
+              ]
+            },
+            "words" : [
+              {
+                "features" : {
+
+                },
+                "id" : "word",
+                "lexicalReference" : {
+                  "entryID" : "greet",
+                  "formID" : "citation",
+                  "senseID" : "sense"
+                }
+              }
+            ]
+          }
+        ],
+        "words" : {
+          "entries" : [
+            {
+              "forms" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "citation",
+                  "phonologicalFormIDs" : [
+                    "greeting-speech"
+                  ]
+                }
+              ],
+              "id" : "greet",
+              "senses" : [
+                {
+                  "gloss" : "greet",
+                  "id" : "sense"
+                }
+              ]
+            },
+            {
+              "forms" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "citation",
+                  "phonologicalFormIDs" : [
+                    "name-speech"
+                  ]
+                }
+              ],
+              "id" : "name",
+              "senses" : [
+                {
+                  "gloss" : "Ni (personal name)",
+                  "id" : "sense"
+                }
+              ]
+            }
+          ],
+          "exceptions" : [
+
+          ],
+          "grammar" : {
+            "categories" : {
+
+            },
+            "morphemes" : [
+              {
+                "id" : "stem",
+                "licensedBundles" : [
+
+                ]
+              }
+            ]
+          },
+          "patterns" : [
+
+          ]
+        },
+        "writing" : {
+          "alignments" : [
+            {
+              "groups" : [
+                {
+                  "target" : {
+                    "kind" : "segments",
+                    "spans" : [
+                      {
+                        "formIndex" : 0,
+                        "linkID" : "linked",
+                        "segments" : [
+                          0,
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  "unitPositions" : [
+                    0
+                  ]
+                }
+              ],
+              "linkID" : "linked",
+              "target" : {
+                "kind" : "direct"
+              }
+            },
+            {
+              "groups" : [
+                {
+                  "target" : {
+                    "kind" : "segments",
+                    "spans" : [
+                      {
+                        "formIndex" : 0,
+                        "linkID" : "linked",
+                        "segments" : [
+                          1,
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  "unitPositions" : [
+                    1
+                  ]
+                },
+                {
+                  "target" : {
+                    "kind" : "silent"
+                  },
+                  "unitPositions" : [
+                    2
+                  ]
+                }
+              ],
+              "linkID" : "linked",
+              "target" : {
+                "grammaticalWordID" : "word",
+                "kind" : "reading",
+                "readingID" : "reading"
+              }
+            }
+          ],
+          "conventions" : [
+            {
+              "alternatives" : [
+                {
+                  "target" : {
+                    "kind" : "segments",
+                    "phonemeIDs" : [
+                      "a"
+                    ]
+                  },
+                  "unitTexts" : [
+                    "a"
+                  ]
+                }
+              ],
+              "conditions" : {
+
+              },
+              "exceptions" : [
+
+              ],
+              "id" : "vowel",
+              "systemID" : "script"
+            }
+          ],
+          "links" : [
+            {
+              "grammaticalReadingID" : "reading",
+              "id" : "linked",
+              "spellingID" : "token",
+              "spokenFormIDs" : [
+                "greeting-speech"
+              ],
+              "systemID" : "script"
+            },
+            {
+              "id" : "speech-only",
+              "spellingID" : "token",
+              "spokenFormIDs" : [
+                "greeting-speech"
+              ],
+              "systemID" : "script"
+            }
+          ],
+          "readingIDs" : [
+            "reading"
+          ],
+          "systems" : [
+            {
+              "direction" : "leftToRight",
+              "id" : "script",
+              "spellings" : [
+                {
+                  "id" : "token",
+                  "text" : "mah",
+                  "unitIDs" : [
+                    "m",
+                    "a",
+                    "h"
+                  ]
+                }
+              ],
+              "units" : [
+                {
+                  "id" : "m",
+                  "text" : "m"
+                },
+                {
+                  "id" : "a",
+                  "text" : "a"
+                },
+                {
+                  "id" : "h",
+                  "text" : "h"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "familyName" : "Daughter",
+      "id" : "coast",
+      "name" : "Coast",
+      "phonologicalForms" : {
+        "greeting-speech" : {
+          "id" : "greeting-speech",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "m"
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "name-speech" : {
+          "id" : "name-speech",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "i"
+              ],
+              "onset" : [
+                "n"
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        }
+      },
+      "phonologicalPhrases" : {
+
+      },
+      "phonology" : {
+        "alternatingSecondaryStress" : false,
+        "classRules" : {
+
+        },
+        "elsewherePhones" : {
+
+        },
+        "forbiddenJunctures" : [
+
+        ],
+        "grammaticalRules" : [
+
+        ],
+        "moraicAnalysis" : null,
+        "nonlocalRules" : [
+
+        ],
+        "phonemeClasses" : {
+
+        },
+        "phonemeRules" : {
+
+        },
+        "phonemes" : {
+          "a" : {
+            "id" : "a",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "open",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "e" : {
+            "id" : "e",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "closeMid",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "i" : {
+            "id" : "i",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "close",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "m" : {
+            "id" : "m",
+            "kind" : {
+              "consonant" : {
+                "airstream" : "pulmonicEgressive",
+                "aspiration" : "unspecified",
+                "manner" : "stop",
+                "primaryPlaces" : [
+                  "bilabial"
+                ],
+                "secondaryArticulations" : [
+
+                ]
+              }
+            },
+            "nasality" : "nasal",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "n" : {
+            "id" : "n",
+            "kind" : {
+              "consonant" : {
+                "airstream" : "pulmonicEgressive",
+                "aspiration" : "unspecified",
+                "manner" : "stop",
+                "primaryPlaces" : [
+                  "alveolar"
+                ],
+                "secondaryArticulations" : [
+
+                ]
+              }
+            },
+            "nasality" : "nasal",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          }
+        },
+        "phrasePhonology" : null,
+        "primaryStressRule" : null,
+        "processStages" : [
+
+        ],
+        "sequenceRules" : [
+
+        ],
+        "surfaceProfiles" : {
+
+        },
+        "syllabificationPreference" : "unranked",
+        "syllablePatterns" : {
+
+        },
+        "toneIDs" : [
+
+        ],
+        "variationRules" : {
+
+        },
+        "weightCriterion" : null
+      },
+      "relations" : [
+        {
+          "kind" : "dialectOf",
+          "targetLanguageID" : "north"
+        }
+      ]
+    },
+    {
+      "description" : {
+        "clauseReadings" : [
+          {
+            "clauses" : [
+              {
+                "arguments" : [
+
+                ],
+                "argumentsComplete" : false,
+                "id" : "clause",
+                "predicateWordID" : "word"
+              }
+            ],
+            "events" : [
+
+            ],
+            "participants" : [
+
+            ],
+            "phrases" : [
+
+            ],
+            "readingID" : "reading"
+          }
+        ],
+        "clauses" : {
+          "constructions" : [
+
+          ],
+          "relationIDs" : [
+
+          ],
+          "roleIDs" : [
+
+          ]
+        },
+        "readings" : [
+          {
+            "id" : "reading",
+            "morphemes" : [
+              {
+                "grammaticalWordID" : "word",
+                "id" : "stem-use",
+                "morphemeID" : "stem",
+                "spans" : [
+                  {
+                    "segments" : [
+                      0,
+                      2
+                    ],
+                    "wordIndex" : 0
+                  }
+                ]
+              }
+            ],
+            "phrase" : {
+              "boundaries" : [
+
+              ],
+              "forms" : [
+                "greeting-speech"
+              ],
+              "id" : "phrase",
+              "intonation" : [
+
+              ]
+            },
+            "words" : [
+              {
+                "features" : {
+
+                },
+                "id" : "word",
+                "lexicalReference" : {
+                  "entryID" : "greet",
+                  "formID" : "citation",
+                  "senseID" : "sense"
+                }
+              }
+            ]
+          }
+        ],
+        "words" : {
+          "entries" : [
+            {
+              "forms" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "citation",
+                  "phonologicalFormIDs" : [
+                    "greeting-speech"
+                  ]
+                }
+              ],
+              "id" : "greet",
+              "senses" : [
+                {
+                  "gloss" : "greet",
+                  "id" : "sense"
+                }
+              ]
+            },
+            {
+              "forms" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "citation",
+                  "phonologicalFormIDs" : [
+                    "river-name-speech"
+                  ]
+                }
+              ],
+              "id" : "river-name",
+              "senses" : [
+                {
+                  "gloss" : "Ne (personal name)",
+                  "id" : "sense"
+                }
+              ]
+            }
+          ],
+          "exceptions" : [
+
+          ],
+          "grammar" : {
+            "categories" : {
+
+            },
+            "morphemes" : [
+              {
+                "id" : "stem",
+                "licensedBundles" : [
+
+                ]
+              }
+            ]
+          },
+          "patterns" : [
+
+          ]
+        }
+      },
+      "familyName" : "River stage",
+      "id" : "river",
+      "name" : "River",
+      "phonologicalForms" : {
+        "greeting-speech" : {
+          "id" : "greeting-speech",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "m"
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "river-name-speech" : {
+          "id" : "river-name-speech",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "e"
+              ],
+              "onset" : [
+                "n"
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        }
+      },
+      "phonologicalPhrases" : {
+
+      },
+      "phonology" : {
+        "alternatingSecondaryStress" : false,
+        "classRules" : {
+
+        },
+        "elsewherePhones" : {
+
+        },
+        "forbiddenJunctures" : [
+
+        ],
+        "grammaticalRules" : [
+
+        ],
+        "moraicAnalysis" : null,
+        "nonlocalRules" : [
+
+        ],
+        "phonemeClasses" : {
+
+        },
+        "phonemeRules" : {
+
+        },
+        "phonemes" : {
+          "a" : {
+            "id" : "a",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "open",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "e" : {
+            "id" : "e",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "closeMid",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "i" : {
+            "id" : "i",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "close",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "m" : {
+            "id" : "m",
+            "kind" : {
+              "consonant" : {
+                "airstream" : "pulmonicEgressive",
+                "aspiration" : "unspecified",
+                "manner" : "stop",
+                "primaryPlaces" : [
+                  "bilabial"
+                ],
+                "secondaryArticulations" : [
+
+                ]
+              }
+            },
+            "nasality" : "nasal",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "n" : {
+            "id" : "n",
+            "kind" : {
+              "consonant" : {
+                "airstream" : "pulmonicEgressive",
+                "aspiration" : "unspecified",
+                "manner" : "stop",
+                "primaryPlaces" : [
+                  "alveolar"
+                ],
+                "secondaryArticulations" : [
+
+                ]
+              }
+            },
+            "nasality" : "nasal",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          }
+        },
+        "phrasePhonology" : null,
+        "primaryStressRule" : null,
+        "processStages" : [
+
+        ],
+        "sequenceRules" : [
+
+        ],
+        "surfaceProfiles" : {
+
+        },
+        "syllabificationPreference" : "unranked",
+        "syllablePatterns" : {
+
+        },
+        "toneIDs" : [
+
+        ],
+        "variationRules" : {
+
+        },
+        "weightCriterion" : null
+      },
+      "relations" : [
+
+      ]
+    }
+  ],
+  "familyHierarchy" : {
+    "families" : [
+      {
+        "id" : "dialects",
+        "name" : "Synthetic daughter language",
+        "parentIDs" : [
+          "root"
+        ]
+      },
+      {
+        "id" : "root",
+        "name" : "Synthetic family",
+        "parentIDs" : [
+
+        ]
+      }
+    ],
+    "legacyGroups" : [
+      {
+        "familyID" : "dialects",
+        "familyName" : "Daughter"
+      },
+      {
+        "familyID" : "root",
+        "familyName" : "River stage"
+      }
+    ]
+  },
+  "kind" : "languages",
+  "schemaVersion" : 33
+}
