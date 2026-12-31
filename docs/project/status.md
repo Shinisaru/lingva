@@ -2,7 +2,9 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
-**Step 6.1.10 hybrid diphthong selection approved, 2026-12-31.** [R57](requirements.md#approved-scope-from-the-project-owner) and [D93](architecture.md#decision-register) record selection from documented sets with guided changes. The [research replay](diphthong-inventory-research.md#how-often-do-complete-sets-recur) found 239 distinct sets in 321 inventories with identifiable movements. Next is [Step 6.2 on phonotactics](roadmap.md#step-6--ancestral-phonology). Generation remains in planning.
+**Step 6.2 boundary scope approved, 2026-12-31.** [R58](requirements.md#approved-scope-from-the-project-owner) and [D94](architecture.md#decision-register) require [position and boundary checks](phonotactics-generation.md#approved-boundary-scope) before first generation. Two linguists compared evidence directly. The [research replay](phonotactics-research.md#reproduce-the-tables) covered 482 matched WALS records and 516 Phonotacticon descriptions, including 432 with all three parts supplied. A separate [regional study](phonotactics-research.md#restrictions-by-word-position) documents the final-only restriction. No package changes. Next is Step 6.3, stress and tone.
+
+**Step 6.1.10 hybrid diphthong selection approved, 2026-12-31.** [R57](requirements.md#approved-scope-from-the-project-owner) and [D93](architecture.md#decision-register) record selection from documented sets with guided changes. The [research replay](diphthong-inventory-research.md#how-often-do-complete-sets-recur) found 239 distinct sets in 321 inventories with identifiable movements. Generation remains in planning.
 
 **Step 6.1.9 diphthong endpoints approved, 2026-12-31.** [R56](requirements.md#approved-scope-from-the-project-owner) and [D92](architecture.md#decision-register) allow qualities that occur only within diphthongs.
 
