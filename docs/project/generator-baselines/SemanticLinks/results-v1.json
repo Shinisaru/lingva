@@ -1,0 +1,794 @@
+{
+  "catalogue_overlap": {
+    "c01_comparison_ids": 1317,
+    "c01_ids_without_clics_concept": [
+      "23",
+      "155",
+      "262",
+      "325",
+      "327",
+      "346",
+      "384",
+      "408",
+      "416",
+      "525",
+      "680",
+      "752",
+      "891",
+      "968",
+      "1026",
+      "1212",
+      "1229",
+      "1262",
+      "1263",
+      "1272",
+      "1327",
+      "1554",
+      "1685",
+      "1758",
+      "1759",
+      "1760",
+      "1761",
+      "1950",
+      "2094",
+      "2098",
+      "2101",
+      "2118",
+      "2121",
+      "2125",
+      "2131",
+      "2132",
+      "2133",
+      "2144",
+      "2146",
+      "2486",
+      "2575",
+      "2615",
+      "3183",
+      "3184",
+      "3188",
+      "3192",
+      "3199",
+      "3203",
+      "3208",
+      "3223",
+      "3447",
+      "3448",
+      "3456",
+      "3462",
+      "3626",
+      "3653"
+    ],
+    "clics_concepticon_ids": 1730,
+    "contribution_datasets": 95,
+    "glottocodes_with_repeated_varieties": 760,
+    "overlap_id_set_sha256": "d9bde1bed0bea472aa9ecea791c32a9bd2758b3afbeab357df49593bf72cf61d",
+    "overlap_ids": 1261,
+    "recorded_families": 247,
+    "recorded_glottocodes": 2163,
+    "source_varieties": 3447,
+    "varieties_in_repeated_glottocodes": 2044,
+    "varieties_without_family": 0,
+    "varieties_without_glottocode": 0
+  },
+  "comparison_id_namespace": "Concepticon 3.5.0",
+  "individually_reviewed_pairs": [
+    {
+      "clics_pair_id": "15853",
+      "comparison_ids": [
+        "1673",
+        "1277"
+      ],
+      "covered_varieties": {
+        "contribution_datasets": 34,
+        "glottocodes_with_repeated_varieties": 157,
+        "recorded_families": 102,
+        "recorded_glottocodes": 696,
+        "source_varieties": 944,
+        "varieties_in_repeated_glottocodes": 405,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "covered_varieties_without_direct_match": 727,
+      "direct_match_varieties": {
+        "contribution_datasets": 21,
+        "glottocodes_with_repeated_varieties": 28,
+        "recorded_families": 47,
+        "recorded_glottocodes": 176,
+        "source_varieties": 217,
+        "varieties_in_repeated_glottocodes": 69,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "direct_matching_form_pairs": 219,
+      "direct_matching_source_items": 438,
+      "published_form_pairs": 596,
+      "published_pairs_with_different_form_fields": 8,
+      "published_varieties": {
+        "contribution_datasets": 32,
+        "glottocodes_with_repeated_varieties": 95,
+        "recorded_families": 53,
+        "recorded_glottocodes": 404,
+        "source_varieties": 536,
+        "varieties_in_repeated_glottocodes": 227,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      }
+    },
+    {
+      "clics_pair_id": "16058",
+      "comparison_ids": [
+        "1277",
+        "493"
+      ],
+      "covered_varieties": {
+        "contribution_datasets": 71,
+        "glottocodes_with_repeated_varieties": 366,
+        "recorded_families": 223,
+        "recorded_glottocodes": 1331,
+        "source_varieties": 2060,
+        "varieties_in_repeated_glottocodes": 1095,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "covered_varieties_without_direct_match": 1950,
+      "direct_match_varieties": {
+        "contribution_datasets": 10,
+        "glottocodes_with_repeated_varieties": 28,
+        "recorded_families": 6,
+        "recorded_glottocodes": 71,
+        "source_varieties": 110,
+        "varieties_in_repeated_glottocodes": 67,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "direct_matching_form_pairs": 112,
+      "direct_matching_source_items": 224,
+      "published_form_pairs": 112,
+      "published_pairs_with_different_form_fields": 6,
+      "published_varieties": {
+        "contribution_datasets": 10,
+        "glottocodes_with_repeated_varieties": 28,
+        "recorded_families": 6,
+        "recorded_glottocodes": 71,
+        "source_varieties": 110,
+        "varieties_in_repeated_glottocodes": 67,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      }
+    },
+    {
+      "clics_pair_id": "15854",
+      "comparison_ids": [
+        "1673",
+        "493"
+      ],
+      "covered_varieties": {
+        "contribution_datasets": 37,
+        "glottocodes_with_repeated_varieties": 144,
+        "recorded_families": 104,
+        "recorded_glottocodes": 767,
+        "source_varieties": 1016,
+        "varieties_in_repeated_glottocodes": 393,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "covered_varieties_without_direct_match": 1003,
+      "direct_match_varieties": {
+        "contribution_datasets": 5,
+        "glottocodes_with_repeated_varieties": 2,
+        "recorded_families": 2,
+        "recorded_glottocodes": 11,
+        "source_varieties": 13,
+        "varieties_in_repeated_glottocodes": 4,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "direct_matching_form_pairs": 13,
+      "direct_matching_source_items": 26,
+      "published_form_pairs": 13,
+      "published_pairs_with_different_form_fields": 2,
+      "published_varieties": {
+        "contribution_datasets": 5,
+        "glottocodes_with_repeated_varieties": 2,
+        "recorded_families": 2,
+        "recorded_glottocodes": 11,
+        "source_varieties": 13,
+        "varieties_in_repeated_glottocodes": 4,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      }
+    },
+    {
+      "clics_pair_id": "2308",
+      "comparison_ids": [
+        "1803",
+        "906"
+      ],
+      "covered_varieties": {
+        "contribution_datasets": 35,
+        "glottocodes_with_repeated_varieties": 160,
+        "recorded_families": 85,
+        "recorded_glottocodes": 773,
+        "source_varieties": 1012,
+        "varieties_in_repeated_glottocodes": 399,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "covered_varieties_without_direct_match": 693,
+      "direct_match_varieties": {
+        "contribution_datasets": 19,
+        "glottocodes_with_repeated_varieties": 52,
+        "recorded_families": 58,
+        "recorded_glottocodes": 256,
+        "source_varieties": 319,
+        "varieties_in_repeated_glottocodes": 115,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "direct_matching_form_pairs": 323,
+      "direct_matching_source_items": 646,
+      "published_form_pairs": 323,
+      "published_pairs_with_different_form_fields": 6,
+      "published_varieties": {
+        "contribution_datasets": 19,
+        "glottocodes_with_repeated_varieties": 52,
+        "recorded_families": 58,
+        "recorded_glottocodes": 256,
+        "source_varieties": 319,
+        "varieties_in_repeated_glottocodes": 115,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      }
+    },
+    {
+      "clics_pair_id": "2195",
+      "comparison_ids": [
+        "420",
+        "1803"
+      ],
+      "covered_varieties": {
+        "contribution_datasets": 28,
+        "glottocodes_with_repeated_varieties": 89,
+        "recorded_families": 80,
+        "recorded_glottocodes": 571,
+        "source_varieties": 703,
+        "varieties_in_repeated_glottocodes": 221,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "covered_varieties_without_direct_match": 681,
+      "direct_match_varieties": {
+        "contribution_datasets": 7,
+        "glottocodes_with_repeated_varieties": 2,
+        "recorded_families": 8,
+        "recorded_glottocodes": 20,
+        "source_varieties": 22,
+        "varieties_in_repeated_glottocodes": 4,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "direct_matching_form_pairs": 22,
+      "direct_matching_source_items": 44,
+      "published_form_pairs": 22,
+      "published_pairs_with_different_form_fields": 2,
+      "published_varieties": {
+        "contribution_datasets": 7,
+        "glottocodes_with_repeated_varieties": 2,
+        "recorded_families": 8,
+        "recorded_glottocodes": 20,
+        "source_varieties": 22,
+        "varieties_in_repeated_glottocodes": 4,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      }
+    },
+    {
+      "clics_pair_id": "2197",
+      "comparison_ids": [
+        "420",
+        "906"
+      ],
+      "covered_varieties": {
+        "contribution_datasets": 50,
+        "glottocodes_with_repeated_varieties": 300,
+        "recorded_families": 103,
+        "recorded_glottocodes": 1020,
+        "source_varieties": 1536,
+        "varieties_in_repeated_glottocodes": 816,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "covered_varieties_without_direct_match": 1509,
+      "direct_match_varieties": {
+        "contribution_datasets": 11,
+        "glottocodes_with_repeated_varieties": 4,
+        "recorded_families": 11,
+        "recorded_glottocodes": 23,
+        "source_varieties": 27,
+        "varieties_in_repeated_glottocodes": 8,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "direct_matching_form_pairs": 27,
+      "direct_matching_source_items": 54,
+      "published_form_pairs": 27,
+      "published_pairs_with_different_form_fields": 1,
+      "published_varieties": {
+        "contribution_datasets": 11,
+        "glottocodes_with_repeated_varieties": 4,
+        "recorded_families": 11,
+        "recorded_glottocodes": 23,
+        "source_varieties": 27,
+        "varieties_in_repeated_glottocodes": 8,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      }
+    },
+    {
+      "clics_pair_id": "2886",
+      "comparison_ids": [
+        "1313",
+        "1370"
+      ],
+      "covered_varieties": {
+        "contribution_datasets": 24,
+        "glottocodes_with_repeated_varieties": 116,
+        "recorded_families": 75,
+        "recorded_glottocodes": 512,
+        "source_varieties": 688,
+        "varieties_in_repeated_glottocodes": 292,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "covered_varieties_without_direct_match": 258,
+      "direct_match_varieties": {
+        "contribution_datasets": 18,
+        "glottocodes_with_repeated_varieties": 72,
+        "recorded_families": 60,
+        "recorded_glottocodes": 319,
+        "source_varieties": 430,
+        "varieties_in_repeated_glottocodes": 183,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "direct_matching_form_pairs": 433,
+      "direct_matching_source_items": 866,
+      "published_form_pairs": 433,
+      "published_pairs_with_different_form_fields": 13,
+      "published_varieties": {
+        "contribution_datasets": 18,
+        "glottocodes_with_repeated_varieties": 72,
+        "recorded_families": 60,
+        "recorded_glottocodes": 319,
+        "source_varieties": 430,
+        "varieties_in_repeated_glottocodes": 183,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      }
+    },
+    {
+      "clics_pair_id": "14520",
+      "comparison_ids": [
+        "1560",
+        "1634"
+      ],
+      "covered_varieties": {
+        "contribution_datasets": 34,
+        "glottocodes_with_repeated_varieties": 144,
+        "recorded_families": 73,
+        "recorded_glottocodes": 617,
+        "source_varieties": 868,
+        "varieties_in_repeated_glottocodes": 395,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "covered_varieties_without_direct_match": 862,
+      "direct_match_varieties": {
+        "contribution_datasets": 2,
+        "glottocodes_with_repeated_varieties": 0,
+        "recorded_families": 1,
+        "recorded_glottocodes": 6,
+        "source_varieties": 6,
+        "varieties_in_repeated_glottocodes": 0,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      },
+      "direct_matching_form_pairs": 6,
+      "direct_matching_source_items": 12,
+      "published_form_pairs": 6,
+      "published_pairs_with_different_form_fields": 0,
+      "published_varieties": {
+        "contribution_datasets": 2,
+        "glottocodes_with_repeated_varieties": 0,
+        "recorded_families": 1,
+        "recorded_glottocodes": 6,
+        "source_varieties": 6,
+        "varieties_in_repeated_glottocodes": 0,
+        "varieties_without_family": 0,
+        "varieties_without_glottocode": 0
+      }
+    }
+  ],
+  "mechanical_catalogue_screen": {
+    "linked_pairs_with_different_form_fields": 8670,
+    "pairs_by_directly_matching_recorded_families": {
+      "one": 26840,
+      "two_or_more": 5995,
+      "zero": 1674
+    },
+    "published_linked_form_pairs": 121843,
+    "published_pairs_inside_overlap": 34509
+  },
+  "source_controls": {
+    "hawaiian_202_forest": {
+      "comparison_id": "420",
+      "direct_form_ids": [
+        "202-forest-1",
+        "202-forest-2",
+        "202-forest-3",
+        "202-forest-4"
+      ],
+      "published_forest_tree_or_wood_link": false,
+      "source_variety_id": "202"
+    },
+    "hawaiian_202_wood_tree_values": {
+      "clics_pair_id": "2308",
+      "source_variety_id": "202",
+      "value_rows": [
+        {
+          "binary_value": 0,
+          "id": "2308-202",
+          "source_id": "Tjuka2025"
+        },
+        {
+          "binary_value": 1,
+          "id": "2308-clics4-202",
+          "source_id": "Tjuka2025"
+        }
+      ]
+    },
+    "source_form_comparisons": [
+      {
+        "clics_pair_id": "15853",
+        "contribution_id": "yanglalo",
+        "distinct_direct_source_items": false,
+        "equal_ordered_segments": true,
+        "equal_original_values": true,
+        "forms": [
+          {
+            "comparison_id": "1673",
+            "direct": false,
+            "id": "407-arm-1",
+            "local_item_id": "yanglalo-Xuzhang-248_handarm-1"
+          },
+          {
+            "comparison_id": "1277",
+            "direct": false,
+            "id": "407-hand-1",
+            "local_item_id": "yanglalo-Xuzhang-248_handarm-1"
+          }
+        ],
+        "glottocode": "xuzh1234",
+        "published_link": true,
+        "source_variety_id": "407"
+      },
+      {
+        "clics_pair_id": "15853",
+        "contribution_id": "yanglalo",
+        "distinct_direct_source_items": false,
+        "equal_ordered_segments": true,
+        "equal_original_values": true,
+        "forms": [
+          {
+            "comparison_id": "1673",
+            "direct": false,
+            "id": "407-arm-1",
+            "local_item_id": "yanglalo-Xuzhang-248_handarm-1"
+          },
+          {
+            "comparison_id": "1277",
+            "direct": true,
+            "id": "407-hand-2",
+            "local_item_id": "yanglalo-Xuzhang-249_hand-1"
+          }
+        ],
+        "glottocode": "xuzh1234",
+        "published_link": true,
+        "source_variety_id": "407"
+      },
+      {
+        "clics_pair_id": "15853",
+        "contribution_id": "yanglalo",
+        "distinct_direct_source_items": true,
+        "equal_ordered_segments": false,
+        "equal_original_values": false,
+        "forms": [
+          {
+            "comparison_id": "1673",
+            "direct": true,
+            "id": "407-arm-2",
+            "local_item_id": "yanglalo-Xuzhang-250_arm-1"
+          },
+          {
+            "comparison_id": "1277",
+            "direct": true,
+            "id": "407-hand-2",
+            "local_item_id": "yanglalo-Xuzhang-249_hand-1"
+          }
+        ],
+        "glottocode": "xuzh1234",
+        "published_link": false,
+        "source_variety_id": "407"
+      },
+      {
+        "clics_pair_id": "15853",
+        "contribution_id": "northeuralex",
+        "distinct_direct_source_items": true,
+        "equal_ordered_segments": true,
+        "equal_original_values": true,
+        "forms": [
+          {
+            "comparison_id": "1673",
+            "direct": true,
+            "id": "279-arm-1",
+            "local_item_id": "northeuralex-ces-26_arm-1"
+          },
+          {
+            "comparison_id": "1277",
+            "direct": true,
+            "id": "279-hand-1",
+            "local_item_id": "northeuralex-ces-28_hand-1"
+          }
+        ],
+        "glottocode": "czec1258",
+        "published_link": true,
+        "source_variety_id": "279"
+      },
+      {
+        "clics_pair_id": "15853",
+        "contribution_id": "wold",
+        "distinct_direct_source_items": true,
+        "equal_ordered_segments": true,
+        "equal_original_values": true,
+        "forms": [
+          {
+            "comparison_id": "1673",
+            "direct": true,
+            "id": "6-arm-1",
+            "local_item_id": "wold-Hawaiian-4-31-1"
+          },
+          {
+            "comparison_id": "1277",
+            "direct": true,
+            "id": "6-hand-1",
+            "local_item_id": "wold-Hawaiian-4-33-1"
+          }
+        ],
+        "glottocode": "hawa1245",
+        "published_link": true,
+        "source_variety_id": "6"
+      },
+      {
+        "clics_pair_id": "16058",
+        "contribution_id": "wold",
+        "distinct_direct_source_items": true,
+        "equal_ordered_segments": true,
+        "equal_original_values": false,
+        "forms": [
+          {
+            "comparison_id": "1277",
+            "direct": true,
+            "id": "6-hand-1",
+            "local_item_id": "wold-Hawaiian-4-33-1"
+          },
+          {
+            "comparison_id": "493",
+            "direct": true,
+            "id": "6-five-1",
+            "local_item_id": "wold-Hawaiian-13-05-1"
+          }
+        ],
+        "glottocode": "hawa1245",
+        "published_link": true,
+        "source_variety_id": "6"
+      },
+      {
+        "clics_pair_id": "15854",
+        "contribution_id": "wold",
+        "distinct_direct_source_items": true,
+        "equal_ordered_segments": true,
+        "equal_original_values": false,
+        "forms": [
+          {
+            "comparison_id": "1673",
+            "direct": true,
+            "id": "6-arm-1",
+            "local_item_id": "wold-Hawaiian-4-31-1"
+          },
+          {
+            "comparison_id": "493",
+            "direct": true,
+            "id": "6-five-1",
+            "local_item_id": "wold-Hawaiian-13-05-1"
+          }
+        ],
+        "glottocode": "hawa1245",
+        "published_link": true,
+        "source_variety_id": "6"
+      },
+      {
+        "clics_pair_id": "2308",
+        "contribution_id": "idssegmented",
+        "distinct_direct_source_items": true,
+        "equal_ordered_segments": true,
+        "equal_original_values": false,
+        "forms": [
+          {
+            "comparison_id": "906",
+            "direct": true,
+            "id": "202-tree-1",
+            "local_item_id": "idssegmented-hawaiian-1-420-1"
+          },
+          {
+            "comparison_id": "1803",
+            "direct": true,
+            "id": "202-wood-1",
+            "local_item_id": "idssegmented-hawaiian-1-430-1"
+          }
+        ],
+        "glottocode": "hawa1245",
+        "published_link": true,
+        "source_variety_id": "202"
+      },
+      {
+        "clics_pair_id": "2195",
+        "contribution_id": "idssegmented",
+        "distinct_direct_source_items": true,
+        "equal_ordered_segments": false,
+        "equal_original_values": false,
+        "forms": [
+          {
+            "comparison_id": "420",
+            "direct": true,
+            "id": "202-forest-1",
+            "local_item_id": "idssegmented-hawaiian-1-410-1"
+          },
+          {
+            "comparison_id": "1803",
+            "direct": true,
+            "id": "202-wood-1",
+            "local_item_id": "idssegmented-hawaiian-1-430-1"
+          }
+        ],
+        "glottocode": "hawa1245",
+        "published_link": false,
+        "source_variety_id": "202"
+      },
+      {
+        "clics_pair_id": "2197",
+        "contribution_id": "idssegmented",
+        "distinct_direct_source_items": true,
+        "equal_ordered_segments": false,
+        "equal_original_values": false,
+        "forms": [
+          {
+            "comparison_id": "420",
+            "direct": true,
+            "id": "202-forest-1",
+            "local_item_id": "idssegmented-hawaiian-1-410-1"
+          },
+          {
+            "comparison_id": "906",
+            "direct": true,
+            "id": "202-tree-1",
+            "local_item_id": "idssegmented-hawaiian-1-420-1"
+          }
+        ],
+        "glottocode": "hawa1245",
+        "published_link": false,
+        "source_variety_id": "202"
+      },
+      {
+        "clics_pair_id": "2886",
+        "contribution_id": "wold",
+        "distinct_direct_source_items": true,
+        "equal_ordered_segments": true,
+        "equal_original_values": true,
+        "forms": [
+          {
+            "comparison_id": "1313",
+            "direct": true,
+            "id": "6-moon-1",
+            "local_item_id": "wold-Hawaiian-1-53-1"
+          },
+          {
+            "comparison_id": "1370",
+            "direct": true,
+            "id": "6-month-1",
+            "local_item_id": "wold-Hawaiian-14-71-1"
+          }
+        ],
+        "glottocode": "hawa1245",
+        "published_link": true,
+        "source_variety_id": "6"
+      },
+      {
+        "clics_pair_id": "2886",
+        "contribution_id": "idssegmented",
+        "distinct_direct_source_items": true,
+        "equal_ordered_segments": true,
+        "equal_original_values": false,
+        "forms": [
+          {
+            "comparison_id": "1313",
+            "direct": true,
+            "id": "202-moon-1",
+            "local_item_id": "idssegmented-hawaiian-1-530-1"
+          },
+          {
+            "comparison_id": "1370",
+            "direct": true,
+            "id": "202-month-1",
+            "local_item_id": "idssegmented-hawaiian-14-710-1"
+          }
+        ],
+        "glottocode": "hawa1245",
+        "published_link": true,
+        "source_variety_id": "202"
+      },
+      {
+        "clics_pair_id": "14520",
+        "contribution_id": "northeuralex",
+        "distinct_direct_source_items": true,
+        "equal_ordered_segments": true,
+        "equal_original_values": true,
+        "forms": [
+          {
+            "comparison_id": "1560",
+            "direct": true,
+            "id": "300-face-1",
+            "local_item_id": "northeuralex-tur-9_face-1"
+          },
+          {
+            "comparison_id": "1634",
+            "direct": true,
+            "id": "300-hundred-1",
+            "local_item_id": "northeuralex-tur-673_ahundred-1"
+          }
+        ],
+        "glottocode": "nucl1301",
+        "published_link": true,
+        "source_variety_id": "300"
+      }
+    ]
+  },
+  "sources": {
+    "c01": {
+      "baseline": "docs/project/generator-baselines/C01",
+      "comparison_id_set_sha256": "15abe06ffcf1bdb422f74ce65115a53aa03aa53428ea2f08c8b0e88ef383f164",
+      "manifest_and_verifier_sha256": {
+        "sources-v1.json": "169a5becfb812932a66e8faf91634d5ce2f1bf34a0f1eedb6021c4d1058e9427",
+        "verify.py": "226be39eb7bc77f9f40dea540990f2b499255012c0118d43f5fcb6347a058d4c"
+      },
+      "provenance_sha256": "d7c373b220279ea95f79f8492d66388eb922b8854119b05a8fd4a952f5f5bcf1"
+    },
+    "clics": {
+      "cache_path": ".build/clics-review",
+      "hash_normalization": {
+        "languages.csv": "CRLF to LF"
+      },
+      "release": "CLICS 4 v1.0",
+      "release_url": "https://zenodo.org/records/19608447",
+      "revision": "1ddece619d026d7fc11a4dcab3fa71ecd059efe7",
+      "table_sha256": {
+        "colexifications.csv.zip": "93d45851afb8cca84e52b912f1015098be6f8bb841b981d2599418cbc83afeea",
+        "concepts.csv.zip": "6d34a0bb000c765cff69503b89c81b56e19887f249bd1193b7b5fd5333d10ed7",
+        "forms.csv.zip": "2a39e8aa2225ae8b802928ca51b4a8ff4d58036ae4aae76bc40d0abecb81a987",
+        "languages.csv": "762f91d186c4c2f221f0f622e3fcdf0eab061dee8b19c510746c08d394d2a08f",
+        "values.csv.zip": "4df35aec125874f4ff3569af04b1c903749ae97cad8609c63273b709074c7837"
+      }
+    }
+  },
+  "version": 1
+}
