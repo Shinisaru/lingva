@@ -60,6 +60,7 @@ The original eleven batches and follow-up batches 12–17 are delivered. Batch 1
 
 - [ ] **Low priority · Richer prosody.** Extend stress and footing, automatic grouping or accent assignment, and productive tone association when a reference variety requires a pattern beyond the current model.
 - [ ] **Low priority · Broader phonotactics.** Extend constraints to additional domains or patterns involving more than two occurrences when a reference variety requires them. Use the existing scoring API for root ranking and calibrate any language-specific profile against held-out data.
+- [ ] **Very low priority · Nice to have · Three-way vowel length generation.** Revisit generating short, long and overlong contrasts only if a future authoring use case warrants it. The toolkit already represents overlong vowels. The current [generation plan](roadmap.md#step-6--ancestral-phonology) covers short–long contrasts.
 
 ## Review before implementation
 

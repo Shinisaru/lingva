@@ -144,6 +144,24 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 
 **Proposed checks.** Keep Disallow in force even at the highest R47 variety setting. Verify that Require cannot be satisfied solely by combining familiar groups into an unfamiliar whole. Show which group satisfies Require. If the author's fixed choices make the requirement impossible, explain the conflict and offer alternatives without overriding manual edits or silently relaxing the setting.
 
+**Step 6.1.3 · Vowel inventory.** [R51](requirements.md#approved-scope-from-the-project-owner) carries the same controls over to vowels. Choose a flexible range of basic vowel qualities, offer weighted selection and manual edits, and show comparisons with real languages. The [survey](sound-inventory-research.md#how-many-sounds) found 2–4 qualities in 93 of 564 languages (16.5%), 5–6 in 287 (50.9%) and 7–14 in 184 (32.6%). The variety setting gives less frequent patterns a modest boost by default. Unseen combinations default to Disallow. Both settings can differ from the consonant settings.
+
+**Proposed checks.** Require an unseen vowel combination while disallowing unseen consonant combinations. Verify that neither inventory satisfies the other’s requirement. Edit a vowel and keep the consonant choices intact. Show both counts when five basic qualities and three corresponding long vowels distinguish eight vowel phonemes. Keep the selected basic set unchanged when adding long counterparts.
+
+**Step 6.1.4 · Vowel selection.** Under [R52](requirements.md#approved-scope-from-the-project-owner), select the complete set of basic vowel qualities together. For example, a reference containing /i e a o u/ plus long counterparts matches the five basic qualities. A reference with an additional /ə/ has six qualities and cannot establish a five-quality match. Check that attested subsets alone never qualify the full set as documented.
+
+**Step 6.1.5 · Vowel length.** Under [R53](requirements.md#approved-scope-from-the-project-owner), offer Automatic, None, Partial and Complete. Automatic chooses a weighted pattern for the selected qualities. Let authors edit the result and explain how coverage changes. Show [observed frequencies](sound-inventory-research.md#vowel-length-in-a-five-quality-sample) with the sample they describe.
+
+**Proposed check.** Start with /a e i o u/. Adding long counterparts for /a i u/ gives partial coverage. Adding the remaining two gives complete coverage. Removing them all gives no contrast. The five basic qualities remain the same throughout. No contrast still permits speakers to stretch a vowel for emphasis.
+
+**Step 6.1.7 · Nasal vowels.** Under [R54](requirements.md#approved-scope-from-the-project-owner), offer Automatic, None, Partial and Complete with individual edits. Show [survey guidance](sound-inventory-research.md#how-many-sounds) and distinguish meaning changes from predictable pronunciation.
+
+**Proposed checks.** Start with /a e i o u/ and add /ã ĩ ũ/. Report partial coverage and five basic qualities. Adding /aː/ must not force /ãː/. Allow the author to add or remove /ãː/ independently. Nasal pronunciation that occurs predictably before /n/ must not change the inventory count.
+
+**Step 6.1.8 · Diphthong inventory size.** Under [R55](requirements.md#approved-scope-from-the-project-owner), offer Automatic, None (0), Small (1–2), Medium (3–5) and Large (6 or more) with individual edits. Count distinct movements treated as single vowel phonemes. Keep length and nasal variants separate from the movement count. [Research and sensitivity checks](diphthong-inventory-research.md) support these authoring ranges. The automatic probability of None remains open.
+
+**Next discussion.** Decide whether a diphthong can start or end at a quality absent from the standalone vowel inventory.
+
 #### How much of an ancestor to generate
 
 | When | Material |
@@ -214,4 +232,4 @@ The planned authoring integration connects a predefined questionnaire to LingvaK
 
 The five M1 cross-constituent phonotactics review findings are resolved. [Verification](phonology-v16-review.md#resolution) · [Spoken phonology roadmap, batch 11](phonology-roadmap.md#11-add-cross-constituent-phonotactics)
 
-All 18 spoken phonology batches are verified, including cross-word segment and syllable changes in connected speech. Richer prosody and broader phonotactics remain postponed. [Project Manager handoff](project-manager-handoff.md) · [Follow-up roadmap](phonology-follow-up-roadmap.md)
+All 18 spoken phonology batches are verified, including cross-word segment and syllable changes in connected speech. Richer prosody and broader phonotactics remain postponed. Three-way vowel length generation is last on the [phonology nice-to-have list](phonology-follow-up-roadmap.md#postponed-tasks). [Project Manager handoff](project-manager-handoff.md) · [Follow-up roadmap](phonology-follow-up-roadmap.md)

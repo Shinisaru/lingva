@@ -2,6 +2,16 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**Step 6.1.8 diphthong ranges approved, 2026-12-31.** Two linguists compared analyses and recommended [size ranges](diphthong-inventory-research.md) using 321 PHOIBLE inventories with detectable entries. The median was four under all four counting rules. [R55](requirements.md#approved-scope-from-the-project-owner) and [D91](architecture.md#decision-register) record the ranges. The sample cannot establish the probability of generating no dedicated diphthongs. Selection of individual diphthongs is next.
+
+**Step 6.1.7 nasal vowel coverage approved, 2026-12-31.** [R54](requirements.md#approved-scope-from-the-project-owner) and [D90](architecture.md#decision-register) cover nasal contrasts, combinations with length and individual edits.
+
+**Step 6.1.5 vowel length coverage approved, 2026-12-31.** [R53](requirements.md#approved-scope-from-the-project-owner) and [D89](architecture.md#decision-register) record the four choices and manual edits for short–long contrasts. Three-way vowel length generation is a [very low priority nice-to-have](phonology-follow-up-roadmap.md#postponed-tasks).
+
+**Step 6.1.4 whole vowel sets approved, 2026-12-31.** [R52](requirements.md#approved-scope-from-the-project-owner) and [D88](architecture.md#decision-register) apply the unseen-pattern setting to the entire set of basic vowel qualities.
+
+**Step 6.1.3 vowel controls approved, 2026-12-31.** [R51](requirements.md#approved-scope-from-the-project-owner) and [D87](architecture.md#decision-register) apply the [inventory workflow](roadmap.md#step-6--ancestral-phonology) independently to vowels.
+
 **Step 6.1.2 selection approach approved, 2026-12-31.** [R49–R50](requirements.md#approved-scope-from-the-project-owner) and [D85–D86](architecture.md#decision-register) allow recombining observed consonant patterns across groups. Authors can disallow, allow or require [unseen combinations within a group](sound-inventory-research.md#an-unseen-combination-within-one-group). Disallow is the default.
 
 **Step 6.1.1 size choice approved, 2026-12-31.** [R48](requirements.md#approved-scope-from-the-project-owner) and [D84](architecture.md#decision-register) cover flexible consonant counts, manual edits and survey guidance. The [example preview](sound-inventory-research.md#editing-a-consonant-inventory) compares one specific contrast before and after an edit.

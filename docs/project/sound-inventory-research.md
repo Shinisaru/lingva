@@ -22,9 +22,10 @@ The [approved direction](requirements.md#approved-scope-from-the-project-owner) 
 
 **Optional follow-up.** “Should vowel length change the meaning of a word? Imagine *ma* means ‘river’ and *maa* means ‘moon’. Try saying the second one with a longer vowel.”
 
-- **Choose for me** lets the engine decide and show the result.
-- **Yes** makes vowel length available to distinguish words. It need not apply to every vowel.
-- **No** means that duration alone will never distinguish these words at this stage. Pronunciations can still vary in length.
+- **Automatic** lets the engine choose a weighted pattern and show the result.
+- **None** means that duration alone cannot distinguish words. Pronunciations can still vary in length.
+- **Partial** gives some vowels a contrasting long counterpart. The author can change which ones.
+- **Complete** gives every basic vowel a contrasting long counterpart.
 
 The example uses invented meanings and temporary pronunciation cues. It creates no vocabulary or spelling. Let the author compare previews, ask for a simpler explanation, accept, revise or regenerate. If an edit affects established descendants, explain which ones and show the consequences before applying it.
 
@@ -64,6 +65,18 @@ Two linguists examined consonants and vowels separately, then challenged each ot
 | [Nasal vowels, WALS 10A](https://wals.info/chapter/10) | 64 of 244 distinguish words by nasal vowels | A partial set is possible. Lakhota has five oral vowels and three nasal ones. |
 
 [WALS 2, section 4](https://wals.info/chapter/2) reports a correlation of −0.004 between consonant count and vowel quality count in 559 languages. There is no useful linear tradeoff here. The current downloadable tables have 560 matched records with **size bands**. Those bands cannot reproduce the original exact-count correlation. Use each comparison’s own denominator. Treat the observed ranges as guidance, with no universal minimum or maximum inferred from a survey.
+
+### Vowel length in a five-quality sample
+
+As a separate check for the length discussion, group vowel rows from the pinned [PHOIBLE 2.0 data](https://github.com/phoible/dev/releases/tag/v2.0) by inventory ID, excluding uncoded inventories and explicitly marginal rows. Keep only inventories containing all five exact labels /a e i o u/ and no other vowel labels except their long counterparts /aː eː iː oː uː/. This yields 276 inventory records.
+
+| Long counterparts listed | Records | Share |
+| --- | ---: | ---: |
+| None | 157 | 56.9% |
+| Some | 11 | 4.0% |
+| All five | 108 | 39.1% |
+
+Three of the eleven partial records list /aː iː uː/. The comparison illustrates possible choices for this particular set. Transcription conventions and multiple records per language affect the counts. They are neither global estimates nor calibrated generation weights. Predictable stretching in speech alone does not establish a contrast.
 
 ### Which sounds belong together?
 
