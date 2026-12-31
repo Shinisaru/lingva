@@ -174,7 +174,7 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 
 **Step 6.5 · Shared roots and meanings.** [R61–R65](requirements.md#approved-scope-from-the-project-owner) approve a [reference catalogue of 1,317 comparison IDs](ancestral-roots-research.md#wider-coverage-review) and a [statistical root structure profile](root-length-research.md) per starting ancestor. The [generation proposal](ancestral-roots-generation.md) covers generating all vocabulary applicable to the culture and period, checking additions and validating each root in a word. Apply [linguistically reviewed CLICS patterns](clics-review.md) to shared expressions while preserving distinct meanings.
 
-**Step 6.6 · Word formation and morphology.** Next, plan how to build words from roots and express grammatical distinctions. Coordinate these choices with Step 6.5 before fixing the example forms.
+**Step 6.6 · Word formation and morphology.** [R66](requirements.md#approved-scope-from-the-project-owner) and [D102](architecture.md#decision-register) approve productive compounds from the outset. The [profile proposal](morphology-generation.md) coordinates reusable word-formation patterns and grammatical marking with Step 6.5 before forms are fixed. The [research replay](morphology-research.md) compares meaning-specific and language-specific evidence. Plan the package extensions separately before implementation.
 
 #### How much of an ancestor to generate
 
@@ -191,7 +191,7 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 
 #### Open questions
 
-The procedure for deciding cultural and historical applicability, calibration of root profiles and the word patterns that turn roots into usable forms remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how contact strength affects individual loans, chronological detail beyond event order and specific mechanisms of change remain open.
+The procedure for deciding cultural and historical applicability and the calibration of root and morphological profiles remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how contact strength affects individual loans, chronological detail beyond event order and specific mechanisms of change remain open.
 
 ### Optional LLM guidance for cultural vocabulary
 
