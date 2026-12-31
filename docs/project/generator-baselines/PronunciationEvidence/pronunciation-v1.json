@@ -1,0 +1,293 @@
+{
+  "by_source": {
+    "aa": {
+      "allophone_row_kinds": {
+        "empty_field": 0,
+        "inventory_label_only": 7244,
+        "multiple": 290,
+        "na_only": 0,
+        "one_other_label": 0
+      },
+      "any_label": 203,
+      "eligible_rows": 7534,
+      "eligible_rows_unknown_marginality": 0,
+      "inventories": 203,
+      "inventories_no_usable_label": 0,
+      "inventory_coverage_kinds": {
+        "inventory_label_only": 145,
+        "multi_label_row": 58,
+        "no_usable_label": 0,
+        "one_other_label_and_no_multiple_row": 0
+      },
+      "multi_label_row": 58,
+      "rows_with_repeated_usable_label_tokens": 12
+    },
+    "ea": {
+      "allophone_row_kinds": {
+        "empty_field": 0,
+        "inventory_label_only": 0,
+        "multiple": 0,
+        "na_only": 16806,
+        "one_other_label": 0
+      },
+      "any_label": 0,
+      "eligible_rows": 16806,
+      "eligible_rows_unknown_marginality": 0,
+      "inventories": 389,
+      "inventories_no_usable_label": 389,
+      "inventory_coverage_kinds": {
+        "inventory_label_only": 0,
+        "multi_label_row": 0,
+        "no_usable_label": 389,
+        "one_other_label_and_no_multiple_row": 0
+      },
+      "multi_label_row": 0,
+      "rows_with_repeated_usable_label_tokens": 0
+    },
+    "er": {
+      "allophone_row_kinds": {
+        "empty_field": 0,
+        "inventory_label_only": 0,
+        "multiple": 0,
+        "na_only": 9404,
+        "one_other_label": 0
+      },
+      "any_label": 0,
+      "eligible_rows": 9404,
+      "eligible_rows_unknown_marginality": 0,
+      "inventories": 391,
+      "inventories_no_usable_label": 391,
+      "inventory_coverage_kinds": {
+        "inventory_label_only": 0,
+        "multi_label_row": 0,
+        "no_usable_label": 391,
+        "one_other_label_and_no_multiple_row": 0
+      },
+      "multi_label_row": 0,
+      "rows_with_repeated_usable_label_tokens": 0
+    },
+    "gm": {
+      "allophone_row_kinds": {
+        "empty_field": 0,
+        "inventory_label_only": 15850,
+        "multiple": 2028,
+        "na_only": 0,
+        "one_other_label": 0
+      },
+      "any_label": 460,
+      "eligible_rows": 17878,
+      "eligible_rows_unknown_marginality": 0,
+      "inventories": 460,
+      "inventories_no_usable_label": 0,
+      "inventory_coverage_kinds": {
+        "inventory_label_only": 188,
+        "multi_label_row": 272,
+        "no_usable_label": 0,
+        "one_other_label_and_no_multiple_row": 0
+      },
+      "multi_label_row": 272,
+      "rows_with_repeated_usable_label_tokens": 89
+    },
+    "ph": {
+      "allophone_row_kinds": {
+        "empty_field": 0,
+        "inventory_label_only": 9964,
+        "multiple": 2685,
+        "na_only": 0,
+        "one_other_label": 0
+      },
+      "any_label": 389,
+      "eligible_rows": 12649,
+      "eligible_rows_unknown_marginality": 0,
+      "inventories": 389,
+      "inventories_no_usable_label": 0,
+      "inventory_coverage_kinds": {
+        "inventory_label_only": 74,
+        "multi_label_row": 315,
+        "no_usable_label": 0,
+        "one_other_label_and_no_multiple_row": 0
+      },
+      "multi_label_row": 315,
+      "rows_with_repeated_usable_label_tokens": 22
+    },
+    "ra": {
+      "allophone_row_kinds": {
+        "empty_field": 0,
+        "inventory_label_only": 0,
+        "multiple": 0,
+        "na_only": 4201,
+        "one_other_label": 0
+      },
+      "any_label": 0,
+      "eligible_rows": 4201,
+      "eligible_rows_unknown_marginality": 4201,
+      "inventories": 100,
+      "inventories_no_usable_label": 100,
+      "inventory_coverage_kinds": {
+        "inventory_label_only": 0,
+        "multi_label_row": 0,
+        "no_usable_label": 100,
+        "one_other_label_and_no_multiple_row": 0
+      },
+      "multi_label_row": 0,
+      "rows_with_repeated_usable_label_tokens": 0
+    },
+    "saphon": {
+      "allophone_row_kinds": {
+        "empty_field": 0,
+        "inventory_label_only": 0,
+        "multiple": 0,
+        "na_only": 9051,
+        "one_other_label": 0
+      },
+      "any_label": 0,
+      "eligible_rows": 9051,
+      "eligible_rows_unknown_marginality": 9051,
+      "inventories": 355,
+      "inventories_no_usable_label": 355,
+      "inventory_coverage_kinds": {
+        "inventory_label_only": 0,
+        "multi_label_row": 0,
+        "no_usable_label": 355,
+        "one_other_label_and_no_multiple_row": 0
+      },
+      "multi_label_row": 0,
+      "rows_with_repeated_usable_label_tokens": 0
+    },
+    "spa": {
+      "allophone_row_kinds": {
+        "empty_field": 0,
+        "inventory_label_only": 4854,
+        "multiple": 2521,
+        "na_only": 0,
+        "one_other_label": 0
+      },
+      "any_label": 197,
+      "eligible_rows": 7375,
+      "eligible_rows_unknown_marginality": 7375,
+      "inventories": 197,
+      "inventories_no_usable_label": 0,
+      "inventory_coverage_kinds": {
+        "inventory_label_only": 4,
+        "multi_label_row": 193,
+        "no_usable_label": 0,
+        "one_other_label_and_no_multiple_row": 0
+      },
+      "multi_label_row": 193,
+      "rows_with_repeated_usable_label_tokens": 569
+    },
+    "upsid": {
+      "allophone_row_kinds": {
+        "empty_field": 0,
+        "inventory_label_only": 0,
+        "multiple": 0,
+        "na_only": 13492,
+        "one_other_label": 0
+      },
+      "any_label": 0,
+      "eligible_rows": 13492,
+      "eligible_rows_unknown_marginality": 0,
+      "inventories": 451,
+      "inventories_no_usable_label": 451,
+      "inventory_coverage_kinds": {
+        "inventory_label_only": 0,
+        "multi_label_row": 0,
+        "no_usable_label": 451,
+        "one_other_label_and_no_multiple_row": 0
+      },
+      "multi_label_row": 0,
+      "rows_with_repeated_usable_label_tokens": 0
+    },
+    "uz": {
+      "allophone_row_kinds": {
+        "empty_field": 0,
+        "inventory_label_only": 2445,
+        "multiple": 1083,
+        "na_only": 0,
+        "one_other_label": 0
+      },
+      "any_label": 83,
+      "eligible_rows": 3528,
+      "eligible_rows_unknown_marginality": 0,
+      "inventories": 83,
+      "inventories_no_usable_label": 0,
+      "inventory_coverage_kinds": {
+        "inventory_label_only": 2,
+        "multi_label_row": 81,
+        "no_usable_label": 0,
+        "one_other_label_and_no_multiple_row": 0
+      },
+      "multi_label_row": 81,
+      "rows_with_repeated_usable_label_tokens": 34
+    }
+  },
+  "repeated_code_coverage": {
+    "distinct_glottocodes": 2184,
+    "groups": {
+      "all_records_with_labels": {
+        "glottocodes": 62,
+        "inventories_with_labels": 146,
+        "inventories_without_labels": 0
+      },
+      "mixed": {
+        "glottocodes": 316,
+        "inventories_with_labels": 396,
+        "inventories_without_labels": 468
+      },
+      "no_records_with_labels": {
+        "glottocodes": 153,
+        "inventories_with_labels": 0,
+        "inventories_without_labels": 355
+      }
+    },
+    "inventories_in_repeated_codes": 1365,
+    "repeated_glottocode_denominator": 531
+  },
+  "sample": {
+    "allophone_row_kinds": {
+      "empty_field": 0,
+      "inventory_label_only": 40357,
+      "multiple": 8607,
+      "na_only": 52954,
+      "one_other_label": 0
+    },
+    "distinct_glottocodes": 2184,
+    "eligible_rows": 101918,
+    "eligible_rows_unknown_marginality": 20627,
+    "excluded_rows": {
+      "explicitly_marginal": 1341,
+      "missing_glottocode": 64,
+      "outside_consonants_and_vowels": 2144
+    },
+    "inventories": 3018,
+    "inventories_any_label": 1332,
+    "inventories_multi_label_row": 919,
+    "inventories_no_usable_label": 1686,
+    "inventory_coverage_kinds": {
+      "inventory_label_only": 413,
+      "multi_label_row": 919,
+      "no_usable_label": 1686,
+      "one_other_label_and_no_multiple_row": 0
+    },
+    "mixed_reporting_glottocodes": 316,
+    "repeated_glottocodes": 531,
+    "reporting_provenance_sha256": "b4ba2b7d98622b0f13824e5866f8ff086bbbf4251b34f6d2cee7115b25ba7de2",
+    "rows_with_repeated_usable_label_tokens": 726,
+    "source_rows": 105467
+  },
+  "source": {
+    "attribution": {
+      "citation": "Steven Moran and Daniel McCloy (eds.), PHOIBLE 2.0 (2019).",
+      "database_url": "https://phoible.org/",
+      "release_url": "https://github.com/phoible/dev/releases/tag/v2.0"
+    },
+    "input_sha256": "cc19b7a15b7614f6c10d359cb62fbbf8692da46aef53feb1de09a561e336b618",
+    "phonology_sources_manifest_sha256": "ad52a563cf77b51bd8fc3371fb6df07117ae4bad741975c03a719cbb0d6b53e9",
+    "phonology_sources_verifier_sha256": "98f0c41e4518cf922f69f046c853b28dd8338f056b3241efa3e7a4f0b6640108",
+    "release": "2.0",
+    "sound_sources_manifest_sha256": "7494a7324a25ee300e51c84fed83e0ef66cb8af137532de6be3cbf6d523f2096",
+    "sound_sources_verifier_sha256": "9eb3c5330dd41fc1dde52184076ec9c6f16b6468c5d03c7bc354661731dc01a9",
+    "table_url": "https://raw.githubusercontent.com/phoible/dev/v2.0/data/phoible.csv"
+  },
+  "version": 1
+}
