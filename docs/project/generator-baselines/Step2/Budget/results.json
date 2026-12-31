@@ -1,0 +1,2557 @@
+{
+  "cases": {
+    "ceiling": {
+      "format_1_payload_bytes": {
+        "created": 10235,
+        "edit_accepted": 4869322,
+        "edit_pending": 4869013,
+        "generation_accepted": 4805097,
+        "generation_pending": 2808349
+      },
+      "inputs": {
+        "families_per_source": 256,
+        "isolates_per_source": 0,
+        "seed": 42,
+        "sources": 32
+      },
+      "live_root_id_bytes_histogram": {
+        "54": 9,
+        "55": 90,
+        "56": 900,
+        "57": 7193
+      },
+      "projected": {
+        "full": {
+          "all_families": {
+            "replace_leaf": {
+              "changes": {
+                "edited_families": 8192,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -48000528,
+                    "history_bytes": 2,
+                    "payload_bytes": 64777744,
+                    "pending_bytes": 15297178
+                  },
+                  "1": {
+                    "accepted_bytes": 46610046,
+                    "headroom_bytes": -65296554,
+                    "history_bytes": 15297180,
+                    "payload_bytes": 82073770,
+                    "pending_bytes": 15297178
+                  },
+                  "128": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -2006039439,
+                    "history_bytes": 1958038913,
+                    "payload_bytes": 2022816655,
+                    "pending_bytes": 15297178
+                  },
+                  "32": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -537510255,
+                    "history_bytes": 489509729,
+                    "payload_bytes": 554287471,
+                    "pending_bytes": 15297178
+                  },
+                  "8": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -170377959,
+                    "history_bytes": 122377433,
+                    "payload_bytes": 187155175,
+                    "pending_bytes": 15297178
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 8192,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -124628054,
+                    "history_bytes": 2,
+                    "payload_bytes": 141405270,
+                    "pending_bytes": 91924704
+                  },
+                  "1": {
+                    "accepted_bytes": 46610046,
+                    "headroom_bytes": -218551606,
+                    "history_bytes": 91924706,
+                    "payload_bytes": 235328822,
+                    "pending_bytes": 91924704
+                  },
+                  "128": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -11890990293,
+                    "history_bytes": 11766362241,
+                    "payload_bytes": 11907767509,
+                    "pending_bytes": 91924704
+                  },
+                  "32": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -3066218613,
+                    "history_bytes": 2941590561,
+                    "payload_bytes": 3082995829,
+                    "pending_bytes": 91924704
+                  },
+                  "8": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -860025693,
+                    "history_bytes": 735397641,
+                    "payload_bytes": 876802909,
+                    "pending_bytes": 91924704
+                  }
+                }
+              }
+            },
+            "retain": {
+              "changes": {
+                "edited_families": 8192,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -40687286,
+                    "history_bytes": 2,
+                    "payload_bytes": 57464502,
+                    "pending_bytes": 7983936
+                  },
+                  "1": {
+                    "accepted_bytes": 46601854,
+                    "headroom_bytes": -50661878,
+                    "history_bytes": 7983938,
+                    "payload_bytes": 67439094,
+                    "pending_bytes": 7983936
+                  },
+                  "128": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -1062631221,
+                    "history_bytes": 1021943937,
+                    "payload_bytes": 1079408437,
+                    "pending_bytes": 7983936
+                  },
+                  "32": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -296173269,
+                    "history_bytes": 255485985,
+                    "payload_bytes": 312950485,
+                    "pending_bytes": 7983936
+                  },
+                  "8": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -104558781,
+                    "history_bytes": 63871497,
+                    "payload_bytes": 121335997,
+                    "pending_bytes": 7983936
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 8192,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -124619862,
+                    "history_bytes": 2,
+                    "payload_bytes": 141397078,
+                    "pending_bytes": 91916512
+                  },
+                  "1": {
+                    "accepted_bytes": 46601854,
+                    "headroom_bytes": -218527030,
+                    "history_bytes": 91916514,
+                    "payload_bytes": 235304246,
+                    "pending_bytes": 91916512
+                  },
+                  "128": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -11889933525,
+                    "history_bytes": 11765313665,
+                    "payload_bytes": 11906710741,
+                    "pending_bytes": 91916512
+                  },
+                  "32": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -3065948277,
+                    "history_bytes": 2941328417,
+                    "payload_bytes": 3082725493,
+                    "pending_bytes": 91916512
+                  },
+                  "8": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -859951965,
+                    "history_bytes": 735332105,
+                    "payload_bytes": 876729181,
+                    "pending_bytes": 91916512
+                  }
+                }
+              }
+            }
+          },
+          "first_family": {
+            "replace_leaf": {
+              "changes": {
+                "edited_families": 1,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -32705260,
+                    "history_bytes": 2,
+                    "payload_bytes": 49482476,
+                    "pending_bytes": 1910
+                  },
+                  "1": {
+                    "accepted_bytes": 44611442,
+                    "headroom_bytes": -32707414,
+                    "history_bytes": 1912,
+                    "payload_bytes": 49484630,
+                    "pending_bytes": 1910
+                  },
+                  "128": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -32949867,
+                    "history_bytes": 244609,
+                    "payload_bytes": 49727083,
+                    "pending_bytes": 1910
+                  },
+                  "32": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -32766411,
+                    "history_bytes": 61153,
+                    "payload_bytes": 49543627,
+                    "pending_bytes": 1910
+                  },
+                  "8": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -32720547,
+                    "history_bytes": 15289,
+                    "payload_bytes": 49497763,
+                    "pending_bytes": 1910
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -32714528,
+                    "history_bytes": 2,
+                    "payload_bytes": 49491744,
+                    "pending_bytes": 11178
+                  },
+                  "1": {
+                    "accepted_bytes": 44611442,
+                    "headroom_bytes": -32725950,
+                    "history_bytes": 11180,
+                    "payload_bytes": 49503166,
+                    "pending_bytes": 11178
+                  },
+                  "128": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -34145439,
+                    "history_bytes": 1430913,
+                    "payload_bytes": 50922655,
+                    "pending_bytes": 11178
+                  },
+                  "32": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -33072255,
+                    "history_bytes": 357729,
+                    "payload_bytes": 49849471,
+                    "pending_bytes": 11178
+                  },
+                  "8": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -32803959,
+                    "history_bytes": 89433,
+                    "payload_bytes": 49581175,
+                    "pending_bytes": 11178
+                  }
+                }
+              }
+            },
+            "retain": {
+              "changes": {
+                "edited_families": 1,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -32704373,
+                    "history_bytes": 2,
+                    "payload_bytes": 49481589,
+                    "pending_bytes": 1023
+                  },
+                  "1": {
+                    "accepted_bytes": 44611441,
+                    "headroom_bytes": -32705639,
+                    "history_bytes": 1025,
+                    "payload_bytes": 49482855,
+                    "pending_bytes": 1023
+                  },
+                  "128": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -32835444,
+                    "history_bytes": 131073,
+                    "payload_bytes": 49612660,
+                    "pending_bytes": 1023
+                  },
+                  "32": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -32737140,
+                    "history_bytes": 32769,
+                    "payload_bytes": 49514356,
+                    "pending_bytes": 1023
+                  },
+                  "8": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -32712564,
+                    "history_bytes": 8193,
+                    "payload_bytes": 49489780,
+                    "pending_bytes": 1023
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -32714527,
+                    "history_bytes": 2,
+                    "payload_bytes": 49491743,
+                    "pending_bytes": 11177
+                  },
+                  "1": {
+                    "accepted_bytes": 44611441,
+                    "headroom_bytes": -32725947,
+                    "history_bytes": 11179,
+                    "payload_bytes": 49503163,
+                    "pending_bytes": 11177
+                  },
+                  "128": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -34145310,
+                    "history_bytes": 1430785,
+                    "payload_bytes": 50922526,
+                    "pending_bytes": 11177
+                  },
+                  "32": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -33072222,
+                    "history_bytes": 357697,
+                    "payload_bytes": 49849438,
+                    "pending_bytes": 11177
+                  },
+                  "8": {
+                    "accepted_bytes": 44611198,
+                    "headroom_bytes": -32803950,
+                    "history_bytes": 89425,
+                    "payload_bytes": 49581166,
+                    "pending_bytes": 11177
+                  }
+                }
+              }
+            }
+          }
+        },
+        "narrow": {
+          "all_families": {
+            "replace_leaf": {
+              "changes": {
+                "edited_families": 8192,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -6232398,
+                    "history_bytes": 2,
+                    "payload_bytes": 23009614,
+                    "pending_bytes": 11256308
+                  },
+                  "1": {
+                    "accepted_bytes": 8940130,
+                    "headroom_bytes": -19544898,
+                    "history_bytes": 11256310,
+                    "payload_bytes": 36322114,
+                    "pending_bytes": 11256308
+                  },
+                  "128": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -1447039949,
+                    "history_bytes": 1440807553,
+                    "payload_bytes": 1463817165,
+                    "pending_bytes": 11256308
+                  },
+                  "32": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -366434285,
+                    "history_bytes": 360201889,
+                    "payload_bytes": 383211501,
+                    "pending_bytes": 11256308
+                  },
+                  "8": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -96282869,
+                    "history_bytes": 90050473,
+                    "payload_bytes": 113060085,
+                    "pending_bytes": 11256308
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 8192,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -11503618,
+                    "history_bytes": 2,
+                    "payload_bytes": 28280834,
+                    "pending_bytes": 16527528
+                  },
+                  "1": {
+                    "accepted_bytes": 8940130,
+                    "headroom_bytes": -30087338,
+                    "history_bytes": 16527530,
+                    "payload_bytes": 46864554,
+                    "pending_bytes": 16527528
+                  },
+                  "128": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -2127027329,
+                    "history_bytes": 2115523713,
+                    "payload_bytes": 2143804545,
+                    "pending_bytes": 16527528
+                  },
+                  "32": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -540384545,
+                    "history_bytes": 528880929,
+                    "payload_bytes": 557161761,
+                    "pending_bytes": 16527528
+                  },
+                  "8": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -143723849,
+                    "history_bytes": 132220233,
+                    "payload_bytes": 160501065,
+                    "pending_bytes": 16527528
+                  }
+                }
+              }
+            },
+            "retain": {
+              "changes": {
+                "edited_families": 8192,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -2785780,
+                    "history_bytes": 2,
+                    "payload_bytes": 19562996,
+                    "pending_bytes": 7809690
+                  },
+                  "1": {
+                    "accepted_bytes": 8931938,
+                    "headroom_bytes": -12643470,
+                    "history_bytes": 7809692,
+                    "payload_bytes": 29420686,
+                    "pending_bytes": 7809690
+                  },
+                  "128": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -1002426227,
+                    "history_bytes": 999640449,
+                    "payload_bytes": 1019203443,
+                    "pending_bytes": 7809690
+                  },
+                  "32": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -252695891,
+                    "history_bytes": 249910113,
+                    "payload_bytes": 269473107,
+                    "pending_bytes": 7809690
+                  },
+                  "8": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -65263307,
+                    "history_bytes": 62477529,
+                    "payload_bytes": 82040523,
+                    "pending_bytes": 7809690
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 8192,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -11495426,
+                    "history_bytes": 2,
+                    "payload_bytes": 28272642,
+                    "pending_bytes": 16519336
+                  },
+                  "1": {
+                    "accepted_bytes": 8931938,
+                    "headroom_bytes": -30062762,
+                    "history_bytes": 16519338,
+                    "payload_bytes": 46839978,
+                    "pending_bytes": 16519336
+                  },
+                  "128": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -2125970561,
+                    "history_bytes": 2114475137,
+                    "payload_bytes": 2142747777,
+                    "pending_bytes": 16519336
+                  },
+                  "32": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -540114209,
+                    "history_bytes": 528618785,
+                    "payload_bytes": 556891425,
+                    "pending_bytes": 16519336
+                  },
+                  "8": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -143650121,
+                    "history_bytes": 132154697,
+                    "payload_bytes": 160427337,
+                    "pending_bytes": 16519336
+                  }
+                }
+              }
+            }
+          },
+          "first_family": {
+            "replace_leaf": {
+              "changes": {
+                "edited_families": 1,
+                "first_over_limit": 3557,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 5022499,
+                    "history_bytes": 2,
+                    "payload_bytes": 11754717,
+                    "pending_bytes": 1411
+                  },
+                  "1": {
+                    "accepted_bytes": 6884189,
+                    "headroom_bytes": 5020837,
+                    "history_bytes": 1413,
+                    "payload_bytes": 11756379,
+                    "pending_bytes": 1411
+                  },
+                  "128": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 4841764,
+                    "history_bytes": 180737,
+                    "payload_bytes": 11935452,
+                    "pending_bytes": 1411
+                  },
+                  "32": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 4977316,
+                    "history_bytes": 45185,
+                    "payload_bytes": 11799900,
+                    "pending_bytes": 1411
+                  },
+                  "3556": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 1428,
+                    "history_bytes": 5021073,
+                    "payload_bytes": 16775788,
+                    "pending_bytes": 1411
+                  },
+                  "3557": {
+                    "accepted_bytes": 6884189,
+                    "headroom_bytes": -235,
+                    "history_bytes": 5022485,
+                    "payload_bytes": 16777451,
+                    "pending_bytes": 1411
+                  },
+                  "3558": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -1396,
+                    "history_bytes": 5023897,
+                    "payload_bytes": 16778612,
+                    "pending_bytes": 1411
+                  },
+                  "8": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 5011204,
+                    "history_bytes": 11297,
+                    "payload_bytes": 11766012,
+                    "pending_bytes": 1411
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1,
+                "first_over_limit": 2457,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 5021867,
+                    "history_bytes": 2,
+                    "payload_bytes": 11755349,
+                    "pending_bytes": 2043
+                  },
+                  "1": {
+                    "accepted_bytes": 6884189,
+                    "headroom_bytes": 5019573,
+                    "history_bytes": 2045,
+                    "payload_bytes": 11757643,
+                    "pending_bytes": 2043
+                  },
+                  "128": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 4760236,
+                    "history_bytes": 261633,
+                    "payload_bytes": 12016980,
+                    "pending_bytes": 2043
+                  },
+                  "2456": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 1804,
+                    "history_bytes": 5020065,
+                    "payload_bytes": 16775412,
+                    "pending_bytes": 2043
+                  },
+                  "2457": {
+                    "accepted_bytes": 6884189,
+                    "headroom_bytes": -491,
+                    "history_bytes": 5022109,
+                    "payload_bytes": 16777707,
+                    "pending_bytes": 2043
+                  },
+                  "2458": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -2284,
+                    "history_bytes": 5024153,
+                    "payload_bytes": 16779500,
+                    "pending_bytes": 2043
+                  },
+                  "32": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 4956460,
+                    "history_bytes": 65409,
+                    "payload_bytes": 11820756,
+                    "pending_bytes": 2043
+                  },
+                  "8": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 5005516,
+                    "history_bytes": 16353,
+                    "payload_bytes": 11771700,
+                    "pending_bytes": 2043
+                  }
+                }
+              }
+            },
+            "retain": {
+              "changes": {
+                "edited_families": 1,
+                "first_over_limit": null,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 5022914,
+                    "history_bytes": 2,
+                    "payload_bytes": 11754302,
+                    "pending_bytes": 996
+                  },
+                  "1": {
+                    "accepted_bytes": 6884188,
+                    "headroom_bytes": 5021668,
+                    "history_bytes": 998,
+                    "payload_bytes": 11755548,
+                    "pending_bytes": 996
+                  },
+                  "128": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 4895299,
+                    "history_bytes": 127617,
+                    "payload_bytes": 11881917,
+                    "pending_bytes": 996
+                  },
+                  "32": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 4991011,
+                    "history_bytes": 31905,
+                    "payload_bytes": 11786205,
+                    "pending_bytes": 996
+                  },
+                  "8": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 5014939,
+                    "history_bytes": 7977,
+                    "payload_bytes": 11762277,
+                    "pending_bytes": 996
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1,
+                "first_over_limit": 2459,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 5021868,
+                    "history_bytes": 2,
+                    "payload_bytes": 11755348,
+                    "pending_bytes": 2042
+                  },
+                  "1": {
+                    "accepted_bytes": 6884188,
+                    "headroom_bytes": 5019576,
+                    "history_bytes": 2044,
+                    "payload_bytes": 11757640,
+                    "pending_bytes": 2042
+                  },
+                  "128": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 4760365,
+                    "history_bytes": 261505,
+                    "payload_bytes": 12016851,
+                    "pending_bytes": 2042
+                  },
+                  "2458": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 175,
+                    "history_bytes": 5021695,
+                    "payload_bytes": 16777041,
+                    "pending_bytes": 2042
+                  },
+                  "2459": {
+                    "accepted_bytes": 6884188,
+                    "headroom_bytes": -2118,
+                    "history_bytes": 5023738,
+                    "payload_bytes": 16779334,
+                    "pending_bytes": 2042
+                  },
+                  "2460": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": -3911,
+                    "history_bytes": 5025781,
+                    "payload_bytes": 16781127,
+                    "pending_bytes": 2042
+                  },
+                  "32": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 4956493,
+                    "history_bytes": 65377,
+                    "payload_bytes": 11820723,
+                    "pending_bytes": 2042
+                  },
+                  "8": {
+                    "accepted_bytes": 6883938,
+                    "headroom_bytes": 5005525,
+                    "history_bytes": 16345,
+                    "payload_bytes": 11771691,
+                    "pending_bytes": 2042
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "high": {
+      "format_1_payload_bytes": {
+        "created": 2923,
+        "edit_accepted": 710064,
+        "edit_pending": 709755,
+        "generation_accepted": 673022,
+        "generation_pending": 394458
+      },
+      "inputs": {
+        "families_per_source": 128,
+        "isolates_per_source": 16,
+        "seed": 42,
+        "sources": 8
+      },
+      "live_root_id_bytes_histogram": {
+        "54": 9,
+        "55": 90,
+        "56": 797,
+        "57": 128
+      },
+      "projected": {
+        "full": {
+          "all_families": {
+            "replace_leaf": {
+              "changes": {
+                "edited_families": 1024,
+                "first_over_limit": 5,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 8597552,
+                    "history_bytes": 2,
+                    "payload_bytes": 8179664,
+                    "pending_bytes": 1907869
+                  },
+                  "1": {
+                    "accepted_bytes": 5811541,
+                    "headroom_bytes": 6439827,
+                    "history_bytes": 1907871,
+                    "payload_bytes": 10337389,
+                    "pending_bytes": 1907869
+                  },
+                  "128": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -235609807,
+                    "history_bytes": 244207361,
+                    "payload_bytes": 252387023,
+                    "pending_bytes": 1907869
+                  },
+                  "32": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -52454287,
+                    "history_bytes": 61051841,
+                    "payload_bytes": 69231503,
+                    "pending_bytes": 1907869
+                  },
+                  "4": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 966073,
+                    "history_bytes": 7631481,
+                    "payload_bytes": 15811143,
+                    "pending_bytes": 1907869
+                  },
+                  "5": {
+                    "accepted_bytes": 5811541,
+                    "headroom_bytes": -1191653,
+                    "history_bytes": 9539351,
+                    "payload_bytes": 17968869,
+                    "pending_bytes": 1907869
+                  },
+                  "6": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -2849667,
+                    "history_bytes": 11447221,
+                    "payload_bytes": 19626883,
+                    "pending_bytes": 1907869
+                  },
+                  "8": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -6665407,
+                    "history_bytes": 15262961,
+                    "payload_bytes": 23442623,
+                    "pending_bytes": 1907869
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1024,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -954920,
+                    "history_bytes": 2,
+                    "payload_bytes": 17732136,
+                    "pending_bytes": 11460341
+                  },
+                  "1": {
+                    "accepted_bytes": 5811541,
+                    "headroom_bytes": -12665117,
+                    "history_bytes": 11460343,
+                    "payload_bytes": 29442333,
+                    "pending_bytes": 11460341
+                  },
+                  "128": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -1467878695,
+                    "history_bytes": 1466923777,
+                    "payload_bytes": 1484655911,
+                    "pending_bytes": 11460341
+                  },
+                  "32": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -367685863,
+                    "history_bytes": 366730945,
+                    "payload_bytes": 384463079,
+                    "pending_bytes": 11460341
+                  },
+                  "8": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -92637655,
+                    "history_bytes": 91682737,
+                    "payload_bytes": 109414871,
+                    "pending_bytes": 11460341
+                  }
+                }
+              }
+            },
+            "retain": {
+              "changes": {
+                "edited_families": 1024,
+                "first_over_limit": 10,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 9509976,
+                    "history_bytes": 2,
+                    "payload_bytes": 7267240,
+                    "pending_bytes": 995445
+                  },
+                  "1": {
+                    "accepted_bytes": 5810517,
+                    "headroom_bytes": 8265699,
+                    "history_bytes": 995447,
+                    "payload_bytes": 8511517,
+                    "pending_bytes": 995445
+                  },
+                  "10": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -444483,
+                    "history_bytes": 9954461,
+                    "payload_bytes": 17221699,
+                    "pending_bytes": 995445
+                  },
+                  "11": {
+                    "accepted_bytes": 5810517,
+                    "headroom_bytes": -1688761,
+                    "history_bytes": 10949907,
+                    "payload_bytes": 18465977,
+                    "pending_bytes": 995445
+                  },
+                  "128": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -117907111,
+                    "history_bytes": 127417089,
+                    "payload_bytes": 134684327,
+                    "pending_bytes": 995445
+                  },
+                  "32": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -22344295,
+                    "history_bytes": 31854273,
+                    "payload_bytes": 39121511,
+                    "pending_bytes": 995445
+                  },
+                  "8": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 1546409,
+                    "history_bytes": 7963569,
+                    "payload_bytes": 15230807,
+                    "pending_bytes": 995445
+                  },
+                  "9": {
+                    "accepted_bytes": 5810517,
+                    "headroom_bytes": 302131,
+                    "history_bytes": 8959015,
+                    "payload_bytes": 16475085,
+                    "pending_bytes": 995445
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1024,
+                "first_over_limit": 0,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -953896,
+                    "history_bytes": 2,
+                    "payload_bytes": 17731112,
+                    "pending_bytes": 11459317
+                  },
+                  "1": {
+                    "accepted_bytes": 5810517,
+                    "headroom_bytes": -12662045,
+                    "history_bytes": 11459319,
+                    "payload_bytes": 29439261,
+                    "pending_bytes": 11459317
+                  },
+                  "128": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -1467746599,
+                    "history_bytes": 1466792705,
+                    "payload_bytes": 1484523815,
+                    "pending_bytes": 11459317
+                  },
+                  "32": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -367652071,
+                    "history_bytes": 366698177,
+                    "payload_bytes": 384429287,
+                    "pending_bytes": 11459317
+                  },
+                  "8": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -92628439,
+                    "history_bytes": 91674545,
+                    "payload_bytes": 109405655,
+                    "pending_bytes": 11459317
+                  }
+                }
+              }
+            }
+          },
+          "first_family": {
+            "replace_leaf": {
+              "changes": {
+                "edited_families": 1,
+                "first_over_limit": null,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10503511,
+                    "history_bytes": 2,
+                    "payload_bytes": 6273705,
+                    "pending_bytes": 1910
+                  },
+                  "1": {
+                    "accepted_bytes": 5561929,
+                    "headroom_bytes": 10501357,
+                    "history_bytes": 1912,
+                    "payload_bytes": 6275859,
+                    "pending_bytes": 1910
+                  },
+                  "128": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10258904,
+                    "history_bytes": 244609,
+                    "payload_bytes": 6518312,
+                    "pending_bytes": 1910
+                  },
+                  "32": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10442360,
+                    "history_bytes": 61153,
+                    "payload_bytes": 6334856,
+                    "pending_bytes": 1910
+                  },
+                  "8": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10488224,
+                    "history_bytes": 15289,
+                    "payload_bytes": 6288992,
+                    "pending_bytes": 1910
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1,
+                "first_over_limit": 939,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10494243,
+                    "history_bytes": 2,
+                    "payload_bytes": 6282973,
+                    "pending_bytes": 11178
+                  },
+                  "1": {
+                    "accepted_bytes": 5561929,
+                    "headroom_bytes": 10482821,
+                    "history_bytes": 11180,
+                    "payload_bytes": 6294395,
+                    "pending_bytes": 11178
+                  },
+                  "128": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 9063332,
+                    "history_bytes": 1430913,
+                    "payload_bytes": 7713884,
+                    "pending_bytes": 11178
+                  },
+                  "32": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10136516,
+                    "history_bytes": 357729,
+                    "payload_bytes": 6640700,
+                    "pending_bytes": 11178
+                  },
+                  "8": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10404812,
+                    "history_bytes": 89433,
+                    "payload_bytes": 6372404,
+                    "pending_bytes": 11178
+                  },
+                  "938": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 8342,
+                    "history_bytes": 10485903,
+                    "payload_bytes": 16768874,
+                    "pending_bytes": 11178
+                  },
+                  "939": {
+                    "accepted_bytes": 5561929,
+                    "headroom_bytes": -3081,
+                    "history_bytes": 10497082,
+                    "payload_bytes": 16780297,
+                    "pending_bytes": 11178
+                  },
+                  "940": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -14016,
+                    "history_bytes": 10508261,
+                    "payload_bytes": 16791232,
+                    "pending_bytes": 11178
+                  }
+                }
+              }
+            },
+            "retain": {
+              "changes": {
+                "edited_families": 1,
+                "first_over_limit": null,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10504398,
+                    "history_bytes": 2,
+                    "payload_bytes": 6272818,
+                    "pending_bytes": 1023
+                  },
+                  "1": {
+                    "accepted_bytes": 5561928,
+                    "headroom_bytes": 10503132,
+                    "history_bytes": 1025,
+                    "payload_bytes": 6274084,
+                    "pending_bytes": 1023
+                  },
+                  "128": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10373327,
+                    "history_bytes": 131073,
+                    "payload_bytes": 6403889,
+                    "pending_bytes": 1023
+                  },
+                  "32": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10471631,
+                    "history_bytes": 32769,
+                    "payload_bytes": 6305585,
+                    "pending_bytes": 1023
+                  },
+                  "8": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10496207,
+                    "history_bytes": 8193,
+                    "payload_bytes": 6281009,
+                    "pending_bytes": 1023
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1,
+                "first_over_limit": 939,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10494244,
+                    "history_bytes": 2,
+                    "payload_bytes": 6282972,
+                    "pending_bytes": 11177
+                  },
+                  "1": {
+                    "accepted_bytes": 5561928,
+                    "headroom_bytes": 10482824,
+                    "history_bytes": 11179,
+                    "payload_bytes": 6294392,
+                    "pending_bytes": 11177
+                  },
+                  "128": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 9063461,
+                    "history_bytes": 1430785,
+                    "payload_bytes": 7713755,
+                    "pending_bytes": 11177
+                  },
+                  "32": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10136549,
+                    "history_bytes": 357697,
+                    "payload_bytes": 6640667,
+                    "pending_bytes": 11177
+                  },
+                  "8": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 10404821,
+                    "history_bytes": 89425,
+                    "payload_bytes": 6372395,
+                    "pending_bytes": 11177
+                  },
+                  "938": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": 9281,
+                    "history_bytes": 10484965,
+                    "payload_bytes": 16767935,
+                    "pending_bytes": 11177
+                  },
+                  "939": {
+                    "accepted_bytes": 5561928,
+                    "headroom_bytes": -2140,
+                    "history_bytes": 10496143,
+                    "payload_bytes": 16779356,
+                    "pending_bytes": 11177
+                  },
+                  "940": {
+                    "accepted_bytes": 5561685,
+                    "headroom_bytes": -13075,
+                    "history_bytes": 10507321,
+                    "payload_bytes": 16790291,
+                    "pending_bytes": 11177
+                  }
+                }
+              }
+            }
+          }
+        },
+        "narrow": {
+          "all_families": {
+            "replace_leaf": {
+              "changes": {
+                "edited_families": 1024,
+                "first_over_limit": 10,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 13809912,
+                    "history_bytes": 2,
+                    "payload_bytes": 2967304,
+                    "pending_bytes": 1401029
+                  },
+                  "1": {
+                    "accepted_bytes": 1113189,
+                    "headroom_bytes": 12151859,
+                    "history_bytes": 1401031,
+                    "payload_bytes": 4625357,
+                    "pending_bytes": 1401029
+                  },
+                  "10": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": -200387,
+                    "history_bytes": 14010301,
+                    "payload_bytes": 16977603,
+                    "pending_bytes": 1401029
+                  },
+                  "11": {
+                    "accepted_bytes": 1113189,
+                    "headroom_bytes": -1858441,
+                    "history_bytes": 15411331,
+                    "payload_bytes": 18635657,
+                    "pending_bytes": 1401029
+                  },
+                  "128": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": -165521927,
+                    "history_bytes": 179331841,
+                    "payload_bytes": 182299143,
+                    "pending_bytes": 1401029
+                  },
+                  "32": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": -31023047,
+                    "history_bytes": 44832961,
+                    "payload_bytes": 47800263,
+                    "pending_bytes": 1401029
+                  },
+                  "8": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 2601673,
+                    "history_bytes": 11208241,
+                    "payload_bytes": 14175543,
+                    "pending_bytes": 1401029
+                  },
+                  "9": {
+                    "accepted_bytes": 1113189,
+                    "headroom_bytes": 943619,
+                    "history_bytes": 12609271,
+                    "payload_bytes": 15833597,
+                    "pending_bytes": 1401029
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1024,
+                "first_over_limit": 7,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 13154472,
+                    "history_bytes": 2,
+                    "payload_bytes": 3622744,
+                    "pending_bytes": 2056469
+                  },
+                  "1": {
+                    "accepted_bytes": 1113189,
+                    "headroom_bytes": 10840979,
+                    "history_bytes": 2056471,
+                    "payload_bytes": 5936237,
+                    "pending_bytes": 2056469
+                  },
+                  "128": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": -250073687,
+                    "history_bytes": 263228161,
+                    "payload_bytes": 266850903,
+                    "pending_bytes": 2056469
+                  },
+                  "32": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": -52652567,
+                    "history_bytes": 65807041,
+                    "payload_bytes": 69429783,
+                    "pending_bytes": 2056469
+                  },
+                  "6": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 815653,
+                    "history_bytes": 12338821,
+                    "payload_bytes": 15961563,
+                    "pending_bytes": 2056469
+                  },
+                  "7": {
+                    "accepted_bytes": 1113189,
+                    "headroom_bytes": -1497841,
+                    "history_bytes": 14395291,
+                    "payload_bytes": 18275057,
+                    "pending_bytes": 2056469
+                  },
+                  "8": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": -3297287,
+                    "history_bytes": 16451761,
+                    "payload_bytes": 20074503,
+                    "pending_bytes": 2056469
+                  }
+                }
+              }
+            },
+            "retain": {
+              "changes": {
+                "edited_families": 1024,
+                "first_over_limit": 15,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 14239008,
+                    "history_bytes": 2,
+                    "payload_bytes": 2538208,
+                    "pending_bytes": 971933
+                  },
+                  "1": {
+                    "accepted_bytes": 1112165,
+                    "headroom_bytes": 13011075,
+                    "history_bytes": 971935,
+                    "payload_bytes": 3766141,
+                    "pending_bytes": 971933
+                  },
+                  "128": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": -110168543,
+                    "history_bytes": 124407553,
+                    "payload_bytes": 126945759,
+                    "pending_bytes": 971933
+                  },
+                  "14": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 631933,
+                    "history_bytes": 13607077,
+                    "payload_bytes": 16145283,
+                    "pending_bytes": 971933
+                  },
+                  "15": {
+                    "accepted_bytes": 1112165,
+                    "headroom_bytes": -596001,
+                    "history_bytes": 14579011,
+                    "payload_bytes": 17373217,
+                    "pending_bytes": 971933
+                  },
+                  "16": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": -1311935,
+                    "history_bytes": 15550945,
+                    "payload_bytes": 18089151,
+                    "pending_bytes": 971933
+                  },
+                  "32": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": -16862879,
+                    "history_bytes": 31101889,
+                    "payload_bytes": 33640095,
+                    "pending_bytes": 971933
+                  },
+                  "8": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 6463537,
+                    "history_bytes": 7775473,
+                    "payload_bytes": 10313679,
+                    "pending_bytes": 971933
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1024,
+                "first_over_limit": 7,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 13155496,
+                    "history_bytes": 2,
+                    "payload_bytes": 3621720,
+                    "pending_bytes": 2055445
+                  },
+                  "1": {
+                    "accepted_bytes": 1112165,
+                    "headroom_bytes": 10844051,
+                    "history_bytes": 2055447,
+                    "payload_bytes": 5933165,
+                    "pending_bytes": 2055445
+                  },
+                  "128": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": -249941591,
+                    "history_bytes": 263097089,
+                    "payload_bytes": 266718807,
+                    "pending_bytes": 2055445
+                  },
+                  "32": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": -52618775,
+                    "history_bytes": 65774273,
+                    "payload_bytes": 69395991,
+                    "pending_bytes": 2055445
+                  },
+                  "6": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 822821,
+                    "history_bytes": 12332677,
+                    "payload_bytes": 15954395,
+                    "pending_bytes": 2055445
+                  },
+                  "7": {
+                    "accepted_bytes": 1112165,
+                    "headroom_bytes": -1488625,
+                    "history_bytes": 14388123,
+                    "payload_bytes": 18265841,
+                    "pending_bytes": 2055445
+                  },
+                  "8": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": -3288071,
+                    "history_bytes": 16443569,
+                    "payload_bytes": 20065287,
+                    "pending_bytes": 2055445
+                  }
+                }
+              }
+            }
+          },
+          "first_family": {
+            "replace_leaf": {
+              "changes": {
+                "edited_families": 1,
+                "first_over_limit": null,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15209530,
+                    "history_bytes": 2,
+                    "payload_bytes": 1567686,
+                    "pending_bytes": 1411
+                  },
+                  "1": {
+                    "accepted_bytes": 856416,
+                    "headroom_bytes": 15207868,
+                    "history_bytes": 1413,
+                    "payload_bytes": 1569348,
+                    "pending_bytes": 1411
+                  },
+                  "128": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15028795,
+                    "history_bytes": 180737,
+                    "payload_bytes": 1748421,
+                    "pending_bytes": 1411
+                  },
+                  "32": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15164347,
+                    "history_bytes": 45185,
+                    "payload_bytes": 1612869,
+                    "pending_bytes": 1411
+                  },
+                  "8": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15198235,
+                    "history_bytes": 11297,
+                    "payload_bytes": 1578981,
+                    "pending_bytes": 1411
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1,
+                "first_over_limit": null,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15208898,
+                    "history_bytes": 2,
+                    "payload_bytes": 1568318,
+                    "pending_bytes": 2043
+                  },
+                  "1": {
+                    "accepted_bytes": 856416,
+                    "headroom_bytes": 15206604,
+                    "history_bytes": 2045,
+                    "payload_bytes": 1570612,
+                    "pending_bytes": 2043
+                  },
+                  "128": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 14947267,
+                    "history_bytes": 261633,
+                    "payload_bytes": 1829949,
+                    "pending_bytes": 2043
+                  },
+                  "32": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15143491,
+                    "history_bytes": 65409,
+                    "payload_bytes": 1633725,
+                    "pending_bytes": 2043
+                  },
+                  "8": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15192547,
+                    "history_bytes": 16353,
+                    "payload_bytes": 1584669,
+                    "pending_bytes": 2043
+                  }
+                }
+              }
+            },
+            "retain": {
+              "changes": {
+                "edited_families": 1,
+                "first_over_limit": null,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15209945,
+                    "history_bytes": 2,
+                    "payload_bytes": 1567271,
+                    "pending_bytes": 996
+                  },
+                  "1": {
+                    "accepted_bytes": 856415,
+                    "headroom_bytes": 15208699,
+                    "history_bytes": 998,
+                    "payload_bytes": 1568517,
+                    "pending_bytes": 996
+                  },
+                  "128": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15082330,
+                    "history_bytes": 127617,
+                    "payload_bytes": 1694886,
+                    "pending_bytes": 996
+                  },
+                  "32": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15178042,
+                    "history_bytes": 31905,
+                    "payload_bytes": 1599174,
+                    "pending_bytes": 996
+                  },
+                  "8": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15201970,
+                    "history_bytes": 7977,
+                    "payload_bytes": 1575246,
+                    "pending_bytes": 996
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1,
+                "first_over_limit": null,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15208899,
+                    "history_bytes": 2,
+                    "payload_bytes": 1568317,
+                    "pending_bytes": 2042
+                  },
+                  "1": {
+                    "accepted_bytes": 856415,
+                    "headroom_bytes": 15206607,
+                    "history_bytes": 2044,
+                    "payload_bytes": 1570609,
+                    "pending_bytes": 2042
+                  },
+                  "128": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 14947396,
+                    "history_bytes": 261505,
+                    "payload_bytes": 1829820,
+                    "pending_bytes": 2042
+                  },
+                  "32": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15143524,
+                    "history_bytes": 65377,
+                    "payload_bytes": 1633692,
+                    "pending_bytes": 2042
+                  },
+                  "8": {
+                    "accepted_bytes": 856165,
+                    "headroom_bytes": 15192556,
+                    "history_bytes": 16345,
+                    "payload_bytes": 1584660,
+                    "pending_bytes": 2042
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "typical": {
+      "format_1_payload_bytes": {
+        "created": 1388,
+        "edit_accepted": 12812,
+        "edit_pending": 12503,
+        "generation_accepted": 9525,
+        "generation_pending": 6612
+      },
+      "inputs": {
+        "families_per_source": 3,
+        "isolates_per_source": 1,
+        "seed": 42,
+        "sources": 3
+      },
+      "live_root_id_bytes_histogram": {
+        "54": 7,
+        "55": 2
+      },
+      "projected": {
+        "full": {
+          "all_families": {
+            "replace_leaf": {
+              "changes": {
+                "edited_families": 9,
+                "first_over_limit": 998,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16699006,
+                    "history_bytes": 2,
+                    "payload_bytes": 78210,
+                    "pending_bytes": 16744
+                  },
+                  "1": {
+                    "accepted_bytes": 50804,
+                    "headroom_bytes": 16680066,
+                    "history_bytes": 16746,
+                    "payload_bytes": 97150,
+                    "pending_bytes": 16744
+                  },
+                  "128": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 14555647,
+                    "history_bytes": 2143361,
+                    "payload_bytes": 2221569,
+                    "pending_bytes": 16744
+                  },
+                  "32": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16163167,
+                    "history_bytes": 535841,
+                    "payload_bytes": 614049,
+                    "pending_bytes": 16744
+                  },
+                  "8": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16565047,
+                    "history_bytes": 133961,
+                    "payload_bytes": 212169,
+                    "pending_bytes": 16744
+                  },
+                  "997": {
+                    "accepted_bytes": 50804,
+                    "headroom_bytes": 2046,
+                    "history_bytes": 16694766,
+                    "payload_bytes": 16775170,
+                    "pending_bytes": 16744
+                  },
+                  "998": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": -12503,
+                    "history_bytes": 16711511,
+                    "payload_bytes": 16789719,
+                    "pending_bytes": 16744
+                  },
+                  "999": {
+                    "accepted_bytes": 50804,
+                    "headroom_bytes": -31444,
+                    "history_bytes": 16728256,
+                    "payload_bytes": 16808660,
+                    "pending_bytes": 16744
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 9,
+                "first_over_limit": 166,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16615534,
+                    "history_bytes": 2,
+                    "payload_bytes": 161682,
+                    "pending_bytes": 100216
+                  },
+                  "1": {
+                    "accepted_bytes": 50804,
+                    "headroom_bytes": 16513122,
+                    "history_bytes": 100218,
+                    "payload_bytes": 264094,
+                    "pending_bytes": 100216
+                  },
+                  "128": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 3787759,
+                    "history_bytes": 12827777,
+                    "payload_bytes": 12989457,
+                    "pending_bytes": 100216
+                  },
+                  "165": {
+                    "accepted_bytes": 50804,
+                    "headroom_bytes": 77534,
+                    "history_bytes": 16535806,
+                    "payload_bytes": 16699682,
+                    "pending_bytes": 100216
+                  },
+                  "166": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": -20487,
+                    "history_bytes": 16636023,
+                    "payload_bytes": 16797703,
+                    "pending_bytes": 100216
+                  },
+                  "167": {
+                    "accepted_bytes": 50804,
+                    "headroom_bytes": -122900,
+                    "history_bytes": 16736240,
+                    "payload_bytes": 16900116,
+                    "pending_bytes": 100216
+                  },
+                  "32": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 13408591,
+                    "history_bytes": 3206945,
+                    "payload_bytes": 3368625,
+                    "pending_bytes": 100216
+                  },
+                  "8": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 15813799,
+                    "history_bytes": 801737,
+                    "payload_bytes": 963417,
+                    "pending_bytes": 100216
+                  }
+                }
+              }
+            },
+            "retain": {
+              "changes": {
+                "edited_families": 9,
+                "first_over_limit": 1908,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16706993,
+                    "history_bytes": 2,
+                    "payload_bytes": 70223,
+                    "pending_bytes": 8757
+                  },
+                  "1": {
+                    "accepted_bytes": 50795,
+                    "headroom_bytes": 16696049,
+                    "history_bytes": 8759,
+                    "payload_bytes": 81167,
+                    "pending_bytes": 8757
+                  },
+                  "128": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 15585970,
+                    "history_bytes": 1121025,
+                    "payload_bytes": 1191246,
+                    "pending_bytes": 8757
+                  },
+                  "1907": {
+                    "accepted_bytes": 50795,
+                    "headroom_bytes": 3301,
+                    "history_bytes": 16701507,
+                    "payload_bytes": 16773915,
+                    "pending_bytes": 8757
+                  },
+                  "1908": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": -3270,
+                    "history_bytes": 16710265,
+                    "payload_bytes": 16780486,
+                    "pending_bytes": 8757
+                  },
+                  "1909": {
+                    "accepted_bytes": 50795,
+                    "headroom_bytes": -14215,
+                    "history_bytes": 16719023,
+                    "payload_bytes": 16791431,
+                    "pending_bytes": 8757
+                  },
+                  "32": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16426738,
+                    "history_bytes": 280257,
+                    "payload_bytes": 350478,
+                    "pending_bytes": 8757
+                  },
+                  "8": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16636930,
+                    "history_bytes": 70065,
+                    "payload_bytes": 140286,
+                    "pending_bytes": 8757
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 9,
+                "first_over_limit": 166,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16615543,
+                    "history_bytes": 2,
+                    "payload_bytes": 161673,
+                    "pending_bytes": 100207
+                  },
+                  "1": {
+                    "accepted_bytes": 50795,
+                    "headroom_bytes": 16513149,
+                    "history_bytes": 100209,
+                    "payload_bytes": 264067,
+                    "pending_bytes": 100207
+                  },
+                  "128": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 3788920,
+                    "history_bytes": 12826625,
+                    "payload_bytes": 12988296,
+                    "pending_bytes": 100207
+                  },
+                  "165": {
+                    "accepted_bytes": 50795,
+                    "headroom_bytes": 79037,
+                    "history_bytes": 16534321,
+                    "payload_bytes": 16698179,
+                    "pending_bytes": 100207
+                  },
+                  "166": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": -18984,
+                    "history_bytes": 16634529,
+                    "payload_bytes": 16796200,
+                    "pending_bytes": 100207
+                  },
+                  "167": {
+                    "accepted_bytes": 50795,
+                    "headroom_bytes": -121379,
+                    "history_bytes": 16734737,
+                    "payload_bytes": 16898595,
+                    "pending_bytes": 100207
+                  },
+                  "32": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 13408888,
+                    "history_bytes": 3206657,
+                    "payload_bytes": 3368328,
+                    "pending_bytes": 100207
+                  },
+                  "8": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 15813880,
+                    "history_bytes": 801665,
+                    "payload_bytes": 963336,
+                    "pending_bytes": 100207
+                  }
+                }
+              }
+            }
+          },
+          "first_family": {
+            "replace_leaf": {
+              "changes": {
+                "edited_families": 1,
+                "first_over_limit": null,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16713840,
+                    "history_bytes": 2,
+                    "payload_bytes": 63376,
+                    "pending_bytes": 1910
+                  },
+                  "1": {
+                    "accepted_bytes": 48852,
+                    "headroom_bytes": 16711686,
+                    "history_bytes": 1912,
+                    "payload_bytes": 65530,
+                    "pending_bytes": 1910
+                  },
+                  "128": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16469233,
+                    "history_bytes": 244609,
+                    "payload_bytes": 307983,
+                    "pending_bytes": 1910
+                  },
+                  "32": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16652689,
+                    "history_bytes": 61153,
+                    "payload_bytes": 124527,
+                    "pending_bytes": 1910
+                  },
+                  "8": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16698553,
+                    "history_bytes": 15289,
+                    "payload_bytes": 78663,
+                    "pending_bytes": 1910
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1,
+                "first_over_limit": 1495,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16704572,
+                    "history_bytes": 2,
+                    "payload_bytes": 72644,
+                    "pending_bytes": 11178
+                  },
+                  "1": {
+                    "accepted_bytes": 48852,
+                    "headroom_bytes": 16693150,
+                    "history_bytes": 11180,
+                    "payload_bytes": 84066,
+                    "pending_bytes": 11178
+                  },
+                  "128": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 15273661,
+                    "history_bytes": 1430913,
+                    "payload_bytes": 1503555,
+                    "pending_bytes": 11178
+                  },
+                  "1494": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 3147,
+                    "history_bytes": 16701427,
+                    "payload_bytes": 16774069,
+                    "pending_bytes": 11178
+                  },
+                  "1495": {
+                    "accepted_bytes": 48852,
+                    "headroom_bytes": -8276,
+                    "history_bytes": 16712606,
+                    "payload_bytes": 16785492,
+                    "pending_bytes": 11178
+                  },
+                  "1496": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": -19211,
+                    "history_bytes": 16723785,
+                    "payload_bytes": 16796427,
+                    "pending_bytes": 11178
+                  },
+                  "32": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16346845,
+                    "history_bytes": 357729,
+                    "payload_bytes": 430371,
+                    "pending_bytes": 11178
+                  },
+                  "8": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16615141,
+                    "history_bytes": 89433,
+                    "payload_bytes": 162075,
+                    "pending_bytes": 11178
+                  }
+                }
+              }
+            },
+            "retain": {
+              "changes": {
+                "edited_families": 1,
+                "first_over_limit": null,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16714727,
+                    "history_bytes": 2,
+                    "payload_bytes": 62489,
+                    "pending_bytes": 1023
+                  },
+                  "1": {
+                    "accepted_bytes": 48851,
+                    "headroom_bytes": 16713461,
+                    "history_bytes": 1025,
+                    "payload_bytes": 63755,
+                    "pending_bytes": 1023
+                  },
+                  "128": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16583656,
+                    "history_bytes": 131073,
+                    "payload_bytes": 193560,
+                    "pending_bytes": 1023
+                  },
+                  "32": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16681960,
+                    "history_bytes": 32769,
+                    "payload_bytes": 95256,
+                    "pending_bytes": 1023
+                  },
+                  "8": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16706536,
+                    "history_bytes": 8193,
+                    "payload_bytes": 70680,
+                    "pending_bytes": 1023
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1,
+                "first_over_limit": 1495,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16704573,
+                    "history_bytes": 2,
+                    "payload_bytes": 72643,
+                    "pending_bytes": 11177
+                  },
+                  "1": {
+                    "accepted_bytes": 48851,
+                    "headroom_bytes": 16693153,
+                    "history_bytes": 11179,
+                    "payload_bytes": 84063,
+                    "pending_bytes": 11177
+                  },
+                  "128": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 15273790,
+                    "history_bytes": 1430785,
+                    "payload_bytes": 1503426,
+                    "pending_bytes": 11177
+                  },
+                  "1494": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 4642,
+                    "history_bytes": 16699933,
+                    "payload_bytes": 16772574,
+                    "pending_bytes": 11177
+                  },
+                  "1495": {
+                    "accepted_bytes": 48851,
+                    "headroom_bytes": -6779,
+                    "history_bytes": 16711111,
+                    "payload_bytes": 16783995,
+                    "pending_bytes": 11177
+                  },
+                  "1496": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": -17714,
+                    "history_bytes": 16722289,
+                    "payload_bytes": 16794930,
+                    "pending_bytes": 11177
+                  },
+                  "32": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16346878,
+                    "history_bytes": 357697,
+                    "payload_bytes": 430338,
+                    "pending_bytes": 11177
+                  },
+                  "8": {
+                    "accepted_bytes": 48608,
+                    "headroom_bytes": 16615150,
+                    "history_bytes": 89425,
+                    "payload_bytes": 162066,
+                    "pending_bytes": 11177
+                  }
+                }
+              }
+            }
+          }
+        },
+        "narrow": {
+          "all_families": {
+            "replace_leaf": {
+              "changes": {
+                "edited_families": 9,
+                "first_over_limit": 1367,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16744656,
+                    "history_bytes": 2,
+                    "payload_bytes": 32560,
+                    "pending_bytes": 12257
+                  },
+                  "1": {
+                    "accepted_bytes": 9704,
+                    "headroom_bytes": 16730140,
+                    "history_bytes": 12259,
+                    "payload_bytes": 47076,
+                    "pending_bytes": 12257
+                  },
+                  "128": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 15175633,
+                    "history_bytes": 1569025,
+                    "payload_bytes": 1601583,
+                    "pending_bytes": 12257
+                  },
+                  "1366": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 229,
+                    "history_bytes": 16744429,
+                    "payload_bytes": 16776987,
+                    "pending_bytes": 12257
+                  },
+                  "1367": {
+                    "accepted_bytes": 9704,
+                    "headroom_bytes": -14288,
+                    "history_bytes": 16756687,
+                    "payload_bytes": 16791504,
+                    "pending_bytes": 12257
+                  },
+                  "1368": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": -24287,
+                    "history_bytes": 16768945,
+                    "payload_bytes": 16801503,
+                    "pending_bytes": 12257
+                  },
+                  "32": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16352401,
+                    "history_bytes": 392257,
+                    "payload_bytes": 424815,
+                    "pending_bytes": 12257
+                  },
+                  "8": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16646593,
+                    "history_bytes": 98065,
+                    "payload_bytes": 130623,
+                    "pending_bytes": 12257
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 9,
+                "first_over_limit": 933,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16738960,
+                    "history_bytes": 2,
+                    "payload_bytes": 38256,
+                    "pending_bytes": 17953
+                  },
+                  "1": {
+                    "accepted_bytes": 9704,
+                    "headroom_bytes": 16718748,
+                    "history_bytes": 17955,
+                    "payload_bytes": 58468,
+                    "pending_bytes": 17953
+                  },
+                  "128": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 14440849,
+                    "history_bytes": 2298113,
+                    "payload_bytes": 2336367,
+                    "pending_bytes": 17953
+                  },
+                  "32": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16164433,
+                    "history_bytes": 574529,
+                    "payload_bytes": 612783,
+                    "pending_bytes": 17953
+                  },
+                  "8": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16595329,
+                    "history_bytes": 143633,
+                    "payload_bytes": 181887,
+                    "pending_bytes": 17953
+                  },
+                  "932": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 5833,
+                    "history_bytes": 16733129,
+                    "payload_bytes": 16771383,
+                    "pending_bytes": 17953
+                  },
+                  "933": {
+                    "accepted_bytes": 9704,
+                    "headroom_bytes": -14380,
+                    "history_bytes": 16751083,
+                    "payload_bytes": 16791596,
+                    "pending_bytes": 17953
+                  },
+                  "934": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": -30075,
+                    "history_bytes": 16769037,
+                    "payload_bytes": 16807291,
+                    "pending_bytes": 17953
+                  }
+                }
+              }
+            },
+            "retain": {
+              "changes": {
+                "edited_families": 9,
+                "first_over_limit": 1967,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16748395,
+                    "history_bytes": 2,
+                    "payload_bytes": 28821,
+                    "pending_bytes": 8518
+                  },
+                  "1": {
+                    "accepted_bytes": 9695,
+                    "headroom_bytes": 16737627,
+                    "history_bytes": 8520,
+                    "payload_bytes": 39589,
+                    "pending_bytes": 8518
+                  },
+                  "128": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 15657964,
+                    "history_bytes": 1090433,
+                    "payload_bytes": 1119252,
+                    "pending_bytes": 8518
+                  },
+                  "1966": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 42,
+                    "history_bytes": 16748355,
+                    "payload_bytes": 16777174,
+                    "pending_bytes": 8518
+                  },
+                  "1967": {
+                    "accepted_bytes": 9695,
+                    "headroom_bytes": -10727,
+                    "history_bytes": 16756874,
+                    "payload_bytes": 16787943,
+                    "pending_bytes": 8518
+                  },
+                  "1968": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": -16996,
+                    "history_bytes": 16765393,
+                    "payload_bytes": 16794212,
+                    "pending_bytes": 8518
+                  },
+                  "32": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16475788,
+                    "history_bytes": 272609,
+                    "payload_bytes": 301428,
+                    "pending_bytes": 8518
+                  },
+                  "8": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16680244,
+                    "history_bytes": 68153,
+                    "payload_bytes": 96972,
+                    "pending_bytes": 8518
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 9,
+                "first_over_limit": 933,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16738969,
+                    "history_bytes": 2,
+                    "payload_bytes": 38247,
+                    "pending_bytes": 17944
+                  },
+                  "1": {
+                    "accepted_bytes": 9695,
+                    "headroom_bytes": 16718775,
+                    "history_bytes": 17946,
+                    "payload_bytes": 58441,
+                    "pending_bytes": 17944
+                  },
+                  "128": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 14442010,
+                    "history_bytes": 2296961,
+                    "payload_bytes": 2335206,
+                    "pending_bytes": 17944
+                  },
+                  "32": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16164730,
+                    "history_bytes": 574241,
+                    "payload_bytes": 612486,
+                    "pending_bytes": 17944
+                  },
+                  "8": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16595410,
+                    "history_bytes": 143561,
+                    "payload_bytes": 181806,
+                    "pending_bytes": 17944
+                  },
+                  "932": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 14230,
+                    "history_bytes": 16724741,
+                    "payload_bytes": 16762986,
+                    "pending_bytes": 17944
+                  },
+                  "933": {
+                    "accepted_bytes": 9695,
+                    "headroom_bytes": -5965,
+                    "history_bytes": 16742686,
+                    "payload_bytes": 16783181,
+                    "pending_bytes": 17944
+                  },
+                  "934": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": -21660,
+                    "history_bytes": 16760631,
+                    "payload_bytes": 16798876,
+                    "pending_bytes": 17944
+                  }
+                }
+              }
+            }
+          },
+          "first_family": {
+            "replace_leaf": {
+              "changes": {
+                "edited_families": 1,
+                "first_over_limit": null,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16755502,
+                    "history_bytes": 2,
+                    "payload_bytes": 21714,
+                    "pending_bytes": 1411
+                  },
+                  "1": {
+                    "accepted_bytes": 7696,
+                    "headroom_bytes": 16753840,
+                    "history_bytes": 1413,
+                    "payload_bytes": 23376,
+                    "pending_bytes": 1411
+                  },
+                  "128": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16574767,
+                    "history_bytes": 180737,
+                    "payload_bytes": 202449,
+                    "pending_bytes": 1411
+                  },
+                  "32": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16710319,
+                    "history_bytes": 45185,
+                    "payload_bytes": 66897,
+                    "pending_bytes": 1411
+                  },
+                  "8": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16744207,
+                    "history_bytes": 11297,
+                    "payload_bytes": 33009,
+                    "pending_bytes": 1411
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1,
+                "first_over_limit": null,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16754870,
+                    "history_bytes": 2,
+                    "payload_bytes": 22346,
+                    "pending_bytes": 2043
+                  },
+                  "1": {
+                    "accepted_bytes": 7696,
+                    "headroom_bytes": 16752576,
+                    "history_bytes": 2045,
+                    "payload_bytes": 24640,
+                    "pending_bytes": 2043
+                  },
+                  "128": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16493239,
+                    "history_bytes": 261633,
+                    "payload_bytes": 283977,
+                    "pending_bytes": 2043
+                  },
+                  "32": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16689463,
+                    "history_bytes": 65409,
+                    "payload_bytes": 87753,
+                    "pending_bytes": 2043
+                  },
+                  "8": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16738519,
+                    "history_bytes": 16353,
+                    "payload_bytes": 38697,
+                    "pending_bytes": 2043
+                  }
+                }
+              }
+            },
+            "retain": {
+              "changes": {
+                "edited_families": 1,
+                "first_over_limit": null,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16755917,
+                    "history_bytes": 2,
+                    "payload_bytes": 21299,
+                    "pending_bytes": 996
+                  },
+                  "1": {
+                    "accepted_bytes": 7695,
+                    "headroom_bytes": 16754671,
+                    "history_bytes": 998,
+                    "payload_bytes": 22545,
+                    "pending_bytes": 996
+                  },
+                  "128": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16628302,
+                    "history_bytes": 127617,
+                    "payload_bytes": 148914,
+                    "pending_bytes": 996
+                  },
+                  "32": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16724014,
+                    "history_bytes": 31905,
+                    "payload_bytes": 53202,
+                    "pending_bytes": 996
+                  },
+                  "8": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16747942,
+                    "history_bytes": 7977,
+                    "payload_bytes": 29274,
+                    "pending_bytes": 996
+                  }
+                }
+              },
+              "subtrees": {
+                "edited_families": 1,
+                "first_over_limit": null,
+                "rounds": {
+                  "0": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16754871,
+                    "history_bytes": 2,
+                    "payload_bytes": 22345,
+                    "pending_bytes": 2042
+                  },
+                  "1": {
+                    "accepted_bytes": 7695,
+                    "headroom_bytes": 16752579,
+                    "history_bytes": 2044,
+                    "payload_bytes": 24637,
+                    "pending_bytes": 2042
+                  },
+                  "128": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16493368,
+                    "history_bytes": 261505,
+                    "payload_bytes": 283848,
+                    "pending_bytes": 2042
+                  },
+                  "32": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16689496,
+                    "history_bytes": 65377,
+                    "payload_bytes": 87720,
+                    "pending_bytes": 2042
+                  },
+                  "8": {
+                    "accepted_bytes": 7445,
+                    "headroom_bytes": 16738528,
+                    "history_bytes": 16345,
+                    "payload_bytes": 38688,
+                    "pending_bytes": 2042
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "history_rounds_searched_through": 4096,
+  "limit_bytes": 16777216,
+  "live_limit_check": {
+    "16777215": "opened",
+    "16777216": "opened",
+    "16777217": "payloadLimit"
+  }
+}
