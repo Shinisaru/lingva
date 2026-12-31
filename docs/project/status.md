@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**Step 7.8 syntax research, 2026-12-31.** Two linguists compared changes to order, participant roles and constructions. The lead [checked 3,460 Icelandic examples from 61 texts and five Grambank comparisons](syntax-change-research.md). The [proposal](syntax-change-generation.md) uses existing syntax controls and keeps direct syntactic borrowing outside the initial contact scope. No new product decision or implementation.
+
 **Step 7.7 grammatical category research, 2026-12-31.** Two linguists compared changes in nominal and verbal systems and agreed on tracking forms separately from their functions. The lead [checked 992 grammaticalization paths, dual marking across 1,951 records and agreement across 1,918](category-change-research.md). The [proposed procedure](category-change-generation.md) keeps the five existing schedules. No implementation or new product decisions.
 
 **Step 7.6 morphology research, 2026-12-31.** Two linguists compared changes to individual forms, productive rules and emerging grammatical markers. The lead [checked 1,352 roots with complete numeric histories, 992 grammaticalization paths and 53 comparable WALS records](morphology-change-research.md). The [generation procedure](morphology-change-generation.md) remains a proposal. No package changes.

@@ -246,6 +246,10 @@ The [proposed procedure](sound-change-generation.md) distinguishes a single word
 
 **Proposed, 31 December 2026.** The [research](category-change-research.md) examines how forms survive a change of function, how new contrasts develop and how a distinction can retreat to particular contexts. The [procedure](category-change-generation.md) traces forms and functions separately. Count an initiating event once under the existing schedules. Test unresolved older examples when descendants require a finer distinction.
 
+#### Step 7.8 · Syntactic evolution
+
+**Proposed, 31 December 2026.** The [research](syntax-change-research.md) compares historical orders and alternative constructions. The [procedure](syntax-change-generation.md) distinguishes shifts in preference from changes to permitted structures and interpretation. Apply the existing R67 controls to individual constructions. Direct syntactic borrowing remains outside D79.
+
 #### Open questions
 
 The procedure for deciding cultural and historical applicability and the calibration of root, morphology and syntax choices remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how contact strength affects individual loans, and how to calibrate the frequency presets and test the provisional scope weights remain open.
