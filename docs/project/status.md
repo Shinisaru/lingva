@@ -2,6 +2,8 @@
 
 Read the [LingvaKit user guide](../lingvakit/README.md) for executable Swift examples and the current package contracts. The [Project Manager handoff](project-manager-handoff.md) summarizes the delivered phonology and the roadmap ahead. The [grammar developer handoff](grammar-developer-handoff.md) describes the input and trace contracts available to M2.
 
+**Generator package structure approved, 2026-12-31.** Step 8.5 is committed at `4c5598c`. The Product Manager chose a [separate generator library and command-line executable](roadmap.md#generator-library-and-command-line-interface) in the LingvaKit package under R84 and D121. The CLI is a minimal, noninteractive interface to individual steps and substeps. The manifest still exposes only the core library. Planning only.
+
 **Step 8.5 project archive approved, 2026-12-31.** Step 8.4 is committed at `2a52446`. The Product Manager approved a [portable `.lingva` ZIP archive](roadmap.md#step-85--saving-and-output) under R83 and D120. Generation state remains separate from the finalized language files. Draft changes preserve earlier finalized versions until author acceptance. Planning only.
 
 **Step 8.4 repair workflow approved, 2026-12-31.** Step 8.3 is committed at `bbe21f3`. The Product Manager selected [automatic repair with author review after every pass](roadmap.md#step-84--validation-and-completeness) under R82 and D119. The detailed validation checks remain proposed. Planning only.

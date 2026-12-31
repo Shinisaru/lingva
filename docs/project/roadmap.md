@@ -48,6 +48,14 @@ The [generation plan](#language-generation) begins with a complete abstract taxo
 
 **Approved direction, 30 December 2026.** [R38–R41 and R45](requirements.md#approved-scope-from-the-project-owner) and [D72, D75, D76 and D80](architecture.md#decision-register) cover a complete, editable taxonomy of the fictional world. All varieties can appear in the taxonomy. Generate linguistic material for targets, required ancestors and any necessary donors.
 
+### Generator library and command-line interface
+
+**Package structure and CLI scope approved, 31 December 2026.** [R84](requirements.md#approved-scope-from-the-project-owner) and [D121](architecture.md#decision-register) add a generator library and a command-line executable to the existing Swift package. Each step and substep can be run individually without an interactive wizard. The following delivery sequence is proposed.
+
+1. Expose project creation, seeded generation, inspection and saving through `LingvaGenerator`. Start with a small taxonomy that can be saved as a draft [project archive](#step-85--saving-and-output) and reopened. Extend the same operations as later generation stages become available.
+2. Use one command pattern for steps and substeps. For example, `lingva run 6 project.lingva` requests the ancestor step and `lingva run 6.1.2 project.lingva` requests only consonant selection. The name and syntax are illustrative. If a prerequisite is missing, report the library diagnostic. Leave guided interaction to the [agent questionnaire](#agent-authoring-through-mcp).
+3. Exercise the same seed, inputs and edits through a Swift client and the executable. Compare the reopened projects, diagnostics and exported configurations. Check that running one substep preserves unrelated choices and reports affected later results under R39. Verify that pending repairs survive command invocations and require explicit author review under R82. Verify that a client using only LingvaKit can load an exported language independently.
+
 ### World taxonomy
 
 The engine can generate Steps 1–3 in one pass. Authors can supply preferences up front or review the draft afterwards. No map, population figures or historical timeline are required.
