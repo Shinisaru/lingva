@@ -6,7 +6,7 @@ The project’s end goal is English-to-fictional-language translation for use in
 | --- | --- | --- |
 | M1 | General linguistic modeling framework | Design and build Swift representations capable of describing linguistic structure across spoken languages and their written forms. Use documented analyses of diverse languages to drive the model and its tests. |
 | M2 | Grammatical model | Build the grammar model on the framework. Define how it represents and relates grammatical units, patterns, features, and exceptions. |
-| M3 | Common-word dictionary · postponed | Preserve the shared concept list and its verification as reference material. Revisit vocabulary sourcing after the modeling toolkit is accepted. |
+| M3 | Common-word dictionary · postponed | Preserve the shared concept list and its verification as reference material. The list contributes to the Step 6.5 reference catalogue under R61. |
 | M4 | Language inheritance and dialects · transformations postponed | Describing related varieties and their relationships belongs to the toolkit. Recording lexical borrowing is a proposed modeling follow-up. Revisit transformations that produce derived varieties after toolkit acceptance. [Borrowing provenance](#borrowing-provenance) |
 | M5 | Generation · design in progress | Generate languages that the English translator can use. [Generation notes](#language-generation) |
 | M6 | Native macOS configuration UI · cancelled | The Product Manager cancelled the app. Its build and integration tasks are retired. |
@@ -172,6 +172,8 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 
 **Step 6.4 · Pronunciation rules.** The [generation specification](pronunciation-generation.md) starts with contextual word rules and verifies them on generated forms and phrases as they become available. Two linguists compared [research and controls](pronunciation-research.md). Under [R60](requirements.md#approved-scope-from-the-project-owner), show one recommended pronunciation and retain all licensed alternatives.
 
+**Step 6.5 · Shared roots and meanings.** [R61–R63](requirements.md#approved-scope-from-the-project-owner) approve a [reference catalogue of 1,317 comparison IDs](ancestral-roots-research.md#wider-coverage-review) and a [statistical root structure profile](root-length-research.md) per starting ancestor. The [generation proposal](ancestral-roots-generation.md) covers selecting the core, checking additions and validating each root in a word. Apply [linguistically reviewed CLICS patterns](clics-review.md) to shared expressions while preserving distinct meanings.
+
 #### How much of an ancestor to generate
 
 | When | Material |
@@ -186,7 +188,13 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 
 #### Open questions
 
-The size and coverage of the initial vocabulary are undecided. The [91 everyday concepts](../../data/common-concepts/README.md) are a candidate for review. One meaning need not correspond to one root. The scope of extinct branches, how contact strength affects individual loans, chronological detail beyond event order and specific mechanisms of change remain open.
+The selection and size of each ancestor’s initial core, calibration of root profiles and the word patterns that turn roots into usable forms remain open. The number of roots depends on how speakers express those meanings. The scope of extinct branches, how contact strength affects individual loans, chronological detail beyond event order and specific mechanisms of change remain open.
+
+### Optional LLM guidance for cultural vocabulary
+
+**Deferred until general language generation is solved.** Prepare guidance authors can take to a language model of their choice to propose a connected set of meanings distinctive to their fictional culture. Keep the workflow optional and independent of any provider, API or model integration. Authors can always supply meanings directly.
+
+At that stage, help authors describe the community, situations and beliefs that matter to them. Guide the model to propose definitions, examples and relationships to existing meanings. Let authors review overlap and cultural distinctions before accepting additions. For example, a farewell custom could give the fleeting nature of life particular significance. Leave the linguistic expression to the author and the ordinary generation process. Prompt design and evaluation belong to this later task.
 
 ### Later generation and translation
 
@@ -236,7 +244,7 @@ The planned authoring integration connects a predefined questionnaire to LingvaK
 
 ## M3 common concepts
 
-**Postponed.** The concept list, selection rationale, sources, and validation are preserved. Revisit their usefulness after toolkit acceptance. [M3 data and verification](../../data/common-concepts/README.md)
+**Postponed under R28.** The 91 prompts contribute to the [approved R61 catalogue](ancestral-roots-research.md#wider-coverage-review). The original data and selection rationale are unchanged. [M3 data and verification](../../data/common-concepts/README.md)
 
 ## Other design work
 
