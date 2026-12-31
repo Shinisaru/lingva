@@ -116,7 +116,7 @@ Low, Central and Upper German divide the target speaker population. Frisian and 
 | 5 · Targets | [Choose targets explicitly](#step-5--targets). Identify the ancestors shared by related targets. | Approved for design |
 | 6 · Ancestors | Establish the shared foundation for the selected lineages. Leave unselected branches as taxonomy alone unless their material is needed for inheritance or borrowing. | Approved for design |
 | 7 · Evolution | Apply shared changes once before a split and allow independent changes afterwards. A single lineage can pass through several historical stages. | [Chronology](#step-71--chronology), [ordered changes](#step-72--generating-changes), [evolutionary intensity](#step-73--evolutionary-intensity), [sound change controls](#step-74--historical-sound-changes), [vocabulary changes](#step-75--historical-vocabulary-changes) and [contact effects](#step-79--borrowing-and-language-contact) approved. Frequency presets and the choice of individual loans remain open. |
-| 8 · Completion, validation and output | Complete and check the selected descriptions, preserve their shared history and prepare links for future translation. | [Writing controls](#step-81--writing-and-spelling), [name scope](#personal-names), [usage guidance](#step-83--registers-politeness-and-social-usage) and [repair workflow](#step-84--validation-and-completeness) approved. Output remains proposed. |
+| 8 · Completion, validation and output | Complete and check the selected descriptions, preserve their shared history and prepare links for future translation. | [Writing controls](#step-81--writing-and-spelling), [name scope](#personal-names), [usage guidance](#step-83--registers-politeness-and-social-usage), [repair workflow](#step-84--validation-and-completeness) and [project archive](#step-85--saving-and-output) approved. |
 
 #### Step 5 · Targets
 
@@ -273,6 +273,19 @@ The procedure for deciding cultural and historical applicability and the calibra
 **Proposed checks.** Check structural integrity, coverage of applicable meanings and grammatical forms, then generate representative words, sentences and short exchanges. Distinguish errors, warnings and observations. R35 allows an applicable regular rule, a supplied form or explicit unavailability. An unknown required form remains a gap. A rare but licensed feature alone is no reason to block finalization.
 
 **Review example.** A first pass proposes a plural for one noun and a correction to its spelling. The author accepts the plural and rejects the spelling. Recheck the accepted plural, preserve the original spelling and report any remaining conflict. A second proposal needs its own review. Verify that saving and reopening the draft preserves the author’s choices.
+
+#### Step 8.5 · Saving and output
+
+**Approved, 31 December 2026.** Under [R83](requirements.md#approved-scope-from-the-project-owner) and [D120](architecture.md#decision-register), save a project as a single portable ZIP archive with the `.lingva` extension. Keep generation data and standalone language configurations in separate files inside the archive. The following internal paths are illustrative.
+
+| Archive member | Contents |
+| --- | --- |
+| `generation.json` | Project format and generator versions, seeds, inputs, taxonomy, shared history, contacts, partial material, edits, draft progress and pending reviews. Map stable variety IDs to the corresponding files and revisions. |
+| `languages/<variety-id>.json` | One standalone LingvaKit configuration per finalized variety, including the relevant family hierarchy. Use these files as the source for finalized descriptions when reopening the project. |
+
+Keep draft changes separate from the last finalized version. Saving during a repair review must preserve the pending proposals without changing the finalized files. Replace a finalized file only after author acceptance. Validate the project references and files before replacing the previous archive.
+
+**Export check.** Reopen a project with an unfinished ancestor and two finalized dialects. Load one dialect directly from its extracted file, then export both together using [family reassembly](../lingvakit/saved-families.md). Verify that both exports work without the generation file. Resume a pending review in the project and confirm that the earlier exports remain unchanged.
 
 ### Optional LLM guidance for cultural vocabulary
 
