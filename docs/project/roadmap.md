@@ -115,7 +115,7 @@ Low, Central and Upper German divide the target speaker population. Frisian and 
 | 4 · Contact | [Map possible influences](#step-4--language-contact) before generating any linguistic content. | Approved for design |
 | 5 · Targets | [Choose targets explicitly](#step-5--targets). Identify the ancestors shared by related targets. | Approved for design |
 | 6 · Ancestors | Establish the shared foundation for the selected lineages. Leave unselected branches as taxonomy alone unless their material is needed for inheritance or borrowing. | Approved for design |
-| 7 · Evolution | Apply shared changes once before a split and allow independent changes afterwards. A single lineage can pass through several historical stages. | Principle approved. Specific transformations and the choice of individual loans remain open. |
+| 7 · Evolution | Apply shared changes once before a split and allow independent changes afterwards. A single lineage can pass through several historical stages. | [Chronology](#step-71--chronology), [ordered changes](#step-72--generating-changes) and [evolutionary intensity](#step-73--evolutionary-intensity) approved. Event rates, scope and the choice of individual loans remain open. |
 | 8 · Validation and output | Check and save the resulting descriptions, preserve their shared history and prepare links for future translation. | Proposed |
 
 #### Step 5 · Targets
@@ -202,9 +202,35 @@ Include language-specific personal names and borrowing in generation. The follow
 
 **Other proposed checks.** Generate two related targets together, then repeat by adding the second later. Verify that both use the same ancestral roots and that adding the second preserves the first. Change word order on one lineage without adding a taxonomic branch or altering its sibling. Leave an unrelated, unselected family unpopulated.
 
+#### Step 7.1 · Chronology
+
+**Approved for design, 31 December 2026.** Under [R68](requirements.md#approved-scope-from-the-project-owner) and [D104](architecture.md#decision-register), authors can generate a family with no dates and add dates to selected events later. Order changes that feed one another. Keep a split after the shared changes and before changes exclusive to its descendants. A borrowing requires an available donor form and contact with the recipient at the time of adoption.
+
+**Proposed check.** Generate a sound change, a split and the borrowing of a personal name by one daughter after the split. Both daughters inherit the earlier change. Only the borrowing daughter receives the new name. Reopen the family and date the split alone. Then date the loan in the same year, retaining its position after the split. Verify that only the date annotations change. Try placing the loan before the borrowing daughter exists. Explain the conflict, preserve the accepted history and let the author correct the date or preview a separate historical edit.
+
+#### Step 7.2 · Generating changes
+
+**Approved for design, 31 December 2026.** Under [R69](requirements.md#approved-scope-from-the-project-owner) and [D105 as revised by D107](architecture.md#decision-register), generate statistically guided changes with separate intensity controls for sounds, vocabulary, morphology, syntax and borrowing. A branch can retain much of its inherited vocabulary while radically changing how it marks grammatical relations.
+
+For each historical stage, consider changes that can operate on its existing forms, rules and contacts. Check the effect of each proposed change on later possibilities. In the *tak / taki* example above, a vowel contrast survives a suffix's disappearance. Test inherited words, a newly formed noun and a later loan separately. Extending an old alternation to new nouns requires a productive rule at the time they enter the language.
+
+**Checks for major and partial changes**
+
+* **A distinction retreats to a smaller class.** Model the broad reduction of English noun case marking while preserving personal pronoun contrasts such as *she* and *her*. Compare a subject and an object using *the teacher*, then use a pronoun. Check the ability to express both roles separately from how case marks them. [Historical morphology](https://www.cambridge.org/core/books/abs/new-cambridge-history-of-the-english-language/historical-morphology/80CE78044593F2221C48FD5242545103) · [Personal pronouns](https://dictionary.cambridge.org/grammar/british-grammar/personal-pronouns)
+* **A form survives and a new pattern develops.** Keep an old Russian vocative such as *Боже!* as an individual survival. Separately model the newer optional colloquial shortening in *Маша → Маш!* Record which names and settings permit it. Test a new eligible name to distinguish the living pattern from a fixed expression. [Corbett, §4.1](https://www.smg.surrey.ac.uk/media/103110/determining-morphosyntactic-feature-values.pdf#page=13) · [Russian, noun morphology](https://www.coli.uni-saarland.de/tania/Slavic/topics%20selection/Russian.pdf#page=10)
+* **A change is limited to one branch.** Give two sisters the same inherited system. On one branch, restrict a rule to particular contexts and later retain only a handful of forms. Confirm that the other branch keeps its original rule. Reopen the intermediate stage and inspect the restrictions before the later loss.
+
+#### Step 7.3 · Evolutionary intensity
+
+**Direction approved, 31 December 2026.** [R69](requirements.md#approved-scope-from-the-project-owner) and [D107](architecture.md#decision-register) replace the former divergence target and reporting feature. Authors guide the intensity of evolution. Stop at the end of the generated history. Retain the events, their order and the reasons for their effects. No similarity score or corrective regeneration is required.
+
+**Independent controls approved, 31 December 2026.** [R71](requirements.md#approved-scope-from-the-project-owner) and [D108](architecture.md#decision-register) separate frequency from magnitude, with magnitude set to Automatic by default. There is no evolutionary duration parameter. [R72](requirements.md#approved-scope-from-the-project-owner) and [D109](architecture.md#decision-register) approve the revised [provisional magnitude probabilities](evolution-generation.md#author-controls). See the [calibration research](evolution-research.md) and [proposed procedure](evolution-generation.md).
+
+**Proposed check.** Hold frequency and seed fixed and vary magnitude. Verify that scheduled opportunities stay the same even when the scope or eligibility of the changes differs. Repeat with a compatible date added later. Reopen an intermediate stage and add a sibling. Confirm that shared changes occur once and established history is stable.
+
 #### Open questions
 
-The procedure for deciding cultural and historical applicability and the calibration of root, morphology and syntax choices remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how contact strength affects individual loans, chronological detail beyond event order and specific mechanisms of change remain open.
+The procedure for deciding cultural and historical applicability and the calibration of root, morphology and syntax choices remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how contact strength affects individual loans, and how to calibrate the number and scope of changes remain open.
 
 ### Optional LLM guidance for cultural vocabulary
 
