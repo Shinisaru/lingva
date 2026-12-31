@@ -50,11 +50,26 @@ The [generation plan](#language-generation) begins with a complete abstract taxo
 
 ### Generator library and command-line interface
 
-**Package structure and CLI scope approved, 31 December 2026.** [R84](requirements.md#approved-scope-from-the-project-owner) and [D121](architecture.md#decision-register) add a generator library and a command-line executable to the existing Swift package. Each step and substep can be run individually without an interactive wizard. The following delivery sequence is proposed.
+**Package structure and CLI scope approved, 31 December 2026.** [R84](requirements.md#approved-scope-from-the-project-owner) and [D121](architecture.md#decision-register) add a generator library and a command-line executable to the existing Swift package. Each step and substep can be run individually without an interactive wizard. The [Swift API proposal](generator-api-proposal.md) covers individual operations, review and saving. The [shared family update policy](generator-api-proposal.md#shared-family-changes) is approved under R87 and D125. The detailed Swift interface remains proposed. The following delivery sequence is proposed.
 
 1. Expose project creation, seeded generation, inspection and saving through `LingvaGenerator`. Start with a small taxonomy that can be saved as a draft [project archive](#step-85--saving-and-output) and reopened. Extend the same operations as later generation stages become available.
 2. Use one command pattern for steps and substeps. For example, `lingva run 6 project.lingva` requests the ancestor step and `lingva run 6.1.2 project.lingva` requests only consonant selection. The name and syntax are illustrative. If a prerequisite is missing, report the library diagnostic. Leave guided interaction to the [agent questionnaire](#agent-authoring-through-mcp).
 3. Exercise the same seed, inputs and edits through a Swift client and the executable. Compare the reopened projects, diagnostics and exported configurations. Check that running one substep preserves unrelated choices and reports affected later results under R39. Verify that pending repairs survive command invocations and require explicit author review under R82. Verify that a client using only LingvaKit can load an exported language independently.
+
+#### Proposed first development milestone
+
+Demonstrate the same seeded Step 1 result through Swift and the CLI. Name two sources, leave a third unnamed, inspect the generated families and isolates, save a draft with no finalized languages, reopen it and regenerate one source while preserving the other two. Repeat with no sources and check the single default run. No later language features are required for this demonstration.
+
+Before parallel handoff, settle the small shared interface for project identity, seed and variant, Step 1 input and output, draft storage and diagnostics. Choose the ZIP implementation and document any dependency for approval. Supply shared fixtures and package targets once so developers can test against the same starting point.
+
+| Proposed assignment | Independent evidence |
+| --- | --- |
+| Project state and deterministic generation | Verify stable identities, repeatable seeds and isolation between sources. |
+| Step 1 families and isolates | Exercise named and unnamed sources, overrides and selective regeneration using fixed inputs. |
+| Draft archive | Save and reopen a fixture with no finalized languages. Reject corrupted input and preserve the previous archive after a failed write. |
+| CLI and public client | Run Step 1 through the agreed library interface with a fixture implementation. Check diagnostics, output and exit status. |
+
+Run the combined demonstration against the real implementations after integration. The full translation profile, vocabulary data and extensions for later linguistic steps have separate milestones.
 
 ### World taxonomy
 
@@ -108,7 +123,7 @@ Low, Central and Upper German divide the target speaker population. Frisian and 
 1. Use the Step 3 neighbourhoods, isolation and relative populations to suggest contacts. Allow occasional distant contacts and contacts across families. Preserve the existing genealogy.
 2. Record who can influence whom, whether influence is mutual, its strength and relevant areas such as trade or religion. Place earlier contacts relative to lineage splits without requiring calendar dates.
 3. Let the author add, remove, edit or selectively regenerate contacts under [R39](requirements.md#approved-scope-from-the-project-owner). A contact can remain unused.
-4. During Step 7, resolve individual borrowings against the relevant historical stages. A borrowed word may adapt to existing sounds or introduce a sound. Apply the same contact history to [personal names](#personal-names) when a community adopts them. A borrowed prefix or suffix may become available to form new words. Preserve the shared outcome when generating another descendant later.
+4. During Step 7, allow [exposure to new meanings](vocabulary-applicability.md#contact-and-new-meanings) under R86. Resolve individual borrowings against the relevant historical stages. A borrowed word may adapt to existing sounds or introduce a sound. Apply the same contact history to [personal names](#personal-names) when a community adopts them. A borrowed prefix or suffix may become available to form new words. Preserve the shared outcome when generating another descendant later.
 
 **Proposed check.** Suppose a coastal community supplies a word for salt. If the common ancestor borrows it before a split, both descendants can inherit it. If one descendant borrows it after the split, its sibling should receive no automatic loan. Repeat with contact but no borrowing. The coastal community needs only the relevant donor material unless selected as a full target.
 
@@ -180,7 +195,7 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 
 **Step 6.4 · Pronunciation rules.** The [generation specification](pronunciation-generation.md) starts with contextual word rules and verifies them on generated forms and phrases as they become available. Two linguists compared [research and controls](pronunciation-research.md). Under [R60](requirements.md#approved-scope-from-the-project-owner), show one recommended pronunciation and retain all licensed alternatives.
 
-**Step 6.5 · Shared roots and meanings.** [R61–R65](requirements.md#approved-scope-from-the-project-owner) approve a [reference catalogue of 1,317 comparison IDs](ancestral-roots-research.md#wider-coverage-review) and a [statistical root structure profile](root-length-research.md) per starting ancestor. The [generation proposal](ancestral-roots-generation.md) covers generating all vocabulary applicable to the culture and period, checking additions and validating each root in a word. Apply [linguistically reviewed CLICS patterns](clics-review.md) to shared expressions while preserving distinct meanings.
+**Step 6.5 · Shared roots and meanings.** [R61–R65](requirements.md#approved-scope-from-the-project-owner) approve a [reference catalogue of 1,317 comparison IDs](ancestral-roots-research.md#wider-coverage-review) and a [statistical root structure profile](root-length-research.md) per starting ancestor. The [generation proposal](ancestral-roots-generation.md) covers generating all vocabulary applicable to the culture and period, checking additions and validating each root in a word. The [approved applicability policy](vocabulary-applicability.md#approved-direction) uses editable everyday defaults automatically and allows contact to introduce new meanings under R85–R86. Apply [linguistically reviewed CLICS patterns](clics-review.md) to shared expressions while preserving distinct meanings.
 
 **Step 6.6 · Word formation and morphology.** [R66](requirements.md#approved-scope-from-the-project-owner) and [D102](architecture.md#decision-register) approve productive compounds from the outset. The [profile proposal](morphology-generation.md) coordinates reusable word-formation patterns and grammatical marking with Step 6.5 before forms are fixed. The [research replay](morphology-research.md) compares meaning-specific and language-specific evidence. Plan the package extensions separately before implementation.
 
@@ -255,7 +270,7 @@ The [proposed procedure](sound-change-generation.md) distinguishes a single word
 
 #### Open questions
 
-The procedure for deciding cultural and historical applicability and the calibration of root, morphology and syntax choices remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how to weight relevant contacts, and how to calibrate the frequency presets and test the provisional scope weights remain open.
+Review the membership of the everyday vocabulary groups and calibrate the frequency of new topics introduced through contact. Calibration of root, morphology and syntax choices remains open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how to weight relevant contacts, and how to calibrate the frequency presets and test the provisional scope weights remain open.
 
 #### Step 8.1 · Writing and spelling
 
@@ -291,7 +306,7 @@ The procedure for deciding cultural and historical applicability and the calibra
 | `generation.json` | Project format and generator versions, seeds, inputs, taxonomy, shared history, contacts, partial material, edits, draft progress and pending reviews. Map stable variety IDs to the corresponding files and revisions. |
 | `languages/<variety-id>.json` | One standalone LingvaKit configuration per finalized variety, including the relevant family hierarchy. Use these files as the source for finalized descriptions when reopening the project. |
 
-Keep draft changes separate from the last finalized version. Saving during a repair review must preserve the pending proposals without changing the finalized files. Replace a finalized file only after author acceptance. Validate the project references and files before replacing the previous archive.
+Keep draft changes separate from the last finalized version. Saving during a repair review must preserve the pending proposals without changing the finalized files. Replace a finalized file only after author acceptance. For [shared family changes](generator-api-proposal.md#shared-family-changes), obtain one approval for all affected files and preserve sibling linguistic content under R87. Validate the project references and files before replacing the previous archive.
 
 **Export check.** Reopen a project with an unfinished ancestor and two finalized dialects. Load one dialect directly from its extracted file, then export both together using [family reassembly](../lingvakit/saved-families.md). Verify that both exports work without the generation file. Resume a pending review in the project and confirm that the earlier exports remain unchanged.
 

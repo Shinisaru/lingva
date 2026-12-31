@@ -2,6 +2,8 @@
 
 **Direction approved, 31 December 2026.** [Step 4](roadmap.md#step-4--language-contact) supplies editable opportunities for contact. [R44, R68–69, R71–72 and R74–76](requirements.md#approved-scope-from-the-project-owner) and [D79](architecture.md#decision-register) govern scope and ordering. The [research](contact-research.md) compares donor selection, sound outcomes and three trial schedules.
 
+Under [R86 and D124](vocabulary-applicability.md#contact-and-new-meanings), a contact can introduce an unfamiliar topic through the donor’s historically relevant vocabulary. Track exposure separately from borrowing. Reuse an existing expression or permit a local description even when no donor word is adopted. A contact can also leave no lasting trace.
+
 ## Effect of additional contacts
 
 The Product Manager approved **A · Diminishing returns** under [R77](requirements.md#approved-scope-from-the-project-owner) and [D114](architecture.md#decision-register). Use one schedule for the receiving branch. A port with five equally important trading partners can expect more borrowing than one with a single partner. The fifth partner adds less to that expectation than the second. A stronger relationship can also increase borrowing from a sole partner. Any opportunity can pass without a loan.
