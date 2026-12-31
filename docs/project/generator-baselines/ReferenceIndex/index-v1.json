@@ -1,0 +1,93 @@
+{
+  "context": {
+    "author_overrides": {
+      "references": [
+        "docs/project/generator-calibration.md"
+      ],
+      "summary": "Author choices include exact nonnegative family/isolate counts with positive total, retained compatible edits and protections, manually added extinct branches, and fixed shares. The calibration references exercise these separately from automatic trials."
+    },
+    "public_regression": {
+      "references": [
+        "docs/project/generator-baselines/Step1/README.md",
+        "docs/project/generator-baselines/Step2/README.md",
+        "docs/project/generator-baselines/Step3/README.md",
+        "docs/project/generator-first-handoff.md"
+      ],
+      "summary": "Published Step 1 seed examples include 0, 1, 11 and 42 and the Compact series 0–65,535 (ordinal 1, variant 0). Step 2's 64 forced tapes and Step 3's 32,768 rank tapes per named profile are public regression controls."
+    },
+    "reserved_holdouts": {
+      "authority": "lead",
+      "included_in_index": false,
+      "visibility": "reserved"
+    },
+    "step_1_settings": {
+      "references": [
+        "docs/project/generator-calibration.md",
+        "docs/project/generator-first-handoff.md"
+      ],
+      "summary": "The documented starting settings use automatic breadth 0 through 100, default Compact (0). Compact draws from the four positions 2, 3, 3, 4 and isolate choice uses one of four equally likely draws per slot."
+    },
+    "step_2_3_trials": {
+      "references": [
+        "docs/project/generator-baselines/Step2/README.md",
+        "docs/project/generator-baselines/Step3/README.md"
+      ],
+      "summary": "Step 2 bounded branching uses two initial family children and a 1/4 split trial at the next two levels. Step 3 averages the 15 population/geography pairs and uses a 1/8 binary split chance per local unit in the reference estimate."
+    }
+  },
+  "samples": {
+    "C01": {
+      "attribution": "The pinned manifest and guide reference Concepticon 3.5.0 and IDS v4.4 (CC BY 4.0), Tadmor’s Leipzig–Jakarta list, the Key crosswalk and the tracked Lingva M3 citation index.",
+      "guide_sha256": "846e2b48a33e78a4b7782e4a9ed8628fd07c76d77c1453f22f2661d541640e34",
+      "limitations": "Source comparison identities and editorial records only. Applicability and sense curation require separate review.",
+      "manifest_sha256": "169a5becfb812932a66e8faf91634d5ce2f1bf34a0f1eedb6021c4d1058e9427",
+      "missingness": "Mapped prompts resolve to active IDs. Repeated prompts retain separate source rows; omitted and explicitly empty registry replacement fields remain distinct.",
+      "report_sha256": "35ab994ce797d2fc2df4adc385d5327375e77d20063f026a51dc13816753ea42",
+      "sample": "Union of 1,317 comparison IDs and provenance for 6,977 rows across the five pinned tables.",
+      "verifier_sha256": "226be39eb7bc77f9f40dea540990f2b499255012c0118d43f5fcb6347a058d4c",
+      "version": 1
+    },
+    "GrammarSources": {
+      "attribution": "The pinned manifest and guide reference the WALS snapshot and chapter attribution and the Grambank v1.0.3 release for attribution and licensing.",
+      "guide_sha256": "6beb22661020d2967882eeddba3db50835685490c97e8408883178fe36a798e6",
+      "limitations": "Use each source's language IDs and study family grouping. Released family holdout comparisons are descriptive research controls. WOLD/M3 and the existing catalogue audit belong to the separate original research replays.",
+      "manifest_sha256": "9b9ec0da29fc595dd2a0c505d9e2ed32a596d2c43104f2f58b351ff4950f23fc",
+      "missingness": "Grambank keeps explicit zero, question mark and absent row distinct. WALS codes retain their chapter-specific meanings.",
+      "report_sha256": "745da3435585a27a1b919508eccf8d348f57996f95ae34af44d9fe805ea0af25",
+      "sample": "WALS 29,499 selected observations across 56 features and Grambank 101,519 across 44; 65 joins and 38 published study holdouts.",
+      "verifier_sha256": "4fc718f1fe57b4ec164c20207b87df791e1786414efb50c50aed753044b665b4",
+      "version": 1
+    },
+    "PhonologySources": {
+      "attribution": "The pinned manifest and guide reference Joo and Hsu’s Phonotacticon 1.0 release and article. WALS and PHOIBLE attribution and data notices are inherited through SoundSources.",
+      "guide_sha256": "2f082295a70d59dc97122ae0f2e5b70522a307ced5d8176c463b1a7b873fabce",
+      "limitations": "Keep WALS joins, Phonotacticon constituent lists and PHOIBLE reporting in separate samples. Reporting coverage supplies no conditioning or frequency estimates.",
+      "manifest_sha256": "ad52a563cf77b51bd8fc3371fb6df07117ae4bad741975c03a719cbb0d6b53e9",
+      "missingness": "Phonotacticon missing markers remain separate from literal empty options. PHOIBLE blank and NA fields remain separate; 1,332 inventories report usable labels.",
+      "report_sha256": "86092733e055830d71870cd91f8d67c1466a29e6ecc2816a69bb024ac7b3ce1d",
+      "sample": "WALS 3,401 observations across 862 IDs; Phonotacticon 516 logical rows and 432 complete lists; PHOIBLE 3,018 eligible inventories for allophone reporting.",
+      "verifier_sha256": "98f0c41e4518cf922f69f046c853b28dd8338f056b3241efa3e7a4f0b6640108",
+      "version": 1
+    },
+    "SoundSources": {
+      "attribution": "The pinned manifest and guide credit Dryer and Haspelmath and the WALS chapter authors, and Moran and McCloy for PHOIBLE 2.0. Use the linked release attribution and data notices.",
+      "guide_sha256": "1ea9264cc477ec579a04586c645d7ead67ea0a90f5ff0ced57e556f55d3952a1",
+      "limitations": "Descriptive inventory and proxy checks. Units, repeated codes, transcription practice and sample selection limit inference.",
+      "manifest_sha256": "7494a7324a25ee300e51c84fed83e0ef66cb8af137532de6be3cbf6d523f2096",
+      "missingness": "WALS observed absence codes and missing rows are separate. The PHOIBLE filter retains unknown marginal status; 2,697 coded inventories have zero qualifying diphthong entries.",
+      "report_sha256": "e3518d6f1aa6ee29cc67e1e13b88c61282677caa72b7e54b9cc624c81382cd9e",
+      "sample": "Eight WALS features across 628 language IDs and 4,120 observations; 3,020 PHOIBLE inventories with 3,018 coded inventories across 2,184 Glottocodes.",
+      "verifier_sha256": "9eb3c5330dd41fc1dde52184076ec9c6f16b6468c5d03c7bc354661731dc01a9",
+      "version": 1
+    }
+  },
+  "tracked_dependencies": {
+    "data/common-concepts/concepts.tsv": "c438a8ccd26133187d1486e11fd38a6cb12dfc229f50d6c0aceeab5a049a64ff",
+    "data/common-concepts/sources.json": "207800cc356b13e193f7d0a65bd128b7b5640dac7067c14e02f4996245d3333e",
+    "docs/project/category-selection-research.py": "1aaaf9b61e2b4bc6f30c5c78d79d530b0f1a4626469893ab212a4b54883b5d66",
+    "docs/project/diphthong-inventory-research.py": "2a84f9f80c5f04ad6db2c88425671083f326bf95848ae20bb7a8bd8880a23aa9",
+    "docs/project/morphology-research.py": "657b62b5648d3c3612893bd6d67155b723d83864dbb3b800e99d94b4a986b014",
+    "docs/project/syntax-research.py": "952fd0112dd9d64756f6e1c0ebf37f9e5af75c8371ba2c401a7726900eb0642f"
+  },
+  "version": 1
+}
