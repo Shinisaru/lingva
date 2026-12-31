@@ -24,20 +24,24 @@ struct DialectTrial {
         let choice: Choice
     }
 
-    private static let rankBound: UInt64 = 8
-
     static func plan(
         population: Population, geography: Geography, draw: (RankRequest) throws -> UInt64
     ) throws -> Plan {
-        let wins = unitWins(population: population, geography: geography)
-        let unitCount = try (0..<2).reduce(1) { count, opportunity in
-            let rank = try checkedRank(for: .extraUnit(opportunity), draw: draw)
-            return count + (rank < wins ? 1 : 0)
+        // The calibration tapes address only realized units, in order.
+        var compactUnit = 0
+        let plan = try DialectSubdivision.plan(
+            population: population, geography: geography, layout: .automatic, capacity: 6
+        ) { request in
+            switch request.choice {
+            case .extraUnit(let opportunity):
+                return try checkedRank(for: .extraUnit(opportunity), draw: draw)
+            case .splitUnit:
+                let rank = try checkedRank(for: .splitUnit(compactUnit), draw: draw)
+                compactUnit += 1
+                return rank
+            }
         }
-        let splits = try (0..<unitCount).map { unit in
-            try checkedRank(for: .splitUnit(unit), draw: draw) == 0
-        }
-        return Plan(unitSplits: splits)
+        return Plan(unitSplits: plan.units.map { $0.terminalCount == 2 })
     }
 }
 
@@ -48,6 +52,7 @@ extension DialectTrial.Plan {
 
 private extension DialectTrial {
     static func checkedRank(for choice: Choice, draw: (RankRequest) throws -> UInt64) throws -> UInt64 {
+        let rankBound = DialectSubdivision.rankBound
         let rank = try draw(RankRequest(bound: rankBound, choice: choice))
         if rank >= rankBound {
             let field: String
@@ -64,18 +69,5 @@ private extension DialectTrial {
             )
         }
         return rank
-    }
-
-    static func unitWins(population: Population, geography: Geography) -> UInt64 {
-        let base: UInt64 = switch population {
-        case .small: 1
-        case .medium: 3
-        case .large: 5
-        }
-        let boost: UInt64 = switch geography {
-        case .compact, .continuous: 0
-        case .mountainous, .archipelago, .dispersed: 2
-        }
-        return base + boost
     }
 }
