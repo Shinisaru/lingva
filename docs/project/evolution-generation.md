@@ -6,7 +6,7 @@
 
 **Frequency** sets how often a branch gets opportunities for change. **Magnitude** sets how broad each proposed innovation tends to be. A branch can undergo many small changes or very few changes including a major one. Neither setting guarantees a result.
 
-| Frequency | Trial mean opportunities for one branch, all areas combined |
+| Frequency | Trial mean opportunities for one branch at 1,000 active lexemes, all areas combined |
 | --- | ---: |
 | Minimal | 5 |
 | Moderate | 15 |
@@ -27,7 +27,7 @@ These probabilities apply to individual proposals before eligibility checks. The
 ## Draw and apply changes
 
 1. **Identify the history being generated.** Work along an actual lineage from an established stage to a split or target. Generate shared history once. An extra grouping in the taxonomy, a new label, a dated checkpoint or a newly selected sibling adds no draw to an existing stretch of history. If a change depends on missing ancestral evidence, establish the needed material under R43 or leave that proposal pending.
-2. **Draw independent counts.** Initially test equal shares across the five areas. With Moderate, each area gets a mean of three opportunities. Draw a Poisson count for each area with its own seed derived under D72. Doubling the frequency of vocabulary raises its mean to six while the others stay at three. A blocked borrowing opportunity stays unused. This avoids extra grammar changes merely because a variety has no contacts. Equal shares are a control for testing. Check whether they undersupply lexical change in a large vocabulary.
+2. **Draw independent counts.** At a trial reference size of 1,000 active lexemes start with equal shares across five areas. Moderate gives each area a mean of three opportunities. Scale vocabulary by [active lexeme count under R76](vocabulary-change-generation.md#approved-direction). At 2,000 active lexemes the trial vocabulary mean is six while the other four remain at three. Draw each count with a separate Poisson draw and seed under D72. A blocked borrowing opportunity stays unused. There is no redistribution across areas.
 3. **Order opportunities.** Give each a stable identity within its area and an independent ordering key. Respect required historical dependencies and the relative order of authored events. Preserve the keys of unaffected opportunities on regeneration. The same change can become possible or impossible as earlier events affect its prerequisites.
 4. **Choose scope and process.** Draw a scope using a separate seed. List the candidate processes applicable in this area and scope, giving each process one place regardless of how many dictionary entries it could affect. Weight comparable processes by reviewed evidence, then select an eligible class, environment, construction, meaning or contact. For an undocumented preference, start with neutral weights among reviewed alternatives. If no eligible change exists, leave the opportunity unused. No repeated draws until a result fits.
 5. **Apply the change to its full stated scope.** A regular sound change applies wherever its conditions hold, including across many words. Recompute required effects on pronunciation, forms and affected constructions. Respect recorded exceptions. If a protected form conflicts, preserve it and expose the conflict instead of inventing an exception. Separate later optional innovations from necessary effects.
