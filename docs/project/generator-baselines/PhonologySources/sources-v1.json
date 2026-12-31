@@ -1,0 +1,308 @@
+{
+  "expected": {
+    "phonotacticon": {
+      "all_parts_listed": 432,
+      "coda_exact_empty_n_eng": 11,
+      "literal_clusters": {
+        "lp": {
+          "Coda": 26,
+          "Onset": 8
+        },
+        "pl": {
+          "Coda": 4,
+          "Onset": 92
+        }
+      },
+      "margin_table": {
+        "includes_empty": {
+          "empty_only": 15,
+          "filled_option": 324
+        },
+        "omits_empty": {
+          "empty_only": 5,
+          "filled_option": 88
+        }
+      },
+      "missing_by_part": {
+        "Coda": {
+          "blank": 0,
+          "question_mark": 84
+        },
+        "Nucleus": {
+          "blank": 0,
+          "question_mark": 59
+        },
+        "Onset": {
+          "blank": 0,
+          "question_mark": 82
+        }
+      },
+      "p_and_l_sample": 402,
+      "records": 516,
+      "row_provenance_sha256": "919aa20a021e93d75efa473746df777287f2b20774a69e99662270c5c62f0997"
+    },
+    "pronunciation_reporting": {
+      "allophone_row_kinds": {
+        "empty_field": 0,
+        "inventory_label_only": 40357,
+        "multiple": 8607,
+        "na_only": 52954,
+        "one_other_label": 0
+      },
+      "by_source": {
+        "aa": {
+          "any_label": 203,
+          "inventories": 203,
+          "multi_label_row": 58
+        },
+        "ea": {
+          "any_label": 0,
+          "inventories": 389,
+          "multi_label_row": 0
+        },
+        "er": {
+          "any_label": 0,
+          "inventories": 391,
+          "multi_label_row": 0
+        },
+        "gm": {
+          "any_label": 460,
+          "inventories": 460,
+          "multi_label_row": 272
+        },
+        "ph": {
+          "any_label": 389,
+          "inventories": 389,
+          "multi_label_row": 315
+        },
+        "ra": {
+          "any_label": 0,
+          "inventories": 100,
+          "multi_label_row": 0
+        },
+        "saphon": {
+          "any_label": 0,
+          "inventories": 355,
+          "multi_label_row": 0
+        },
+        "spa": {
+          "any_label": 197,
+          "inventories": 197,
+          "multi_label_row": 193
+        },
+        "upsid": {
+          "any_label": 0,
+          "inventories": 451,
+          "multi_label_row": 0
+        },
+        "uz": {
+          "any_label": 83,
+          "inventories": 83,
+          "multi_label_row": 81
+        }
+      },
+      "distinct_glottocodes": 2184,
+      "eligible_rows": 101918,
+      "eligible_rows_unknown_marginality": 20627,
+      "excluded_rows": {
+        "explicitly_marginal": 1341,
+        "missing_glottocode": 64,
+        "outside_consonants_and_vowels": 2144
+      },
+      "inventories": 3018,
+      "inventories_any_label": 1332,
+      "inventories_multi_label_row": 919,
+      "inventories_no_usable_label": 1686,
+      "mixed_reporting_glottocodes": 316,
+      "repeated_glottocodes": 531,
+      "reporting_provenance_sha256": "b4ba2b7d98622b0f13824e5866f8ff086bbbf4251b34f6d2cee7115b25ba7de2",
+      "rows_with_repeated_usable_label_tokens": 726
+    },
+    "wals": {
+      "features": {
+        "12A": {
+          "code_counts": {
+            "12A-1": 61,
+            "12A-2": 274,
+            "12A-3": 151
+          },
+          "missing_in_language_registry": 3087,
+          "missing_in_study_cohort": 376,
+          "observed": 486
+        },
+        "13A": {
+          "code_counts": {
+            "13A-1": 307,
+            "13A-2": 132,
+            "13A-3": 88
+          },
+          "missing_in_language_registry": 3046,
+          "missing_in_study_cohort": 335,
+          "observed": 527
+        },
+        "14A": {
+          "code_counts": {
+            "14A-1": 220,
+            "14A-2": 92,
+            "14A-3": 16,
+            "14A-4": 1,
+            "14A-5": 12,
+            "14A-6": 110,
+            "14A-7": 51
+          },
+          "missing_in_language_registry": 3071,
+          "missing_in_study_cohort": 360,
+          "observed": 502
+        },
+        "15A": {
+          "code_counts": {
+            "15A-1": 37,
+            "15A-2": 2,
+            "15A-3": 65,
+            "15A-4": 27,
+            "15A-5": 54,
+            "15A-6": 8,
+            "15A-7": 26,
+            "15A-8": 281
+          },
+          "missing_in_language_registry": 3073,
+          "missing_in_study_cohort": 362,
+          "observed": 500
+        },
+        "16A": {
+          "code_counts": {
+            "16A-1": 261,
+            "16A-2": 65,
+            "16A-3": 18,
+            "16A-4": 35,
+            "16A-5": 41,
+            "16A-6": 38,
+            "16A-7": 42
+          },
+          "missing_in_language_registry": 3073,
+          "missing_in_study_cohort": 362,
+          "observed": 500
+        },
+        "17A": {
+          "code_counts": {
+            "17A-1": 153,
+            "17A-2": 31,
+            "17A-3": 4,
+            "17A-4": 37,
+            "17A-5": 98
+          },
+          "missing_in_language_registry": 3250,
+          "missing_in_study_cohort": 539,
+          "observed": 323
+        },
+        "1A": {
+          "code_counts": {
+            "1A-1": 89,
+            "1A-2": 122,
+            "1A-3": 201,
+            "1A-4": 94,
+            "1A-5": 57
+          },
+          "missing_in_language_registry": 3010,
+          "missing_in_study_cohort": 299,
+          "observed": 563
+        }
+      },
+      "genera_by_sensitivity_sample": {
+        "13A": 335,
+        "1A/12A": 315
+      },
+      "language_registry": 3573,
+      "observation_provenance_sha256": "1d92220b0ed68ee4ee9204cb1b016ab6ef5272a7ab24fc74445eed966618a490",
+      "pairwise_joins": {
+        "12A/13A": {
+          "cells": {
+            "12A-1/13A-1": 28,
+            "12A-1/13A-2": 21,
+            "12A-1/13A-3": 11,
+            "12A-2/13A-1": 135,
+            "12A-2/13A-2": 75,
+            "12A-2/13A-3": 58,
+            "12A-3/13A-1": 113,
+            "12A-3/13A-2": 23,
+            "12A-3/13A-3": 8
+          },
+          "left_only": 14,
+          "matched": 472,
+          "right_only": 55
+        },
+        "13A/14A": {
+          "cells": {
+            "13A-1/14A-1": 65,
+            "13A-1/14A-2": 35,
+            "13A-1/14A-3": 3,
+            "13A-1/14A-5": 7,
+            "13A-1/14A-6": 32,
+            "13A-1/14A-7": 23,
+            "13A-2/14A-1": 17,
+            "13A-2/14A-2": 4,
+            "13A-2/14A-6": 3,
+            "13A-2/14A-7": 4,
+            "13A-3/14A-1": 5,
+            "13A-3/14A-2": 1,
+            "13A-3/14A-7": 2
+          },
+          "left_only": 326,
+          "matched": 201,
+          "right_only": 301
+        },
+        "1A/12A": {
+          "cells": {
+            "1A-1/12A-1": 23,
+            "1A-1/12A-2": 42,
+            "1A-1/12A-3": 11,
+            "1A-2/12A-1": 13,
+            "1A-2/12A-2": 70,
+            "1A-2/12A-3": 18,
+            "1A-3/12A-1": 15,
+            "1A-3/12A-2": 100,
+            "1A-3/12A-3": 62,
+            "1A-4/12A-1": 4,
+            "1A-4/12A-2": 40,
+            "1A-4/12A-3": 33,
+            "1A-5/12A-1": 5,
+            "1A-5/12A-2": 21,
+            "1A-5/12A-3": 25
+          },
+          "left_only": 81,
+          "matched": 482,
+          "right_only": 4
+        }
+      },
+      "study_cohort": {
+        "language_ids": 862,
+        "observations": 3401
+      },
+      "tone_and_stress": {
+        "no_tone": {
+          "fixed": 100,
+          "nonfixed": 65
+        },
+        "tone": {
+          "fixed": 14,
+          "nonfixed": 22
+        }
+      }
+    }
+  },
+  "phonotacticon": {
+    "citation": "Joo, Ian and Yu-Yin Hsu (2025), Phonotacticon: a cross-linguistic phonotactic database, Linguistic Typology 29(2), 405–431.",
+    "filename": "Phonotacticon1_0.csv",
+    "publication_url": "https://doi.org/10.1515/lingty-2023-0094",
+    "record_identity_in_snapshot": "Glottocode",
+    "release_url": "https://zenodo.org/records/10623743",
+    "sha256": "262d0628dfde1b6dad81c889882971fc25f98a4f34b0c0bfc8a70f5544b5013f",
+    "table_url": "https://zenodo.org/records/10623743/files/Phonotacticon1_0.csv?download=1",
+    "version": "1.0"
+  },
+  "sound_sources": {
+    "sources-v1.json": "7494a7324a25ee300e51c84fed83e0ef66cb8af137532de6be3cbf6d523f2096",
+    "verify.py": "9eb3c5330dd41fc1dde52184076ec9c6f16b6468c5d03c7bc354661731dc01a9"
+  },
+  "version": 1
+}
