@@ -38,7 +38,7 @@ The [generation plan](#language-generation) begins with a complete abstract taxo
 
 ## Borrowing provenance
 
-**Deferred proposal.** Let an author record and inspect the origin of a loanword or a specific borrowed sense or form. This describes the word's history independently of the translator and of transformations that produce new varieties. This proposal concerns the record of an actual loan. [Step 4](#step-4--language-contact) covers opportunities for influence.
+**Deferred proposal.** Let an author record and inspect the origin of a loanword or a specific borrowed sense or form. This describes the word's history independently of the translator and of transformations that produce new varieties. This proposal concerns the record of an actual loan. Include [personal names](#personal-names) adopted into local use and preserve each stage of transmission. [Step 4](#step-4--language-contact) covers opportunities for influence.
 
 1. **Define the record.** Attach each claim to the recipient variety's local word entry, with a sense or form reference when the claim is that specific. Distinguish the immediate donor from earlier sources. Keep the citation and locator for a documented claim, and identify an authored assertion for a fictional history. Preserve uncertainty, competing accounts, and unknown donors. Use scoped IDs for a donor stored in LingvaKit or a cited description for an external donor. [World Loanword Database terminology](https://wold.clld.org/terms)
 2. **Load, save, and inspect it.** Add optional borrowing records to the recipient's language description. Validate recipient references against its word structure and resolve in-configuration donor references against the loaded collection. Report invalid IDs at their file fields. Support querying the claims for a word by its local ID. Preserve older configuration loading and use the minimum writable schema for files without borrowing records.
@@ -100,7 +100,7 @@ Low, Central and Upper German divide the target speaker population. Frisian and 
 1. Use the Step 3 neighbourhoods, isolation and relative populations to suggest contacts. Allow occasional distant contacts and contacts across families. Preserve the existing genealogy.
 2. Record who can influence whom, whether influence is mutual, its strength and relevant areas such as trade or religion. Place earlier contacts relative to lineage splits without requiring calendar dates.
 3. Let the author add, remove, edit or selectively regenerate contacts under [R39](requirements.md#approved-scope-from-the-project-owner). A contact can remain unused.
-4. During Step 7, resolve individual borrowings against the relevant historical stages. A borrowed word may adapt to existing sounds or introduce a sound. A borrowed prefix or suffix may become available to form new words. Preserve the shared outcome when generating another descendant later.
+4. During Step 7, resolve individual borrowings against the relevant historical stages. A borrowed word may adapt to existing sounds or introduce a sound. Apply the same contact history to [personal names](#personal-names) when a community adopts them. A borrowed prefix or suffix may become available to form new words. Preserve the shared outcome when generating another descendant later.
 
 **Proposed check.** Suppose a coastal community supplies a word for salt. If the common ancestor borrows it before a split, both descendants can inherit it. If one descendant borrows it after the split, its sibling should receive no automatic loan. Repeat with contact but no borrowing. The coastal community needs only the relevant donor material unless selected as a full target.
 
@@ -175,6 +175,17 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 **Step 6.5 · Shared roots and meanings.** [R61–R65](requirements.md#approved-scope-from-the-project-owner) approve a [reference catalogue of 1,317 comparison IDs](ancestral-roots-research.md#wider-coverage-review) and a [statistical root structure profile](root-length-research.md) per starting ancestor. The [generation proposal](ancestral-roots-generation.md) covers generating all vocabulary applicable to the culture and period, checking additions and validating each root in a word. Apply [linguistically reviewed CLICS patterns](clics-review.md) to shared expressions while preserving distinct meanings.
 
 **Step 6.6 · Word formation and morphology.** [R66](requirements.md#approved-scope-from-the-project-owner) and [D102](architecture.md#decision-register) approve productive compounds from the outset. The [profile proposal](morphology-generation.md) coordinates reusable word-formation patterns and grammatical marking with Step 6.5 before forms are fixed. The [research replay](morphology-research.md) compares meaning-specific and language-specific evidence. Plan the package extensions separately before implementation.
+
+**Step 6.7 · Grammatical categories.** The [selection proposal](category-selection.md) coordinates the vocabulary, morphology and basic syntax of each required ancestor. Generate related distinctions together and decide which words and constructions use them. The [research replay](category-selection-research.md) checks which choices help predict others across families. The approved catalog remains unchanged.
+
+#### Personal names
+
+Include language-specific personal names and borrowing in generation. The following design is proposed. See the [linguistic examples](category-selection-research.md#personal-names).
+
+* **Within a variety.** Generate names according to local conventions at the relevant historical stage. Allow an established stock of names and productive ways to form new ones from local words or components. Explain pronunciation, grammatical behavior and forms of address with examples. Leave room for a single name, multiple parts and different orders. Authors can supply or protect individual names and edit conventions.
+* **Across varieties.** A community can use its own pronunciation, spelling or case endings when referring to a visitor. Separately, it can adopt a name for local use. Record the immediate donor, any known earlier history, when adoption occurred and how the recipient adapted the name. A spelling change alone is insufficient evidence of adoption.
+* **Across time.** Use Step 4 contacts and Step 7 event order. Test a name borrowed before a split and inherited by both descendants, one adopted later by a single branch and a foreign name used only for a visitor. Reuse an existing donor form when completing its language later.
+* **Identity checks.** Keep two people with the same name distinct. Keep one person's identity across local forms of their name. Check direct address, an ordinary reference and a name used for a group of companions where licensed. Apply local usage rules for titles and respect.
 
 #### How much of an ancestor to generate
 

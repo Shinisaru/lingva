@@ -27,7 +27,7 @@ The [research comparison](morphology-research.md#which-grammatical-decisions-bel
 
 ### 1. Coordinate the vocabulary and grammar
 
-Work together with [Step 6.5](ancestral-roots-generation.md). Before fixing forms, establish the applicable meanings, local word classes, selected grammatical distinctions and broad sentence structure. Grammar supplies required distinctions. Morphology proposes realizations and tells grammar when a separate word or a construction is needed. Leave undecided grammar as an explicit dependency. Never infer absence from an unfilled slot.
+Work together with [Step 6.5](ancestral-roots-generation.md) and the [Step 6.7 category selection proposal](category-selection.md). Before fixing forms, establish the applicable meanings, local word classes, selected grammatical distinctions and broad sentence structure. Grammar supplies required distinctions. Morphology proposes realizations and tells grammar when a separate word or a construction is needed. Leave undecided grammar as an explicit dependency. Never infer absence from an unfilled slot.
 
 Choose basic word patterns jointly with the [root profile](root-length-research.md). For instance, a stem needing an obligatory ending must work with that ending. A root whose consonants are distributed through a vowel pattern needs a licensed template. Require at least one usable form per selected base. Recheck affected items after resolving a dependency. The planning order does not require the engine to finish the dictionary first.
 
