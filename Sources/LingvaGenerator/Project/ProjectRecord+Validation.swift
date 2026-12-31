@@ -172,13 +172,17 @@ private struct ProjectHistoryValidation {
     }
 
     func validateGeneration(
-        _ contents: [ReviewedChange], dependencies: [ProjectSource],
+        _ contents: [ReviewedChange], dependencies: [ProjectSource], findings: [Finding],
         request: GenerationRequest, variation: Variation, path: [String]
     ) throws {
-        let sourceIDs = Set(dependencies.map(\.snapshot.id))
+        let policies = Dictionary(uniqueKeysWithValues: dependencies.map { dependency in
+            let source = dependency.snapshot
+            let counts = request.counts ?? source.specification.counts
+            return (source.id, RetirementPolicy(counts: counts, findings: findings, source: source))
+        })
         try contents.enumerated().forEach { index, change in
             let changePath = path + ["changes", String(index)]
-            if !sourceIDs.contains(change.sourceID) {
+            guard let policy = policies[change.sourceID] else {
                 throw invalid(changePath, "The change owner lies outside the generation request.")
             }
             switch change {
@@ -187,7 +191,7 @@ private struct ProjectHistoryValidation {
                     throw invalid(changePath, "A new generated lineage cannot carry authored edits or protection.")
                 }
             case .removal(let lineage):
-                if lineage.origin == .authored || lineage.hasManualEdits || lineage.isProtected {
+                if !policy.permits(lineage) {
                     throw invalid(changePath, "Generation cannot retire a retained lineage.")
                 }
             case .modification:
@@ -195,6 +199,9 @@ private struct ProjectHistoryValidation {
             case .settings, .variant:
                 break
             }
+        }
+        if let index = RetirementPolicy.surplusWarning(in: findings, for: contents) {
+            throw invalid(path + ["findings", String(index)], "A removal warning has no matching edited lineage removal.")
         }
         var proposed = dependencies.map(\.snapshot)
         try contents.forEach { try ProjectChanges.apply($0, to: &proposed) }
@@ -214,32 +221,36 @@ private struct ProjectHistoryValidation {
         }
     }
 
-    mutating func validateLineageAllocations(_ changes: [ReviewedChange], at path: [String]) throws {
-        let insertions = changes.compactMap { change -> LineageID? in
+    func validateLineageAllocations(_ changes: [ReviewedChange], at path: [String]) throws -> UInt64 {
+        // Canonical source order can differ from allocation order for interleaved authored edits.
+        let insertions = changes.enumerated().compactMap { index, change -> (Int, LineageID)? in
             switch change {
-            case .insertion(let lineage): lineage.id
+            case .insertion(let lineage): (index, lineage.id)
             default: nil
             }
         }
-        let ordered = insertions.compactMap {
-            ProjectCounters.number(of: $0, project: record.projectID, kind: "lineage")
-        }.sorted()
-        if ordered.count != insertions.count {
-            throw invalid(path, "An inserted lineage ID belongs to another project or has an invalid sequence number.")
-        }
-        try ordered.forEach { number in
-            if number != allocations.nextLineage {
-                throw invalid(path, "An inserted lineage ID skips or reuses an allocation.")
+        let start = allocations.nextLineage
+        let (end, overflow) = start.addingReportingOverflow(UInt64(insertions.count))
+        if overflow { throw invalid(path, "The lineage allocations exceed the project counter limit.") }
+        var seen = Set<UInt64>()
+        try insertions.forEach { index, id in
+            let field = path + [String(index), "content", "insertion", "_0", "id"]
+            guard let number = ProjectCounters.number(of: id, project: record.projectID, kind: "lineage"),
+                  (start..<end).contains(number) else {
+                throw invalid(field, "The inserted lineage ID is outside this proposal's allocation range.")
             }
-            allocations.nextLineage = try ProjectCounters.increment(number)
+            if !seen.insert(number).inserted {
+                throw invalid(field, "The proposal repeats a lineage allocation.")
+            }
         }
+        return end
     }
 
     mutating func validateOriginal(_ entry: ProjectReview, index: Int, path: [String]) throws {
         let review = entry.versions[0].review
         let expectedID = try allocations.review(record.projectID)
         if review.id != expectedID || UInt64(index) + 1 != allocations.nextReview - 1 {
-            throw invalid(path + ["id"], "Review identifiers must be unique and in creation order.")
+            throw invalid(path + ["review", "id"], "Review identifiers must be unique and in creation order.")
         }
         if entry.pins != currentPins || review.findings.contains(where: {
             $0.severity == .blocker || $0.step.path != "1"
@@ -251,10 +262,13 @@ private struct ProjectHistoryValidation {
         let contents = review.changes.map(\.content)
         try review.changes.enumerated().forEach { position, change in
             if change.id != (try allocations.change(record.projectID)) {
-                throw invalid(path + ["changes", String(position), "id"], "Invalid or reused change identifier.")
+                throw invalid(path + ["review", "changes", String(position), "id"], "Invalid or reused change identifier.")
             }
         }
 
+        // Validate before applying changes can obscure a duplicated ID. Authored replay
+        // still needs the starting counter to reconstruct the original IDs.
+        let nextLineage = try validateLineageAllocations(contents, at: path + ["review", "changes"])
         do {
             switch entry.origin {
             case .authored(let requested):
@@ -287,7 +301,10 @@ private struct ProjectHistoryValidation {
                         "The finding owner is outside the reviewed project and source dependencies."
                     )
                 }
-                try validateGeneration(contents, dependencies: dependencies, request: request, variation: variation, path: path)
+                try validateGeneration(
+                    contents, dependencies: dependencies, findings: review.findings,
+                    request: request, variation: variation, path: path + ["review"]
+                )
             }
         } catch let error as GenerationError where error.code == "invalidProject" {
             throw error
@@ -295,7 +312,7 @@ private struct ProjectHistoryValidation {
             throw invalid(path, "The recorded preview cannot be validated against its source dependencies.")
         }
 
-        try validateLineageAllocations(contents, at: path + ["changes"])
+        allocations.nextLineage = nextLineage
         entry.dependencies.forEach { openBySource[$0.snapshot.id, default: []].insert(index) }
     }
 
@@ -379,8 +396,8 @@ private struct ProjectHistoryValidation {
         let version = entry.versions[number]
         let path = versionPath(index, number)
         if ProjectCounters.tokenNumber(version.review.token, project: record.projectID) != allocations.nextToken ||
-            !version.review.affectedTargets.isEmpty {
-            throw invalid(path, "The token or target list does not belong to this draft review.")
+            !version.review.affectedTargets.isEmpty || version.review.sources != nil {
+            throw invalid(path, "The token, target list or derived source context does not belong to this draft review.")
         }
         allocations.nextToken = try ProjectCounters.increment(allocations.nextToken)
         if number == 0 {

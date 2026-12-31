@@ -166,6 +166,31 @@ struct ProjectReview: Codable, Equatable, Sendable {
 
 extension ProjectReview {
     var current: ProjectReviewVersion { versions[versions.count - 1] }
+
+    // Derive the public context from the original dependencies, even after subsequent edits.
+    var presentedReview: Review {
+        let review = current.review
+        let sources: [ReviewSource]?
+        switch origin {
+        case .authored:
+            sources = nil
+        case .generation(let request, let variation):
+            sources = dependencies.map { dependency in
+                let source = dependency.snapshot
+                return ReviewSource(
+                    counts: request.counts ?? source.specification.counts, id: source.id,
+                    protectedIDs: source.lineages.filter(\.isProtected).map(\.id), variant: variation.resolved(for: source)
+                )
+            }
+        }
+        let changes = closure?.acceptedAll == true
+            ? review.changes.map { Change(content: $0.content, decision: .accept, id: $0.id) }
+            : review.changes
+        return Review(
+            affectedTargets: review.affectedTargets, changes: changes, findings: review.findings,
+            id: review.id, sources: sources, token: review.token
+        )
+    }
 }
 
 struct ProjectReviewClosure: Codable, Equatable, Sendable {

@@ -1,0 +1,234 @@
+{
+  "accepted": {
+    "pending": [],
+    "pins": {
+      "algorithms": {
+        "taxonomy.families": "1"
+      },
+      "dataDigests": {
+        "families.calibration": "a9c55f7b393545690b4c30d296a02f335a91a1af323b2d37db7b0b4517247e99"
+      },
+      "engine": "1",
+      "format": 1,
+      "profiles": {
+        "families": "1"
+      },
+      "seedEncoding": "rng1"
+    },
+    "projectID": "example",
+    "revision": 5,
+    "seed": "42",
+    "sources": [
+      {
+        "creationOrdinal": 1,
+        "id": "example:source:1",
+        "lineages": [
+          {
+            "hasManualEdits": false,
+            "id": "example:lineage:1",
+            "isProtected": false,
+            "kind": "family",
+            "label": "Family 1",
+            "origin": "generated",
+            "slot": 1,
+            "source": "example:source:1"
+          },
+          {
+            "hasManualEdits": true,
+            "id": "example:lineage:2",
+            "isProtected": true,
+            "kind": "isolate",
+            "label": "Aven",
+            "origin": "generated",
+            "slot": 2,
+            "source": "example:source:1"
+          },
+          {
+            "hasManualEdits": false,
+            "id": "example:lineage:3",
+            "isProtected": false,
+            "kind": "family",
+            "label": "Family 3",
+            "origin": "generated",
+            "slot": 3,
+            "source": "example:source:1"
+          },
+          {
+            "hasManualEdits": false,
+            "id": "example:lineage:4",
+            "isProtected": false,
+            "kind": "isolate",
+            "label": "Isolate 4",
+            "origin": "generated",
+            "slot": 4,
+            "source": "example:source:1"
+          }
+        ],
+        "specification": {
+          "counts": {
+            "automatic": {
+              "breadth": 0
+            }
+          },
+          "name": "Humans"
+        },
+        "variant": "0"
+      },
+      {
+        "creationOrdinal": 2,
+        "id": "example:source:2",
+        "lineages": [
+          {
+            "hasManualEdits": false,
+            "id": "example:lineage:5",
+            "isProtected": false,
+            "kind": "family",
+            "label": "Family 1",
+            "origin": "generated",
+            "slot": 1,
+            "source": "example:source:2"
+          },
+          {
+            "hasManualEdits": false,
+            "id": "example:lineage:6",
+            "isProtected": false,
+            "kind": "family",
+            "label": "Family 2",
+            "origin": "generated",
+            "slot": 2,
+            "source": "example:source:2"
+          },
+          {
+            "hasManualEdits": false,
+            "id": "example:lineage:7",
+            "isProtected": false,
+            "kind": "family",
+            "label": "Family 3",
+            "origin": "generated",
+            "slot": 3,
+            "source": "example:source:2"
+          }
+        ],
+        "specification": {
+          "counts": {
+            "automatic": {
+              "breadth": 0
+            }
+          },
+          "name": "Elves"
+        },
+        "variant": "0"
+      },
+      {
+        "creationOrdinal": 3,
+        "id": "example:source:3",
+        "lineages": [
+          {
+            "hasManualEdits": false,
+            "id": "example:lineage:8",
+            "isProtected": false,
+            "kind": "isolate",
+            "label": "Isolate 1",
+            "origin": "generated",
+            "slot": 1,
+            "source": "example:source:3"
+          },
+          {
+            "hasManualEdits": false,
+            "id": "example:lineage:9",
+            "isProtected": false,
+            "kind": "family",
+            "label": "Family 2",
+            "origin": "generated",
+            "slot": 2,
+            "source": "example:source:3"
+          },
+          {
+            "hasManualEdits": false,
+            "id": "example:lineage:10",
+            "isProtected": false,
+            "kind": "family",
+            "label": "Family 3",
+            "origin": "generated",
+            "slot": 3,
+            "source": "example:source:3"
+          }
+        ],
+        "specification": {
+          "counts": {
+            "automatic": {
+              "breadth": 0
+            }
+          }
+        },
+        "variant": "0"
+      }
+    ],
+    "stages": [],
+    "targets": []
+  },
+  "pending": {
+    "affectedTargets": [],
+    "changes": [
+      {
+        "content": {
+          "removal": {
+            "_0": {
+              "hasManualEdits": false,
+              "id": "example:lineage:7",
+              "isProtected": false,
+              "kind": "family",
+              "label": "Family 3",
+              "origin": "generated",
+              "slot": 3,
+              "source": "example:source:2"
+            }
+          }
+        },
+        "id": "example:change:12"
+      },
+      {
+        "content": {
+          "insertion": {
+            "_0": {
+              "hasManualEdits": false,
+              "id": "example:lineage:11",
+              "isProtected": false,
+              "kind": "isolate",
+              "label": "Isolate 3",
+              "origin": "generated",
+              "slot": 3,
+              "source": "example:source:2"
+            }
+          }
+        },
+        "id": "example:change:13"
+      },
+      {
+        "content": {
+          "variant": {
+            "after": "1",
+            "before": "0",
+            "source": "example:source:2"
+          }
+        },
+        "id": "example:change:14"
+      }
+    ],
+    "findings": [],
+    "id": "example:review:3",
+    "sources": [
+      {
+        "counts": {
+          "automatic": {
+            "breadth": 0
+          }
+        },
+        "id": "example:source:2",
+        "protectedIDs": [],
+        "variant": "1"
+      }
+    ],
+    "token": "example:token:4:nonce"
+  }
+}

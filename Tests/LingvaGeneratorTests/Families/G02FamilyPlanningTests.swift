@@ -54,7 +54,7 @@ final class G02FamilyPlanningTests: XCTestCase {
         let noDraw: Draw = { _ in throw UnexpectedDraw() }
         XCTAssertThrowsError(try FamilyPlanning.plan(source, .exact(families: 6, isolates: 0), noDraw)) { error in
             let failure = error as? GenerationError
-            XCTAssertEqual(failure?.category, .conflict)
+            XCTAssertEqual(failure?.category, .prerequisite)
             XCTAssertEqual(failure?.code, "protectedLineageConflict")
             XCTAssertEqual(failure?.operation, "run")
             XCTAssertEqual(failure?.ownerID, locks[0].id.rawValue)
@@ -74,6 +74,7 @@ final class G02FamilyPlanningTests: XCTestCase {
         let editedSource = try snapshot(sourceID, edited)
         XCTAssertThrowsError(try FamilyPlanning.plan(editedSource, .automatic(breadth: 100), noDraw)) { error in
             let failure = error as? GenerationError
+            XCTAssertEqual(failure?.category, .prerequisite)
             XCTAssertEqual(failure?.code, "retainedLineagesExceedBreadth")
             XCTAssertEqual(failure?.path, ["counts", "automatic", "breadth"])
             XCTAssertTrue(failure?.action.contains("at least 9 families") == true)

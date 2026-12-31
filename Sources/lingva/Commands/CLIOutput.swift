@@ -43,6 +43,7 @@ private extension CLIOutput {
         let changes: [ChangeFields]
         let findings: [Finding]
         let id: ReviewID
+        let sources: [ReviewSourceFields]?
         let token: ReviewToken
 
         init(_ value: Review) {
@@ -50,7 +51,22 @@ private extension CLIOutput {
             changes = value.changes.map { ChangeFields(content: ChangeContent(value: $0.content), decision: $0.decision, id: $0.id) }
             findings = value.findings
             id = value.id
+            sources = value.sources?.map(ReviewSourceFields.init)
             token = value.token
+        }
+    }
+
+    struct ReviewSourceFields: Encodable {
+        let counts: RootCounts
+        let id: SourceID
+        let protectedIDs: [LineageID]
+        let variant: String
+
+        init(_ value: ReviewSource) {
+            counts = value.counts
+            id = value.id
+            protectedIDs = value.protectedIDs
+            variant = String(value.variant)
         }
     }
 

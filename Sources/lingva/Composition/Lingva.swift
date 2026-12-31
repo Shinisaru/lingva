@@ -3,19 +3,16 @@ import LingvaGenerator
 
 @main
 struct Lingva {
-    static func main() throws {
-        switch Array(CommandLine.arguments.dropFirst()) {
-        case [], ["help"], ["--help"], ["-h"]:
-            print("Usage: lingva list\nList generation operations available in this build.")
-        case ["list"]:
-            print(String(decoding: try JSONEncoder().encode(GenerationStep.all), as: UTF8.self))
-        default:
-            let issue = GenerationError(
-                "unknownCommand", operation: "command", reason: "Command unavailable.",
-                action: "Run lingva --help."
-            )
-            FileHandle.standardError.write(try JSONEncoder().encode(issue) + Data([10]))
-            exit(2)
-        }
+    static func main() async {
+        let dispatcher = CLIDispatcher(
+            create: { try GenerationProject(seed: $0, sources: $1) },
+            open: { try await GenerationProject.open(from: $0) }
+        )
+        let response = await CLIApplication(dispatcher: dispatcher).run(Array(CommandLine.arguments.dropFirst()))
+        if !response.stdout.isEmpty { FileHandle.standardOutput.write(response.stdout) }
+        if !response.stderr.isEmpty { FileHandle.standardError.write(response.stderr) }
+        exit(response.status)
     }
 }
+
+extension GenerationProject: CLIProject {}

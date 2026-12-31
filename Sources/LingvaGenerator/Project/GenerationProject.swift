@@ -75,7 +75,7 @@ public actor GenerationProject {
         )
         next.reviews[index].versions.append(ProjectReviewVersion(replacements: replacements, review: review, revision: revision))
         record = next
-        return review
+        return next.reviews[index].presentedReview
     }
 
     public func discard(_ token: ReviewToken) throws -> Report {
@@ -108,13 +108,7 @@ public actor GenerationProject {
         guard let entry = record.reviews.first(where: { $0.current.review.id == id }) else {
             throw ProjectChanges.unknown(id.rawValue, field: "reviewID", operation: "review")
         }
-        let current = entry.current.review
-        guard entry.closure?.acceptedAll == true else { return current }
-        return Review(
-            affectedTargets: current.affectedTargets,
-            changes: current.changes.map { Change(content: $0.content, decision: .accept, id: $0.id) },
-            findings: current.findings, id: current.id, token: current.token
-        )
+        return entry.presentedReview
     }
 
     public func run(_ request: GenerationRequest, variation: Variation = .current) async throws -> Review {
@@ -168,6 +162,14 @@ public actor GenerationProject {
             findings += plan.findings
             let next = try plan.candidate(from: source, counts: counts, variant: variant, edits: &edits)
             return edits.changes(from: source, to: next)
+        }
+        if let index = RetirementPolicy.surplusWarning(in: findings, for: changes) {
+            throw GenerationError(
+                "invalidFamilyPlan", category: .failure, operation: "run", ownerID: findings[index].ownerID,
+                path: ["findings", String(index)],
+                reason: "A removal warning has no matching edited lineage removal.",
+                action: "Use a planner that reports one warning per retired edit."
+            )
         }
         try Task.checkCancellation()
         return try appendReview(
@@ -277,14 +279,13 @@ private extension GenerationProject {
             affectedTargets: [], changes: identified, findings: findings,
             id: next.counters.review(next.projectID), token: next.counters.token(next.projectID)
         )
-        next.reviews.append(
-            ProjectReview(
-                dependencies: dependencies, origin: origin, pins: next.pins,
-                versions: [ProjectReviewVersion(replacements: [], review: review, revision: revision)]
-            )
+        let entry = ProjectReview(
+            dependencies: dependencies, origin: origin, pins: next.pins,
+            versions: [ProjectReviewVersion(replacements: [], review: review, revision: revision)]
         )
+        next.reviews.append(entry)
         record = next
-        return review
+        return entry.presentedReview
     }
 
     func checkAuthoredChanges(_ changes: [ReviewedChange], dependencies: [ProjectSource]) throws {
@@ -389,12 +390,13 @@ private extension FamilyPlan {
         guard Set(removed).count == removed.count, Set(removed) == retirements else {
             throw invalid(source, "The planner did not account for each retired lineage.")
         }
+        let policy = RetirementPolicy(counts: counts, findings: findings, source: source)
         if let protected = source.lineages.first(where: {
-            retirements.contains($0.id) && ($0.isProtected || $0.hasManualEdits || $0.origin == .authored)
+            retirements.contains($0.id) && !policy.permits($0)
         }) {
             throw GenerationError(
                 "retainedLineageConflict", category: .prerequisite, operation: "run", ownerID: protected.id.rawValue,
-                path: ["lineages"], reason: "The request would remove an authored, edited or protected lineage.",
+                path: ["lineages"], reason: "A protected lineage cannot be removed. Removing an edit requires exact counts and a warning.",
                 action: "Use compatible counts or review an explicit edit."
             )
         }

@@ -47,7 +47,7 @@ private extension FamilyPlanning {
             let maximum = breadth == 0 ? 4 : 8
             let protected = retained.filter(\.isProtected)
             let familyCount = retained.filter { $0.kind == .family }.count
-            let explicit = "Request at least \(familyCount) families and \(retained.count - familyCount) isolates."
+            let explicit = "Request at least \(countDescription(familyCount, retained.count - familyCount))."
             let settings = breadth == 0 && retained.count <= 8 ? "Increase breadth above zero or use these exact counts. " + explicit : explicit
             if protected.count > maximum {
                 throw protectedConflict(
@@ -56,7 +56,7 @@ private extension FamilyPlanning {
                 )
             }
             throw GenerationError(
-                "retainedLineagesExceedBreadth", category: .conflict, operation: "run", ownerID: source.id.rawValue,
+                "retainedLineagesExceedBreadth", category: .prerequisite, operation: "run", ownerID: source.id.rawValue,
                 path: ["counts", "automatic", "breadth"],
                 reason: "Automatic breadth \(breadth) allows at most \(maximum) lineages and \(retained.count) must be retained.",
                 action: settings
@@ -98,6 +98,12 @@ private extension FamilyPlanning {
         return result
     }
 
+    static func countDescription(_ families: Int, _ isolates: Int) -> String {
+        let first = families == 1 ? "1 family" : "\(families) families"
+        let second = isolates == 1 ? "1 isolate" : "\(isolates) isolates"
+        return first + " and " + second
+    }
+
     static func exact(
         _ source: SourceSnapshot, ordered: [Lineage], families: Int, isolates: Int
     ) throws -> FamilyPlan {
@@ -114,8 +120,8 @@ private extension FamilyPlanning {
             if lineage.isProtected {
                 let protectedFamilies = protected.filter { $0.kind == .family }.count
                 throw protectedConflict(
-                    source, lineage: lineage, reason: "The exact request of \(families) families and \(isolates) isolates cannot retain it.",
-                    action: "Request at least \(protectedFamilies) families and \(protected.count - protectedFamilies) isolates, "
+                    source, lineage: lineage, reason: "The exact request of \(countDescription(families, isolates)) cannot retain it.",
+                    action: "Request at least \(countDescription(protectedFamilies, protected.count - protectedFamilies)), "
                         + "or separately review unlocking this lineage."
                 )
             }
@@ -172,7 +178,7 @@ private extension FamilyPlanning {
 
     static func protectedConflict(_ source: SourceSnapshot, lineage: Lineage, reason: String, action: String) -> GenerationError {
         .init(
-            "protectedLineageConflict", category: .conflict, operation: "run", ownerID: lineage.id.rawValue,
+            "protectedLineageConflict", category: .prerequisite, operation: "run", ownerID: lineage.id.rawValue,
             path: lineagePath(in: source, for: lineage) + ["isProtected"],
             reason: "Protected lineage \(lineage.label) at slot \(lineage.slot) cannot be removed. " + reason, action: action
         )

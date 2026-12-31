@@ -19,12 +19,17 @@ public struct GenerationStep: Codable, Equatable, Sendable {
                 action: "Use lingva list to see available operations."
             )
         }
+        self = Self.families
+    }
+
+    private init() {
         id = "taxonomy.families"
         inputGuide = "Optional sourceID, counts for that source, and positive decimal variant. Defaults to all sources and current variants."
-        self.path = path
+        path = "1"
         title = "Families and isolates"
     }
 
+    private static let families = Self()
     private static let planned: Set<String> = [
         "2", "3", "4", "5", "6", "6.1", "6.1.1", "6.1.2", "6.1.3", "6.1.4", "6.1.5",
         "6.1.7", "6.1.8", "6.1.9", "6.1.10", "6.2", "6.3", "6.4", "6.5", "6.6", "6.7", "6.8",
@@ -32,5 +37,5 @@ public struct GenerationStep: Codable, Equatable, Sendable {
         "8", "8.1", "8.2", "8.3", "8.4", "8.5"
     ]
 
-    public static var all: [Self] { [] }
+    public static var all: [Self] { [families] }
 }

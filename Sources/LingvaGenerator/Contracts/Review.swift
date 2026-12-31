@@ -67,6 +67,7 @@ public struct Review: Codable, Equatable, Sendable {
     public let changes: [Change]
     public let findings: [Finding]
     public let id: ReviewID
+    public let sources: [ReviewSource]?
     public let token: ReviewToken
 
     public init(
@@ -74,13 +75,30 @@ public struct Review: Codable, Equatable, Sendable {
         changes: [Change],
         findings: [Finding],
         id: ReviewID,
+        sources: [ReviewSource]? = nil,
         token: ReviewToken
     ) {
         self.affectedTargets = affectedTargets
         self.changes = changes
         self.findings = findings
         self.id = id
+        self.sources = sources
         self.token = token
+    }
+}
+
+/// Inputs at the time of a generation review, including sources with no proposed changes.
+public struct ReviewSource: Codable, Equatable, Sendable {
+    public let counts: RootCounts
+    public let id: SourceID
+    public let protectedIDs: [LineageID]
+    public let variant: UInt64
+
+    public init(counts: RootCounts, id: SourceID, protectedIDs: [LineageID], variant: UInt64) {
+        self.counts = counts
+        self.id = id
+        self.protectedIDs = protectedIDs
+        self.variant = variant
     }
 }
 
