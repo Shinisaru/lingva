@@ -1,0 +1,387 @@
+{
+  "phoible": {
+    "all_inventory_consonant_patterns": {
+      "exact_label_counts": {
+        "ɬɮ": 41,
+        "θð": 67,
+        "θðɬ": 5,
+        "θðɬɮ": 0
+      },
+      "includes_inventories_without_glottocode": true,
+      "includes_marginal_entries": true,
+      "inventory_denominator": 3020,
+      "observation_unit": "InventoryID"
+    }
+  },
+  "sources": {
+    "attribution": {
+      "phoible": {
+        "citation": "Steven Moran and Daniel McCloy (eds.), PHOIBLE 2.0 (2019).",
+        "database_url": "https://phoible.org/",
+        "release_url": "https://github.com/phoible/dev/releases/tag/v2.0"
+      },
+      "wals": {
+        "chapters": [
+          "https://wals.info/chapter/1",
+          "https://wals.info/chapter/2",
+          "https://wals.info/chapter/4",
+          "https://wals.info/chapter/5",
+          "https://wals.info/chapter/10",
+          "https://wals.info/chapter/11",
+          "https://wals.info/chapter/12",
+          "https://wals.info/chapter/19"
+        ],
+        "citation": "Matthew S. Dryer and Martin Haspelmath (eds.), The World Atlas of Language Structures Online.",
+        "snapshot_url": "https://github.com/cldf-datasets/wals/tree/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd"
+      }
+    },
+    "input_sha256": {
+      "codes.csv": "88c402d840ddeaf08545aea8395b593e9a1c44fe18353306a01dc839ea6a49b9",
+      "languages.csv": "10e0742f158dadd4ef9484797ef7606a337306ee49a110a58c8e658826d3290e",
+      "phoible.csv": "cc19b7a15b7614f6c10d359cb62fbbf8692da46aef53feb1de09a561e336b618",
+      "values.csv": "2d672f80dbe8cf1839061af0301650bde60c326bbb486835c93ab7304b5b06cd"
+    },
+    "phoible_release": "2.0",
+    "sound_sources_manifest_sha256": "7494a7324a25ee300e51c84fed83e0ef66cb8af137532de6be3cbf6d523f2096",
+    "sound_sources_verifier_sha256": "9eb3c5330dd41fc1dde52184076ec9c6f16b6468c5d03c7bc354661731dc01a9",
+    "wals_revision": "81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd"
+  },
+  "version": 1,
+  "wals": {
+    "joint_size_bands": {
+      "cells": {
+        "1A-1": {
+          "2A-1": 14,
+          "2A-2": 53,
+          "2A-3": 22
+        },
+        "1A-2": {
+          "2A-1": 19,
+          "2A-2": 75,
+          "2A-3": 28
+        },
+        "1A-3": {
+          "2A-1": 30,
+          "2A-2": 84,
+          "2A-3": 86
+        },
+        "1A-4": {
+          "2A-1": 15,
+          "2A-2": 42,
+          "2A-3": 36
+        },
+        "1A-5": {
+          "2A-1": 13,
+          "2A-2": 31,
+          "2A-3": 12
+        }
+      },
+      "consonant_band_denominators": {
+        "1A-1": {
+          "matched": 89,
+          "missing_counterpart": 0,
+          "observed": 89
+        },
+        "1A-2": {
+          "matched": 122,
+          "missing_counterpart": 0,
+          "observed": 122
+        },
+        "1A-3": {
+          "matched": 200,
+          "missing_counterpart": 1,
+          "observed": 201
+        },
+        "1A-4": {
+          "matched": 93,
+          "missing_counterpart": 1,
+          "observed": 94
+        },
+        "1A-5": {
+          "matched": 56,
+          "missing_counterpart": 1,
+          "observed": 57
+        }
+      },
+      "coverage": {
+        "consonants_only": 3,
+        "matched": 560,
+        "neither_in_registry": 3006,
+        "neither_in_study_cohort": 61,
+        "vowels_only": 4
+      },
+      "join_key": "Language_ID",
+      "vowel_band_denominators": {
+        "2A-1": {
+          "matched": 91,
+          "missing_counterpart": 2,
+          "observed": 93
+        },
+        "2A-2": {
+          "matched": 285,
+          "missing_counterpart": 2,
+          "observed": 287
+        },
+        "2A-3": {
+          "matched": 184,
+          "missing_counterpart": 0,
+          "observed": 184
+        }
+      }
+    },
+    "language_registry": 3573,
+    "pattern_contrasts": {
+      "11A": {
+        "codes": {
+          "11A-1": {
+            "count": 525,
+            "label": "None"
+          },
+          "11A-2": {
+            "count": 23,
+            "label": "High and mid"
+          },
+          "11A-3": {
+            "count": 8,
+            "label": "High only"
+          },
+          "11A-4": {
+            "count": 6,
+            "label": "Mid only"
+          }
+        },
+        "explicit_absence": {
+          "code": "11A-1",
+          "count": 525
+        },
+        "genera": 352,
+        "missing_in_language_registry": 3011,
+        "missing_in_study_cohort": 66,
+        "observed": 562,
+        "outcome_codes": [
+          "11A-2",
+          "11A-4"
+        ],
+        "predictor_absent": {
+          "count": 6,
+          "denominator": 531,
+          "genus_weighted_count": "59/20",
+          "genus_weighted_denominator": "122183/360",
+          "genus_weighted_proportion": "1062/122183"
+        },
+        "predictor_codes": [
+          "11A-2",
+          "11A-3"
+        ],
+        "predictor_present": {
+          "count": 23,
+          "denominator": 31,
+          "genus_weighted_count": "3007/360",
+          "genus_weighted_denominator": "4537/360",
+          "genus_weighted_proportion": "3007/4537"
+        }
+      },
+      "4A": {
+        "codes": {
+          "4A-1": {
+            "count": 182,
+            "label": "No voicing contrast"
+          },
+          "4A-2": {
+            "count": 189,
+            "label": "In plosives alone"
+          },
+          "4A-3": {
+            "count": 38,
+            "label": "In fricatives alone"
+          },
+          "4A-4": {
+            "count": 158,
+            "label": "In both plosives and fricatives"
+          }
+        },
+        "explicit_absence": {
+          "code": "4A-1",
+          "count": 182
+        },
+        "genera": 356,
+        "missing_in_language_registry": 3006,
+        "missing_in_study_cohort": 61,
+        "observed": 567,
+        "outcome_codes": [
+          "4A-3",
+          "4A-4"
+        ],
+        "predictor_absent": {
+          "count": 38,
+          "denominator": 220,
+          "genus_weighted_count": "3937/180",
+          "genus_weighted_denominator": "175927/1260",
+          "genus_weighted_proportion": "27559/175927"
+        },
+        "predictor_codes": [
+          "4A-2",
+          "4A-4"
+        ],
+        "predictor_present": {
+          "count": 158,
+          "denominator": 347,
+          "genus_weighted_count": "222451/2520",
+          "genus_weighted_denominator": "272633/1260",
+          "genus_weighted_proportion": "222451/545266"
+        }
+      }
+    },
+    "six_stops": {
+      "codes": {
+        "5A-1": {
+          "count": 242,
+          "label": "Other"
+        },
+        "5A-2": {
+          "count": 255,
+          "label": "None missing in /p t k b d g/"
+        },
+        "5A-3": {
+          "count": 33,
+          "label": "Missing /p/"
+        },
+        "5A-4": {
+          "count": 34,
+          "label": "Missing /g/"
+        },
+        "5A-5": {
+          "count": 3,
+          "label": "Both missing"
+        }
+      },
+      "g_comparison": {
+        "cases": {
+          "g_absent": {
+            "code": "5A-4",
+            "count": 34,
+            "example": {
+              "code": "5A-4",
+              "language_id": "tha",
+              "language_name": "Thai",
+              "url": "https://wals.info/valuesets/5A-tha"
+            }
+          },
+          "g_present": {
+            "code": "5A-2",
+            "count": 255,
+            "example": {
+              "code": "5A-2",
+              "language_id": "eng",
+              "language_name": "English",
+              "url": "https://wals.info/valuesets/5A-eng"
+            }
+          }
+        },
+        "denominator": 289,
+        "excluded_for_p_absence": [
+          "5A-3",
+          "5A-5"
+        ],
+        "outside_resolved_cases": [
+          "5A-1"
+        ],
+        "requires_present": [
+          "p",
+          "t",
+          "k",
+          "b",
+          "d"
+        ]
+      },
+      "missing_in_language_registry": 3006,
+      "missing_in_study_cohort": 61,
+      "observed": 567
+    },
+    "size_bands": {
+      "1A": {
+        "bands": {
+          "1A-1": {
+            "label": "Small",
+            "range": [
+              6,
+              14
+            ]
+          },
+          "1A-2": {
+            "label": "Moderately small",
+            "range": [
+              15,
+              18
+            ]
+          },
+          "1A-3": {
+            "label": "Average",
+            "range": [
+              19,
+              25
+            ]
+          },
+          "1A-4": {
+            "label": "Moderately large",
+            "range": [
+              26,
+              33
+            ]
+          },
+          "1A-5": {
+            "label": "Large",
+            "range": [
+              34,
+              null
+            ]
+          }
+        },
+        "code_counts": {
+          "1A-1": 89,
+          "1A-2": 122,
+          "1A-3": 201,
+          "1A-4": 94,
+          "1A-5": 57
+        },
+        "missing_in_language_registry": 3010,
+        "missing_in_study_cohort": 65,
+        "observed": 563
+      },
+      "2A": {
+        "bands": {
+          "2A-1": {
+            "label": "Small (2-4)",
+            "range": [
+              2,
+              4
+            ]
+          },
+          "2A-2": {
+            "label": "Average (5-6)",
+            "range": [
+              5,
+              6
+            ]
+          },
+          "2A-3": {
+            "label": "Large (7-14)",
+            "range": [
+              7,
+              14
+            ]
+          }
+        },
+        "code_counts": {
+          "2A-1": 93,
+          "2A-2": 287,
+          "2A-3": 184
+        },
+        "missing_in_language_registry": 3009,
+        "missing_in_study_cohort": 64,
+        "observed": 564
+      }
+    },
+    "sound_study_cohort": 628
+  }
+}
