@@ -1,8 +1,8 @@
 # LingvaGenerator implementation roadmap
 
-**Developer handoff plan · 41 work packages · 8 milestones.** The current implementation baseline is `develop` at `9a956b2`. Start future assignments from the integrated revision containing their prerequisites. This plan covers the generator through release acceptance. No coding, worktree setup or commit is authorized by the roadmap.
+**Developer handoff plan · 41 work packages · 8 milestones.** The generator planning baseline is `develop` at `fd47f7a`. Start future assignments from the integrated revision containing their prerequisites. This plan covers the generator through release acceptance. See [current status](status.md) for active assignments and authorization.
 
-**Start here.** Review [G00 and the first four assignments](generator-first-handoff.md) with the [Swift contracts](generator-api-plan.md#smallest-shared-interface). The first decision point is approval to implement G00. The [remaining storage detail](generator-planning-decisions.md#package-and-language-boundaries) belongs before K02 and K05. It does not delay the first milestone.
+**Start here.** Review [G00 and the first four assignments](generator-first-handoff.md) with the [Swift contracts](generator-api-plan.md#smallest-shared-interface). G00–G05 cleared independent review. The [Step 1 guide](../../Examples/Generator/README.md) demonstrates the first milestone. The [remaining storage detail](generator-planning-decisions.md#package-and-language-boundaries) belongs before K02 and K05. It does not delay the first milestone.
 
 [Requirements](requirements.md#approved-scope-from-the-project-owner) · [Approved decisions](architecture.md#decision-register) · [Calibration](generator-calibration.md) · [LingvaKit audit](generator-capability-audit.md) · [Mechanisms and linguistic checks](generator-mechanism-coverage.md) · [Parallel schedule and task breakdown](generator-delivery-plan.md)
 
@@ -25,7 +25,7 @@ Milestone numbers describe deliverables. The Needs column below governs when imp
 
 An author can generate families and isolates, inspect the result, save an unfinished project and retry one source without changing the others. Swift and the minimal CLI agree. This demonstrates Step 1. Complete world taxonomy still requires Steps 2 and 3. No language file is due until a target has passed final review.
 
-**Before parallel development.** Confirm the detailed public contracts and authorize the first development milestone. The lead then supplies G00 as one small reviewed foundation change. The four worktrees start from that same approved revision. The interfaces belong to the generator package. Keep LingvaKit independently importable. No Swift code has been added by this planning exercise.
+**Parallel development.** The four worktrees started from the same verified G00 snapshot. Use a fresh verified snapshot of the integrated prerequisites for each subsequent assignment. The interfaces belong to the generator package. Keep LingvaKit independently importable.
 
 | ID | Needs | Owner and deliverable | Acceptance evidence |
 | --- | --- | --- | --- |
@@ -117,7 +117,7 @@ E02–E06 operate on a common stage fixture and return scoped changes. E07 appli
 ## Handoff and acceptance
 
 - For each row, provide the reviewed contract, a successful example, an invalid or unresolved control, dependency revision, file ownership and reproduction commands. Include a short explanation for authors and a separately runnable operation where applicable under R84. Verify support for every implemented numbered step and substep. Keep 6.1.6 explicitly deferred.
-- Use the [shared review workflow](project-manager-handoff.md#review-and-reporting). Keep one branch and build tree per developer. Verify cleared manifests, run combined tests and get explicit manual authorization for each commit. Reserve independent examples and seed sets before implementing the corresponding feature.
+- Use the [shared review workflow](project-manager-handoff.md#review-and-reporting). Keep one branch and build tree per developer. Verify cleared manifests, run combined tests and commit each completed task under the working agreement. Reserve independent examples and seed sets before implementing the corresponding feature.
 - Replay prior public clients and ordinary standalone files when extending core behavior. Compare persisted evidence, minimum versions, owner diagnostics and output after reopen. Record performance with the same workloads before and after each material change.
 - Keep optional LLM support, translation implementation, character or world simulation and a native authoring app out of this plan. Review the future [translation profile](roadmap.md#later-generation-and-translation) before fixing generated meaning and construction links. An agent-led questionnaire remains its own delivery under R11.
 
@@ -125,4 +125,4 @@ E02–E06 operate on a common stage fixture and return scoped changes. E07 appli
 
 The [requirements map](generator-delivery-plan.md#requirements-map) connects every active generator requirement to deliverables. Run the [roadmap checker](check-generator-roadmap.py) with `python3 -B docs/project/check-generator-roadmap.py` from the workspace to verify dependencies, scheduling, release reachability, requirement assignments and coverage of the planned step paths. This checks planning consistency only.
 
-The first development batch needs a reviewed and integrated G00 revision. Each follow-on batch starts with all its declared dependencies present. Keep the existing [review queue](project-manager-handoff.md#shared-review-queue) for developer submissions. Every acceptance record should identify the revision, supported operations, example inputs, observed outputs, failing controls, replay instructions and remaining limitations.
+The first development batch uses a reviewed G00 snapshot. Each follow-on batch starts with all its declared dependencies present. Keep the existing [review queue](project-manager-handoff.md#shared-review-queue) for developer submissions. Every acceptance record should identify the revision, supported operations, example inputs, observed outputs, failing controls, replay instructions and remaining limitations.

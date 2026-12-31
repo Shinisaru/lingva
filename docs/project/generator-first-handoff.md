@@ -1,6 +1,6 @@
 # Step 1 development handoff
 
-**Proposed work, awaiting authorization.** The [first delivery](generator-implementation-roadmap.md#first-useful-delivery) ends when an author can review families and isolates, save a pending choice and retry one source after reopening. [Status](status.md) controls the start. Confirm the [Swift and CLI contract](generator-api-plan.md#smallest-shared-interface) and Step 1 defaults before implementation. R88 approves adjustable breadth and exact overrides. The integer range 0–100, default 0 and [sampling weights](generator-calibration.md#interpolate-the-count) are proposals. R83 approves compressed packages and the [language file boundary](generator-planning-decisions.md#package-and-language-boundaries). Step 1 produces zero finalized languages.
+**Development authorized.** The [first delivery](generator-implementation-roadmap.md#first-useful-delivery) ends when an author can review families and isolates, save a pending choice and retry one source after reopening. [Status](status.md) controls the start. Use the [Swift and CLI contract](generator-api-plan.md#smallest-shared-interface) and Step 1 defaults for this cycle. R88 approves adjustable breadth and exact overrides. The integer range 0–100, default 0 and [sampling weights](generator-calibration.md#interpolate-the-count) are the starting settings. R83 approves compressed packages and the [language file boundary](generator-planning-decisions.md#package-and-language-boundaries). Step 1 produces zero finalized languages.
 
 ## G00 · Lead foundation
 
@@ -8,11 +8,11 @@
 2. Own `Package.swift`, `Package.resolved`, shared contracts, test resources and composition. Verify the proposed ZIPFoundation 0.9.21 release, resolved revision, license notice, Swift 6 build, Deflate round trip, bounded reads and cancellation on the supported macOS baseline. Pin the verified release for LingvaGenerator only. Escalate an incompatible dependency or a change to the package boundary. Build independent Swift 6 consumers of each library and verify the core target has no generator or ZIP imports.
 3. Add the generator library, `lingva` executable and test targets. Implement the checked values, shared validation, diagnostics, input decoding and operation catalogue in `Sources/LingvaGenerator/Contracts/`. Reserve `Composition/` under both products for the lead. Give the executable real help and an accurate list of available operations. Register Step 1 for production only when it runs. Keep incomplete operations unavailable. Never ship successful test responses or empty implementations.
 4. Freeze the interfaces below, a reference draft payload and ordered examples in test-only support under `Tests/GeneratorFixtures/`. Make the fixtures available to both test suites. Include a small, runnable conformance test for each boundary and a test-only dispatcher for the CLI. Keep internal injection points out of the public API. Publish exact limits for source and root allocation, archive sizes, member count, expansion and JSON depth with boundary tests. Check a maximum supported draft fits the agreed storage budget.
-5. Verify the clean foundation alone. Obtain independent review and manual commit authorization. Give all four threads the same integrated G00 revision, fixture hashes and exact commands. Each must be able to run its baseline tests before writing any code. Escalate a missing shared capability to the lead for a common correction.
+5. Verify the clean foundation alone. Obtain independent review. Give all four threads the same integrated G00 snapshot, fixture hashes and exact commands. When the snapshot includes pending changes, verify the manifest against each checkout. Each developer must be able to run the baseline tests before writing any code. Escalate a missing shared capability to the lead for a common correction.
 
 ### Values crossing each boundary
 
-The following internal names illustrate the proposed split. Freeze their exact signatures in G00. Use immutable, Sendable inputs and outputs, typed IDs and explicit public initializers. G00 owns common value checks used in Swift construction and decoding. G03 validates archive structure, record shape, ID uniqueness, references, ownership and counters. G01 checks restored project invariants, review dependencies and replay compatibility before exposing a session. An invalid record cannot become an active project.
+The [shared service contracts](../../Sources/LingvaGenerator/Contracts/GenerationServices.swift) fix the internal interfaces. G01 owns the typed project record and all semantic checks. G03 validates the ZIP container and JSON byte stream before G01 decodes those bytes. Use immutable, Sendable inputs and outputs, typed IDs and explicit public initializers. G00 owns common value checks used in Swift construction and decoding. G01 checks record shape, IDs, ownership, counters, review dependencies and replay compatibility before exposing a session. An invalid record cannot become an active project.
 
 | Caller and provider | Input → output | Isolated check |
 | --- | --- | --- |
@@ -22,6 +22,10 @@ The following internal names illustrate the proposed split. Freeze their exact s
 | G04 calls the library | Validated invocation and project location → typed catalogue, `Snapshot`, `Review`, `Report` or diagnostic. Numbered input passes through `StepOperation(step:input:)`. | A recording dispatcher verifies call order, exact inputs and save failures. G05 supplies the real actor adapter. No linguistic rules in the command parser. |
 
 The record includes its own format version, replay pins, seed, project ID, revision, ordered source specifications, allocation counters, accepted results, edits, decisions, pending reviews, exact dependencies and empty finalized-file index. Freeze diagnostic code, operation, owner where known, indexed path, reason and corrective action. Include invalid inputs and expected failures alongside successful fixtures.
+
+### Initial limits
+
+Each draft supports up to 32 sources and 256 slots per source. Labels and identifiers each allow up to 256 UTF-8 bytes. The single JSON member can expand to 16 MiB within a 17 MiB archive. JSON nesting is limited to 64 containers. The byte limit applies to the complete draft including history. Reject an oversized save without truncating records. The G00 allocation test exercises all 8,192 slots with full-length labels. Test complete histories and publication separately as those record types land.
 
 ### Reference vectors
 
@@ -43,14 +47,14 @@ At seed 42, variant 0, coarse and fine draws are (3, 155), (1, 85), (2, 297). Th
 
 ## Parallel work from G00
 
-Use the [assignment and review workflow](project-manager-handoff.md#review-and-reporting). The lead supplies the actual branch, absolute checkout, base, approval reference, lead and reviewer IDs, ownership and acceptance checks. These are proposed paths relative to each checkout. Each developer owns only their row. Keep local examples, probes and logs under the assigned build directory unless listed. No edits to shared contracts, fixtures, indexes, manifests or other worktrees. Never copy a peer's unreviewed sources.
+Use the [assignment and review workflow](project-manager-handoff.md#review-and-reporting). The lead supplies the actual branch, absolute checkout, base, approval reference, lead and reviewer IDs, ownership and acceptance checks. Use the paths below relative to each checkout. Each developer owns only their row. Keep local examples, probes and logs under the assigned build directory unless listed. No edits to shared contracts, fixtures, indexes, manifests or other worktrees. Never copy a peer's unreviewed sources.
 
-| Task and thread | Checkout and proposed branch | Owned source and tests | Local build directory |
+| Task and thread | Checkout and branch | Owned source and tests | Local build directory |
 | --- | --- | --- | --- |
-| G01 · Developer 1 | `.worktrees/developer-1` · `dev/g01-project` | `Sources/LingvaGenerator/Project/`, `Tests/LingvaGeneratorTests/Project/` | `.build/G01/` |
-| G02 · Developer 2 | `.worktrees/developer-2` · `dev/g02-families` | `Sources/LingvaGenerator/Families/`, `Tests/LingvaGeneratorTests/Families/` | `.build/G02/` |
-| G03 · Developer 3 | `.worktrees/developer-3` · `dev/g03-archive` | `Sources/LingvaGenerator/Archive/`, `Tests/LingvaGeneratorTests/Archive/` | `.build/G03/` |
-| G04 · Developer 4 | `.worktrees/developer-4` · `dev/g04-commands` | `Sources/lingva/Commands/`, `Tests/LingvaCLITests/Commands/`, `Examples/Generator/G04Client/` | `.build/G04/` |
+| G01 · Developer 1 | `.worktrees/generator-1` · `dev/g01-project` | `Sources/LingvaGenerator/Project/`, `Tests/LingvaGeneratorTests/Project/` | `.build/G01/` |
+| G02 · Developer 2 | `.worktrees/generator-2` · `dev/g02-families` | `Sources/LingvaGenerator/Families/`, `Tests/LingvaGeneratorTests/Families/` | `.build/G02/` |
+| G03 · Developer 3 | `.worktrees/generator-3` · `dev/g03-archive` | `Sources/LingvaGenerator/Archive/`, `Tests/LingvaGeneratorTests/Archive/` | `.build/G03/` |
+| G04 · Developer 4 | `.worktrees/generator-4` · `dev/g04-commands` | `Sources/lingva/Commands/`, `Tests/LingvaCLITests/Commands/`, `Examples/Generator/G04Client/` | `.build/G04/` |
 
 ### G01 · Project state and review
 
@@ -112,4 +116,4 @@ bash docs/project/toolkit-review/replay.sh "$release"
 "$release/lingva" list
 ```
 
-4. Freeze a reviewed Step 1 snapshot and a separately authored expanded-tree fixture with expected membership for T01 and T02. Supply K01 with independent schema 33 bytes, public client commands and expected results. Keep fixture trees separate from generated output. Record unresolved defects, timing and memory observations, and independent software and linguistic verdicts. Seek milestone acceptance and explicit manual approval for each commit. Verify committed blobs against cleared hashes.
+4. Freeze a reviewed Step 1 snapshot and a separately authored expanded-tree fixture with expected membership for T01 and T02. Supply K01 with independent schema 33 bytes, public client commands and expected results. Keep fixture trees separate from generated output. Record unresolved defects, timing and memory observations, and independent software and linguistic verdicts. Commit completed tasks under the working agreement and verify committed blobs against cleared hashes. Seek milestone acceptance separately.
