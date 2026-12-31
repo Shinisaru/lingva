@@ -27,10 +27,13 @@ def check(directory):
         raise RuntimeError(f"Unexpected result from {command}\n{result.stderr}")
 
     def emit(module, *files):
-        swift("-emit-module", "-module-name", module, "-emit-module-path", module + ".swiftmodule", *files)
+        swift("-whole-module-optimization", "-emit-module", "-module-name", module, "-emit-module-path", module + ".swiftmodule", *files)
 
     text = Path(__file__).with_name("generator-api-proposal.md").read_text()
     interface, client = re.findall(r"```swift\n(.*?)```", text, re.S)
+    plan = Path(__file__).with_name("generator-api-plan.md").read_text()
+    example, = re.findall(r"```swift\n(.*?)```", plan, re.S)
+    client += "\nfunc runStepOne(at url: URL) async throws {\n" + example + "\n_ = pending\n}\n"
     # Supply bodies solely for the type checker. Never link or run this module.
     interface = interface.replace("{ get }", "{ fatalError() }")
     interface = re.sub(r"^    public (?:static )?(?:func |init\().+$",
@@ -41,13 +44,16 @@ def check(directory):
     emit("LingvaKit", *sources)
     emit("LingvaGenerator", "Contract.swift")
     swift("-typecheck", "Client.swift")
-    print(f"Swift 6 interface and external client passed with {len(sources)} core sources")
+    print(f"Swift 6 interface, external client and Step 1 example passed with {len(sources)} core sources")
     for action, supplied, expected in (("apply", "StageID", "ReviewToken"),
+                                       ("families", "LineageID", "SourceID"),
                                        ("finalize", "ReviewToken", "FinalizationToken")):
+        bad_call = ("GenerationRequest.families(for: t)" if action == "families"
+                    else f"try await p.{action}(t)")
         (directory / "Invalid.swift").write_text(
             "import LingvaGenerator\n"
             f"func invalid(_ p: GenerationProject, _ t: {supplied}) async throws {{\n"
-            f"    _ = try await p.{action}(t)\n}}\n")
+            f"    _ = {bad_call}\n}}\n")
         swift("-typecheck", "Invalid.swift",
               reject=f"cannot convert value of type '{supplied}' to expected argument type '{expected}'")
         print(f"Rejected {supplied} as {expected}")

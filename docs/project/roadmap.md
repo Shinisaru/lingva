@@ -58,9 +58,11 @@ The [generation plan](#language-generation) begins with a complete abstract taxo
 
 #### Proposed first development milestone
 
+The [implementation roadmap](generator-implementation-roadmap.md) covers eight milestones. Use the [parallel schedule](generator-delivery-plan.md#parallel-schedule), [first developer handoff](generator-first-handoff.md) and [linguistic release inventory](generator-mechanism-coverage.md) with the [planning decisions](generator-planning-decisions.md), [Step 1 API and archive plan](generator-api-plan.md), [statistical trials](generator-calibration.md) and [LingvaKit audit](generator-capability-audit.md). The Product Manager has settled the main product choices under D126–D132. The detailed implementation plan remains proposed.
+
 Demonstrate the same seeded Step 1 result through Swift and the CLI. Name two sources, leave a third unnamed, inspect the generated families and isolates, save a draft with no finalized languages, reopen it and regenerate one source while preserving the other two. Repeat with no sources and check the single default run. No later language features are required for this demonstration.
 
-Before parallel handoff, settle the small shared interface for project identity, seed and variant, Step 1 input and output, draft storage and diagnostics. Choose the ZIP implementation and document any dependency for approval. Supply shared fixtures and package targets once so developers can test against the same starting point.
+Before parallel handoff, settle the small shared interface for project identity, seed and variant, Step 1 input and output, draft storage and diagnostics. Use ZIPFoundation for compression under D128. Verify a compatible release and isolate the dependency to the generator target. Supply shared fixtures and package targets once so developers can test against the same starting point.
 
 | Proposed assignment | Independent evidence |
 | --- | --- |
@@ -81,7 +83,7 @@ The engine can generate Steps 1–3 in one pass. Authors can supply preferences 
 | 2 · Branches | Recursive subdivisions of varying depths. An isolate needs no invented relatives. | Edit, preserve or regenerate selected branches. |
 | 3 · Languages and dialects | Languages, dialect groups, dialects and neighbourhoods. Generate population and geography within this step. | Override population, geographic pattern or subdivision count at any level. Edit neighbours, rename placeholders or regenerate selected parts. |
 
-**Optional sources in Step 1.** Under [R45](requirements.md#approved-scope-from-the-project-owner), the engine runs family generation once by default or once for each source the author specifies. Authors can name each group in advance, for example *Humans and Halflings* or *Elves*. Show each group’s families and isolates under that name, using an editable placeholder for unnamed groups. The remaining steps operate on the combined world taxonomy as usual.
+**Optional sources in Step 1.** Under [R45](requirements.md#approved-scope-from-the-project-owner), the engine runs family generation once by default or once for each source the author specifies. Authors can name each group in advance, for example *Humans and Halflings* or *Elves*. Show each group’s families and isolates under that name, using an editable placeholder for unnamed groups. The remaining steps operate on the combined world taxonomy as usual. Under R88 let authors adjust [map breadth](generator-calibration.md#interpolate-the-count) between Compact and Wider, or set exact counts. Under R90 keep extra extinct side branches optional. Retain the ancestral stages of mapped lineages.
 
 **Proposed check.** Name two sources and leave a third unnamed. Verify that Step 1 runs three times and shows each result under the correct name or placeholder. Rename the third group and confirm its members stay the same. Sharing a source creates no ancestry links. With no sources specified, verify the original single run.
 
@@ -270,7 +272,7 @@ The [proposed procedure](sound-change-generation.md) distinguishes a single word
 
 #### Open questions
 
-Review the membership of the everyday vocabulary groups and calibrate the frequency of new topics introduced through contact. Calibration of root, morphology and syntax choices remains open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how to weight relevant contacts, and how to calibrate the frequency presets and test the provisional scope weights remain open.
+Review the membership of the everyday vocabulary groups and calibrate the frequency of new topics introduced through contact. Calibration of root, morphology and syntax choices remains open. The number of roots depends on how speakers express those meanings. Contact weights, frequency calibration and testing the provisional scope weights remain open.
 
 #### Step 8.1 · Writing and spelling
 
@@ -293,22 +295,22 @@ Review the membership of the everyday vocabulary groups and calibrate the freque
 3. Apply only reviewed changes and recheck the result. Report remaining and newly introduced issues. Let the author decide whether to start another repair pass. Never carry approval forward to a later pass.
 4. Allow the author to finalize a complete target after reviewing the result and resolving all blocking issues. Preserve partial ancestors and donors under R42–R44 and the starting vocabulary requirement under R64.
 
-**Proposed checks.** Check structural integrity, coverage of applicable meanings and grammatical forms, then generate representative words, sentences and short exchanges. Distinguish errors, warnings and observations. R35 allows an applicable regular rule, a supplied form or explicit unavailability. An unknown required form remains a gap. A rare but licensed feature alone is no reason to block finalization.
+**Approved evidence under R92.** Check structural integrity and all required meanings, forms, rules and dependencies. Demonstrate each required function with representative words, sentences and short exchanges. Distinguish errors, warnings and observations. R35 allows an applicable regular rule, a supplied form or explicit unavailability. An unknown required form remains a gap. A rare but licensed feature alone is no reason to block finalization.
 
 **Review example.** A first pass proposes a plural for one noun and a correction to its spelling. The author accepts the plural and rejects the spelling. Recheck the accepted plural, preserve the original spelling and report any remaining conflict. A second proposal needs its own review. Verify that saving and reopening the draft preserves the author’s choices.
 
 #### Step 8.5 · Saving and output
 
-**Approved, 31 December 2026.** Under [R83](requirements.md#approved-scope-from-the-project-owner) and [D120](architecture.md#decision-register), save a project as a single portable ZIP archive with the `.lingva` extension. Keep generation data and standalone language configurations in separate files inside the archive. The following internal paths are illustrative.
+**Approved, 31 December 2026.** Under [R83 and R89](requirements.md#approved-scope-from-the-project-owner) and [D120, D127–D128 and D130](architecture.md#decision-register), use ZIPFoundation to save a project as a single compressed portable ZIP archive with the `.lingva` extension. Keep generation data and standalone language configurations in separate files inside the archive. The following internal paths are illustrative.
 
 | Archive member | Contents |
 | --- | --- |
 | `generation.json` | Project format and generator versions, seeds, inputs, taxonomy, shared history, contacts, partial material, edits, draft progress and pending reviews. Map stable variety IDs to the corresponding files and revisions. |
-| `languages/<variety-id>.json` | One standalone LingvaKit configuration per finalized variety, including the relevant family hierarchy. Use these files as the source for finalized descriptions when reopening the project. |
+| `languages/<language-id>.json` | One language per file, including its finalized dialects as distinct records and their respective family paths. A language without dialect subdivisions has a single record. Links to other languages inside the package are allowed. |
 
 Keep draft changes separate from the last finalized version. Saving during a repair review must preserve the pending proposals without changing the finalized files. Replace a finalized file only after author acceptance. For [shared family changes](generator-api-proposal.md#shared-family-changes), obtain one approval for all affected files and preserve sibling linguistic content under R87. Validate the project references and files before replacing the previous archive.
 
-**Export check.** Reopen a project with an unfinished ancestor and two finalized dialects. Load one dialect directly from its extracted file, then export both together using [family reassembly](../lingvakit/saved-families.md). Verify that both exports work without the generation file. Resume a pending review in the project and confirm that the earlier exports remain unchanged.
+**Export check.** Reopen an unfinished ancestor and two finalized English dialects alongside a second language. Extract the English file and verify that both dialects retain distinct IDs and descriptions. Check a link to the second language with both files present. Use [family reassembly](../lingvakit/saved-families.md) for a combined R5 export without generation state. Resume a pending review and verify the accepted records remain unchanged. Upgrade a copy without altering the original package.
 
 ### Optional LLM guidance for cultural vocabulary
 
@@ -320,7 +322,7 @@ At that stage, help authors describe the community, situations and beliefs that 
 
 Design the links to the translation profile alongside the format returned by the pretrained English interpreter. [Translation roadmap](#english-to-lingvakit-translation)
 
-- Use the same sense identifiers and participant roles that the English interpreter can return. Agree on how its output represents distinctions such as past time and negation before implementing generation.
+- Use the same sense identifiers and participant roles that the English interpreter can return. The [proposed sequencing](generator-implementation-roadmap.md#handoff-and-acceptance) puts agreement on distinctions such as past time and negation before implementing generated meaning and construction links. Steps 1–5 need no English interpreter.
 - Generate the translation profile alongside the language. When creating a word for a meaning, record the link to the new entry and sense IDs. When creating a construction, record how its slots and local grammatical features express the participants and distinctions in the English reading. Reuse these mappings across entries that use the same construction. A profile builder collects and validates the links.
 - Let the target description define its own grammar and spelling. Keep the pretrained model behind the English interpretation interface so the generator and profile work from structured data.
 - Verify that the translator can load a generated language and its profile, apply a representative English reading to them, and express the intended meaning using the target's rules.
