@@ -1,0 +1,280 @@
+{
+  "phonotacticon": {
+    "literal_clusters": {
+      "complete_fields_with_literal_p_and_l_denominator": 402,
+      "complete_fields_without_both_literal_p_and_l": 30,
+      "records_listing_token": {
+        "lp": {
+          "Coda": 26,
+          "Onset": 8
+        },
+        "pl": {
+          "Coda": 4,
+          "Onset": 92
+        }
+      }
+    },
+    "margins": {
+      "complete_fields_denominator": 432,
+      "exact_coda_control": {
+        "count": 11,
+        "ordered_tokens": [
+          "#",
+          "n",
+          "ŋ"
+        ]
+      },
+      "onset_by_coda": {
+        "includes_empty": {
+          "empty_only": 15,
+          "filled_option": 324
+        },
+        "omits_empty": {
+          "empty_only": 5,
+          "filled_option": 88
+        }
+      }
+    },
+    "markers": {
+      "empty_margin_option": "#",
+      "missing_field": "?"
+    },
+    "missing_by_part": {
+      "Coda": {
+        "blank": 0,
+        "question_mark": 84
+      },
+      "Nucleus": {
+        "blank": 0,
+        "question_mark": 59
+      },
+      "Onset": {
+        "blank": 0,
+        "question_mark": 82
+      }
+    },
+    "record_identity_in_snapshot": "Glottocode",
+    "records": 516,
+    "records_with_missing_parts": 84
+  },
+  "sources": {
+    "phonology_sources_manifest_sha256": "ad52a563cf77b51bd8fc3371fb6df07117ae4bad741975c03a719cbb0d6b53e9",
+    "phonology_sources_verifier_sha256": "98f0c41e4518cf922f69f046c853b28dd8338f056b3241efa3e7a4f0b6640108",
+    "phonotacticon": {
+      "citation": "Joo, Ian and Yu-Yin Hsu (2025), Phonotacticon: a cross-linguistic phonotactic database, Linguistic Typology 29(2), 405–431.",
+      "filename": "Phonotacticon1_0.csv",
+      "publication_url": "https://doi.org/10.1515/lingty-2023-0094",
+      "record_identity_in_snapshot": "Glottocode",
+      "release_url": "https://zenodo.org/records/10623743",
+      "sha256": "262d0628dfde1b6dad81c889882971fc25f98a4f34b0c0bfc8a70f5544b5013f",
+      "table_url": "https://zenodo.org/records/10623743/files/Phonotacticon1_0.csv?download=1",
+      "version": "1.0"
+    },
+    "sound_sources_manifest_sha256": "7494a7324a25ee300e51c84fed83e0ef66cb8af137532de6be3cbf6d523f2096",
+    "sound_sources_verifier_sha256": "9eb3c5330dd41fc1dde52184076ec9c6f16b6468c5d03c7bc354661731dc01a9",
+    "wals": {
+      "chapters": [
+        "https://wals.info/chapter/1",
+        "https://wals.info/chapter/12"
+      ],
+      "citation": "Matthew S. Dryer and Martin Haspelmath (eds.), The World Atlas of Language Structures Online.",
+      "inputs": {
+        "codes.csv": {
+          "row_identity": [
+            "ID"
+          ],
+          "sha256": "88c402d840ddeaf08545aea8395b593e9a1c44fe18353306a01dc839ea6a49b9",
+          "table_url": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/codes.csv"
+        },
+        "languages.csv": {
+          "row_identity": [
+            "ID"
+          ],
+          "sha256": "10e0742f158dadd4ef9484797ef7606a337306ee49a110a58c8e658826d3290e",
+          "table_url": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/languages.csv"
+        },
+        "values.csv": {
+          "row_identity": [
+            "ID",
+            "Language_ID + Parameter_ID"
+          ],
+          "sha256": "2d672f80dbe8cf1839061af0301650bde60c326bbb486835c93ab7304b5b06cd",
+          "table_url": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/values.csv"
+        }
+      },
+      "revision": "81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd",
+      "snapshot_url": "https://github.com/cldf-datasets/wals/tree/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd"
+    }
+  },
+  "version": 1,
+  "wals": {
+    "by_consonant_band": {
+      "1A-1": {
+        "complex_share": "11/76",
+        "complexity_counts": {
+          "complex": 11,
+          "moderate": 42,
+          "simple": 23
+        },
+        "consonant_range": [
+          6,
+          14
+        ],
+        "equal_genus_complex_share": "13545/87851",
+        "equal_genus_denominator": "87851/1680",
+        "equal_genus_masses": {
+          "complex": "129/16",
+          "moderate": "23713/840",
+          "simple": "16"
+        },
+        "matched_denominator": 76,
+        "missing_complexity": 13,
+        "observed_consonant_band": 89
+      },
+      "1A-2": {
+        "complex_share": "18/101",
+        "complexity_counts": {
+          "complex": 18,
+          "moderate": 70,
+          "simple": 13
+        },
+        "consonant_range": [
+          15,
+          18
+        ],
+        "equal_genus_complex_share": "68340/371503",
+        "equal_genus_denominator": "371503/5040",
+        "equal_genus_masses": {
+          "complex": "1139/84",
+          "moderate": "9191/180",
+          "simple": "1309/144"
+        },
+        "matched_denominator": 101,
+        "missing_complexity": 21,
+        "observed_consonant_band": 122
+      },
+      "1A-3": {
+        "complex_share": "62/177",
+        "complexity_counts": {
+          "complex": 62,
+          "moderate": 100,
+          "simple": 15
+        },
+        "consonant_range": [
+          19,
+          25
+        ],
+        "equal_genus_complex_share": "10605/31748",
+        "equal_genus_denominator": "7937/70",
+        "equal_genus_masses": {
+          "complex": "303/8",
+          "moderate": "336019/5040",
+          "simple": "1273/144"
+        },
+        "matched_denominator": 177,
+        "missing_complexity": 24,
+        "observed_consonant_band": 201
+      },
+      "1A-4": {
+        "complex_share": "3/7",
+        "complexity_counts": {
+          "complex": 33,
+          "moderate": 40,
+          "simple": 4
+        },
+        "consonant_range": [
+          26,
+          33
+        ],
+        "equal_genus_complex_share": "4626/10357",
+        "equal_genus_denominator": "10357/240",
+        "equal_genus_masses": {
+          "complex": "771/40",
+          "moderate": "15673/720",
+          "simple": "19/9"
+        },
+        "matched_denominator": 77,
+        "missing_complexity": 17,
+        "observed_consonant_band": 94
+      },
+      "1A-5": {
+        "complex_share": "25/51",
+        "complexity_counts": {
+          "complex": 25,
+          "moderate": 21,
+          "simple": 5
+        },
+        "consonant_range": [
+          34,
+          null
+        ],
+        "equal_genus_complex_share": "12480/23369",
+        "equal_genus_denominator": "23369/720",
+        "equal_genus_masses": {
+          "complex": "52/3",
+          "moderate": "7289/720",
+          "simple": "5"
+        },
+        "matched_denominator": 51,
+        "missing_complexity": 6,
+        "observed_consonant_band": 57
+      }
+    },
+    "complexity_denominators": {
+      "complex": {
+        "code": "12A-3",
+        "matched": 149,
+        "missing_consonant_band": 2,
+        "observed": 151
+      },
+      "moderate": {
+        "code": "12A-2",
+        "matched": 273,
+        "missing_consonant_band": 1,
+        "observed": 274
+      },
+      "simple": {
+        "code": "12A-1",
+        "matched": 60,
+        "missing_consonant_band": 1,
+        "observed": 61
+      }
+    },
+    "coverage": {
+      "consonant_band_only": 81,
+      "matched": 482,
+      "neither_in_phonology_study_cohort": 295,
+      "neither_in_registry": 3006,
+      "syllable_complexity_only": 4
+    },
+    "features": {
+      "12A": {
+        "code_counts": {
+          "12A-1": 61,
+          "12A-2": 274,
+          "12A-3": 151
+        },
+        "missing_in_language_registry": 3087,
+        "missing_in_study_cohort": 376,
+        "observed": 486
+      },
+      "1A": {
+        "code_counts": {
+          "1A-1": 89,
+          "1A-2": 122,
+          "1A-3": 201,
+          "1A-4": 94,
+          "1A-5": 57
+        },
+        "missing_in_language_registry": 3010,
+        "missing_in_study_cohort": 299,
+        "observed": 563
+      }
+    },
+    "genus_field": "Parent_ID",
+    "join_key": "Language_ID",
+    "matched_genera": 315,
+    "phonology_study_cohort_denominator": 862,
+    "registry_denominator": 3573
+  }
+}
