@@ -1,14 +1,14 @@
 # Generator API and project files
 
-**Proposed for the [first development milestone](roadmap.md#proposed-first-development-milestone).** The approved [requirements](requirements.md#approved-scope-from-the-project-owner) and [decisions](architecture.md#decision-register) cover author control and independent seeds (R39, D72), sources (R45), repair review (R82), a portable ZIP (R83), three products (R84) and shared family approval (R87). The [first handoff](generator-first-handoff.md) applies these decisions to G00–G05. Concrete interfaces await review. No implementation is authorized here.
+**Working contract for the [first development milestone](roadmap.md#proposed-first-development-milestone).** The approved [requirements](requirements.md#approved-scope-from-the-project-owner) and [decisions](architecture.md#decision-register) cover author control and independent seeds (R39, D72), sources (R45), repair review (R82), a portable ZIP (R83), three products (R84) and shared family approval (R87). The [first handoff](generator-first-handoff.md) applies these decisions to G00–G05. The Product Manager authorized implementation after planning. See [current status](status.md) for what has passed review.
 
 ## Approved direction
 
-Under [D126–D132](architecture.md#decision-register), authors can adjust breadth, exact replay uses matching versions, an upgrade creates a separate copy and ZIPFoundation provides compression. Each language file groups its dialects and may link to other languages in the same package. Concrete API signatures, data layout and the dependency version below are proposed. A real migrator is due with the first incompatible change.
+Under [D126–D132](architecture.md#decision-register), authors can adjust breadth, exact replay uses matching versions, an upgrade creates a separate copy and ZIPFoundation provides compression. Each language file groups its dialects and may link to other languages in the same package. The foundation pins ZIPFoundation 0.9.21. Check the [working contracts](../../Sources/LingvaGenerator/Contracts/GenerationServices.swift) for the internal interfaces used in the first round. A real migrator is due with the first incompatible change.
 
 ## Smallest shared interface
 
-Keep the [current manifest](../../Package.swift) at Swift tools 6.4, Swift 6 mode and macOS 14. It currently declares one library, one test target and no external dependencies. Add `LingvaGenerator` depending on `LingvaKit`, an executable product `lingva` depending on `LingvaGenerator`, and separate tests. Keep all draft structures, datasets, step definitions and I/O in the generator. The CLI supplies arguments and files. The future MCP client owns the questionnaire.
+Keep the [current manifest](../../Package.swift) at Swift tools 6.4, Swift 6 mode and macOS 14. The original package had one library and one test target. G00 adds `LingvaGenerator` depending on `LingvaKit`, an executable product `lingva` depending on `LingvaGenerator`, and separate tests. Keep all draft structures, datasets, step definitions and I/O in the generator. The CLI supplies arguments and files. The future MCP client owns the questionnaire.
 
 Use the [Swift proposal](generator-api-proposal.md#representative-swift-surface) with these refinements for the first milestone. The excerpt below gives proposed signatures and a client sequence. The proposed source specification lets a caller request a deliberately unnamed group. The [Swift interface check](check-generator-api.py) also type-checks this example.
 
@@ -91,7 +91,7 @@ Route `edit`, `decide`, `apply` and `discard` through the same public methods. U
 
 Use ZIPFoundation in the generator target to read and write compressed packages under D128. Keep ZIP handling outside LingvaKit. The [PKWARE ZIP specification](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) defines the container. Restrict the reader to the documented project layout. A general ZIP tool can extract members.
 
-Evaluate the [ZIPFoundation 0.9.21 release](https://github.com/weichsel/ZIPFoundation/releases/tag/0.9.21) first. Its [Swift 6.4 manifest](https://raw.githubusercontent.com/weichsel/ZIPFoundation/0.9.21/Package%40swift-6.4.swift) declares macOS 12 and Swift 5 mode for its library. Include the [license notice](https://raw.githubusercontent.com/weichsel/ZIPFoundation/0.9.21/LICENSE) with distributions. Verify the pinned version, Swift 6 clients, archive limits, cancellation and damaged input during G00 and G03. The planning probe uses independent ZIP tools. It has not installed or built ZIPFoundation.
+Evaluate the [ZIPFoundation 0.9.21 release](https://github.com/weichsel/ZIPFoundation/releases/tag/0.9.21) first. Its [Swift 6.4 manifest](https://raw.githubusercontent.com/weichsel/ZIPFoundation/0.9.21/Package%40swift-6.4.swift) declares macOS 12 and Swift 5 mode for its library. Include the [license notice](https://raw.githubusercontent.com/weichsel/ZIPFoundation/0.9.21/LICENSE) with distributions. Verify the pinned version, Swift 6 clients, archive limits, cancellation and damaged input during G00 and G03. The planning probe uses independent ZIP tools. See [status](status.md) for the subsequent ZIPFoundation build and checks.
 
 ### Project format 1
 
