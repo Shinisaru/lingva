@@ -168,7 +168,7 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 
 **Step 6.2 · Phonotactics.** The [generation specification](phonotactics-generation.md) covers syllable structure, combinations within and across syllables, preferences, edits, inheritance and acceptance checks. Two linguists compared [source evidence](phonotactics-research.md). Under [R58](requirements.md#approved-scope-from-the-project-owner), extend [position and boundary checks](phonotactics-generation.md#approved-boundary-scope) before the first generator. Plan the public API, storage and compatibility checks before implementation.
 
-**Next discussion · Step 6.3 · Stress and tone.** Use the accepted inventory and syllable divisions to plan stress and tone for the starting ancestors.
+**Step 6.3 · Stress and tone.** Under [R59](requirements.md#approved-scope-from-the-project-owner), generate word stress and lexical tone, separately or together. The [generation specification](stress-tone-generation.md) proposes controls and checks based on the [research](stress-tone-research.md). Automatic word-level pitch accent is a [nice-to-have](phonology-follow-up-roadmap.md#postponed-tasks).
 
 #### How much of an ancestor to generate
 
