@@ -22,7 +22,7 @@ The [trial comparison](contact-research.md#how-much-should-another-contact-chang
 
 A single word, sense or adopted name can be local. A productive word-building pattern can affect a class. Several linked patterns need evidence of a shared innovation. A system-wide proposal needs a coherent restructuring within the approved scope. A larger vocabulary or contact list alone cannot justify broadening a draw.
 
-Directly adopting a word-building rule belongs to borrowing. Recognizing a reusable pattern in earlier loans after contact ends belongs to [morphological change](morphology-change-generation.md). Test it on a fresh eligible stem and an excluded one. A word borrowed as a whole supplies no automatic rule. Direct syntactic or wider grammatical transfer and writing-system adoption remain outside the initial D79 scope.
+Directly adopting a word-building rule belongs to borrowing. Recognizing a reusable pattern in earlier loans after contact ends belongs to [morphological change](morphology-change-generation.md). Test it on a fresh eligible stem and an excluded one. A word borrowed as a whole supplies no automatic rule. Direct syntactic or wider grammatical transfer remains outside the initial D79 scope. [Step 8.1](roadmap.md#step-81--writing-and-spelling) handles letter-based writing adoption separately under D115.
 
 ## Acceptance examples for planning
 

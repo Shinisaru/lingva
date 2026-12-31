@@ -104,7 +104,7 @@ Low, Central and Upper German divide the target speaker population. Frisian and 
 
 **Proposed check.** Suppose a coastal community supplies a word for salt. If the common ancestor borrows it before a split, both descendants can inherit it. If one descendant borrows it after the split, its sibling should receive no automatic loan. Repeat with contact but no borrowing. The coastal community needs only the relevant donor material unless selected as a full target.
 
-**Future writing-system influence.** Allow a variety to adopt another community’s writing system, adapt it to local needs or borrow individual conventions while keeping its own system. Writing can spread independently of spoken vocabulary. Revisit this distinction when considering writing systems beyond letter-based scripts. The first release’s [R32 scope](requirements.md#approved-scope-from-the-project-owner) remains in force.
+**Writing-system influence.** Use contacts to identify possible sources for [Step 8.1](#step-81--writing-and-spelling). Under R78 a variety can adopt or adapt another community’s letter-based writing system independently of spoken vocabulary. Also investigate borrowing individual conventions while keeping the local system. Wider script types remain deferred under R32.
 
 ### Targets and ancestral languages
 
@@ -116,7 +116,7 @@ Low, Central and Upper German divide the target speaker population. Frisian and 
 | 5 · Targets | [Choose targets explicitly](#step-5--targets). Identify the ancestors shared by related targets. | Approved for design |
 | 6 · Ancestors | Establish the shared foundation for the selected lineages. Leave unselected branches as taxonomy alone unless their material is needed for inheritance or borrowing. | Approved for design |
 | 7 · Evolution | Apply shared changes once before a split and allow independent changes afterwards. A single lineage can pass through several historical stages. | [Chronology](#step-71--chronology), [ordered changes](#step-72--generating-changes), [evolutionary intensity](#step-73--evolutionary-intensity), [sound change controls](#step-74--historical-sound-changes), [vocabulary changes](#step-75--historical-vocabulary-changes) and [contact effects](#step-79--borrowing-and-language-contact) approved. Frequency presets and the choice of individual loans remain open. |
-| 8 · Validation and output | Check and save the resulting descriptions, preserve their shared history and prepare links for future translation. | Proposed |
+| 8 · Completion, validation and output | Complete and check the selected descriptions, preserve their shared history and prepare links for future translation. | [Writing and transcription controls](#step-81--writing-and-spelling) approved. Remaining steps proposed. |
 
 #### Step 5 · Targets
 
@@ -257,6 +257,10 @@ The [proposed procedure](sound-change-generation.md) distinguishes a single word
 #### Open questions
 
 The procedure for deciding cultural and historical applicability and the calibration of root, morphology and syntax choices remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how to weight relevant contacts, and how to calibrate the frequency presets and test the provisional scope weights remain open.
+
+#### Step 8.1 · Writing and spelling
+
+**Direction approved, 31 December 2026.** [R78](requirements.md#approved-scope-from-the-project-owner) and [D115](architecture.md#decision-register) allow a complete target with no local writing. Always supply readable transcription for authors. A community can use another language’s letter-based writing system. [R79](requirements.md#approved-scope-from-the-project-owner) and [D116](architecture.md#decision-register) cover automatic origin with author overrides, a single system by default for written languages, optional concurrent systems and local alphabets using existing Unicode characters. Defer original lettering and fonts. See the [research](writing-generation-research.md) and [generation proposal](writing-generation.md).
 
 ### Optional LLM guidance for cultural vocabulary
 
