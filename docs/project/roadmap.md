@@ -46,7 +46,7 @@ The [generation plan](#language-generation) begins with a complete abstract taxo
 
 ## Language generation
 
-**Approved direction, 30 December 2026.** [R38–R41 and R45](requirements.md#approved-scope-from-the-project-owner) and [D72, D75, D76 and D80](architecture.md#decision-register) cover a complete, editable taxonomy of the fictional world. All varieties can appear in the taxonomy while only selected ones receive linguistic content.
+**Approved direction, 30 December 2026.** [R38–R41 and R45](requirements.md#approved-scope-from-the-project-owner) and [D72, D75, D76 and D80](architecture.md#decision-register) cover a complete, editable taxonomy of the fictional world. All varieties can appear in the taxonomy. Generate linguistic material for targets, required ancestors and any necessary donors.
 
 ### World taxonomy
 
@@ -120,7 +120,7 @@ Low, Central and Upper German divide the target speaker population. Frisian and 
 
 #### Step 5 · Targets
 
-The author can select related or unrelated targets. For a language with multiple dialects, offer one, several or all dialects. Never preselect the most widely spoken dialect or create a standard variety automatically. Only selected targets receive full descriptions.
+The author can select related or unrelated targets, including [ancestral stages](ancestral-roots-generation.md#complete-an-ancestral-language) even after extinction under R65. For a language with multiple dialects, offer one, several or all dialects. Never preselect the most widely spoken dialect or create a standard variety automatically. Only selected targets receive full descriptions.
 
 **Proposed check.** Select two of eight dialects. Leave the other six on the map with only the material needed for inheritance or contact. Edit one selected dialect, then add a third target. Reuse the shared history up to each split and verify that both earlier descriptions, including the edit, remain unchanged.
 
@@ -172,15 +172,18 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 
 **Step 6.4 · Pronunciation rules.** The [generation specification](pronunciation-generation.md) starts with contextual word rules and verifies them on generated forms and phrases as they become available. Two linguists compared [research and controls](pronunciation-research.md). Under [R60](requirements.md#approved-scope-from-the-project-owner), show one recommended pronunciation and retain all licensed alternatives.
 
-**Step 6.5 · Shared roots and meanings.** [R61–R63](requirements.md#approved-scope-from-the-project-owner) approve a [reference catalogue of 1,317 comparison IDs](ancestral-roots-research.md#wider-coverage-review) and a [statistical root structure profile](root-length-research.md) per starting ancestor. The [generation proposal](ancestral-roots-generation.md) covers selecting the core, checking additions and validating each root in a word. Apply [linguistically reviewed CLICS patterns](clics-review.md) to shared expressions while preserving distinct meanings.
+**Step 6.5 · Shared roots and meanings.** [R61–R65](requirements.md#approved-scope-from-the-project-owner) approve a [reference catalogue of 1,317 comparison IDs](ancestral-roots-research.md#wider-coverage-review) and a [statistical root structure profile](root-length-research.md) per starting ancestor. The [generation proposal](ancestral-roots-generation.md) covers generating all vocabulary applicable to the culture and period, checking additions and validating each root in a word. Apply [linguistically reviewed CLICS patterns](clics-review.md) to shared expressions while preserving distinct meanings.
+
+**Step 6.6 · Word formation and morphology.** Next, plan how to build words from roots and express grammatical distinctions. Coordinate these choices with Step 6.5 before fixing the example forms.
 
 #### How much of an ancestor to generate
 
 | When | Material |
 | --- | --- |
-| Before deriving descendants | The [R43 foundation](requirements.md#approved-scope-from-the-project-owner), including an initial stock of shared roots with meanings. For grammar, establish which distinctions exist, how they are generally expressed and the basic order of sentence elements. |
-| When a descendant needs it | Extend the vocabulary and supply specific affixes, inflection tables, agreement rules, exceptions and constructions. Make the additional ancestral material available to siblings without changing previously generated descendants. |
-| Optional | Writing, spelling and pragmatics can remain unspecified unless a descendant or a historical change depends on them. |
+| Before deriving descendants | The [R43 foundation](requirements.md#approved-scope-from-the-project-owner), including the full culturally and historically applicable vocabulary for each required starting ancestor under R64. For grammar, establish which distinctions exist, how they are generally expressed and the basic order of sentence elements. |
+| When a descendant needs it | Add newly identified ancestral material at the appropriate stage. Supply further affixes, inflection tables, agreement rules, exceptions and constructions as needed. Make the additional ancestral material available to siblings without changing previously generated descendants. |
+| When selected as a target | Complete the existing historical stage under R65, preserving author edits, previously established forms and descendant histories. Check the [Ancient Elvish grimoire](ancestral-roots-generation.md#complete-an-ancestral-language). |
+| While partial | Writing, spelling and pragmatics can remain unspecified unless a descendant or a historical change depends on them. |
 
 **Illustrative check.** An ancestor uses the noun *tak* and forms its plural *taki* with *-i*. In one descendant, *a* becomes *e* before *i* in the next syllable. Final vowels then disappear. The result is *tak* beside *tek*. Reversing the changes removes the conditioning vowel too early. Keep the ancestral plural and the order of changes even though the descendant has lost the suffix.
 
@@ -188,7 +191,7 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 
 #### Open questions
 
-The selection and size of each ancestor’s initial core, calibration of root profiles and the word patterns that turn roots into usable forms remain open. The number of roots depends on how speakers express those meanings. The scope of extinct branches, how contact strength affects individual loans, chronological detail beyond event order and specific mechanisms of change remain open.
+The procedure for deciding cultural and historical applicability, calibration of root profiles and the word patterns that turn roots into usable forms remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how contact strength affects individual loans, chronological detail beyond event order and specific mechanisms of change remain open.
 
 ### Optional LLM guidance for cultural vocabulary
 

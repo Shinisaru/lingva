@@ -40,7 +40,7 @@ An exact match measures alignment. A missing match can reflect a different disti
 | Find fuel after rain | ash 646, wet 1726, dry 1398 |
 | Compare quantities | many 1198 |
 
-Use the combined catalogue to review gaps and propose optional domains. A community that travels by boat can need a richer set of water terms from the outset. A tax collected at a border might first arise in one daughter language. The presence of a prompt in a reference list says nothing about when its meaning entered the fictional world.
+Under [R64](requirements.md#approved-scope-from-the-project-owner), assess the whole catalogue and include all vocabulary applicable to the culture and period. A community that travels by boat can need a richer set of water terms from the outset. A tax collected at a border might first arise in one daughter language. The presence of a prompt in a reference list says nothing about when its meaning entered the fictional world.
 
 ## Why the number of roots varies
 
