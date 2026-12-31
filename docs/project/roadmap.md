@@ -178,6 +178,8 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 
 **Step 6.7 · Grammatical categories.** The [selection proposal](category-selection.md) coordinates the vocabulary, morphology and basic syntax of each required ancestor. Generate related distinctions together and decide which words and constructions use them. The [research replay](category-selection-research.md) checks which choices help predict others across families. The approved catalog remains unchanged.
 
+**Step 6.8 · Syntax.** Under [R67](requirements.md#approved-scope-from-the-project-owner) and [D103](architecture.md#decision-register), authors can [control syntax](syntax-generation.md#author-controls) at three levels, lock choices and regenerate the rest for ancestors and descendants. The [syntax proposal](syntax-generation.md) starts with reusable constructions for each ancestor, their participants and the allowed ways to express them. The [research](syntax-research.md) compares order, omission and clause linking across languages. Check the [toolkit boundaries](syntax-generation.md#toolkit-boundaries-before-implementation) before proposing package changes.
+
 #### Personal names
 
 Include language-specific personal names and borrowing in generation. The following design is proposed. See the [linguistic examples](category-selection-research.md#personal-names).
@@ -202,7 +204,7 @@ Include language-specific personal names and borrowing in generation. The follow
 
 #### Open questions
 
-The procedure for deciding cultural and historical applicability and the calibration of root and morphological profiles remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how contact strength affects individual loans, chronological detail beyond event order and specific mechanisms of change remain open.
+The procedure for deciding cultural and historical applicability and the calibration of root, morphology and syntax choices remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how contact strength affects individual loans, chronological detail beyond event order and specific mechanisms of change remain open.
 
 ### Optional LLM guidance for cultural vocabulary
 
