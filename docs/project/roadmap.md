@@ -116,7 +116,7 @@ Low, Central and Upper German divide the target speaker population. Frisian and 
 | 5 · Targets | [Choose targets explicitly](#step-5--targets). Identify the ancestors shared by related targets. | Approved for design |
 | 6 · Ancestors | Establish the shared foundation for the selected lineages. Leave unselected branches as taxonomy alone unless their material is needed for inheritance or borrowing. | Approved for design |
 | 7 · Evolution | Apply shared changes once before a split and allow independent changes afterwards. A single lineage can pass through several historical stages. | [Chronology](#step-71--chronology), [ordered changes](#step-72--generating-changes), [evolutionary intensity](#step-73--evolutionary-intensity), [sound change controls](#step-74--historical-sound-changes), [vocabulary changes](#step-75--historical-vocabulary-changes) and [contact effects](#step-79--borrowing-and-language-contact) approved. Frequency presets and the choice of individual loans remain open. |
-| 8 · Completion, validation and output | Complete and check the selected descriptions, preserve their shared history and prepare links for future translation. | [Writing and transcription controls](#step-81--writing-and-spelling) approved. Remaining steps proposed. |
+| 8 · Completion, validation and output | Complete and check the selected descriptions, preserve their shared history and prepare links for future translation. | [Writing controls](#step-81--writing-and-spelling), [name scope](#personal-names) and [usage guidance](#step-83--registers-politeness-and-social-usage) approved. Validation and output remain proposed. |
 
 #### Step 5 · Targets
 
@@ -256,6 +256,10 @@ The procedure for deciding cultural and historical applicability and the calibra
 #### Personal names
 
 **Step 8.2 · Proposed, 31 December 2026.** Generate reusable names and naming conventions at the relevant historical stage. Include name formation, borrowing, local forms of address, inflection and spelling. Use the [research](personal-name-research.md) and [procedure and acceptance examples](personal-name-generation.md). Under [R80](requirements.md#approved-scope-from-the-project-owner), link [conventional counterparts across languages](personal-name-generation.md#counterparts-across-languages) and leave character identity to the caller.
+
+#### Step 8.3 · Registers, politeness and social usage
+
+**Direction approved, 31 December 2026.** Generate local ways of addressing people, showing respect and expressing intentions under [R34 and R81](requirements.md#approved-scope-from-the-project-owner). Preserve missing context and keep character records outside the engine. See the [research](social-usage-research.md) and [generation procedure](social-usage-generation.md). Use [preferences for the style the caller supplies](social-usage-generation.md#approved-direction) to recommend expressions while preserving valid alternatives.
 
 ### Optional LLM guidance for cultural vocabulary
 
