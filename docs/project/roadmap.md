@@ -242,6 +242,10 @@ The [proposed procedure](sound-change-generation.md) distinguishes a single word
 
 **Proposed, 31 December 2026.** The [research](morphology-change-research.md) compares changes to individual words, reusable patterns and grammatical markers. The [procedure](morphology-change-generation.md) uses branch intensity to schedule changes and the eligible vocabulary to choose local targets. Test whether a pattern extends to new words and whether grammatical distinctions still matter elsewhere after endings coincide.
 
+#### Step 7.7 · Evolution of grammatical categories and values
+
+**Proposed, 31 December 2026.** The [research](category-change-research.md) examines how forms survive a change of function, how new contrasts develop and how a distinction can retreat to particular contexts. The [procedure](category-change-generation.md) traces forms and functions separately. Count an initiating event once under the existing schedules. Test unresolved older examples when descendants require a finer distinction.
+
 #### Open questions
 
 The procedure for deciding cultural and historical applicability and the calibration of root, morphology and syntax choices remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how contact strength affects individual loans, and how to calibrate the frequency presets and test the provisional scope weights remain open.
