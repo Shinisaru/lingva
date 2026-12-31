@@ -1,0 +1,343 @@
+{
+  "five_quality_length": {
+    "class_counts": {
+      "all": 108,
+      "none": 157,
+      "partial": 11
+    },
+    "coded_inventories_without_retained_vowel_labels": 0,
+    "coded_inventory_denominator": 3018,
+    "eligible_distinct_glottocodes": 245,
+    "exclusions": {
+      "extra_labels_only": 1158,
+      "missing_base_and_extra_labels": 1210,
+      "missing_base_only": 374
+    },
+    "inventory_denominator": 276,
+    "observed_long_sets": [
+      {
+        "count": 157,
+        "labels": []
+      },
+      {
+        "count": 4,
+        "labels": [
+          "aː"
+        ]
+      },
+      {
+        "count": 1,
+        "labels": [
+          "aː",
+          "eː",
+          "oː"
+        ]
+      },
+      {
+        "count": 3,
+        "labels": [
+          "aː",
+          "iː",
+          "uː"
+        ]
+      },
+      {
+        "count": 1,
+        "labels": [
+          "aː",
+          "eː",
+          "iː",
+          "oː"
+        ]
+      },
+      {
+        "count": 1,
+        "labels": [
+          "aː",
+          "eː",
+          "iː",
+          "uː"
+        ]
+      },
+      {
+        "count": 1,
+        "labels": [
+          "aː",
+          "iː",
+          "oː",
+          "uː"
+        ]
+      },
+      {
+        "count": 108,
+        "labels": [
+          "aː",
+          "eː",
+          "iː",
+          "oː",
+          "uː"
+        ]
+      }
+    ],
+    "optional_long_labels": [
+      "aː",
+      "eː",
+      "iː",
+      "oː",
+      "uː"
+    ],
+    "required_labels": [
+      "a",
+      "e",
+      "i",
+      "o",
+      "u"
+    ]
+  },
+  "pairs": {
+    "b/ɡ": {
+      "conditionals": {
+        "first_given_second": {
+          "listed": {
+            "count": 1596,
+            "denominator": 1669,
+            "equal_glottocode_count": "10562479/9240",
+            "equal_glottocode_denominator": "11090699/9240",
+            "equal_glottocode_proportion": "10562479/11090699",
+            "proportion": "1596/1669"
+          },
+          "unlisted": {
+            "count": 283,
+            "denominator": 1349,
+            "equal_glottocode_count": "23681/120",
+            "equal_glottocode_denominator": "9089461/9240",
+            "equal_glottocode_proportion": "1823437/9089461",
+            "proportion": "283/1349"
+          }
+        },
+        "second_given_first": {
+          "listed": {
+            "count": 1596,
+            "denominator": 1879,
+            "equal_glottocode_count": "10562479/9240",
+            "equal_glottocode_denominator": "3096479/2310",
+            "equal_glottocode_proportion": "10562479/12385916",
+            "proportion": "1596/1879"
+          },
+          "unlisted": {
+            "count": 73,
+            "denominator": 1139,
+            "equal_glottocode_count": "343/6",
+            "equal_glottocode_denominator": "1948561/2310",
+            "equal_glottocode_proportion": "132055/1948561",
+            "proportion": "73/1139"
+          }
+        }
+      },
+      "joint_cells": {
+        "both": {
+          "count": 1596,
+          "equal_glottocode_mass": "10562479/9240"
+        },
+        "first_only": {
+          "count": 283,
+          "equal_glottocode_mass": "23681/120"
+        },
+        "neither": {
+          "count": 1066,
+          "equal_glottocode_mass": "302751/385"
+        },
+        "second_only": {
+          "count": 73,
+          "equal_glottocode_mass": "343/6"
+        }
+      },
+      "labels": [
+        "b",
+        "ɡ"
+      ]
+    },
+    "e/o": {
+      "conditionals": {
+        "first_given_second": {
+          "listed": {
+            "count": 1668,
+            "denominator": 1814,
+            "equal_glottocode_count": "5857073/4620",
+            "equal_glottocode_denominator": "897803/660",
+            "equal_glottocode_proportion": "5857073/6284621",
+            "proportion": "834/907"
+          },
+          "unlisted": {
+            "count": 163,
+            "denominator": 1204,
+            "equal_glottocode_count": "14753/120",
+            "equal_glottocode_denominator": "543637/660",
+            "equal_glottocode_proportion": "162283/1087274",
+            "proportion": "163/1204"
+          }
+        },
+        "second_given_first": {
+          "listed": {
+            "count": 1668,
+            "denominator": 1831,
+            "equal_glottocode_count": "5857073/4620",
+            "equal_glottocode_denominator": "12850127/9240",
+            "equal_glottocode_proportion": "11714146/12850127",
+            "proportion": "1668/1831"
+          },
+          "unlisted": {
+            "count": 146,
+            "denominator": 1187,
+            "equal_glottocode_count": "3239/35",
+            "equal_glottocode_denominator": "7330033/9240",
+            "equal_glottocode_proportion": "855096/7330033",
+            "proportion": "146/1187"
+          }
+        }
+      },
+      "joint_cells": {
+        "both": {
+          "count": 1668,
+          "equal_glottocode_mass": "5857073/4620"
+        },
+        "first_only": {
+          "count": 163,
+          "equal_glottocode_mass": "14753/120"
+        },
+        "neither": {
+          "count": 1041,
+          "equal_glottocode_mass": "924991/1320"
+        },
+        "second_only": {
+          "count": 146,
+          "equal_glottocode_mass": "3239/35"
+        }
+      },
+      "labels": [
+        "e",
+        "o"
+      ]
+    },
+    "iː/uː": {
+      "conditionals": {
+        "first_given_second": {
+          "listed": {
+            "count": 859,
+            "denominator": 881,
+            "equal_glottocode_count": "45069/70",
+            "equal_glottocode_denominator": "41386/63",
+            "equal_glottocode_proportion": "405621/413860",
+            "proportion": "859/881"
+          },
+          "unlisted": {
+            "count": 96,
+            "denominator": 2137,
+            "equal_glottocode_count": "22597/360",
+            "equal_glottocode_denominator": "96206/63",
+            "equal_glottocode_proportion": "158179/3848240",
+            "proportion": "96/2137"
+          }
+        },
+        "second_given_first": {
+          "listed": {
+            "count": 859,
+            "denominator": 955,
+            "equal_glottocode_count": "45069/70",
+            "equal_glottocode_denominator": "1780663/2520",
+            "equal_glottocode_proportion": "1622484/1780663",
+            "proportion": "859/955"
+          },
+          "unlisted": {
+            "count": 22,
+            "denominator": 2063,
+            "equal_glottocode_count": "1177/90",
+            "equal_glottocode_denominator": "3723017/2520",
+            "equal_glottocode_proportion": "32956/3723017",
+            "proportion": "22/2063"
+          }
+        }
+      },
+      "joint_cells": {
+        "both": {
+          "count": 859,
+          "equal_glottocode_mass": "45069/70"
+        },
+        "first_only": {
+          "count": 96,
+          "equal_glottocode_mass": "22597/360"
+        },
+        "neither": {
+          "count": 2041,
+          "equal_glottocode_mass": "3690061/2520"
+        },
+        "second_only": {
+          "count": 22,
+          "equal_glottocode_mass": "1177/90"
+        }
+      },
+      "labels": [
+        "iː",
+        "uː"
+      ]
+    }
+  },
+  "sample": {
+    "coded_inventories_without_retained_segment_labels": 0,
+    "coded_inventory_denominator": 3018,
+    "duplicate_identical_label_rows": 5,
+    "glottocodes_with_multiple_inventories": 531,
+    "inventory_count": 3020,
+    "observation_unit": "InventoryID",
+    "row_outcomes": {
+      "excluded_marginal_consonant_or_vowel_in_coded_inventory": 1338,
+      "excluded_tone_in_coded_inventory": 2147,
+      "excluded_uncoded_inventory": 64,
+      "retained_nonmarginal_consonant_or_vowel": 81291,
+      "retained_unknown_marginality_consonant_or_vowel": 20627
+    },
+    "source_rows": 105467,
+    "target_label_inventory_counts_by_marginality": {
+      "b": {
+        "nonmarginal": 1524,
+        "unknown": 355
+      },
+      "e": {
+        "nonmarginal": 1396,
+        "unknown": 435
+      },
+      "iː": {
+        "nonmarginal": 748,
+        "unknown": 207
+      },
+      "o": {
+        "nonmarginal": 1382,
+        "unknown": 432
+      },
+      "uː": {
+        "nonmarginal": 715,
+        "unknown": 166
+      },
+      "ɡ": {
+        "nonmarginal": 1379,
+        "unknown": 290
+      }
+    },
+    "uncoded_inventories": 2,
+    "weighting_group": "Glottocode",
+    "weighting_group_denominator": 2184
+  },
+  "source": {
+    "attribution": {
+      "citation": "Steven Moran and Daniel McCloy (eds.), PHOIBLE 2.0 (2019).",
+      "database_url": "https://phoible.org/",
+      "release_url": "https://github.com/phoible/dev/releases/tag/v2.0"
+    },
+    "input_sha256": "cc19b7a15b7614f6c10d359cb62fbbf8692da46aef53feb1de09a561e336b618",
+    "release": "2.0",
+    "sound_sources_manifest_sha256": "7494a7324a25ee300e51c84fed83e0ef66cb8af137532de6be3cbf6d523f2096",
+    "sound_sources_verifier_sha256": "9eb3c5330dd41fc1dde52184076ec9c6f16b6468c5d03c7bc354661731dc01a9",
+    "table_url": "https://raw.githubusercontent.com/phoible/dev/v2.0/data/phoible.csv"
+  },
+  "version": 1
+}
