@@ -116,7 +116,7 @@ Low, Central and Upper German divide the target speaker population. Frisian and 
 | 5 · Targets | [Choose targets explicitly](#step-5--targets). Identify the ancestors shared by related targets. | Approved for design |
 | 6 · Ancestors | Establish the shared foundation for the selected lineages. Leave unselected branches as taxonomy alone unless their material is needed for inheritance or borrowing. | Approved for design |
 | 7 · Evolution | Apply shared changes once before a split and allow independent changes afterwards. A single lineage can pass through several historical stages. | [Chronology](#step-71--chronology), [ordered changes](#step-72--generating-changes), [evolutionary intensity](#step-73--evolutionary-intensity), [sound change controls](#step-74--historical-sound-changes), [vocabulary changes](#step-75--historical-vocabulary-changes) and [contact effects](#step-79--borrowing-and-language-contact) approved. Frequency presets and the choice of individual loans remain open. |
-| 8 · Completion, validation and output | Complete and check the selected descriptions, preserve their shared history and prepare links for future translation. | [Writing controls](#step-81--writing-and-spelling), [name scope](#personal-names) and [usage guidance](#step-83--registers-politeness-and-social-usage) approved. Validation and output remain proposed. |
+| 8 · Completion, validation and output | Complete and check the selected descriptions, preserve their shared history and prepare links for future translation. | [Writing controls](#step-81--writing-and-spelling), [name scope](#personal-names), [usage guidance](#step-83--registers-politeness-and-social-usage) and [repair workflow](#step-84--validation-and-completeness) approved. Output remains proposed. |
 
 #### Step 5 · Targets
 
@@ -260,6 +260,19 @@ The procedure for deciding cultural and historical applicability and the calibra
 #### Step 8.3 · Registers, politeness and social usage
 
 **Direction approved, 31 December 2026.** Generate local ways of addressing people, showing respect and expressing intentions under [R34 and R81](requirements.md#approved-scope-from-the-project-owner). Preserve missing context and keep character records outside the engine. See the [research](social-usage-research.md) and [generation procedure](social-usage-generation.md). Use [preferences for the style the caller supplies](social-usage-generation.md#approved-direction) to recommend expressions while preserving valid alternatives.
+
+#### Step 8.4 · Validation and completeness
+
+**Repair workflow approved, 31 December 2026.** [R82](requirements.md#approved-scope-from-the-project-owner) and [D119](architecture.md#decision-register) govern automatic repair. Each pass ends with author review, including the last pass.
+
+1. Check the current draft. Prepare a set of proposed corrections and preview how they affect the target, dependent forms and shared history. Identify any problems that need an author decision.
+2. Pause. Let the author accept, edit or reject proposals. While review is pending, keep the current draft unchanged and allow the author to save it. A rejected proposal leaves the underlying issue open unless another change resolves it.
+3. Apply only reviewed changes and recheck the result. Report remaining and newly introduced issues. Let the author decide whether to start another repair pass. Never carry approval forward to a later pass.
+4. Allow the author to finalize a complete target after reviewing the result and resolving all blocking issues. Preserve partial ancestors and donors under R42–R44 and the starting vocabulary requirement under R64.
+
+**Proposed checks.** Check structural integrity, coverage of applicable meanings and grammatical forms, then generate representative words, sentences and short exchanges. Distinguish errors, warnings and observations. R35 allows an applicable regular rule, a supplied form or explicit unavailability. An unknown required form remains a gap. A rare but licensed feature alone is no reason to block finalization.
+
+**Review example.** A first pass proposes a plural for one noun and a correction to its spelling. The author accepts the plural and rejects the spelling. Recheck the accepted plural, preserve the original spelling and report any remaining conflict. A second proposal needs its own review. Verify that saving and reopening the draft preserves the author’s choices.
 
 ### Optional LLM guidance for cultural vocabulary
 
