@@ -115,7 +115,7 @@ Low, Central and Upper German divide the target speaker population. Frisian and 
 | 4 · Contact | [Map possible influences](#step-4--language-contact) before generating any linguistic content. | Approved for design |
 | 5 · Targets | [Choose targets explicitly](#step-5--targets). Identify the ancestors shared by related targets. | Approved for design |
 | 6 · Ancestors | Establish the shared foundation for the selected lineages. Leave unselected branches as taxonomy alone unless their material is needed for inheritance or borrowing. | Approved for design |
-| 7 · Evolution | Apply shared changes once before a split and allow independent changes afterwards. A single lineage can pass through several historical stages. | [Chronology](#step-71--chronology), [ordered changes](#step-72--generating-changes) and [evolutionary intensity](#step-73--evolutionary-intensity) approved. Event rates, scope and the choice of individual loans remain open. |
+| 7 · Evolution | Apply shared changes once before a split and allow independent changes afterwards. A single lineage can pass through several historical stages. | [Chronology](#step-71--chronology), [ordered changes](#step-72--generating-changes), [evolutionary intensity](#step-73--evolutionary-intensity) and [individual sound changes and inventory controls](#step-74--historical-sound-changes) approved. Frequency presets and the choice of individual loans remain open. |
 | 8 · Validation and output | Check and save the resulting descriptions, preserve their shared history and prepare links for future translation. | Proposed |
 
 #### Step 5 · Targets
@@ -228,9 +228,15 @@ For each historical stage, consider changes that can operate on its existing for
 
 **Proposed check.** Hold frequency and seed fixed and vary magnitude. Verify that scheduled opportunities stay the same even when the scope or eligibility of the changes differs. Repeat with a compatible date added later. Reopen an intermediate stage and add a sibling. Confirm that shared changes occur once and established history is stable.
 
+#### Step 7.4 · Historical sound changes
+
+**Individual changes approved, 31 December 2026.** [R73](requirements.md#approved-scope-from-the-project-owner) and [D110](architecture.md#decision-register) allow a word to adopt an existing variant or develop a plausible new pronunciation even when its cause is unknown.
+
+The [proposed procedure](sound-change-generation.md) distinguishes a single word, a change spreading through part of the vocabulary and a regular change across all eligible occurrences. The [research](sound-change-research.md) tests how sound environments and inventory constraints affect the available paths. Under [R74](requirements.md#approved-scope-from-the-project-owner) and [D111](architecture.md#decision-register), inventory settings apply to the starting ancestor unless the author explicitly protects them across generations.
+
 #### Open questions
 
-The procedure for deciding cultural and historical applicability and the calibration of root, morphology and syntax choices remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how contact strength affects individual loans, and how to calibrate the number and scope of changes remain open.
+The procedure for deciding cultural and historical applicability and the calibration of root, morphology and syntax choices remain open. The number of roots depends on how speakers express those meanings. How much extinct branch structure to generate by default, how contact strength affects individual loans, and how to calibrate the frequency presets and test the provisional scope weights remain open.
 
 ### Optional LLM guidance for cultural vocabulary
 

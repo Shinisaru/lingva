@@ -76,6 +76,8 @@
 | R70 | Withdrawn under [D107](architecture.md#decision-register). Divergence scoring and reporting are out of scope. |
 | R71 | Provide independent controls for how often changes arise and how broad they tend to be. Default magnitude to Automatic. Exclude evolutionary duration from generation. Adding calendar dates later must preserve the existing changes and their order under R68. [D108](architecture.md#decision-register) |
 | R72 | Use the revised provisional [Automatic magnitude probabilities](evolution-generation.md#author-controls) for each proposed historical change. Keep scope selection independent of the number of opportunities. [D109](architecture.md#decision-register) |
+| R73 | Allow an individual word to adopt an existing pronunciation in its licensed context or develop a linguistically plausible new pronunciation spontaneously. A recorded earlier variant is optional. Preserve which word changed, at what stage, how it changed and any known conditions. The precise cause may remain unknown. [D110](architecture.md#decision-register) |
+| R74 | Apply sound inventory generation settings to the starting ancestor by default. Allow supported historical changes to produce new contrasts and combinations in descendants, including combinations absent from the reference sample. Show the consequences and let authors explicitly protect individual settings throughout a lineage. [D111](architecture.md#decision-register) |
 
 The [roadmap](roadmap.md) distinguishes approved scope from proposed sequencing. Define linguistic abstractions against attested variation and record their coverage limits and assumptions as they are tested.
 
