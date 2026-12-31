@@ -170,6 +170,8 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 
 **Step 6.3 · Stress and tone.** Under [R59](requirements.md#approved-scope-from-the-project-owner), generate word stress and lexical tone, separately or together. The [generation specification](stress-tone-generation.md) proposes controls and checks based on the [research](stress-tone-research.md). Automatic word-level pitch accent is a [nice-to-have](phonology-follow-up-roadmap.md#postponed-tasks).
 
+**Step 6.4 · Pronunciation rules.** The [generation specification](pronunciation-generation.md) starts with contextual word rules and verifies them on generated forms and phrases as they become available. Two linguists compared [research and controls](pronunciation-research.md). Under [R60](requirements.md#approved-scope-from-the-project-owner), show one recommended pronunciation and retain all licensed alternatives.
+
 #### How much of an ancestor to generate
 
 | When | Material |
@@ -197,7 +199,7 @@ Design the links to the translation profile alongside the format returned by the
 
 ## Pronunciation from generated forms
 
-Postponed under R29. Revisit how generated forms will use the existing pronunciation interface when deciding the generation design.
+[Step 6.4](pronunciation-generation.md#5-generate-only-what-the-current-stage-can-support) proposes replaying ancestral rules on generated roots, affixed forms and connected speech using the [word](../lingvakit/word-phonology.md) and [phrase](../lingvakit/phrase-phonology.md) interfaces. The generator must supply the required lexical and grammatical evidence before applying dependent rules. Implementation remains in planning.
 
 ## English to LingvaKit translation
 
