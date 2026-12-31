@@ -180,15 +180,6 @@ The [inventory research](sound-inventory-research.md) proposes selecting related
 
 **Step 6.8 · Syntax.** Under [R67](requirements.md#approved-scope-from-the-project-owner) and [D103](architecture.md#decision-register), authors can [control syntax](syntax-generation.md#author-controls) at three levels, lock choices and regenerate the rest for ancestors and descendants. The [syntax proposal](syntax-generation.md) starts with reusable constructions for each ancestor, their participants and the allowed ways to express them. The [research](syntax-research.md) compares order, omission and clause linking across languages. Check the [toolkit boundaries](syntax-generation.md#toolkit-boundaries-before-implementation) before proposing package changes.
 
-#### Personal names
-
-Include language-specific personal names and borrowing in generation. The following design is proposed. See the [linguistic examples](category-selection-research.md#personal-names).
-
-* **Within a variety.** Generate names according to local conventions at the relevant historical stage. Allow an established stock of names and productive ways to form new ones from local words or components. Explain pronunciation, grammatical behavior and forms of address with examples. Leave room for a single name, multiple parts and different orders. Authors can supply or protect individual names and edit conventions.
-* **Across varieties.** A community can use its own pronunciation, spelling or case endings when referring to a visitor. Separately, it can adopt a name for local use. Record the immediate donor, any known earlier history, when adoption occurred and how the recipient adapted the name. A spelling change alone is insufficient evidence of adoption.
-* **Across time.** Use Step 4 contacts and Step 7 event order. Test a name borrowed before a split and inherited by both descendants, one adopted later by a single branch and a foreign name used only for a visitor. Reuse an existing donor form when completing its language later.
-* **Identity checks.** Keep two people with the same name distinct. Keep one person's identity across local forms of their name. Check direct address, an ordinary reference and a name used for a group of companions where licensed. Apply local usage rules for titles and respect.
-
 #### How much of an ancestor to generate
 
 | When | Material |
@@ -261,6 +252,10 @@ The procedure for deciding cultural and historical applicability and the calibra
 #### Step 8.1 · Writing and spelling
 
 **Direction approved, 31 December 2026.** [R78](requirements.md#approved-scope-from-the-project-owner) and [D115](architecture.md#decision-register) allow a complete target with no local writing. Always supply readable transcription for authors. A community can use another language’s letter-based writing system. [R79](requirements.md#approved-scope-from-the-project-owner) and [D116](architecture.md#decision-register) cover automatic origin with author overrides, a single system by default for written languages, optional concurrent systems and local alphabets using existing Unicode characters. Defer original lettering and fonts. See the [research](writing-generation-research.md) and [generation proposal](writing-generation.md).
+
+#### Personal names
+
+**Step 8.2 · Proposed, 31 December 2026.** Generate reusable names and naming conventions at the relevant historical stage. Include name formation, borrowing, local forms of address, inflection and spelling. Use the [research](personal-name-research.md) and [procedure and acceptance examples](personal-name-generation.md). Under [R80](requirements.md#approved-scope-from-the-project-owner), link [conventional counterparts across languages](personal-name-generation.md#counterparts-across-languages) and leave character identity to the caller.
 
 ### Optional LLM guidance for cultural vocabulary
 
