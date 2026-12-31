@@ -4,10 +4,23 @@ public struct SourceSpec: Codable, Equatable, Sendable {
 
     public init(from decoder: any Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
-        try self.init(
-            name: fields.decodeIfPresent(String.self, forKey: .name),
-            counts: fields.decodeIfPresent(RootCounts.self, forKey: .counts) ?? .automatic(breadth: 0)
-        )
+        let name = try fields.decodeIfPresent(String.self, forKey: .name)
+        let counts = try fields.decodeIfPresent(RootCounts.self, forKey: .counts) ?? .automatic(breadth: 0)
+        do {
+            try self.init(name: name, counts: counts)
+        } catch let issue as GenerationError {
+            let prefix = decoder.codingPath.map { $0.intValue.map(String.init) ?? $0.stringValue }
+            let field: [String]
+            switch issue.path {
+            case ["breadth"]: field = ["counts", "automatic", "breadth"]
+            case ["counts"]: field = ["counts", "exact"]
+            default: field = issue.path
+            }
+            throw GenerationError(
+                issue.code, category: issue.category, operation: "decode", ownerID: issue.ownerID,
+                path: prefix + field, reason: issue.reason, action: issue.action
+            )
+        }
     }
 
     public init(name: String? = nil, counts: RootCounts = .automatic(breadth: 0)) throws {

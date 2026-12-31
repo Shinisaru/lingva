@@ -3,6 +3,20 @@ import GeneratorFixtures
 import XCTest
 
 final class G00ContractTests: XCTestCase {
+    func testInvalidSourceReportsItsArrayIndexAndField() throws {
+        let cases = [
+            (#"{"name":" "}"#, ["1", "name"]),
+            (#"{"counts":{"automatic":{"breadth":-1}}}"#, ["1", "counts", "automatic", "breadth"]),
+            (#"{"counts":{"exact":{"families":0,"isolates":0}}}"#, ["1", "counts", "exact"])
+        ]
+        try cases.forEach { input, path in
+            let bytes = Data("[{},\(input)]".utf8)
+            XCTAssertThrowsError(try GeneratorJSON.decode([SourceSpec].self, from: bytes)) {
+                XCTAssertEqual(($0 as? GenerationError)?.path, path)
+            }
+        }
+    }
+
     func testLimitsAndChecks() throws {
         XCTAssertEqual(FamilyExamples.vectors.count, 9)
         XCTAssertNoThrow(try SourceSpec(counts: .exact(families: 0, isolates: 1)))
