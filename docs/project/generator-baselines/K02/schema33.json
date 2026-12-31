@@ -1,0 +1,911 @@
+{
+  "data" : [
+    {
+      "description" : {
+        "clauseReadings" : [
+
+        ],
+        "readings" : [
+
+        ],
+        "words" : {
+          "derivations" : [
+            {
+              "baseEntryID" : "weave",
+              "derivedEntryID" : "agent"
+            },
+            {
+              "baseEntryID" : "agent",
+              "derivedEntryID" : "guild"
+            }
+          ],
+          "entries" : [
+            {
+              "forms" : [
+
+              ],
+              "id" : "weave",
+              "senses" : [
+                {
+                  "gloss" : "make cloth by weaving",
+                  "id" : "main"
+                }
+              ]
+            },
+            {
+              "forms" : [
+
+              ],
+              "id" : "dye",
+              "senses" : [
+                {
+                  "gloss" : "colour cloth",
+                  "id" : "main"
+                }
+              ]
+            },
+            {
+              "forms" : [
+
+              ],
+              "id" : "agent",
+              "senses" : [
+                {
+                  "gloss" : "a person who weaves",
+                  "id" : "main"
+                }
+              ]
+            },
+            {
+              "forms" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "singular",
+                  "phonologicalFormIDs" : [
+                    "guild-singular"
+                  ]
+                },
+                {
+                  "features" : {
+
+                  },
+                  "id" : "plural",
+                  "phonologicalFormIDs" : [
+                    "guild-plural"
+                  ]
+                }
+              ],
+              "id" : "guild",
+              "paradigm" : [
+                {
+                  "availability" : "available",
+                  "formIDs" : [
+                    "singular"
+                  ],
+                  "id" : "singular",
+                  "values" : {
+                    "number" : "singular"
+                  }
+                },
+                {
+                  "availability" : "available",
+                  "formIDs" : [
+                    "plural"
+                  ],
+                  "id" : "plural",
+                  "values" : {
+                    "number" : "plural"
+                  }
+                }
+              ],
+              "senses" : [
+                {
+                  "gloss" : "an association of weavers",
+                  "id" : "main"
+                }
+              ]
+            },
+            {
+              "forms" : [
+
+              ],
+              "id" : "hat",
+              "senses" : [
+                {
+                  "gloss" : "a head covering",
+                  "id" : "main"
+                }
+              ]
+            },
+            {
+              "forms" : [
+
+              ],
+              "id" : "box",
+              "senses" : [
+                {
+                  "gloss" : "a rigid container",
+                  "id" : "main"
+                }
+              ]
+            },
+            {
+              "forms" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "singular",
+                  "phonologicalFormIDs" : [
+                    "hatbox-singular"
+                  ]
+                },
+                {
+                  "features" : {
+
+                  },
+                  "id" : "plural",
+                  "phonologicalFormIDs" : [
+                    "hatbox-plural"
+                  ]
+                }
+              ],
+              "id" : "hatbox",
+              "paradigm" : [
+                {
+                  "availability" : "available",
+                  "formIDs" : [
+                    "singular"
+                  ],
+                  "id" : "singular",
+                  "values" : {
+                    "number" : "singular"
+                  }
+                },
+                {
+                  "availability" : "available",
+                  "formIDs" : [
+                    "plural"
+                  ],
+                  "id" : "plural",
+                  "values" : {
+                    "number" : "plural"
+                  }
+                }
+              ],
+              "senses" : [
+                {
+                  "gloss" : "a box intended to hold hats",
+                  "id" : "main"
+                }
+              ]
+            },
+            {
+              "forms" : [
+
+              ],
+              "id" : "north-only",
+              "senses" : [
+                {
+                  "gloss" : "a spindle",
+                  "id" : "main"
+                }
+              ]
+            }
+          ],
+          "exceptions" : [
+
+          ],
+          "grammar" : {
+            "categories" : {
+              "number" : [
+                "plural",
+                "singular"
+              ]
+            },
+            "morphemes" : [
+
+            ]
+          },
+          "patterns" : [
+
+          ]
+        }
+      },
+      "familyName" : "North",
+      "id" : "k02-north",
+      "name" : "North",
+      "phonologicalForms" : {
+        "guild-plural" : {
+          "id" : "guild-plural",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "i"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "primary"
+            }
+          ]
+        },
+        "guild-singular" : {
+          "id" : "guild-singular",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "primary"
+            }
+          ]
+        },
+        "hatbox-plural" : {
+          "id" : "hatbox-plural",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "i"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "primary"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unstressed"
+            }
+          ]
+        },
+        "hatbox-singular" : {
+          "id" : "hatbox-singular",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "primary"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "i"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unstressed"
+            }
+          ]
+        }
+      },
+      "phonologicalPhrases" : {
+
+      },
+      "phonology" : {
+        "alternatingSecondaryStress" : false,
+        "classRules" : {
+
+        },
+        "elsewherePhones" : {
+
+        },
+        "forbiddenJunctures" : [
+
+        ],
+        "grammaticalRules" : [
+
+        ],
+        "moraicAnalysis" : null,
+        "nonlocalRules" : [
+
+        ],
+        "phonemeClasses" : {
+
+        },
+        "phonemeRules" : {
+
+        },
+        "phonemes" : {
+          "a" : {
+            "id" : "a",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "open",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "i" : {
+            "id" : "i",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "close",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          }
+        },
+        "phrasePhonology" : null,
+        "primaryStressRule" : null,
+        "processStages" : [
+
+        ],
+        "sequenceRules" : [
+
+        ],
+        "surfaceProfiles" : {
+
+        },
+        "syllabificationPreference" : "unranked",
+        "syllablePatterns" : {
+
+        },
+        "toneIDs" : [
+
+        ],
+        "variationRules" : {
+
+        },
+        "weightCriterion" : null
+      },
+      "relations" : [
+
+      ]
+    },
+    {
+      "description" : {
+        "clauseReadings" : [
+
+        ],
+        "readings" : [
+
+        ],
+        "words" : {
+          "derivations" : [
+            {
+              "baseEntryID" : "dye",
+              "derivedEntryID" : "agent"
+            },
+            {
+              "baseEntryID" : "agent",
+              "derivedEntryID" : "guild"
+            }
+          ],
+          "entries" : [
+            {
+              "forms" : [
+
+              ],
+              "id" : "weave",
+              "senses" : [
+                {
+                  "gloss" : "make cloth by weaving",
+                  "id" : "main"
+                }
+              ]
+            },
+            {
+              "forms" : [
+
+              ],
+              "id" : "dye",
+              "senses" : [
+                {
+                  "gloss" : "colour cloth",
+                  "id" : "main"
+                }
+              ]
+            },
+            {
+              "forms" : [
+
+              ],
+              "id" : "agent",
+              "senses" : [
+                {
+                  "gloss" : "a person who dyes",
+                  "id" : "main"
+                }
+              ]
+            },
+            {
+              "forms" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "singular",
+                  "phonologicalFormIDs" : [
+                    "guild-singular"
+                  ]
+                },
+                {
+                  "features" : {
+
+                  },
+                  "id" : "plural",
+                  "phonologicalFormIDs" : [
+                    "guild-plural"
+                  ]
+                }
+              ],
+              "id" : "guild",
+              "paradigm" : [
+                {
+                  "availability" : "available",
+                  "formIDs" : [
+                    "singular"
+                  ],
+                  "id" : "singular",
+                  "values" : {
+                    "number" : "singular"
+                  }
+                },
+                {
+                  "availability" : "available",
+                  "formIDs" : [
+                    "plural"
+                  ],
+                  "id" : "plural",
+                  "values" : {
+                    "number" : "plural"
+                  }
+                }
+              ],
+              "senses" : [
+                {
+                  "gloss" : "an association of dyers",
+                  "id" : "main"
+                }
+              ]
+            },
+            {
+              "forms" : [
+
+              ],
+              "id" : "hat",
+              "senses" : [
+                {
+                  "gloss" : "a head covering",
+                  "id" : "main"
+                }
+              ]
+            },
+            {
+              "forms" : [
+
+              ],
+              "id" : "box",
+              "senses" : [
+                {
+                  "gloss" : "a rigid container",
+                  "id" : "main"
+                }
+              ]
+            },
+            {
+              "forms" : [
+                {
+                  "features" : {
+
+                  },
+                  "id" : "singular",
+                  "phonologicalFormIDs" : [
+                    "hatbox-singular"
+                  ]
+                },
+                {
+                  "features" : {
+
+                  },
+                  "id" : "plural",
+                  "phonologicalFormIDs" : [
+                    "hatbox-plural"
+                  ]
+                }
+              ],
+              "id" : "hatbox",
+              "paradigm" : [
+                {
+                  "availability" : "available",
+                  "formIDs" : [
+                    "singular"
+                  ],
+                  "id" : "singular",
+                  "values" : {
+                    "number" : "singular"
+                  }
+                },
+                {
+                  "availability" : "available",
+                  "formIDs" : [
+                    "plural"
+                  ],
+                  "id" : "plural",
+                  "values" : {
+                    "number" : "plural"
+                  }
+                }
+              ],
+              "senses" : [
+                {
+                  "gloss" : "a box intended to hold hats",
+                  "id" : "main"
+                }
+              ]
+            }
+          ],
+          "exceptions" : [
+
+          ],
+          "grammar" : {
+            "categories" : {
+              "number" : [
+                "plural",
+                "singular"
+              ]
+            },
+            "morphemes" : [
+
+            ]
+          },
+          "patterns" : [
+
+          ]
+        }
+      },
+      "familyName" : "South",
+      "id" : "k02-south",
+      "name" : "South",
+      "phonologicalForms" : {
+        "guild-plural" : {
+          "id" : "guild-plural",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "i"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "primary"
+            }
+          ]
+        },
+        "guild-singular" : {
+          "id" : "guild-singular",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "primary"
+            }
+          ]
+        },
+        "hatbox-plural" : {
+          "id" : "hatbox-plural",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "i"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "primary"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unstressed"
+            }
+          ]
+        },
+        "hatbox-singular" : {
+          "id" : "hatbox-singular",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "primary"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "i"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unstressed"
+            }
+          ]
+        }
+      },
+      "phonologicalPhrases" : {
+
+      },
+      "phonology" : {
+        "alternatingSecondaryStress" : false,
+        "classRules" : {
+
+        },
+        "elsewherePhones" : {
+
+        },
+        "forbiddenJunctures" : [
+
+        ],
+        "grammaticalRules" : [
+
+        ],
+        "moraicAnalysis" : null,
+        "nonlocalRules" : [
+
+        ],
+        "phonemeClasses" : {
+
+        },
+        "phonemeRules" : {
+
+        },
+        "phonemes" : {
+          "a" : {
+            "id" : "a",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "open",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "i" : {
+            "id" : "i",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "close",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          }
+        },
+        "phrasePhonology" : null,
+        "primaryStressRule" : null,
+        "processStages" : [
+
+        ],
+        "sequenceRules" : [
+
+        ],
+        "surfaceProfiles" : {
+
+        },
+        "syllabificationPreference" : "unranked",
+        "syllablePatterns" : {
+
+        },
+        "toneIDs" : [
+
+        ],
+        "variationRules" : {
+
+        },
+        "weightCriterion" : null
+      },
+      "relations" : [
+
+      ]
+    }
+  ],
+  "familyHierarchy" : {
+    "families" : [
+      {
+        "id" : "family",
+        "name" : "Synthetic family",
+        "parentIDs" : [
+
+        ]
+      },
+      {
+        "id" : "north-group",
+        "name" : "Northern group",
+        "parentIDs" : [
+          "family"
+        ]
+      },
+      {
+        "id" : "south-group",
+        "name" : "Southern group",
+        "parentIDs" : [
+          "family"
+        ]
+      }
+    ],
+    "legacyGroups" : [
+      {
+        "familyID" : "north-group",
+        "familyName" : "North"
+      },
+      {
+        "familyID" : "south-group",
+        "familyName" : "South"
+      }
+    ]
+  },
+  "kind" : "languages",
+  "schemaVersion" : 33
+}
