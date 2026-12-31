@@ -1,0 +1,1070 @@
+{
+  "data" : [
+    {
+      "familyName" : "Synthetic K01 family",
+      "id" : "k01-baseline",
+      "name" : "Unrestricted baseline",
+      "phonologicalForms" : {
+        "a-i-separate" : {
+          "id" : "a-i-separate",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "i"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "a-i-shared" : {
+          "id" : "a-i-shared",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a",
+                "i"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "a-ta-na" : {
+          "id" : "a-ta-na",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "t"
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "n"
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "a-tan" : {
+          "id" : "a-tan",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+                "n"
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "t"
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "a-tan-a" : {
+          "id" : "a-tan-a",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+                "n"
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "t"
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "ai-single" : {
+          "id" : "ai-single",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "ai-diphthong"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "ta-na" : {
+          "id" : "ta-na",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "t"
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "n"
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "tan" : {
+          "id" : "tan",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+                "n"
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "t"
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "tan-a" : {
+          "id" : "tan-a",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+                "n"
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "t"
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        }
+      },
+      "phonologicalPhrases" : {
+
+      },
+      "phonology" : {
+        "alternatingSecondaryStress" : false,
+        "classRules" : {
+
+        },
+        "elsewherePhones" : {
+
+        },
+        "forbiddenJunctures" : [
+
+        ],
+        "grammaticalRules" : [
+
+        ],
+        "moraicAnalysis" : null,
+        "nonlocalRules" : [
+
+        ],
+        "phonemeClasses" : {
+
+        },
+        "phonemeRules" : {
+
+        },
+        "phonemes" : {
+          "a" : {
+            "id" : "a",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "open",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "ai-diphthong" : {
+            "id" : "ai-diphthong",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "open",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+                  {
+                    "backness" : "front",
+                    "height" : "close",
+                    "rounding" : "unrounded",
+                    "tongueRoot" : "unmarked"
+                  }
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "i" : {
+            "id" : "i",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "close",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "n" : {
+            "id" : "n",
+            "kind" : {
+              "consonant" : {
+                "airstream" : "pulmonicEgressive",
+                "aspiration" : "unspecified",
+                "manner" : "stop",
+                "primaryPlaces" : [
+                  "alveolar"
+                ],
+                "secondaryArticulations" : [
+
+                ]
+              }
+            },
+            "nasality" : "nasal",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "t" : {
+            "id" : "t",
+            "kind" : {
+              "consonant" : {
+                "airstream" : "pulmonicEgressive",
+                "aspiration" : "unspecified",
+                "manner" : "stop",
+                "primaryPlaces" : [
+                  "alveolar"
+                ],
+                "secondaryArticulations" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "voiceless",
+            "quantity" : "unmarked"
+          }
+        },
+        "phrasePhonology" : null,
+        "primaryStressRule" : null,
+        "processStages" : [
+
+        ],
+        "sequenceRules" : [
+
+        ],
+        "surfaceProfiles" : {
+
+        },
+        "syllabificationPreference" : "maximalOnset",
+        "syllablePatterns" : {
+          "coda" : [
+            [
+
+            ],
+            [
+              {
+                "kind" : "id",
+                "value" : "n"
+              }
+            ]
+          ],
+          "nucleus" : [
+            [
+              {
+                "kind" : "id",
+                "value" : "a"
+              }
+            ],
+            [
+              {
+                "kind" : "id",
+                "value" : "a"
+              },
+              {
+                "kind" : "id",
+                "value" : "i"
+              }
+            ],
+            [
+              {
+                "kind" : "id",
+                "value" : "ai-diphthong"
+              }
+            ],
+            [
+              {
+                "kind" : "id",
+                "value" : "i"
+              }
+            ]
+          ],
+          "onset" : [
+            [
+
+            ],
+            [
+              {
+                "kind" : "id",
+                "value" : "n"
+              }
+            ],
+            [
+              {
+                "kind" : "id",
+                "value" : "t"
+              }
+            ]
+          ]
+        },
+        "toneIDs" : [
+
+        ],
+        "variationRules" : {
+
+        },
+        "weightCriterion" : null
+      },
+      "relations" : [
+
+      ]
+    },
+    {
+      "familyName" : "Synthetic K01 family",
+      "id" : "k01-final-juncture",
+      "name" : "Final juncture control",
+      "phonologicalForms" : {
+        "a-i-separate" : {
+          "id" : "a-i-separate",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "i"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "a-i-shared" : {
+          "id" : "a-i-shared",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a",
+                "i"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "a-ta-na" : {
+          "id" : "a-ta-na",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "t"
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "n"
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "a-tan-a" : {
+          "id" : "a-tan-a",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+                "n"
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "t"
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "ai-single" : {
+          "id" : "ai-single",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "ai-diphthong"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "ta-na" : {
+          "id" : "ta-na",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "t"
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "n"
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        },
+        "tan-a" : {
+          "id" : "tan-a",
+          "moraTones" : [
+
+          ],
+          "phoneExceptions" : [
+
+          ],
+          "syllableTones" : [
+
+          ],
+          "syllables" : [
+            {
+              "coda" : [
+                "n"
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+                "t"
+              ],
+              "stress" : "unannotated"
+            },
+            {
+              "coda" : [
+
+              ],
+              "nucleus" : [
+                "a"
+              ],
+              "onset" : [
+
+              ],
+              "stress" : "unannotated"
+            }
+          ]
+        }
+      },
+      "phonologicalPhrases" : {
+
+      },
+      "phonology" : {
+        "alternatingSecondaryStress" : false,
+        "classRules" : {
+
+        },
+        "elsewherePhones" : {
+
+        },
+        "forbiddenJunctures" : [
+          {
+            "kind" : "nucleusCoda",
+            "left" : {
+              "kind" : "id",
+              "value" : "a"
+            },
+            "right" : {
+              "kind" : "id",
+              "value" : "n"
+            },
+            "scope" : "wordFinal"
+          }
+        ],
+        "grammaticalRules" : [
+
+        ],
+        "moraicAnalysis" : null,
+        "nonlocalRules" : [
+
+        ],
+        "phonemeClasses" : {
+
+        },
+        "phonemeRules" : {
+
+        },
+        "phonemes" : {
+          "a" : {
+            "id" : "a",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "open",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "ai-diphthong" : {
+            "id" : "ai-diphthong",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "open",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+                  {
+                    "backness" : "front",
+                    "height" : "close",
+                    "rounding" : "unrounded",
+                    "tongueRoot" : "unmarked"
+                  }
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "i" : {
+            "id" : "i",
+            "kind" : {
+              "vowel" : {
+                "initialQuality" : {
+                  "backness" : "front",
+                  "height" : "close",
+                  "rounding" : "unrounded",
+                  "tongueRoot" : "unmarked"
+                },
+                "subsequentQualities" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "n" : {
+            "id" : "n",
+            "kind" : {
+              "consonant" : {
+                "airstream" : "pulmonicEgressive",
+                "aspiration" : "unspecified",
+                "manner" : "stop",
+                "primaryPlaces" : [
+                  "alveolar"
+                ],
+                "secondaryArticulations" : [
+
+                ]
+              }
+            },
+            "nasality" : "nasal",
+            "phonation" : "modal",
+            "quantity" : "unmarked"
+          },
+          "t" : {
+            "id" : "t",
+            "kind" : {
+              "consonant" : {
+                "airstream" : "pulmonicEgressive",
+                "aspiration" : "unspecified",
+                "manner" : "stop",
+                "primaryPlaces" : [
+                  "alveolar"
+                ],
+                "secondaryArticulations" : [
+
+                ]
+              }
+            },
+            "nasality" : "oral",
+            "phonation" : "voiceless",
+            "quantity" : "unmarked"
+          }
+        },
+        "phrasePhonology" : null,
+        "primaryStressRule" : null,
+        "processStages" : [
+
+        ],
+        "sequenceRules" : [
+
+        ],
+        "surfaceProfiles" : {
+
+        },
+        "syllabificationPreference" : "maximalOnset",
+        "syllablePatterns" : {
+          "coda" : [
+            [
+
+            ],
+            [
+              {
+                "kind" : "id",
+                "value" : "n"
+              }
+            ]
+          ],
+          "nucleus" : [
+            [
+              {
+                "kind" : "id",
+                "value" : "a"
+              }
+            ],
+            [
+              {
+                "kind" : "id",
+                "value" : "a"
+              },
+              {
+                "kind" : "id",
+                "value" : "i"
+              }
+            ],
+            [
+              {
+                "kind" : "id",
+                "value" : "ai-diphthong"
+              }
+            ],
+            [
+              {
+                "kind" : "id",
+                "value" : "i"
+              }
+            ]
+          ],
+          "onset" : [
+            [
+
+            ],
+            [
+              {
+                "kind" : "id",
+                "value" : "n"
+              }
+            ],
+            [
+              {
+                "kind" : "id",
+                "value" : "t"
+              }
+            ]
+          ]
+        },
+        "toneIDs" : [
+
+        ],
+        "variationRules" : {
+
+        },
+        "weightCriterion" : null
+      },
+      "relations" : [
+
+      ]
+    }
+  ],
+  "familyHierarchy" : {
+    "families" : [
+      {
+        "id" : "k01-family",
+        "name" : "Synthetic K01 family",
+        "parentIDs" : [
+
+        ]
+      }
+    ],
+    "legacyGroups" : [
+      {
+        "familyID" : "k01-family",
+        "familyName" : "Synthetic K01 family"
+      }
+    ]
+  },
+  "kind" : "languages",
+  "schemaVersion" : 33
+}
