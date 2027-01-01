@@ -37,16 +37,15 @@ The pre-split opportunity belongs to the earlier Sola and Luma stages. The later
 
 ## Run the fixture checks
 
-From the repository root in a prepared G00 checkout, use Bash.
+From the package root, run these Bash commands with Swift 6.4. The focused run includes the separate branch role tests for isolates and unfinished placements.
 
 ```bash
 set -euo pipefail
-source .build/G00/environment.sh T03MapFixtures
-filter='T03WorldMapExample|G05ExpandedTree|T02LocalityMapTests|T02SubdivisionMapTests|BranchRoles'
+options=(--force-resolved-versions)
+filter='T03WorldMapExampleTests|G05ExpandedTreeTests|T02LocalityMapTests|T02SubdivisionMapTests|T01BranchRoleTests'
 swift test -debug-info-format none "${options[@]}" --filter "$filter"
 swift test -debug-info-format none "${options[@]}"
 
-source .build/G00/environment.sh T03MapFixtures/optimized
 SWIFT_DETERMINISTIC_HASHING=1 swift test -c release -debug-info-format none "${options[@]}" --filter "$filter"
 env -u SWIFT_DETERMINISTIC_HASHING swift test -c release --skip-build -debug-info-format none "${options[@]}" --filter "$filter"
 ```

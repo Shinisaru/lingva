@@ -103,7 +103,7 @@ private extension T02SeededMapReplayTests {
         _ result: SubdivisionMap, read: MapRead, names: [String: String], ranks: [String: UInt64],
         northWeight: Int, exact: Bool, excludeFordPair: Bool
     ) throws {
-        // Only this fixture's two-place block is ranked. No opaque ID is used to break a tie.
+        // Ranked placement draws for Sola too. Only the two-place block can change order.
         if !exact { XCTAssertNotEqual(ranks["North"], ranks["South"]) }
         let southFirst = exact || ranks["South", default: 0] < ranks["North", default: 0]
         let expected = southFirst ? [["South", "North"], ["Sola"]] : [["North", "South"], ["Sola"]]
