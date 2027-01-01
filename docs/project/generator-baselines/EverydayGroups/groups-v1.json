@@ -1,0 +1,493 @@
+{
+  "additions": {
+    "local:bone-fishhook": {
+      "comparisons": {
+        "1071": "narrower",
+        "1074": "related"
+      },
+      "label": "Bone fishhook",
+      "reason": "The author needs to contrast bone tackle with other hooks as a distinct meaning in this fixture."
+    }
+  },
+  "base_claims": [
+    {
+      "id": "no-fish-poison",
+      "meaning": "348",
+      "protected": false,
+      "reason": "People use lines, nets and traps and omit fish poison from their practice.",
+      "situation": "river_practice",
+      "state": "excluded"
+    },
+    {
+      "id": "no-local-horses",
+      "meaning": "615",
+      "protected": false,
+      "reason": "The authored setting has no local horses or horse ownership.",
+      "situation": "local_presence",
+      "state": "excluded"
+    },
+    {
+      "id": "no-separate-ocean-topic",
+      "meaning": "645",
+      "protected": false,
+      "reason": "The supplied stories cover the sea and make no separate ocean distinction for this fixture.",
+      "situation": "reported_knowledge",
+      "state": "excluded"
+    },
+    {
+      "id": "bone-instead-of-metal",
+      "meaning": "1074",
+      "protected": false,
+      "reason": "This river community uses bone for fishing hooks.",
+      "situation": "river_practice",
+      "state": "excluded"
+    },
+    {
+      "id": "no-age-distinction",
+      "meaning": "1647",
+      "protected": false,
+      "reason": "The supplied horse stories make no use of a separate juvenile horse sense.",
+      "situation": "reported_knowledge",
+      "state": "excluded"
+    },
+    {
+      "id": "unsupported-firearms",
+      "meaning": "3203",
+      "protected": false,
+      "reason": "This starting setting supplies no use or knowledge of firearms.",
+      "situation": "local_technology",
+      "state": "excluded"
+    }
+  ],
+  "comparisons": {
+    "1071": {
+      "label": "Hook",
+      "source_prompt_ids": {
+        "ids": [
+          "12-750"
+        ],
+        "key": [
+          "Key-2016-1310-69"
+        ]
+      }
+    },
+    "1074": {
+      "label": "Metal fishhook",
+      "source_prompt_ids": {
+        "ids": [
+          "20-520"
+        ],
+        "key": [
+          "Key-2016-1310-1253"
+        ]
+      }
+    },
+    "1247": {
+      "label": "Ear",
+      "source_prompt_ids": {
+        "ids": [
+          "4-220"
+        ],
+        "key": [
+          "Key-2016-1310-693"
+        ],
+        "lj": [
+          "Tadmor-2009-100-22"
+        ]
+      }
+    },
+    "1248": {
+      "label": "Eye",
+      "source_prompt_ids": {
+        "ids": [
+          "4-210"
+        ],
+        "key": [
+          "Key-2016-1310-698"
+        ],
+        "lj": [
+          "Tadmor-2009-100-83"
+        ]
+      }
+    },
+    "1277": {
+      "label": "Hand",
+      "source_prompt_ids": {
+        "ids": [
+          "4-330"
+        ],
+        "key": [
+          "Key-2016-1310-670"
+        ],
+        "lingva": [
+          "m3-047"
+        ]
+      }
+    },
+    "1336": {
+      "label": "Eat",
+      "source_prompt_ids": {
+        "ids": [
+          "5-110"
+        ],
+        "key": [
+          "Key-2016-1310-574"
+        ],
+        "lingva": [
+          "m3-005"
+        ],
+        "lj": [
+          "Tadmor-2009-100-75"
+        ]
+      }
+    },
+    "1401": {
+      "label": "Drink",
+      "source_prompt_ids": {
+        "ids": [
+          "5-130"
+        ],
+        "key": [
+          "Key-2016-1310-567"
+        ],
+        "lingva": [
+          "m3-027"
+        ],
+        "lj": [
+          "Tadmor-2009-100-42"
+        ]
+      }
+    },
+    "1443": {
+      "label": "Walk",
+      "source_prompt_ids": {
+        "ids": [
+          "10-450"
+        ],
+        "key": [
+          "Key-2016-1310-225"
+        ]
+      }
+    },
+    "1474": {
+      "label": "Sea",
+      "source_prompt_ids": {
+        "ids": [
+          "1-320"
+        ],
+        "key": [
+          "Key-2016-1310-949"
+        ]
+      }
+    },
+    "1585": {
+      "label": "Sleep",
+      "source_prompt_ids": {
+        "ids": [
+          "4-610"
+        ],
+        "key": [
+          "Key-2016-1310-624"
+        ],
+        "lingva": [
+          "m3-043"
+        ]
+      }
+    },
+    "1647": {
+      "label": "Foal",
+      "source_prompt_ids": {
+        "ids": [
+          "3-450"
+        ],
+        "key": [
+          "Key-2016-1310-794"
+        ]
+      }
+    },
+    "1673": {
+      "label": "Arm",
+      "source_prompt_ids": {
+        "ids": [
+          "4-310"
+        ],
+        "key": [
+          "Key-2016-1310-674"
+        ],
+        "lingva": [
+          "m3-048"
+        ]
+      }
+    },
+    "19": {
+      "label": "Fishing line",
+      "source_prompt_ids": {
+        "ids": [
+          "20-530"
+        ],
+        "key": [
+          "Key-2016-1310-1254"
+        ]
+      }
+    },
+    "2009": {
+      "label": "Dog",
+      "source_prompt_ids": {
+        "ids": [
+          "3-610"
+        ],
+        "key": [
+          "Key-2016-1310-773"
+        ],
+        "lj": [
+          "Tadmor-2009-100-86"
+        ]
+      }
+    },
+    "227": {
+      "label": "Fish",
+      "source_prompt_ids": {
+        "ids": [
+          "3-650"
+        ],
+        "key": [
+          "Key-2016-1310-768"
+        ],
+        "lj": [
+          "Tadmor-2009-100-40"
+        ]
+      }
+    },
+    "3203": {
+      "label": "Cannon or gun",
+      "source_prompt_ids": {
+        "ids": [
+          "20-280"
+        ],
+        "key": [
+          "Key-2016-1310-1236"
+        ]
+      }
+    },
+    "348": {
+      "label": "Fish poison",
+      "source_prompt_ids": {
+        "ids": [
+          "8-960"
+        ],
+        "key": [
+          "Key-2016-1310-329"
+        ]
+      }
+    },
+    "388": {
+      "label": "Fishnet",
+      "source_prompt_ids": {
+        "ids": [
+          "20-540"
+        ],
+        "key": [
+          "Key-2016-1310-1255"
+        ]
+      }
+    },
+    "389": {
+      "label": "Fish trap",
+      "source_prompt_ids": {
+        "ids": [
+          "20-550"
+        ],
+        "key": [
+          "Key-2016-1310-1256"
+        ]
+      }
+    },
+    "615": {
+      "label": "Horse",
+      "source_prompt_ids": {
+        "ids": [
+          "3-410"
+        ],
+        "key": [
+          "Key-2016-1310-797"
+        ]
+      }
+    },
+    "645": {
+      "label": "Ocean",
+      "source_prompt_ids": {
+        "ids": [
+          "1-329"
+        ],
+        "key": [
+          "Key-2016-1310-946"
+        ]
+      }
+    },
+    "674": {
+      "label": "Mouth",
+      "source_prompt_ids": {
+        "ids": [
+          "4-240"
+        ],
+        "key": [
+          "Key-2016-1310-687"
+        ],
+        "lj": [
+          "Tadmor-2009-100-5"
+        ]
+      }
+    },
+    "937": {
+      "label": "Bird",
+      "source_prompt_ids": {
+        "ids": [
+          "3-581"
+        ],
+        "key": [
+          "Key-2016-1310-784"
+        ],
+        "lj": [
+          "Tadmor-2009-100-93"
+        ]
+      }
+    }
+  },
+  "groups": {
+    "anatomy": {
+      "members": [
+        "674",
+        "1247",
+        "1248",
+        "1277",
+        "1673"
+      ],
+      "origin": "everyday_default",
+      "reason": "Familiar human body parts for everyday discussion.",
+      "situation": "ordinary_discussion"
+    },
+    "familiar_animals": {
+      "members": [
+        "227",
+        "937",
+        "2009"
+      ],
+      "origin": "everyday_default",
+      "reason": "Familiar animals for everyday discussion.",
+      "situation": "ordinary_discussion"
+    },
+    "food_exchange": {
+      "members": [
+        "227"
+      ],
+      "origin": "authored_group",
+      "reason": "People also obtain fish from neighbouring communities.",
+      "situation": "food_exchange"
+    },
+    "river_fishing": {
+      "members": [
+        "19",
+        "227",
+        "348",
+        "388",
+        "389",
+        "1071",
+        "local:bone-fishhook"
+      ],
+      "origin": "authored_group",
+      "reason": "Vocabulary for the author's river-fishing practice, including candidate items that can receive an exception.",
+      "situation": "river_practice"
+    },
+    "routine_activities": {
+      "members": [
+        "1336",
+        "1401",
+        "1443",
+        "1585"
+      ],
+      "origin": "everyday_default",
+      "reason": "Ordinary bodily activities and movement.",
+      "situation": "ordinary_discussion"
+    },
+    "stories": {
+      "members": [
+        "615",
+        "1474"
+      ],
+      "origin": "authored_group",
+      "reason": "Storytellers describe the sea and report horses elsewhere.",
+      "situation": "reported_knowledge"
+    }
+  },
+  "scenarios": {
+    "baseline": {
+      "claims": [],
+      "expected_counts": {
+        "excluded": 5,
+        "included": 19,
+        "pending": 0
+      },
+      "omit_groups": []
+    },
+    "conflicting-stories": {
+      "claims": [
+        {
+          "id": "protected-horse-story",
+          "meaning": "615",
+          "protected": true,
+          "reason": "A protected story names horses seen elsewhere.",
+          "situation": "reported_knowledge",
+          "state": "included"
+        },
+        {
+          "id": "unknown-to-all-speakers",
+          "meaning": "615",
+          "protected": false,
+          "reason": "Another author note says speakers have never heard about horses.",
+          "situation": "reported_knowledge",
+          "state": "excluded"
+        }
+      ],
+      "expected_counts": {
+        "excluded": 5,
+        "included": 18,
+        "pending": 1
+      },
+      "omit_groups": []
+    },
+    "remove-fishing": {
+      "claims": [],
+      "expected_counts": {
+        "excluded": 10,
+        "included": 14,
+        "pending": 0
+      },
+      "omit_groups": [
+        "river_fishing"
+      ]
+    },
+    "uncertain-anatomy": {
+      "claims": [
+        {
+          "id": "ear-needs-review",
+          "meaning": "1247",
+          "protected": false,
+          "reason": "The author explicitly leaves this comparison open while considering the ancestor's anatomy.",
+          "situation": "ordinary_discussion",
+          "state": "pending"
+        }
+      ],
+      "expected_counts": {
+        "excluded": 5,
+        "included": 18,
+        "pending": 1
+      },
+      "omit_groups": []
+    }
+  },
+  "scope": {
+    "ancestor": "inland-example",
+    "stage": "starting-ancestor"
+  },
+  "version": 1
+}
