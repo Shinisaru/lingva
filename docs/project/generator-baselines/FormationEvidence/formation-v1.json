@@ -1,0 +1,1332 @@
+{
+  "all_wold": {
+    "denominators": {
+      "c01_comparison_ids_with_records": 1280,
+      "source_prompts_with_records": 1814,
+      "vocabularies_with_records": 41,
+      "vocabulary_comparison_pairs": 47155,
+      "vocabulary_prompt_pairs": 53219,
+      "vocabulary_word_pairs": 57926,
+      "word_prompt_records": 64289
+    },
+    "distinct_vocabulary_word_analysis_counts": {
+      "compound": 6410,
+      "derived": 6384,
+      "partly_analyzable": 2647,
+      "phrase": 4001,
+      "unanalyzed": 38480,
+      "unknown": 4
+    },
+    "source_families": 24,
+    "source_prompt_registry_ids": 1814,
+    "source_vocabulary_registry_ids": 41,
+    "word_prompt_analysis_counts": {
+      "compound": 6646,
+      "derived": 6920,
+      "partly_analyzable": 2902,
+      "phrase": 4174,
+      "unanalyzed": 43643,
+      "unknown": 4
+    }
+  },
+  "analysis_labels": {
+    "compound": "analyzable compound",
+    "derived": "analyzable derived",
+    "partly_analyzable": "semi-analyzable",
+    "phrase": "analyzable phrasal",
+    "unanalyzed": "unanalyzable",
+    "unknown": ""
+  },
+  "c01_overlap": {
+    "all_recorded": {
+      "analysis_counts": {
+        "compound": 5801,
+        "derived": 6251,
+        "partly_analyzable": 2615,
+        "phrase": 3754,
+        "unanalyzed": 38670,
+        "unknown": 4
+      },
+      "denominators": {
+        "c01_comparison_ids_with_records": 1280,
+        "source_prompts_with_records": 1281,
+        "vocabularies_with_records": 41,
+        "vocabulary_comparison_pairs": 47155,
+        "vocabulary_prompt_pairs": 47176,
+        "vocabulary_word_pairs": 51862,
+        "word_prompt_records": 57095
+      }
+    },
+    "catalogue_comparison_ids": 1317,
+    "joined_prompt_profiles_sha256": "0dddd3250107268883a5bf291c32e8e279a80fcf01d3b9223c8059b146738a1f",
+    "known_analysis": {
+      "analysis_counts": {
+        "compound": 5801,
+        "derived": 6251,
+        "partly_analyzable": 2615,
+        "phrase": 3754,
+        "unanalyzed": 38670,
+        "unknown": 0
+      },
+      "denominators": {
+        "c01_comparison_ids_with_records": 1280,
+        "source_prompts_with_records": 1281,
+        "vocabularies_with_records": 41,
+        "vocabulary_comparison_pairs": 47153,
+        "vocabulary_prompt_pairs": 47174,
+        "vocabulary_word_pairs": 51858,
+        "word_prompt_records": 57091
+      },
+      "equal_cell_shares": {
+        "compound": "2925431/29719620",
+        "derived": "6344809/59439240",
+        "partly_analyzable": "156607/3302180",
+        "phrase": "3599531/54485970",
+        "unanalyzed": "445476701/653831640"
+      },
+      "support": "observed_cells",
+      "word_count_shares": {
+        "compound": "5801/57091",
+        "derived": "6251/57091",
+        "partly_analyzable": "2615/57091",
+        "phrase": "3754/57091",
+        "unanalyzed": "38670/57091"
+      }
+    },
+    "matched_comparison_ids": 1280,
+    "matched_source_prompt_ids": 1281,
+    "no_borrowing_evidence": {
+      "analysis_counts": {
+        "compound": 5078,
+        "derived": 5648,
+        "partly_analyzable": 2099,
+        "phrase": 3385,
+        "unanalyzed": 25820,
+        "unknown": 0
+      },
+      "denominators": {
+        "c01_comparison_ids_with_records": 1280,
+        "source_prompts_with_records": 1281,
+        "vocabularies_with_records": 41,
+        "vocabulary_comparison_pairs": 36513,
+        "vocabulary_prompt_pairs": 36530,
+        "vocabulary_word_pairs": 37893,
+        "word_prompt_records": 42030
+      },
+      "equal_cell_shares": {
+        "compound": "4787/40950",
+        "derived": "48039/365300",
+        "partly_analyzable": "113227/2191800",
+        "phrase": "722599/9205560",
+        "unanalyzed": "91678/147525"
+      },
+      "support": "observed_cells",
+      "word_count_shares": {
+        "compound": "2539/21015",
+        "derived": "2824/21015",
+        "partly_analyzable": "2099/42030",
+        "phrase": "677/8406",
+        "unanalyzed": "2582/4203"
+      }
+    },
+    "without_exact_match": 37
+  },
+  "cell_examples": [
+    {
+      "all_recorded": {
+        "analysis_counts": {
+          "compound": 1,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 1,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 2,
+          "word_prompt_records": 2
+        }
+      },
+      "comparison_id": "10",
+      "known_analysis": {
+        "analysis_counts": {
+          "compound": 1,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 1,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 2,
+          "word_prompt_records": 2
+        },
+        "equal_cell_shares": {
+          "compound": "1/2",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "1/2"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "1/2",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "1/2"
+        }
+      },
+      "no_borrowing_evidence": {
+        "analysis_counts": {
+          "compound": 1,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 1,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 2,
+          "word_prompt_records": 2
+        },
+        "equal_cell_shares": {
+          "compound": "1/2",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "1/2"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "1/2",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "1/2"
+        }
+      },
+      "source_prompt_id": "1-88",
+      "vocabulary_id": "Japanese"
+    },
+    {
+      "all_recorded": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 3,
+          "partly_analyzable": 1,
+          "phrase": 0,
+          "unanalyzed": 0,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 4,
+          "word_prompt_records": 4
+        }
+      },
+      "comparison_id": "1858",
+      "known_analysis": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 3,
+          "partly_analyzable": 1,
+          "phrase": 0,
+          "unanalyzed": 0,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 4,
+          "word_prompt_records": 4
+        },
+        "equal_cell_shares": {
+          "compound": "0",
+          "derived": "3/4",
+          "partly_analyzable": "1/4",
+          "phrase": "0",
+          "unanalyzed": "0"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "0",
+          "derived": "3/4",
+          "partly_analyzable": "1/4",
+          "phrase": "0",
+          "unanalyzed": "0"
+        }
+      },
+      "no_borrowing_evidence": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 3,
+          "partly_analyzable": 1,
+          "phrase": 0,
+          "unanalyzed": 0,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 4,
+          "word_prompt_records": 4
+        },
+        "equal_cell_shares": {
+          "compound": "0",
+          "derived": "3/4",
+          "partly_analyzable": "1/4",
+          "phrase": "0",
+          "unanalyzed": "0"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "0",
+          "derived": "3/4",
+          "partly_analyzable": "1/4",
+          "phrase": "0",
+          "unanalyzed": "0"
+        }
+      },
+      "source_prompt_id": "20-51",
+      "vocabulary_id": "Malagasy"
+    },
+    {
+      "all_recorded": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 2,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 0,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 2,
+          "word_prompt_records": 2
+        }
+      },
+      "comparison_id": "1858",
+      "known_analysis": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 2,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 0,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 2,
+          "word_prompt_records": 2
+        },
+        "equal_cell_shares": {
+          "compound": "0",
+          "derived": "1",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "0"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "0",
+          "derived": "1",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "0"
+        }
+      },
+      "no_borrowing_evidence": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 0,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 0,
+          "source_prompts_with_records": 0,
+          "vocabularies_with_records": 0,
+          "vocabulary_comparison_pairs": 0,
+          "vocabulary_prompt_pairs": 0,
+          "vocabulary_word_pairs": 0,
+          "word_prompt_records": 0
+        },
+        "equal_cell_shares": null,
+        "support": "no_eligible_cells",
+        "word_count_shares": null
+      },
+      "source_prompt_id": "20-51",
+      "vocabulary_id": "Japanese"
+    },
+    {
+      "all_recorded": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 2,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 2,
+          "word_prompt_records": 2
+        }
+      },
+      "comparison_id": "221",
+      "known_analysis": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 2,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 2,
+          "word_prompt_records": 2
+        },
+        "equal_cell_shares": {
+          "compound": "0",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "1"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "0",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "1"
+        }
+      },
+      "no_borrowing_evidence": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 1,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 1,
+          "word_prompt_records": 1
+        },
+        "equal_cell_shares": {
+          "compound": "0",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "1"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "0",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "1"
+        }
+      },
+      "source_prompt_id": "1-81",
+      "vocabulary_id": "Indonesian"
+    },
+    {
+      "all_recorded": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 1,
+          "unanalyzed": 0,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 1,
+          "word_prompt_records": 1
+        }
+      },
+      "comparison_id": "10",
+      "known_analysis": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 1,
+          "unanalyzed": 0,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 1,
+          "word_prompt_records": 1
+        },
+        "equal_cell_shares": {
+          "compound": "0",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "1",
+          "unanalyzed": "0"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "0",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "1",
+          "unanalyzed": "0"
+        }
+      },
+      "no_borrowing_evidence": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 1,
+          "unanalyzed": 0,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 1,
+          "word_prompt_records": 1
+        },
+        "equal_cell_shares": {
+          "compound": "0",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "1",
+          "unanalyzed": "0"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "0",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "1",
+          "unanalyzed": "0"
+        }
+      },
+      "source_prompt_id": "1-88",
+      "vocabulary_id": "Romanian"
+    },
+    {
+      "all_recorded": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 0,
+          "unknown": 1
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 1,
+          "vocabulary_comparison_pairs": 1,
+          "vocabulary_prompt_pairs": 1,
+          "vocabulary_word_pairs": 1,
+          "word_prompt_records": 1
+        }
+      },
+      "comparison_id": "326",
+      "known_analysis": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 0,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 0,
+          "source_prompts_with_records": 0,
+          "vocabularies_with_records": 0,
+          "vocabulary_comparison_pairs": 0,
+          "vocabulary_prompt_pairs": 0,
+          "vocabulary_word_pairs": 0,
+          "word_prompt_records": 0
+        },
+        "equal_cell_shares": null,
+        "support": "no_eligible_cells",
+        "word_count_shares": null
+      },
+      "no_borrowing_evidence": {
+        "analysis_counts": {
+          "compound": 0,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 0,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 0,
+          "source_prompts_with_records": 0,
+          "vocabularies_with_records": 0,
+          "vocabulary_comparison_pairs": 0,
+          "vocabulary_prompt_pairs": 0,
+          "vocabulary_word_pairs": 0,
+          "word_prompt_records": 0
+        },
+        "equal_cell_shares": null,
+        "support": "no_eligible_cells",
+        "word_count_shares": null
+      },
+      "source_prompt_id": "6-41",
+      "vocabulary_id": "Mapudungun"
+    }
+  ],
+  "no_borrowing_evidence_code": "5. no evidence for borrowing",
+  "prompt_examples": {
+    "1-81": {
+      "all_recorded": {
+        "analysis_counts": {
+          "compound": 1,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 41,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 41,
+          "vocabulary_comparison_pairs": 41,
+          "vocabulary_prompt_pairs": 41,
+          "vocabulary_word_pairs": 42,
+          "word_prompt_records": 42
+        }
+      },
+      "comparison_id": "221",
+      "comparison_prompt_ids": [
+        "1-81"
+      ],
+      "known_analysis": {
+        "analysis_counts": {
+          "compound": 1,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 41,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 41,
+          "vocabulary_comparison_pairs": 41,
+          "vocabulary_prompt_pairs": 41,
+          "vocabulary_word_pairs": 42,
+          "word_prompt_records": 42
+        },
+        "equal_cell_shares": {
+          "compound": "1/41",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "40/41"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "1/42",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "41/42"
+        }
+      },
+      "no_borrowing_evidence": {
+        "analysis_counts": {
+          "compound": 1,
+          "derived": 0,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 39,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 40,
+          "vocabulary_comparison_pairs": 40,
+          "vocabulary_prompt_pairs": 40,
+          "vocabulary_word_pairs": 40,
+          "word_prompt_records": 40
+        },
+        "equal_cell_shares": {
+          "compound": "1/40",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "39/40"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "1/40",
+          "derived": "0",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "39/40"
+        }
+      }
+    },
+    "1-88": {
+      "all_recorded": {
+        "analysis_counts": {
+          "compound": 6,
+          "derived": 2,
+          "partly_analyzable": 2,
+          "phrase": 2,
+          "unanalyzed": 30,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 40,
+          "vocabulary_comparison_pairs": 40,
+          "vocabulary_prompt_pairs": 40,
+          "vocabulary_word_pairs": 42,
+          "word_prompt_records": 42
+        }
+      },
+      "comparison_id": "10",
+      "comparison_prompt_ids": [
+        "1-88"
+      ],
+      "known_analysis": {
+        "analysis_counts": {
+          "compound": 6,
+          "derived": 2,
+          "partly_analyzable": 2,
+          "phrase": 2,
+          "unanalyzed": 30,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 40,
+          "vocabulary_comparison_pairs": 40,
+          "vocabulary_prompt_pairs": 40,
+          "vocabulary_word_pairs": 42,
+          "word_prompt_records": 42
+        },
+        "equal_cell_shares": {
+          "compound": "11/80",
+          "derived": "1/20",
+          "partly_analyzable": "1/20",
+          "phrase": "1/20",
+          "unanalyzed": "57/80"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "1/7",
+          "derived": "1/21",
+          "partly_analyzable": "1/21",
+          "phrase": "1/21",
+          "unanalyzed": "5/7"
+        }
+      },
+      "no_borrowing_evidence": {
+        "analysis_counts": {
+          "compound": 6,
+          "derived": 2,
+          "partly_analyzable": 1,
+          "phrase": 2,
+          "unanalyzed": 27,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 36,
+          "vocabulary_comparison_pairs": 36,
+          "vocabulary_prompt_pairs": 36,
+          "vocabulary_word_pairs": 38,
+          "word_prompt_records": 38
+        },
+        "equal_cell_shares": {
+          "compound": "11/72",
+          "derived": "1/18",
+          "partly_analyzable": "1/36",
+          "phrase": "1/18",
+          "unanalyzed": "17/24"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "3/19",
+          "derived": "1/19",
+          "partly_analyzable": "1/38",
+          "phrase": "1/19",
+          "unanalyzed": "27/38"
+        }
+      }
+    },
+    "17-27": {
+      "all_recorded": {
+        "analysis_counts": {
+          "compound": 5,
+          "derived": 19,
+          "partly_analyzable": 1,
+          "phrase": 2,
+          "unanalyzed": 33,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 41,
+          "vocabulary_comparison_pairs": 41,
+          "vocabulary_prompt_pairs": 41,
+          "vocabulary_word_pairs": 60,
+          "word_prompt_records": 60
+        }
+      },
+      "comparison_id": "1038",
+      "comparison_prompt_ids": [
+        "17-27"
+      ],
+      "known_analysis": {
+        "analysis_counts": {
+          "compound": 5,
+          "derived": 19,
+          "partly_analyzable": 1,
+          "phrase": 2,
+          "unanalyzed": 33,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 41,
+          "vocabulary_comparison_pairs": 41,
+          "vocabulary_prompt_pairs": 41,
+          "vocabulary_word_pairs": 60,
+          "word_prompt_records": 60
+        },
+        "equal_cell_shares": {
+          "compound": "5/82",
+          "derived": "57/164",
+          "partly_analyzable": "1/82",
+          "phrase": "2/41",
+          "unanalyzed": "87/164"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "1/12",
+          "derived": "19/60",
+          "partly_analyzable": "1/60",
+          "phrase": "1/30",
+          "unanalyzed": "11/20"
+        }
+      },
+      "no_borrowing_evidence": {
+        "analysis_counts": {
+          "compound": 2,
+          "derived": 18,
+          "partly_analyzable": 1,
+          "phrase": 2,
+          "unanalyzed": 6,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 24,
+          "vocabulary_comparison_pairs": 24,
+          "vocabulary_prompt_pairs": 24,
+          "vocabulary_word_pairs": 29,
+          "word_prompt_records": 29
+        },
+        "equal_cell_shares": {
+          "compound": "1/24",
+          "derived": "23/36",
+          "partly_analyzable": "1/24",
+          "phrase": "1/12",
+          "unanalyzed": "7/36"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "2/29",
+          "derived": "18/29",
+          "partly_analyzable": "1/29",
+          "phrase": "2/29",
+          "unanalyzed": "6/29"
+        }
+      }
+    },
+    "20-51": {
+      "all_recorded": {
+        "analysis_counts": {
+          "compound": 11,
+          "derived": 19,
+          "partly_analyzable": 1,
+          "phrase": 4,
+          "unanalyzed": 7,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 33,
+          "vocabulary_comparison_pairs": 33,
+          "vocabulary_prompt_pairs": 33,
+          "vocabulary_word_pairs": 42,
+          "word_prompt_records": 42
+        }
+      },
+      "comparison_id": "1858",
+      "comparison_prompt_ids": [
+        "20-51"
+      ],
+      "known_analysis": {
+        "analysis_counts": {
+          "compound": 11,
+          "derived": 19,
+          "partly_analyzable": 1,
+          "phrase": 4,
+          "unanalyzed": 7,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 33,
+          "vocabulary_comparison_pairs": 33,
+          "vocabulary_prompt_pairs": 33,
+          "vocabulary_word_pairs": 42,
+          "word_prompt_records": 42
+        },
+        "equal_cell_shares": {
+          "compound": "31/132",
+          "derived": "5/11",
+          "partly_analyzable": "1/132",
+          "phrase": "4/33",
+          "unanalyzed": "2/11"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "11/42",
+          "derived": "19/42",
+          "partly_analyzable": "1/42",
+          "phrase": "2/21",
+          "unanalyzed": "1/6"
+        }
+      },
+      "no_borrowing_evidence": {
+        "analysis_counts": {
+          "compound": 10,
+          "derived": 15,
+          "partly_analyzable": 1,
+          "phrase": 4,
+          "unanalyzed": 4,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 27,
+          "vocabulary_comparison_pairs": 27,
+          "vocabulary_prompt_pairs": 27,
+          "vocabulary_word_pairs": 34,
+          "word_prompt_records": 34
+        },
+        "equal_cell_shares": {
+          "compound": "23/81",
+          "derived": "145/324",
+          "partly_analyzable": "1/108",
+          "phrase": "4/27",
+          "unanalyzed": "1/9"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "5/17",
+          "derived": "15/34",
+          "partly_analyzable": "1/34",
+          "phrase": "2/17",
+          "unanalyzed": "2/17"
+        }
+      }
+    },
+    "5-44": {
+      "all_recorded": {
+        "analysis_counts": {
+          "compound": 10,
+          "derived": 3,
+          "partly_analyzable": 0,
+          "phrase": 7,
+          "unanalyzed": 7,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 25,
+          "vocabulary_comparison_pairs": 25,
+          "vocabulary_prompt_pairs": 25,
+          "vocabulary_word_pairs": 27,
+          "word_prompt_records": 27
+        }
+      },
+      "comparison_id": "1833",
+      "comparison_prompt_ids": [
+        "5-44",
+        "5-45"
+      ],
+      "known_analysis": {
+        "analysis_counts": {
+          "compound": 10,
+          "derived": 3,
+          "partly_analyzable": 0,
+          "phrase": 7,
+          "unanalyzed": 7,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 25,
+          "vocabulary_comparison_pairs": 25,
+          "vocabulary_prompt_pairs": 25,
+          "vocabulary_word_pairs": 27,
+          "word_prompt_records": 27
+        },
+        "equal_cell_shares": {
+          "compound": "19/50",
+          "derived": "1/10",
+          "partly_analyzable": "0",
+          "phrase": "7/25",
+          "unanalyzed": "6/25"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "10/27",
+          "derived": "1/9",
+          "partly_analyzable": "0",
+          "phrase": "7/27",
+          "unanalyzed": "7/27"
+        }
+      },
+      "no_borrowing_evidence": {
+        "analysis_counts": {
+          "compound": 10,
+          "derived": 2,
+          "partly_analyzable": 0,
+          "phrase": 7,
+          "unanalyzed": 3,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 21,
+          "vocabulary_comparison_pairs": 21,
+          "vocabulary_prompt_pairs": 21,
+          "vocabulary_word_pairs": 22,
+          "word_prompt_records": 22
+        },
+        "equal_cell_shares": {
+          "compound": "10/21",
+          "derived": "1/14",
+          "partly_analyzable": "0",
+          "phrase": "1/3",
+          "unanalyzed": "5/42"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "5/11",
+          "derived": "1/11",
+          "partly_analyzable": "0",
+          "phrase": "7/22",
+          "unanalyzed": "3/22"
+        }
+      }
+    },
+    "5-45": {
+      "all_recorded": {
+        "analysis_counts": {
+          "compound": 13,
+          "derived": 2,
+          "partly_analyzable": 0,
+          "phrase": 9,
+          "unanalyzed": 11,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 30,
+          "vocabulary_comparison_pairs": 30,
+          "vocabulary_prompt_pairs": 30,
+          "vocabulary_word_pairs": 35,
+          "word_prompt_records": 35
+        }
+      },
+      "comparison_id": "1833",
+      "comparison_prompt_ids": [
+        "5-44",
+        "5-45"
+      ],
+      "known_analysis": {
+        "analysis_counts": {
+          "compound": 13,
+          "derived": 2,
+          "partly_analyzable": 0,
+          "phrase": 9,
+          "unanalyzed": 11,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 30,
+          "vocabulary_comparison_pairs": 30,
+          "vocabulary_prompt_pairs": 30,
+          "vocabulary_word_pairs": 35,
+          "word_prompt_records": 35
+        },
+        "equal_cell_shares": {
+          "compound": "11/30",
+          "derived": "1/15",
+          "partly_analyzable": "0",
+          "phrase": "1/4",
+          "unanalyzed": "19/60"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "13/35",
+          "derived": "2/35",
+          "partly_analyzable": "0",
+          "phrase": "9/35",
+          "unanalyzed": "11/35"
+        }
+      },
+      "no_borrowing_evidence": {
+        "analysis_counts": {
+          "compound": 12,
+          "derived": 1,
+          "partly_analyzable": 0,
+          "phrase": 9,
+          "unanalyzed": 7,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 26,
+          "vocabulary_comparison_pairs": 26,
+          "vocabulary_prompt_pairs": 26,
+          "vocabulary_word_pairs": 29,
+          "word_prompt_records": 29
+        },
+        "equal_cell_shares": {
+          "compound": "11/26",
+          "derived": "1/26",
+          "partly_analyzable": "0",
+          "phrase": "15/52",
+          "unanalyzed": "1/4"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "12/29",
+          "derived": "1/29",
+          "partly_analyzable": "0",
+          "phrase": "9/29",
+          "unanalyzed": "7/29"
+        }
+      }
+    },
+    "6-41": {
+      "all_recorded": {
+        "analysis_counts": {
+          "compound": 4,
+          "derived": 2,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 24,
+          "unknown": 1
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 24,
+          "vocabulary_comparison_pairs": 24,
+          "vocabulary_prompt_pairs": 24,
+          "vocabulary_word_pairs": 31,
+          "word_prompt_records": 31
+        }
+      },
+      "comparison_id": "326",
+      "comparison_prompt_ids": [
+        "6-41"
+      ],
+      "known_analysis": {
+        "analysis_counts": {
+          "compound": 4,
+          "derived": 2,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 24,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 23,
+          "vocabulary_comparison_pairs": 23,
+          "vocabulary_prompt_pairs": 23,
+          "vocabulary_word_pairs": 30,
+          "word_prompt_records": 30
+        },
+        "equal_cell_shares": {
+          "compound": "4/23",
+          "derived": "1/23",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "18/23"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "2/15",
+          "derived": "1/15",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "4/5"
+        }
+      },
+      "no_borrowing_evidence": {
+        "analysis_counts": {
+          "compound": 4,
+          "derived": 2,
+          "partly_analyzable": 0,
+          "phrase": 0,
+          "unanalyzed": 3,
+          "unknown": 0
+        },
+        "denominators": {
+          "c01_comparison_ids_with_records": 1,
+          "source_prompts_with_records": 1,
+          "vocabularies_with_records": 8,
+          "vocabulary_comparison_pairs": 8,
+          "vocabulary_prompt_pairs": 8,
+          "vocabulary_word_pairs": 9,
+          "word_prompt_records": 9
+        },
+        "equal_cell_shares": {
+          "compound": "1/2",
+          "derived": "1/8",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "3/8"
+        },
+        "support": "observed_cells",
+        "word_count_shares": {
+          "compound": "4/9",
+          "derived": "2/9",
+          "partly_analyzable": "0",
+          "phrase": "0",
+          "unanalyzed": "1/3"
+        }
+      }
+    }
+  },
+  "sources": {
+    "applicability_sha256": {
+      "applicability.py": "2d084a484914529ee6506c30552aa82df9694b9f63ebfef5e1cd9a9beb440093",
+      "results-v1.json": "9a06edb359f1dbc91bf92046defb3a8724994525cc192d07df563b7f05039105"
+    },
+    "c01_comparison_id_set_sha256": "15abe06ffcf1bdb422f74ce65115a53aa03aa53428ea2f08c8b0e88ef383f164",
+    "c01_provenance_sha256": "d7c373b220279ea95f79f8492d66388eb922b8854119b05a8fd4a952f5f5bcf1",
+    "wold": {
+      "archive_path": ".build/morphology-research/wold.zip",
+      "archive_sha256": "d0349d227c58bd86dbdc11d773553f4d9013bd657a948799230de2650422d704",
+      "c01_overlap_selection": {
+        "comparison": "exact Concepticon_ID",
+        "core_list": "yes"
+      },
+      "release": "WOLD 4.2",
+      "release_url": "https://github.com/lexibank/wold/tree/v4.2/cldf",
+      "tables_sha256": {
+        "forms": "a2179913f05b19d66b5ba0ed90a1f253dcf0f91c0ea5e6bdf3d4b4e315bc3084",
+        "languages": "acec1a4778939e2ffb933bf22763446d3376c276851837b5297a1e032b5a38a3",
+        "parameters": "bf8b7935da08662353fd4d21e61f44b7b575686cc62d477cfaf7fb89083f1ebc"
+      }
+    }
+  },
+  "version": 1
+}
