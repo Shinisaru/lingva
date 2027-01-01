@@ -1,0 +1,973 @@
+{
+  "provenance": {
+    "attribution": {
+      "grambank": {
+        "citation": "Grambank v1.0.3, the Grambank team.",
+        "parameter_index": "https://grambank.clld.org/parameters",
+        "release_url": "https://github.com/grambank/grambank/tree/v1.0.3",
+        "revision": "v1.0.3"
+      },
+      "wals": {
+        "chapter_index": "https://wals.info/chapter",
+        "citation": "Matthew S. Dryer and Martin Haspelmath (eds.), The World Atlas of Language Structures Online.",
+        "release_url": "https://github.com/cldf-datasets/wals/tree/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd",
+        "revision": "81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd"
+      }
+    },
+    "grammar_sources_files_sha256": {
+      "sources-v1.json": "9b9ec0da29fc595dd2a0c505d9e2ed32a596d2c43104f2f58b351ff4950f23fc",
+      "verify.py": "4fc718f1fe57b4ec164c20207b87df791e1786414efb50c50aed753044b665b4"
+    },
+    "input_pins": {
+      "grambank": {
+        "languages": {
+          "path": ".build/category-selection/gb-languages.csv",
+          "sha256": "25042195d5fb84806fba3877fd47ad47b4946c84e32a822adcf5bb4832a5b416",
+          "table_url": "https://raw.githubusercontent.com/grambank/grambank/v1.0.3/cldf/languages.csv"
+        },
+        "values": {
+          "path": ".build/morphology-research/gb-values.csv",
+          "sha256": "b5ad64804fb092496c4447938a1a5143f502c95e0799833db97b064c13d22363",
+          "table_url": "https://raw.githubusercontent.com/grambank/grambank/v1.0.3/cldf/values.csv"
+        }
+      },
+      "wals": {
+        "languages": {
+          "path": ".build/inventory-research/pinned-languages.csv",
+          "sha256": "10e0742f158dadd4ef9484797ef7606a337306ee49a110a58c8e658826d3290e",
+          "table_url": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/languages.csv"
+        },
+        "values": {
+          "path": ".build/inventory-research/pinned-values.csv",
+          "sha256": "2d672f80dbe8cf1839061af0301650bde60c326bbb486835c93ab7304b5b06cd",
+          "table_url": "https://raw.githubusercontent.com/cldf-datasets/wals/81298aa26d01fdc11b769bcc7fa87ad9e43d7ccd/cldf/values.csv"
+        }
+      }
+    },
+    "morphology_source_signatures": {
+      "family_assignments_sha256": {
+        "grambank": "17b353433757d0146bc875131e6c968b942b8eaef61fb5c9838a751dc76a19f9",
+        "wals": "ba67fe99ac584ed414d4bf8900a7b802566f0b243b572c7cfbc996b79c088f92"
+      },
+      "holdouts_sha256": "75ea38c0cfd3ba0f80f427be45a1b40414c6ab0a3930a849c185d5451ebbfd65",
+      "join_samples_sha256": "4a352009e610a4ade2ab96f5c219fb270c616b0a7fd3a932c38338f68a992f11",
+      "published_audit_stdout_sha256": "ac3020c2e7209761c36fede7d3f9f9603acb99496e3ed13b353518393c2d9e33",
+      "selection_sha256": {
+        "grambank": "2d2cc8bc4af65301b3c9ed164cb435e32f0ab99a7e8f6d2f501f6bc4e5e421ff",
+        "wals": "49b6b312bd6904c26640decb632c47c20f1f6f9e70e36960722e4497ed11170c"
+      },
+      "summary_sha256": "5118320fa6b6aedf624553e73edf805e4c8d8678a9506c1b7a9b4b6f8e8ca9a7"
+    },
+    "published_morphology_script_sha256": "657b62b5648d3c3612893bd6d67155b723d83864dbb3b800e99d94b4a986b014"
+  },
+  "sources": {
+    "grambank": {
+      "coverage": {
+        "ids_by_number_of_observed_features": {
+          "0": 8,
+          "1": 20,
+          "2": 53,
+          "3": 13,
+          "4": 19,
+          "5": 29,
+          "6": 243,
+          "7": 2082
+        },
+        "ids_with_all_features_known": 1063,
+        "ids_with_all_features_observed": 2082,
+        "ids_with_partial_records": 377,
+        "ids_without_any_selected_feature": 8,
+        "known_cells": 14485,
+        "missing_cells": 851,
+        "observed_cells": 16418,
+        "registry_ids": 2467,
+        "selected_features": 7
+      },
+      "features": {
+        "GB044": {
+          "coded_unknown": 96,
+          "explicit_absence": 1020,
+          "known": 2302,
+          "literal_code_counts": {
+            "0": 1020,
+            "1": 1282,
+            "?": 96
+          },
+          "missing_from_registry": 69,
+          "observed": 2398,
+          "present": 1282,
+          "unit": "productive bound marking of nominal plural under the survey restrictions"
+        },
+        "GB048": {
+          "coded_unknown": 761,
+          "explicit_absence": 566,
+          "known": 1656,
+          "literal_code_counts": {
+            "0": 566,
+            "1": 1090,
+            "?": 761
+          },
+          "missing_from_registry": 50,
+          "observed": 2417,
+          "present": 1090,
+          "unit": "productive formation of agent nouns from verbs"
+        },
+        "GB079": {
+          "coded_unknown": 140,
+          "explicit_absence": 705,
+          "known": 2173,
+          "literal_code_counts": {
+            "0": 705,
+            "1": 1468,
+            "?": 140
+          },
+          "missing_from_registry": 154,
+          "observed": 2313,
+          "present": 1468,
+          "unit": "verbal prefixes or proclitics under the survey restrictions"
+        },
+        "GB080": {
+          "coded_unknown": 100,
+          "explicit_absence": 371,
+          "known": 2265,
+          "literal_code_counts": {
+            "0": 371,
+            "1": 1894,
+            "?": 100
+          },
+          "missing_from_registry": 102,
+          "observed": 2365,
+          "present": 1894,
+          "unit": "verbal suffixes or enclitics under the survey restrictions"
+        },
+        "GB081": {
+          "coded_unknown": 213,
+          "explicit_absence": 1828,
+          "known": 2146,
+          "literal_code_counts": {
+            "0": 1828,
+            "1": 318,
+            "?": 213
+          },
+          "missing_from_registry": 108,
+          "observed": 2359,
+          "present": 318,
+          "unit": "verbal infixes under the survey restrictions"
+        },
+        "GB158": {
+          "coded_unknown": 486,
+          "explicit_absence": 512,
+          "known": 1899,
+          "literal_code_counts": {
+            "0": 512,
+            "1": 1387,
+            "?": 486
+          },
+          "missing_from_registry": 82,
+          "observed": 2385,
+          "present": 1387,
+          "unit": "copying of verb roots under the survey restrictions"
+        },
+        "GB318": {
+          "coded_unknown": 137,
+          "explicit_absence": 1676,
+          "known": 2044,
+          "literal_code_counts": {
+            "0": 1676,
+            "1": 368,
+            "?": 137
+          },
+          "missing_from_registry": 286,
+          "observed": 2181,
+          "present": 368,
+          "unit": "free plural element in the noun phrase"
+        }
+      },
+      "pair_profiles": {
+        "GB044/GB318": {
+          "axis_codes": [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "coverage": {
+            "at_least_one_coded_unknown": 168,
+            "both_known": 1967,
+            "both_rows_observed": 2135,
+            "neither_row_observed": 23,
+            "only_first_row_observed": 263,
+            "only_second_row_observed": 46,
+            "registry_ids": 2467
+          },
+          "examples": [
+            {
+              "codes": [
+                "1",
+                "1"
+              ],
+              "row_states": [
+                "present",
+                "present"
+              ],
+              "source_language_id": "lugb1240"
+            },
+            {
+              "codes": [
+                "1",
+                "1"
+              ],
+              "row_states": [
+                "present",
+                "present"
+              ],
+              "source_language_id": "agut1237"
+            },
+            {
+              "codes": [
+                "?",
+                "0"
+              ],
+              "row_states": [
+                "coded_unknown",
+                "explicit_absence"
+              ],
+              "source_language_id": "ainu1240"
+            },
+            {
+              "codes": [
+                "0",
+                null
+              ],
+              "row_states": [
+                "explicit_absence",
+                "missing_row"
+              ],
+              "source_language_id": "abau1245"
+            }
+          ],
+          "features": [
+            "GB044",
+            "GB318"
+          ],
+          "known_code_pairs": {
+            "0/0": 598,
+            "0/1": 281,
+            "1/0": 1008,
+            "1/1": 80
+          },
+          "unknown_code_pairs": {
+            "0/?": 42,
+            "1/?": 35,
+            "?/0": 31,
+            "?/1": 4,
+            "?/?": 56
+          }
+        },
+        "GB079/GB080": {
+          "axis_codes": [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "coverage": {
+            "at_least_one_coded_unknown": 178,
+            "both_known": 2128,
+            "both_rows_observed": 2306,
+            "neither_row_observed": 95,
+            "only_first_row_observed": 7,
+            "only_second_row_observed": 59,
+            "registry_ids": 2467
+          },
+          "examples": [
+            {
+              "codes": [
+                "1",
+                "1"
+              ],
+              "row_states": [
+                "present",
+                "present"
+              ],
+              "source_language_id": "abad1241"
+            }
+          ],
+          "features": [
+            "GB079",
+            "GB080"
+          ],
+          "known_code_pairs": {
+            "0/0": 175,
+            "0/1": 527,
+            "1/0": 186,
+            "1/1": 1240
+          },
+          "unknown_code_pairs": {
+            "0/?": 3,
+            "1/?": 36,
+            "?/0": 4,
+            "?/1": 75,
+            "?/?": 60
+          }
+        },
+        "GB081/GB158": {
+          "axis_codes": [
+            [
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "coverage": {
+            "at_least_one_coded_unknown": 584,
+            "both_known": 1767,
+            "both_rows_observed": 2351,
+            "neither_row_observed": 74,
+            "only_first_row_observed": 8,
+            "only_second_row_observed": 34,
+            "registry_ids": 2467
+          },
+          "examples": [
+            {
+              "codes": [
+                "1",
+                "1"
+              ],
+              "row_states": [
+                "present",
+                "present"
+              ],
+              "source_language_id": "abkh1244"
+            }
+          ],
+          "features": [
+            "GB081",
+            "GB158"
+          ],
+          "known_code_pairs": {
+            "0/0": 446,
+            "0/1": 1044,
+            "1/0": 52,
+            "1/1": 225
+          },
+          "unknown_code_pairs": {
+            "0/?": 332,
+            "1/?": 40,
+            "?/0": 11,
+            "?/1": 90,
+            "?/?": 111
+          }
+        }
+      }
+    },
+    "wals": {
+      "coverage": {
+        "ids_by_number_of_observed_features": {
+          "0": 2083,
+          "1": 327,
+          "10": 57,
+          "2": 142,
+          "3": 193,
+          "4": 474,
+          "5": 163,
+          "6": 41,
+          "7": 21,
+          "8": 24,
+          "9": 48
+        },
+        "ids_with_all_features_known": 57,
+        "ids_with_all_features_observed": 57,
+        "ids_with_partial_records": 1433,
+        "ids_without_any_selected_feature": 2083,
+        "known_cells": 5488,
+        "missing_cells": 30242,
+        "observed_cells": 5488,
+        "registry_ids": 3573,
+        "selected_features": 10
+      },
+      "features": {
+        "20A": {
+          "coded_unknown": 0,
+          "known": 165,
+          "literal_code_counts": {
+            "1": 125,
+            "2": 16,
+            "3": 3,
+            "4": 1,
+            "5": 2,
+            "6": 5,
+            "7": 13
+          },
+          "missing_from_registry": 3408,
+          "observed": 165,
+          "unit": "phonological fusion of selected inflectional formatives"
+        },
+        "21A": {
+          "coded_unknown": 0,
+          "known": 162,
+          "literal_code_counts": {
+            "1": 71,
+            "2": 8,
+            "3": 6,
+            "4": 2,
+            "5": 75
+          },
+          "missing_from_registry": 3411,
+          "observed": 162,
+          "unit": "exponence of selected inflectional formatives"
+        },
+        "21B": {
+          "coded_unknown": 0,
+          "known": 160,
+          "literal_code_counts": {
+            "1": 127,
+            "2": 19,
+            "3": 4,
+            "4": 1,
+            "5": 5,
+            "6": 4
+          },
+          "missing_from_registry": 3413,
+          "observed": 160,
+          "unit": "exponence of tense-aspect-mood inflection"
+        },
+        "22A": {
+          "coded_unknown": 0,
+          "known": 145,
+          "literal_code_counts": {
+            "1": 5,
+            "2": 24,
+            "3": 52,
+            "4": 31,
+            "5": 24,
+            "6": 7,
+            "7": 2
+          },
+          "missing_from_registry": 3428,
+          "observed": 145,
+          "unit": "maximum inflectional synthesis of the verb"
+        },
+        "26A": {
+          "coded_unknown": 0,
+          "known": 969,
+          "literal_code_counts": {
+            "1": 141,
+            "2": 406,
+            "3": 123,
+            "4": 147,
+            "5": 94,
+            "6": 58
+          },
+          "missing_from_registry": 2604,
+          "observed": 969,
+          "unit": "prefixing versus suffixing in selected inflection"
+        },
+        "27A": {
+          "coded_unknown": 0,
+          "known": 368,
+          "literal_code_counts": {
+            "1": 278,
+            "2": 35,
+            "3": 55
+          },
+          "missing_from_registry": 3205,
+          "observed": 368,
+          "unit": "reported morphological reduplication, distinguishing full and partial"
+        },
+        "33A": {
+          "coded_unknown": 0,
+          "known": 1066,
+          "literal_code_counts": {
+            "1": 126,
+            "2": 513,
+            "3": 6,
+            "4": 4,
+            "5": 8,
+            "6": 60,
+            "7": 170,
+            "8": 81,
+            "9": 98
+          },
+          "missing_from_registry": 2507,
+          "observed": 1066,
+          "unit": "primary coding of nominal plural"
+        },
+        "34A": {
+          "coded_unknown": 0,
+          "known": 291,
+          "literal_code_counts": {
+            "1": 28,
+            "2": 20,
+            "3": 40,
+            "4": 55,
+            "5": 15,
+            "6": 133
+          },
+          "missing_from_registry": 3282,
+          "observed": 291,
+          "unit": "occurrence and animacy or obligatoriness distribution of nominal plurality"
+        },
+        "51A": {
+          "coded_unknown": 0,
+          "known": 1031,
+          "literal_code_counts": {
+            "1": 452,
+            "2": 38,
+            "3": 5,
+            "4": 1,
+            "5": 9,
+            "6": 123,
+            "7": 17,
+            "8": 7,
+            "9": 379
+          },
+          "missing_from_registry": 2542,
+          "observed": 1031,
+          "unit": "position of case affixes or relevant clitics"
+        },
+        "69A": {
+          "coded_unknown": 0,
+          "known": 1131,
+          "literal_code_counts": {
+            "1": 153,
+            "2": 667,
+            "3": 13,
+            "4": 146,
+            "5": 152
+          },
+          "missing_from_registry": 2442,
+          "observed": 1131,
+          "unit": "primary position of surveyed verbal tense-aspect affixes"
+        }
+      },
+      "pair_profiles": {
+        "20A/22A": {
+          "axis_codes": [
+            [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7"
+            ],
+            [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7"
+            ]
+          ],
+          "coverage": {
+            "at_least_one_coded_unknown": 0,
+            "both_known": 137,
+            "both_rows_observed": 137,
+            "neither_row_observed": 3400,
+            "only_first_row_observed": 28,
+            "only_second_row_observed": 8,
+            "registry_ids": 3573
+          },
+          "examples": [
+            {
+              "codes": [
+                "1",
+                "1"
+              ],
+              "row_states": [
+                "known_code",
+                "known_code"
+              ],
+              "source_language_id": "may"
+            },
+            {
+              "codes": [
+                "1",
+                "7"
+              ],
+              "row_states": [
+                "known_code",
+                "known_code"
+              ],
+              "source_language_id": "koa"
+            }
+          ],
+          "features": [
+            "20A",
+            "22A"
+          ],
+          "known_code_pairs": {
+            "1/1": 3,
+            "1/2": 16,
+            "1/3": 40,
+            "1/4": 18,
+            "1/5": 20,
+            "1/6": 6,
+            "1/7": 2,
+            "2/1": 1,
+            "2/2": 4,
+            "2/3": 3,
+            "2/4": 2,
+            "2/5": 2,
+            "2/6": 0,
+            "2/7": 0,
+            "3/1": 0,
+            "3/2": 1,
+            "3/3": 0,
+            "3/4": 1,
+            "3/5": 0,
+            "3/6": 0,
+            "3/7": 0,
+            "4/1": 0,
+            "4/2": 0,
+            "4/3": 0,
+            "4/4": 1,
+            "4/5": 0,
+            "4/6": 0,
+            "4/7": 0,
+            "5/1": 0,
+            "5/2": 0,
+            "5/3": 1,
+            "5/4": 1,
+            "5/5": 0,
+            "5/6": 0,
+            "5/7": 0,
+            "6/1": 0,
+            "6/2": 0,
+            "6/3": 2,
+            "6/4": 2,
+            "6/5": 0,
+            "6/6": 0,
+            "6/7": 0,
+            "7/1": 1,
+            "7/2": 1,
+            "7/3": 2,
+            "7/4": 5,
+            "7/5": 1,
+            "7/6": 1,
+            "7/7": 0
+          },
+          "unknown_code_pairs": {}
+        },
+        "26A/27A": {
+          "axis_codes": [
+            [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6"
+            ],
+            [
+              "1",
+              "2",
+              "3"
+            ]
+          ],
+          "coverage": {
+            "at_least_one_coded_unknown": 0,
+            "both_known": 261,
+            "both_rows_observed": 261,
+            "neither_row_observed": 2497,
+            "only_first_row_observed": 708,
+            "only_second_row_observed": 107,
+            "registry_ids": 3573
+          },
+          "examples": [],
+          "features": [
+            "26A",
+            "27A"
+          ],
+          "known_code_pairs": {
+            "1/1": 32,
+            "1/2": 7,
+            "1/3": 0,
+            "2/1": 70,
+            "2/2": 11,
+            "2/3": 25,
+            "3/1": 27,
+            "3/2": 2,
+            "3/3": 4,
+            "4/1": 34,
+            "4/2": 3,
+            "4/3": 9,
+            "5/1": 14,
+            "5/2": 1,
+            "5/3": 5,
+            "6/1": 12,
+            "6/2": 1,
+            "6/3": 4
+          },
+          "unknown_code_pairs": {}
+        },
+        "33A/34A": {
+          "absence_contrast": {
+            "absence_codes": {
+              "33A": "9",
+              "34A": "1"
+            },
+            "counts": {
+              "both": 16,
+              "neither": 194,
+              "occurrence_only": 3,
+              "strategy_only": 7
+            },
+            "discordant": 10
+          },
+          "axis_codes": [
+            [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9"
+            ],
+            [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6"
+            ]
+          ],
+          "coverage": {
+            "at_least_one_coded_unknown": 0,
+            "both_known": 220,
+            "both_rows_observed": 220,
+            "neither_row_observed": 2436,
+            "only_first_row_observed": 846,
+            "only_second_row_observed": 71,
+            "registry_ids": 3573
+          },
+          "examples": [
+            {
+              "codes": [
+                "1",
+                "1"
+              ],
+              "row_states": [
+                "known_code",
+                "known_code"
+              ],
+              "source_language_id": "nia"
+            },
+            {
+              "codes": [
+                "9",
+                "4"
+              ],
+              "row_states": [
+                "known_code",
+                "known_code"
+              ],
+              "source_language_id": "aly"
+            }
+          ],
+          "features": [
+            "33A",
+            "34A"
+          ],
+          "known_code_pairs": {
+            "1/1": 1,
+            "1/2": 2,
+            "1/3": 2,
+            "1/4": 0,
+            "1/5": 0,
+            "1/6": 9,
+            "2/1": 0,
+            "2/2": 2,
+            "2/3": 14,
+            "2/4": 21,
+            "2/5": 10,
+            "2/6": 72,
+            "3/1": 0,
+            "3/2": 1,
+            "3/3": 1,
+            "3/4": 0,
+            "3/5": 0,
+            "3/6": 0,
+            "4/1": 0,
+            "4/2": 0,
+            "4/3": 1,
+            "4/4": 0,
+            "4/5": 0,
+            "4/6": 0,
+            "5/1": 0,
+            "5/2": 0,
+            "5/3": 0,
+            "5/4": 3,
+            "5/5": 0,
+            "5/6": 0,
+            "6/1": 0,
+            "6/2": 0,
+            "6/3": 4,
+            "6/4": 1,
+            "6/5": 1,
+            "6/6": 2,
+            "7/1": 2,
+            "7/2": 4,
+            "7/3": 3,
+            "7/4": 11,
+            "7/5": 0,
+            "7/6": 11,
+            "8/1": 0,
+            "8/2": 2,
+            "8/3": 4,
+            "8/4": 6,
+            "8/5": 0,
+            "8/6": 7,
+            "9/1": 16,
+            "9/2": 2,
+            "9/3": 1,
+            "9/4": 3,
+            "9/5": 0,
+            "9/6": 1
+          },
+          "unknown_code_pairs": {}
+        },
+        "33A/69A": {
+          "axis_codes": [
+            [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9"
+            ],
+            [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ]
+          ],
+          "coverage": {
+            "at_least_one_coded_unknown": 0,
+            "both_known": 892,
+            "both_rows_observed": 892,
+            "neither_row_observed": 2268,
+            "only_first_row_observed": 174,
+            "only_second_row_observed": 239,
+            "registry_ids": 3573
+          },
+          "examples": [
+            {
+              "codes": [
+                "1",
+                "2"
+              ],
+              "row_states": [
+                "known_code",
+                "known_code"
+              ],
+              "source_language_id": "alw"
+            }
+          ],
+          "features": [
+            "33A",
+            "69A"
+          ],
+          "known_code_pairs": {
+            "1/1": 46,
+            "1/2": 22,
+            "1/3": 1,
+            "1/4": 25,
+            "1/5": 6,
+            "2/1": 30,
+            "2/2": 359,
+            "2/3": 3,
+            "2/4": 36,
+            "2/5": 21,
+            "3/1": 0,
+            "3/2": 3,
+            "3/3": 0,
+            "3/4": 1,
+            "3/5": 2,
+            "4/1": 0,
+            "4/2": 2,
+            "4/3": 0,
+            "4/4": 1,
+            "4/5": 0,
+            "5/1": 0,
+            "5/2": 5,
+            "5/3": 0,
+            "5/4": 0,
+            "5/5": 3,
+            "6/1": 12,
+            "6/2": 15,
+            "6/3": 1,
+            "6/4": 19,
+            "6/5": 4,
+            "7/1": 19,
+            "7/2": 38,
+            "7/3": 3,
+            "7/4": 13,
+            "7/5": 52,
+            "8/1": 6,
+            "8/2": 27,
+            "8/3": 1,
+            "8/4": 14,
+            "8/5": 12,
+            "9/1": 9,
+            "9/2": 40,
+            "9/3": 1,
+            "9/4": 11,
+            "9/5": 29
+          },
+          "primary_side_contrast": {
+            "agreement_count": 405,
+            "counts": {
+              "prefix/prefix": 46,
+              "prefix/suffix": 22,
+              "suffix/prefix": 30,
+              "suffix/suffix": 359
+            },
+            "description_weighted_agreement": "405/457",
+            "eligible_code_labels": {
+              "1": "prefix",
+              "2": "suffix"
+            },
+            "eligible_descriptions": 457,
+            "eligible_families": 105,
+            "equal_family_agreement": "685799/779688",
+            "equal_family_shares": {
+              "prefix/prefix": "44/945",
+              "prefix/suffix": "349133/7796880",
+              "suffix/prefix": "84251/1113840",
+              "suffix/suffix": "9742441/11695320"
+            },
+            "families_with_a_mismatch": 20
+          },
+          "unknown_code_pairs": {}
+        }
+      }
+    }
+  },
+  "version": 1
+}
